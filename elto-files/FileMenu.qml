@@ -43,6 +43,7 @@ Item {
     }
     function askMkdir() { menuItems = []; confirmPath = ""; inputMode = "mkdir"; inputPath = ""; nameEdit.text = "New folder"; nameEdit.selectAll() }
     function askMkfile() { menuItems = []; confirmPath = ""; inputMode = "mkfile"; inputPath = ""; nameEdit.text = "New file.txt"; nameEdit.select(0, 8) }
+    function askGoto() { menuItems = []; confirmPath = ""; inputMode = "goto"; inputPath = ""; nameEdit.text = win.path; nameEdit.selectAll() }
     function askExtractTo(path) { menuItems = []; confirmPath = ""; inputMode = "extractto"; inputPath = path; nameEdit.text = win.path; nameEdit.selectAll() }
     // Password prompt for encrypted archives (submit goes to the window, which
     // retries the listing or the extraction that asked).
@@ -65,6 +66,7 @@ Item {
         if (inputMode === "rename") win.runOp("rename", [inputPath, t])
         else if (inputMode === "mkdir") win.runOp("mkdir", [win.path, t])
         else if (inputMode === "mkfile") win.runOp("mkfile", [win.path, t])
+        else if (inputMode === "goto") win.goTyped(t)
         else if (inputMode === "extractto") win.extractTo(inputPath, t)
         else if (inputMode === "password") win.submitArchivePassword(t)
         else if (inputMode === "compress") {
@@ -171,6 +173,7 @@ Item {
                 text: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract to..."
                     : fx.inputMode === "password" ? "Password required"
                     : fx.inputMode === "mkfile" ? "New text file"
+                    : fx.inputMode === "goto" ? "Go to folder"
                     : fx.inputMode === "compress" ? "Compress" : "New folder"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
@@ -240,7 +243,7 @@ Item {
                 anchors.right: parent.right; spacing: 8
                 DialogButton { label: "Cancel"; onPicked: fx.closeAll() }
                 DialogButton { label: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract"
-                    : fx.inputMode === "password" ? "OK" : fx.inputMode === "compress" ? "Compress" : "Create"; primary: true; onPicked: fx.submitName() }
+                    : fx.inputMode === "password" ? "OK" : fx.inputMode === "goto" ? "Go" : fx.inputMode === "compress" ? "Compress" : "Create"; primary: true; onPicked: fx.submitName() }
                 // mkfile shares "Create".
             }
         }
