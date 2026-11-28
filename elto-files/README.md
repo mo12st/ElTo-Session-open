@@ -14,7 +14,9 @@ Search: Ctrl+F or the "Search this folder" field (in the toolbar on band worlds)
 
 Archives: double-click a zip, tar.*, 7z or rar file to browse it inside Trail like a folder (path `archive:FILE!/inner/dir`). Inner folders are synthesised from entry paths like Ark's folder view; zip/tar.* are read with python's zipfile/tarfile, 7z/rar with libarchive's bsdtar (names only). Extraction and opening files from inside an archive come next.
 
-Not yet: network; archive extraction.
+Archive extraction: an archive's menu has Extract Here and Extract To...; a file inside an open archive opens with a double click (extracted to the cache dir, then gio open). Ark's single-folder rule is ported from kerfuffle/jobs.cpp (BSD-2-Clause, see NOTICE): a multi-top-level archive extracts into a fresh folder named after it; names never silently overwrite. Compression with format choice and password-protected archives come next.
+
+Not yet: network; archive compression.
 
 `trail-helper.py` reads drives (lsblk + disk usage) and folder item counts as JSON and ejects with udisksctl. Windows are decorated by KWin (Aurorae theme), like the Welcome app. Theme: `themes/soft-paper` plus the user overlay.
 
