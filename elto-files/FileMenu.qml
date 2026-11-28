@@ -26,10 +26,12 @@ Item {
     function openMenu(x, y, items) { confirmPath = ""; inputMode = ""; menuItems = items; menuX = x; menuY = y }
     function closeAll() { menuItems = []; confirmPath = ""; inputMode = "" }
 
-    // ---- confirm (Move to Trash) ----
+    // ---- confirm (Move to Trash / Empty Trash) ----
     property string confirmPath: ""
     property string confirmName: ""
-    function askTrash(path, name) { menuItems = []; inputMode = ""; confirmPath = path; confirmName = name }
+    property string confirmMode: "trash"   // "trash" | "empty"
+    function askTrash(path, name) { menuItems = []; inputMode = ""; confirmMode = "trash"; confirmPath = path; confirmName = name }
+    function askEmptyTrash() { menuItems = []; inputMode = ""; confirmMode = "empty"; confirmPath = "empty"; confirmName = "" }
 
     // ---- name dialog (rename / new folder) ----
     property string inputMode: ""   // "rename" | "mkdir"
@@ -142,19 +144,22 @@ Item {
             x: 14; y: 14; width: parent.width - 28; spacing: 10
             Text {
                 width: parent.width; wrapMode: Text.Wrap
-                text: "Move '" + fx.confirmName + "' to Trash?"
+                text: fx.confirmMode === "empty" ? "Empty the Trash?" : "Move '" + fx.confirmName + "' to Trash?"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
             Text {
                 width: parent.width; wrapMode: Text.Wrap
-                text: "You can put it back from Trash."
+                text: fx.confirmMode === "empty" ? "Everything in the Trash is gone for good. There is no undo." : "You can put it back from Trash."
                 color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12
             }
             Row {
                 anchors.right: parent.right; spacing: 8
                 DialogButton { label: "Cancel"; onPicked: fx.closeAll() }
-                DialogButton { label: "Move to Trash"; primary: true
-                    onPicked: { var p = fx.confirmPath; fx.closeAll(); fx.win.runOp("trash", [p]) } }
+                DialogButton { label: fx.confirmMode === "empty" ? "Empty Trash" : "Move to Trash"; primary: true
+                    onPicked: {
+                        if (fx.confirmMode === "empty") { fx.closeAll(); fx.win.emptyTrash() }
+                        else { var p = fx.confirmPath; fx.closeAll(); fx.win.runOp("trash", [p]) }
+                    } }
             }
         }
     }

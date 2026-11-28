@@ -359,8 +359,16 @@ FloatingWindow {
         if (clipPath === "" || computerMode || archiveMode) return
         runOp(clipCut ? "move" : "copy", [clipPath, path])
     }
+    readonly property string trashDir: app.home + "/.local/share/Trash/files"
+    readonly property bool inTrash: path === trashDir
     function entryMenu(item, x, y, path, name, isDir) {
         var g = item.mapToItem(fileMenu, x, y)
+        if (inTrash) {
+            fileMenu.openMenu(g.x, g.y, [
+                { label: "Restore", act: function () { restoreFromTrash(name) } }
+            ])
+            return
+        }
         var items = [
             { label: "Open", act: function () { openEntry(path, isDir) } }]
         if (isDir) items.push({ label: "Open in New Tab", act: function () { newTab(path) } })
@@ -377,8 +385,25 @@ FloatingWindow {
             { label: "Move to Trash", act: function () { fileMenu.askTrash(path, name) } })
         fileMenu.openMenu(g.x, g.y, items)
     }
+    // Trash entries restore to their recorded original path; the trash background
+    // menu can empty the bin after a confirm, like Dolphin's Trash.
+    Process { id: trashProc; stdout: StdioCollector { onStreamFinished: win.refreshFolder() } }
+    function restoreFromTrash(name) {
+        trashProc.command = ["python3", app.helper, "trash-restore", name]
+        trashProc.running = true
+    }
+    function emptyTrash() {
+        trashProc.command = ["python3", app.helper, "trash-empty"]
+        trashProc.running = true
+    }
     function bgMenu(item, x, y) {
         var g = item.mapToItem(fileMenu, x, y)
+        if (inTrash) {
+            fileMenu.openMenu(g.x, g.y, [
+                { label: "Empty Trash", act: function () { fileMenu.askEmptyTrash() } }
+            ])
+            return
+        }
         fileMenu.openMenu(g.x, g.y, [
             { label: "New Folder", act: function () { fileMenu.askMkdir() } },
             { label: "New Text File", act: function () { fileMenu.askMkfile() } },
