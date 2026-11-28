@@ -60,7 +60,7 @@ Item {
         } else if (category === "filemanager") {
             page.notice = "File manager looks arrive with the per-world filemanager block (schema decision pending)."
         } else if (category === "animated-wallpapers") {
-            page.notice = "Animated wallpapers are yours to supply: drop a gif, webp, mp4/webm or a Wallpaper Engine video folder (project.json + file) into ~/.config/elto/wallpapers/. Scene and web types are not supported."
+            page.notice = "Animated wallpapers are yours to supply: drop a gif, webp, mp4/webm or a Wallpaper Engine video folder (project.json + file) into ~/.config/elto/wallpapers/. Scene and web wallpapers work only if you install linux-wallpaperengine yourself, and only partly (they need assets from your own Steam copy of Wallpaper Engine). Drop their folder in the same place and pick it by folder name."
         } else if (category === "functions") {
             bridge.functions(function (o) { if (o.ok) page.items = o.items })
         } else if (category === "rices") {
