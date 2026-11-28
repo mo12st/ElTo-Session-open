@@ -11,7 +11,7 @@ Phase A: identity + defaults. Behavior (systemd presets, environment.d) is Phase
 | defaults/kdeglobals | /etc/xdg/kdeglobals | ElTo colors + breeze icons for every KDE app. Generated from palette/elto-palette.json via theme/gen_colors.py (single color source), plus the [Icons] line. Regenerate when the palette changes. |
 | defaults/kwinrc | /etc/xdg/kwinrc | ElToClassic aurorae window decoration, same as session/install.sh today. |
 | defaults/plasmashellrc | /etc/xdg/plasmashellrc | org.elto.shell lock screen package, same as session/install.sh today. |
-| defaults/mimeapps.list | /etc/xdg/mimeapps.list | Default apps matching the dock's pinned set: dolphin, firefox, kate, gwenview, thunderbird. |
+| defaults/mimeapps.list | /etc/xdg/mimeapps.list | Default apps matching the dock's pinned set: Trail (file manager), firefox, kate, gwenview, thunderbird. |
 | defaults/sddm.conf.d/elto.conf | /etc/sddm.conf.d/elto.conf | elto-classic SDDM theme on the kwin_wayland greeter, same as session/install.sh today. |
 
 Precedence contract: user ~/.config > world-applied state (Theme/World track) > /etc/xdg (admin; where Phase A installs) > upstream KDE defaults. Core owns the floor, never the user's choices. A later move of the KDE defaults from /etc/xdg to /usr/share/elto/defaults (cleaner layering behind the admin layer) needs one XDG_CONFIG_DIRS line in session/elto-session, which the implementer owns.
