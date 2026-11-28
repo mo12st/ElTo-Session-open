@@ -10,7 +10,9 @@ File operations: right-click an entry (or select and use the keyboard) for Open,
 
 Tabs: Ctrl+T opens a tab on the current folder, Ctrl+W closes it (the last tab stays), Ctrl+Tab and Ctrl+Shift+Tab cycle. Middle-click a folder or use its menu's "Open in New Tab". Each tab keeps its own path, history, back/forward and view mode.
 
-Not yet: search, network.
+Search: Ctrl+F or the "Search this folder" field (in the toolbar on band worlds) runs a recursive name search in the current folder (`trail-helper.py search`, hidden files skipped, capped at 200 matches). Results list the name and containing folder; Enter or a double click opens a result, Esc clears the search. Typing letters while the folder view has focus jumps to the next matching entry, wrapping around (typeahead adapted from KDE Dolphin's KItemListKeyboardSearchManager, see NOTICE).
+
+Not yet: network.
 
 `trail-helper.py` reads drives (lsblk + disk usage) and folder item counts as JSON and ejects with udisksctl. Windows are decorated by KWin (Aurorae theme), like the Welcome app. Theme: `themes/soft-paper` plus the user overlay.
 
