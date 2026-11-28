@@ -240,6 +240,48 @@ class RicePartsTest(unittest.TestCase):
         except json.JSONDecodeError:
             self.fail("non-JSON output (rc=%d): %s %s" % (proc.returncode, proc.stdout, proc.stderr))
 
+    def write_profile(self, variants):
+        path = os.path.join(self.tmp.name, "profile.json")
+        with open(path, "w") as f:
+            json.dump({"variants": variants, "notReproduced": ["plasmoids"]}, f)
+        return path
+
+    def test_applyrice_applies_parts_bar_and_shape(self):
+        prof = self.write_profile([{"name": "Full", "colorscheme": "TestRice", "aurorae": "TestRice",
+                                    "wallpaper": "TestWp", "bar": "top-bar",
+                                    "shape": {"radiusWindow": 9}}])
+        rc, out = self.cli("applyrice", self.rdir, prof, "Full")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([r["part"] for r in out["results"]], ["colorscheme", "aurorae", "wallpaper"])
+        self.assertTrue(all(r["ok"] for r in out["results"]))
+        self.assertEqual(out["not_reproduced"], ["plasmoids"])
+        with open(self.overlay) as f:
+            ov = json.load(f)
+        self.assertEqual(ov["layout"]["bar"], "top-bar")
+        self.assertEqual(ov["shape"]["radiusWindow"], 9)
+
+    def test_applyrice_reports_missing_part_not_guessing(self):
+        prof = self.write_profile([{"name": "Bad", "colorscheme": "NoSuchScheme", "bar": "top-bar"}])
+        rc, out = self.cli("applyrice", self.rdir, prof, "Bad")
+        self.assertEqual(rc, 1)
+        self.assertFalse(out["ok"])
+        self.assertFalse(out["results"][0]["ok"])
+
+    def test_applyrice_unknown_variant(self):
+        prof = self.write_profile([{"name": "A", "bar": "top-bar"}])
+        rc, out = self.cli("applyrice", self.rdir, prof, "B")
+        self.assertEqual(rc, 1)
+
+    def test_shipped_profiles_name_only_known_keys(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "..", "manager", "rices", "profiles.json")) as f:
+            profs = json.load(f)
+        keys = {"name", "colorscheme", "aurorae", "kvantum", "wallpaper", "desktoptheme", "bar", "shape"}
+        for rid, p in profs.items():
+            self.assertTrue(p["notReproduced"], rid)
+            for v in p["variants"]:
+                self.assertLessEqual(set(v), keys, rid)
+
     def test_parts_lists_every_format(self):
         rc, out = self.cli("parts", self.rdir)
         self.assertEqual(rc, 0, out)

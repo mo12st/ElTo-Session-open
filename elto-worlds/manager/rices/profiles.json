@@ -1,0 +1,103 @@
+{
+  "whitesur-kde": {
+    "notReproduced": [
+      "Plasma panel layout script and plasmoids (ElTo has no plasmashell)",
+      "Global theme splash/logout (QML, code)",
+      "SDDM login theme (QML, system path)",
+      "Install scripts (never run)",
+      "Icon and cursor themes (not in the reviewed subset)",
+      "Latte layout"
+    ],
+    "variants": [
+      {
+        "name": "WhiteSur Light",
+        "colorscheme": "WhiteSur",
+        "aurorae": "WhiteSur",
+        "kvantum": "WhiteSur",
+        "wallpaper": "WhiteSur-light",
+        "desktoptheme": "WhiteSur",
+        "bar": "bottom-tasks",
+        "shape": {
+          "radiusWindow": 12,
+          "radiusCard": 10,
+          "radiusPill": 999
+        }
+      },
+      {
+        "name": "WhiteSur Dark",
+        "colorscheme": "WhiteSurDark",
+        "aurorae": "WhiteSur-dark",
+        "kvantum": "WhiteSur",
+        "wallpaper": "WhiteSur-dark",
+        "desktoptheme": "WhiteSur-dark",
+        "bar": "bottom-tasks",
+        "shape": {
+          "radiusWindow": 12,
+          "radiusCard": 10,
+          "radiusPill": 999
+        }
+      }
+    ]
+  },
+  "graphite-kde-theme": {
+    "notReproduced": [
+      "Plasma panel layout script and plasmoids (ElTo has no plasmashell)",
+      "Global theme splash/logout (QML, code)",
+      "SDDM login theme (QML, system path)",
+      "Install scripts (never run)",
+      "Icon and cursor themes (not in the reviewed subset)"
+    ],
+    "variants": [
+      {
+        "name": "Graphite Dark",
+        "colorscheme": "GraphiteDark",
+        "aurorae": "Graphite-dark",
+        "kvantum": "Graphite",
+        "wallpaper": "Graphite-dark",
+        "desktoptheme": "Graphite-dark",
+        "bar": "top-bar",
+        "shape": {
+          "radiusWindow": 8,
+          "radiusCard": 8,
+          "radiusPill": 999
+        }
+      },
+      {
+        "name": "Graphite Light",
+        "colorscheme": "GraphiteLight",
+        "aurorae": "Graphite-light",
+        "kvantum": "Graphite",
+        "wallpaper": "Graphite-light",
+        "desktoptheme": "Graphite-light",
+        "bar": "top-bar",
+        "shape": {
+          "radiusWindow": 8,
+          "radiusCard": 8,
+          "radiusPill": 999
+        }
+      }
+    ]
+  },
+  "catppuccin-kde": {
+    "notReproduced": [
+      "Plasma panel layout script and plasmoids (ElTo has no plasmashell)",
+      "Global theme splash/logout (QML, code)",
+      "SDDM login theme (QML, system path)",
+      "Install scripts (never run)",
+      "Icon and cursor themes (not in the reviewed subset)",
+      "Window frames, cursors and wallpapers (reviewed subset is colour schemes only)"
+    ],
+    "variants": [
+      {
+        "name": "Catppuccin Mocha Mauve",
+        "colorscheme": "CatppuccinMochaMauve",
+        "bar": "bottom-tasks"
+      },
+      {
+        "name": "Catppuccin Latte Blue",
+        "colorscheme": "CatppuccinLatteBlue",
+        "bar": "bottom-tasks"
+      }
+    ]
+  }
+}

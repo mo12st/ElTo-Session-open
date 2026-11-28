@@ -1,7 +1,67 @@
 {
   "commit": "cf4df59ce91004f7ea39358b1b8ff917d5c329f7",
-  "fileCount": 451,
+  "fileCount": 463,
   "files": [
+    {
+      "path": "Kvantum/WhiteSur-opaque/WhiteSur-opaque.kvconfig",
+      "sha256": "f0bf31c89f7a62ad93af6ccaabd7b223ec61cc8234599cac998df7e811db8be0",
+      "size": 11706
+    },
+    {
+      "path": "Kvantum/WhiteSur-opaque/WhiteSur-opaque.svg",
+      "sha256": "ecdb3da4db013960ced58a96b396278951adfbc329a3a428b48cb666de35dedd",
+      "size": 283171
+    },
+    {
+      "path": "Kvantum/WhiteSur-opaque/WhiteSur-opaqueDark.kvconfig",
+      "sha256": "856944413ec05c5607c20264d79f21955511a6c3bf387fd5dd83f4f61a16ee71",
+      "size": 11030
+    },
+    {
+      "path": "Kvantum/WhiteSur-opaque/WhiteSur-opaqueDark.svg",
+      "sha256": "3081d4091d9e9ce1e1f814d55d1315305eaf1658869d427ddf3aef9a875c2ad9",
+      "size": 417251
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSur.kvconfig",
+      "sha256": "894333dfe9c49bfcb7adf880267bef15a184def58cc51336b1aeec20b8d304e9",
+      "size": 11500
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSur.svg",
+      "sha256": "66101c1b14ce4a7f3cecc3e37e051be7b171f192fe3bf3b9fc1a608bea32e0c6",
+      "size": 281631
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSurDark.kvconfig",
+      "sha256": "5987a0f360af4d7f028fe0228afef87346b26fe87c23839f6b01dc7b62cc7176",
+      "size": 10817
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSurDark.svg",
+      "sha256": "4b31c100f80efc7484485b92181d47d605df708317300f9325bc45e21fae5ff5",
+      "size": 423335
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSurLiquid.kvconfig",
+      "sha256": "78aead992c1bd7882801d7f7e9380eb7b6eb45876bd87d602ea27a1c90ec06ad",
+      "size": 2451
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSurLiquid.svg",
+      "sha256": "66101c1b14ce4a7f3cecc3e37e051be7b171f192fe3bf3b9fc1a608bea32e0c6",
+      "size": 281631
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSurLiquidDark.kvconfig",
+      "sha256": "b7eeb1a67d69bb761dc9ec755eb3209feb413f83f31abe8a3567eaba5edd3adc",
+      "size": 10835
+    },
+    {
+      "path": "Kvantum/WhiteSur/WhiteSurLiquidDark.svg",
+      "sha256": "4b31c100f80efc7484485b92181d47d605df708317300f9325bc45e21fae5ff5",
+      "size": 423335
+    },
     {
       "path": "LICENSE",
       "sha256": "fbbdd5ec489ab07265bcd7ea9072ff0a4f9c539294567ed346fe3cbc612a1aaf",
@@ -2264,7 +2324,8 @@
     "aurorae",
     "color-schemes",
     "plasma/desktoptheme",
-    "wallpaper"
+    "wallpaper",
+    "Kvantum"
   ],
-  "totalBytes": 5263871
+  "totalBytes": 7432564
 }

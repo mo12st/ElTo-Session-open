@@ -19,6 +19,16 @@ Column {
 
     // [{fmt, label, variants, idx, applicable, note}]
     property var partRows: []
+    // reviewed full-look profile (variants + honest not-reproduced list)
+    property var profile: null
+    property int varIdx: 0
+
+    function loadProfile() {
+        if (!bridge) return
+        bridge.riceProfile(item.key, function (o) {
+            rice.profile = (o.ok && o.profile) ? o.profile : null
+        })
+    }
 
     function loadParts() {
         if (!bridge) return
@@ -61,7 +71,7 @@ Column {
             x: parent.width - 328; anchors.verticalCenter: parent.verticalCenter
             text: rice.open ? "Parts  -" : "Parts  +"
             color: st.accent; font.pixelSize: 12; font.bold: true
-            MouseArea { anchors.fill: parent; onClicked: { rice.open = !rice.open; if (rice.open && rice.parts === null) rice.loadParts() } }
+            MouseArea { anchors.fill: parent; onClicked: { rice.open = !rice.open; if (rice.open && rice.parts === null) { rice.loadParts(); rice.loadProfile() } } }
         }
 
         Rectangle {
@@ -98,6 +108,43 @@ Column {
                 visible: rice.feedback !== ""
                 text: rice.feedback; color: st.gold; font.pixelSize: 11
                 width: parent.width; wrapMode: Text.WordWrap
+            }
+
+            Column {
+                visible: rice.profile !== null
+                width: parent.width; spacing: 4
+                Row {
+                    height: 28; spacing: 8
+                    Text { width: 190; anchors.verticalCenter: parent.verticalCenter
+                           text: "Full look"; color: st.ink; font.pixelSize: 12; font.bold: true }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: "<"; color: st.accent; font.pixelSize: 13; font.bold: true
+                           MouseArea { anchors.fill: parent; onClicked: rice.varIdx = (rice.varIdx - 1 + rice.profile.variants.length) % rice.profile.variants.length } }
+                    Text { width: 220; anchors.verticalCenter: parent.verticalCenter
+                           text: rice.profile ? rice.profile.variants[rice.varIdx].name : ""; color: st.ink; font.pixelSize: 12; elide: Text.ElideRight }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: ">"; color: st.accent; font.pixelSize: 13; font.bold: true
+                           MouseArea { anchors.fill: parent; onClicked: rice.varIdx = (rice.varIdx + 1) % rice.profile.variants.length } }
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 96; height: 24; radius: 12
+                        color: fullMa.containsMouse ? st.accentHi : st.accent
+                        Text { anchors.centerIn: parent; text: "Apply full look"; color: "#ffffff"; font.pixelSize: 11; font.bold: true }
+                        MouseArea {
+                            id: fullMa; anchors.fill: parent; hoverEnabled: true
+                            onClicked: {
+                                const v = rice.profile.variants[rice.varIdx].name
+                                rice.feedback = "applying " + v + "..."
+                                rice.bridge.applyRiceVariant(rice.item.key, v, function (o) {
+                                    if (o.ok) rice.feedback = v + " applied: colours, window frame, Kvantum, wallpaper, bar preset (" + (o.layout_bar || "-") + ")"
+                                    else rice.feedback = "Full look failed safely: " + (o.error || ((o.results || []).filter(r => !r.ok).map(r => r.part + ": " + r.error).join("; ")) || "unknown error")
+                                })
+                            }
+                        }
+                    }
+                }
+                Text {
+                    text: "Not reproduced (honest list): " + (rice.profile ? rice.profile.notReproduced.join("; ") : "")
+                    color: st.muted; font.pixelSize: 10; width: parent.width; wrapMode: Text.WordWrap; bottomPadding: 4
+                }
             }
 
             Repeater {

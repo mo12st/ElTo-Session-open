@@ -1094,6 +1094,53 @@ def _write_config_value(run_obj, path, group, key, value, step):
             os.path.basename(path), group, key, value)
 
 
+def cmd_applyrice(pdir, profile_path, variant):
+    """Apply one reviewed rice profile variant: every data part it names via
+    the same applypart path, then the closest ElTo bar preset and shape
+    approximation into the overlay. Nothing is executed; parts that the
+    import lacks are reported, not guessed."""
+    with open(profile_path) as f:
+        prof = json.load(f)
+    var = next((v for v in prof.get("variants", []) if v.get("name") == variant), None)
+    if not var:
+        print(json.dumps({"ok": False, "error": "no variant %r in profile" % variant}))
+        return 1
+    results, ok_all = [], True
+    for fmt, key in (("colorscheme", "colorscheme"), ("aurorae", "aurorae"), ("kvantum", "kvantum"),
+                     ("wallpaper", "wallpaper"), ("desktoptheme", "desktoptheme")):
+        name = var.get(key)
+        if not name:
+            continue
+        proc = subprocess.run([os.path.abspath(sys.argv[0]), "applypart", pdir, fmt, name],
+                              capture_output=True, text=True)
+        try:
+            out = json.loads(proc.stdout)
+        except ValueError:
+            out = {"ok": False, "error": (proc.stderr or proc.stdout)[:200]}
+        results.append({"part": fmt, "name": name, "ok": bool(out.get("ok")), "error": out.get("error", "")})
+        ok_all = ok_all and bool(out.get("ok"))
+    run_obj = Run(False)
+    try:
+        cur = read_overlay()
+        lay = dict(cur.get("layout") or {})
+        if var.get("bar"):
+            lay["bar"] = var["bar"]
+            cur["layout"] = lay
+        if isinstance(var.get("shape"), dict):
+            sh = dict(cur.get("shape") or {})
+            sh.update(var["shape"])
+            cur["shape"] = sh
+        run_obj.write(overlay_path(), json.dumps(cur, indent=2, ensure_ascii=False), "shell-overlay")
+    except Exception as e:
+        run_obj.rollback()
+        results.append({"part": "layout", "name": str(var.get("bar")), "ok": False, "error": str(e)})
+        ok_all = False
+    print(json.dumps({"ok": ok_all, "variant": variant, "results": results,
+                      "layout_bar": var.get("bar", ""),
+                      "not_reproduced": prof.get("notReproduced", [])}, indent=2))
+    return 0 if ok_all else 1
+
+
 def cmd_applypart(pdir, fmt, name):
     """Apply one rice part. File phase staged with rollback (same Run as a
     world apply); activation tools best-effort after, failures recorded."""
@@ -1435,10 +1482,12 @@ def main():
             return cmd_kdeparts(os.path.abspath(a[1]), a[2])
         if len(a) == 4 and a[0] == "applypart":
             return cmd_applypart(os.path.abspath(a[1]), a[2], a[3])
+        if len(a) == 4 and a[0] == "applyrice":
+            return cmd_applyrice(os.path.abspath(a[1]), os.path.abspath(a[2]), a[3])
         if len(a) == 2 and a[0] == "install-system":
             print(json.dumps({"ok": False, "error": "install-system is Phase 2/3 (SDDM, lock, Plymouth, GRUB): not implemented"}))
             return 2
-        raise ValueError("usage: status | check <dir> | apply <dir> [--dry-run] | reset [<dir>] | pack <dir> <out.elworld> | inspect <file.elworld> | unpack <file.elworld> <destdir> | install <file.elworld> [--replace] | parts <dir> | kdeparts <dir> <category> | applypart <dir> <fmt> <name> | install-system <dir>")
+        raise ValueError("usage: status | check <dir> | apply <dir> [--dry-run] | reset [<dir>] | pack <dir> <out.elworld> | inspect <file.elworld> | unpack <file.elworld> <destdir> | install <file.elworld> [--replace] | parts <dir> | kdeparts <dir> <category> | applypart <dir> <fmt> <name> | applyrice <dir> <profile.json> <variant> | install-system <dir>")
     except Exception as e:
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1
