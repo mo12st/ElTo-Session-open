@@ -75,6 +75,40 @@ FloatingWindow {
         archiveProc.running = true
     }
 
+    // Extraction (Ark's auto-subfolder rule runs in the helper): extract a whole archive
+    // here/to a chosen folder, or extract one inner entry to the cache and open it.
+    Process {
+        id: extractProc
+        property string mode: "extract"   // "extract" | "open"
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var r
+                try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
+                if (r.ok) {
+                    if (extractProc.mode === "open") app.openFile(r.dest)
+                    else { win.refreshFolder(); win.statusMsg = "Extracted to " + r.dest }
+                } else {
+                    win.statusMsg = r.error || "Extraction failed"
+                }
+            }
+        }
+    }
+    function extractHere(p) {
+        extractProc.mode = "extract"
+        extractProc.command = ["python3", app.helper, "archive-extract", p, path, "--auto-subfolder"]
+        extractProc.running = true
+    }
+    function extractTo(p, dest) {
+        extractProc.mode = "extract"
+        extractProc.command = ["python3", app.helper, "archive-extract", p, dest, "--auto-subfolder"]
+        extractProc.running = true
+    }
+    function openFromArchive(inner) {
+        extractProc.mode = "open"
+        extractProc.command = ["python3", app.helper, "archive-open", archiveFile, inner]
+        extractProc.running = true
+    }
+
     // ---- tabs: the window-level path/hist/hi/viewMode mirror the active tab ----
     property var tabs: []
     property int cur: 0
@@ -208,6 +242,10 @@ FloatingWindow {
         var items = [
             { label: "Open", act: function () { openEntry(path, isDir) } }]
         if (isDir) items.push({ label: "Open in New Tab", act: function () { newTab(path) } })
+        if (!isDir && isArchiveName(name)) {
+            items.push({ label: "Extract Here", act: function () { extractHere(path) } })
+            items.push({ label: "Extract To...", act: function () { fileMenu.askExtractTo(path) } })
+        }
         items.push(
             { label: "Cut", act: function () { clipPath = path; clipCut = true; statusMsg = "Cut " + name } },
             { label: "Copy", act: function () { clipPath = path; clipCut = false; statusMsg = "Copied " + name } },
