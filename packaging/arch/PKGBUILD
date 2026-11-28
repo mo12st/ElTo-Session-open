@@ -19,7 +19,7 @@ makedepends=($(sed 's/#.*$//' "$_root"/elto-packages/lists/90-build.packages | t
 
 prepare() {
   rm -rf "$srcdir/tree"; mkdir -p "$srcdir/tree"
-  (cd "$_root" && tar --exclude=.git --exclude=spike --exclude=packaging --exclude=iso -cf - .) | tar -xf - -C "$srcdir/tree"
+  (cd "$_root" && tar --exclude=.git --exclude=spike/qemu --exclude=packaging --exclude=iso -cf - .) | tar -xf - -C "$srcdir/tree"
 }
 
 build() {
