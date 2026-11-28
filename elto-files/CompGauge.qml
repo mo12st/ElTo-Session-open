@@ -53,7 +53,7 @@ Item {
                         Text { anchors.centerIn: parent; text: "EJECT"; color: th.accent; font.family: th.sans; font.letterSpacing: 1; font.pixelSize: 9 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(gcd.modelData.dev) }
                     }
-                    MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(gcd.modelData.mount) }
+                    MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(gcd, mouse.x, mouse.y, gcd.modelData); else app.clickDrive(gcd.modelData) } }
                 }
             }
         }
@@ -66,7 +66,7 @@ Item {
                 Rectangle {
                     id: ft
                     required property string modelData
-                    readonly property string p: app.home + "/" + modelData
+                    readonly property string p: page.folderPath(modelData)
                     width: (r.width - 24) / 5; height: 44; color: fma.containsMouse ? Qt.alpha(th.accent, 0.2) : Qt.alpha(th.surface, 0.7)
                     border.width: 1; border.color: Qt.alpha(th.accent, 0.4)
                     Rectangle { width: parent.width; height: 3; y: parent.height - 3; color: th.accent }

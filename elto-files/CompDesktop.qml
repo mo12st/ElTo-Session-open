@@ -43,8 +43,8 @@ Flickable {
         Rectangle { anchors { fill: parent; margins: 2 } radius: 4; color: ma.containsMouse ? Qt.alpha(th.selection, 0.8) : "transparent"; border.width: ma.containsMouse ? 1 : 0; border.color: th.bandTop }
         FolderArt { th: r.th; width: 60; anchors { top: parent.top; topMargin: 8; horizontalCenter: parent.horizontalCenter } }
         Text { anchors { top: parent.top; topMargin: 64; horizontalCenter: parent.horizontalCenter } text: fc.nm; color: th.text; font.family: th.sans; font.pixelSize: 12; font.underline: ma.containsMouse }
-        Text { anchors { top: parent.top; topMargin: 80; horizontalCenter: parent.horizontalCenter } text: (app.counts[app.home + "/" + fc.nm] || 0) + " items"; color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
-        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(app.home + "/" + fc.nm) }
+        Text { anchors { top: parent.top; topMargin: 80; horizontalCenter: parent.horizontalCenter } text: (app.counts[page.folderPath(fc.nm)] || 0) + " items"; color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
+        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(page.folderPath(fc.nm)) }
     }
     component DriveTile: Item {
         id: dt
@@ -71,7 +71,7 @@ Flickable {
                 }
             }
         }
-        Text { x: 94; y: 52; text: dt.d ? page.gb(dt.d.free) + " free of " + page.gb(dt.d.total) : ""; color: th.text; font.family: th.sans; font.pixelSize: 11 }
+        Text { x: 94; y: 52; text: dt.d ? page.driveSub(dt.d) : ""; color: th.text; font.family: th.sans; font.pixelSize: 11 }
         Text { x: 94; y: 68; width: parent.width - 116; elide: Text.ElideRight; text: dt.d ? dt.d.kind : ""; color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
         Text {
             visible: dt.d && dt.d.removable && dt.d.dev !== ""
@@ -79,7 +79,7 @@ Flickable {
             text: "Eject"; color: th.bandBottom; font.family: th.sans; font.pixelSize: 11; font.underline: true
             MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(dt.d.dev) }
         }
-        MouseArea { id: ma; anchors.fill: parent; z: -1; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(dt.d.mount) }
+        MouseArea { id: ma; anchors.fill: parent; z: -1; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(ma, mouse.x, mouse.y, dt.d); else app.clickDrive(dt.d) } }
     }
     Column {
         id: col; width: r.width; spacing: 10
