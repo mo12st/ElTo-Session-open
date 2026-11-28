@@ -33,7 +33,7 @@ Flickable {
         readonly property int pc: page.pct(d)
         width: (r.width - 8 - 24 - 10) / 2; height: 64
         Rectangle { anchors.fill: parent; radius: 10; color: tma.containsMouse ? Qt.alpha(th.accent, 0.15) : "transparent" }
-        MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(tile.d.mount) }
+        MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(tma, mouse.x, mouse.y, tile.d); else app.clickDrive(tile.d) } }
         DriveArt { th: r.th; x: 6; y: 10; width: 52; usb: tile.d.removable }
         Text { x: 68; y: 6; width: parent.width - 140; elide: Text.ElideRight; text: tile.d.name; color: th.text; font.family: th.sans; font.bold: true; font.pixelSize: 13 }
         Rectangle {
@@ -41,7 +41,7 @@ Flickable {
             Rectangle { width: Math.max(12, parent.width * tile.pc / 100); height: parent.height; radius: 6; color: tile.pc >= 85 ? th.text : th.accent
                 Rectangle { x: 3; y: 1; width: parent.width - 6; height: 4; radius: 2; color: Qt.alpha("white", 0.5) } }
         }
-        Text { x: 68; y: 42; text: page.gb(tile.d.free) + " free of " + page.gb(tile.d.total); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
+        Text { x: 68; y: 42; text: page.driveSub(tile.d); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
         Rectangle {
             visible: tile.d.removable && tile.d.dev !== ""
             anchors { right: parent.right; top: parent.top; topMargin: 2 }
@@ -61,7 +61,7 @@ Flickable {
                     Item {
                         id: fc
                         required property string modelData
-                        readonly property string p: app.home + "/" + modelData
+                        readonly property string p: page.folderPath(modelData)
                         width: parent.width / page.folders.length; height: 82
                         FolderArt { th: r.th; width: 52; anchors { top: parent.top; horizontalCenter: parent.horizontalCenter } }
                         Text { anchors { top: parent.top; topMargin: 52; horizontalCenter: parent.horizontalCenter } text: fc.modelData; color: th.text; font.family: th.sans; font.bold: true; font.pixelSize: 11 }

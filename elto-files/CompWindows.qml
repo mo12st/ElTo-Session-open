@@ -40,7 +40,7 @@ Flickable {
                     Item {
                         id: fc
                         required property string modelData
-                        readonly property string p: app.home + "/" + modelData
+                        readonly property string p: page.folderPath(modelData)
                         width: parent.width / page.folders.length; height: 72
                         FolderArt { th: r.th; width: 48; anchors { top: parent.top; horizontalCenter: parent.horizontalCenter } }
                         Text { anchors { top: parent.top; topMargin: 46; horizontalCenter: parent.horizontalCenter } text: fc.modelData; color: th.text; font.family: th.mono; font.pixelSize: 12 }
@@ -59,7 +59,7 @@ Flickable {
                 label: modelData.name + (modelData.removable ? "  [removable]" : "")
                 bodyH: 62
                 DriveArt { th: r.th; x: 10; y: 8; width: 52; usb: dw.modelData.removable }
-                Text { x: 76; y: 6; text: page.gb(dw.modelData.free) + " free of " + page.gb(dw.modelData.total); color: th.text; font.family: th.mono; font.pixelSize: 12 }
+                Text { x: 76; y: 6; text: page.driveSub(dw.modelData); color: th.text; font.family: th.mono; font.pixelSize: 12 }
                 Rectangle {
                     id: tr
                     x: 76; y: 28; width: parent.width - 76 - 100; height: 14; color: Qt.lighter(th.surface, 1.25); border.width: 2; border.color: th.text
@@ -74,7 +74,7 @@ Flickable {
                     Text { anchors.centerIn: parent; text: "Eject"; color: r.barText; font.family: th.mono; font.pixelSize: 11 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(dw.modelData.dev) }
                 }
-                MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(dw.modelData.mount) }
+                MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(dw, mouse.x, mouse.y, dw.modelData); else app.clickDrive(dw.modelData) } }
             }
         }
     }
