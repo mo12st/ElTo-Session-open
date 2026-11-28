@@ -455,6 +455,9 @@ FloatingWindow {
     // Ctrl+L focuses the address (band worlds) or asks for a path (soft worlds),
     // like Explorer's address bar shortcut.
     Shortcut { sequences: ["Ctrl+L"]; onActivated: win.focusAddress() }
+    // Dialogs and menus take the keyboard focus with them when they close; hand it
+    // back to the pane that owns the key handling, or Delete/F2/typeahead go dead.
+    function refocusKeys() { keyPane.forceActiveFocus() }
     function focusAddress() {
         if (statusH > 0) { addr.forceActiveFocus(); addr.selectAll() }
         else fileMenu.askGoto()
@@ -524,6 +527,7 @@ FloatingWindow {
     }
 
     Rectangle {
+        id: keyPane
         anchors.fill: parent
         radius: win.contentRadius; color: Qt.alpha(th.surface, th.surfaceAlpha); clip: true
         border.width: 1; border.color: th.divider
@@ -919,7 +923,7 @@ FloatingWindow {
             enabled: sfield.enabled
             color: th.text; font.family: th.sans; font.pixelSize: 12; selectByMouse: true
             onTextChanged: { win.searchText = text; searchDebounce.restart() }
-            Keys.onEscapePressed: { win.clearSearch(); win.forceActiveFocus() }
+            Keys.onEscapePressed: { win.clearSearch(); win.refocusKeys() }
         }
     }
     component SideHead: Item {

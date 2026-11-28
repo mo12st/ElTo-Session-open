@@ -24,7 +24,10 @@ Item {
     property real menuX: 0
     property real menuY: 0
     function openMenu(x, y, items) { confirmPath = ""; inputMode = ""; menuItems = items; menuX = x; menuY = y }
-    function closeAll() { menuItems = []; confirmPath = ""; inputMode = "" }
+    function closeAll() {
+        menuItems = []; confirmPath = ""; inputMode = ""
+        win.refocusKeys()
+    }
 
     // ---- confirm (Move to Trash / Empty Trash) ----
     property string confirmPath: ""
@@ -78,6 +81,7 @@ Item {
             win.compress([inputPath], win.path + "/" + t + "." + ext, pw)
         }
         inputMode = ""
+        win.refocusKeys()
     }
 
     // Click-off layer for the menu.
