@@ -12,6 +12,8 @@ Sort and view options (Windows Folder Options style): a Sort menu (name, date mo
 
 Ctrl+L jumps to the address: it focuses the address bar on band worlds and opens a "Go to folder" prompt on soft worlds, like Explorer's address shortcut. The background menu has Open Terminal Here, which starts foot (the session terminal) in the current folder, with xdg-terminal-exec and xterm as fallbacks.
 
+Trash: inside the Trash folder an entry's menu has Restore, which moves it back to its recorded original path (never overwriting, freedesktop trashinfo), and the background menu has Empty Trash with a confirm that says plainly there is no undo. Round trip verified live: trash, list, restore, re-trash, empty.
+
 File operations: right-click an entry (or select and use the keyboard) for Open, Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Rename (F2, base name preselected like Dolphin's inline rename) and Move to Trash (Delete, with a confirm; Trash only, no permanent delete). Right-click the background (or Ctrl+Shift+N) for New Folder and Paste. Operations run through gio (trash, copy, move, mkdir) in `trail-helper.py ops`; pasted or created names that collide get a unique "name (2)" suffix, and a cut entry is shown dimmed until the paste (a clipboard model adapted from KDE Dolphin, see NOTICE). Errors and results show as a toast.
 
 Tabs: Ctrl+T opens a tab on the current folder, Ctrl+W closes it (the last tab stays), Ctrl+Tab and Ctrl+Shift+Tab cycle. Middle-click a folder or use its menu's "Open in New Tab". Each tab keeps its own path, history, back/forward and view mode.
