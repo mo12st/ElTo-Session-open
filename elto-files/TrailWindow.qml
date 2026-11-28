@@ -340,18 +340,69 @@ FloatingWindow {
     Timer { id: typeTimer; interval: 1000; onTriggered: win.typeBuf = "" }
 
     // ---- file operations (copy, cut/paste, rename, new folder, move to Trash) ----
-    property string clipPath: ""
+    property var clipList: []
     property bool clipCut: false
     property string statusMsg: ""
-    function isCut(p) { return clipCut && clipPath === p }
+    function isCut(p) { return clipCut && clipList.indexOf(p) >= 0 }
     function runOp(op, args) { opsProc.op = op; opsProc.command = ["python3", app.helper, "ops", op].concat(args); opsProc.running = true }
     function refreshFolder() { var f = fm.folder; fm.folder = "file:///"; fm.folder = f }
+    Process {
+        id: undoProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var r
+                try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
+                win.refreshFolder()
+                win.statusMsg = r.ok ? r.what : (r.error || "Nothing to undo")
+            }
+        }
+    }
+    function undo() { if (!undoProc.running) { undoProc.command = ["python3", app.helper, "undo"]; undoProc.running = true } }
+    // Multi-selection: selSet holds the selected model indices, the view cursor
+    // (grid.currentIndex / views.current) follows the keyboard. Plain click picks
+    // one, Ctrl+click toggles, Shift+click ranges from the cursor (Explorer).
+    property var selSet: []
+    // Held while a click handler sets the cursor and the selection together, so
+    // the cursor-to-selection sync does not fire in between and undo Ctrl+click.
+    property bool selLock: false
+    function isSel(i) { return selSet.indexOf(i) >= 0 }
+    function clickSel(i, mods) {
+        if (mods & Qt.ControlModifier) {
+            var s = selSet.slice(), k = s.indexOf(i)
+            if (k >= 0) s.splice(k, 1); else s.push(i)
+            selSet = s
+        } else if (mods & Qt.ShiftModifier && selIndex() >= 0 && selIndex() !== i) {
+            var a = Math.min(selIndex(), i), b = Math.max(selIndex(), i), r = []
+            for (var j = a; j <= b; j++) r.push(j)
+            selSet = r
+        } else selSet = [i]
+    }
+    function selectAll() { var r = []; for (var i = 0; i < fm.count; i++) r.push(i); selSet = r }
     function selIndex() { return fview === "icons" ? grid.currentIndex : views.current }
-    readonly property bool opsSelection: !computerMode && !archiveMode && !searchMode && selIndex() >= 0
+    readonly property bool opsSelection: !computerMode && !archiveMode && !searchMode && selSet.length > 0
     function selEntry() {
         var i = selIndex()
         return i >= 0 ? { path: fm.get(i, "filePath"), name: fm.get(i, "fileName"), dir: fm.get(i, "fileIsDir"),
                           size: fm.get(i, "fileSize"), modified: fm.get(i, "fileModified") } : null
+    }
+    function selEntries() {
+        var out = []
+        for (var k = 0; k < selSet.length; k++) {
+            var i = selSet[k]
+            if (i >= 0 && i < fm.count)
+                out.push({ path: fm.get(i, "filePath"), name: fm.get(i, "fileName"), dir: fm.get(i, "fileIsDir"),
+                           size: fm.get(i, "fileSize"), modified: fm.get(i, "fileModified") })
+        }
+        return out
+    }
+    // The entries a context menu acts on: the whole selection when the clicked
+    // entry is part of it, the clicked entry alone otherwise (Explorer).
+    function menuTargets(path) {
+        var l = selEntries()
+        if (l.length > 1)
+            for (var k = 0; k < l.length; k++) if (l[k].path === path) return l
+        var e = fmEntry(path)
+        return e ? [e] : []
     }
     // Same lookup by path, for context-menu entries that are not the selected row.
     function fmEntry(path) {
@@ -368,16 +419,18 @@ FloatingWindow {
         return b + " B"
     }
     function propsSelection() { var s = selEntry(); if (s) fileMenu.showProps(s) }
-    function trashSelection() { var s = selEntry(); if (s) fileMenu.askTrash(s.path, s.name) }
+    function trashSelection() { var l = selEntries(); if (l.length) fileMenu.askTrash(l) }
     function renameSelection() { var s = selEntry(); if (s) fileMenu.askRename(s.path, s.name) }
     function clipSelection(cut) {
-        var s = selEntry(); if (!s) return
-        clipPath = s.path; clipCut = cut
-        statusMsg = (cut ? "Cut " : "Copied ") + s.name
+        var l = selEntries(); if (!l.length) return
+        var paths = []
+        for (var k = 0; k < l.length; k++) paths.push(l[k].path)
+        clipList = paths; clipCut = cut
+        statusMsg = (cut ? "Cut " : "Copied ") + (l.length > 1 ? l.length + " items" : l[0].name)
     }
     function paste() {
-        if (clipPath === "" || computerMode || archiveMode) return
-        runOp(clipCut ? "move" : "copy", [clipPath, path])
+        if (clipList.length === 0 || computerMode || archiveMode) return
+        runOp(clipCut ? "move" : "copy", clipList.concat([path]))
     }
     readonly property string trashDir: app.home + "/.local/share/Trash/files"
     readonly property bool inTrash: path === trashDir
@@ -397,12 +450,12 @@ FloatingWindow {
             items.push({ label: "Extract To...", act: function () { fileMenu.askExtractTo(path) } })
         }
         if (!archiveMode && !computerMode && !searchMode)
-            items.push({ label: "Compress...", act: function () { fileMenu.askCompress(path, name) } })
+            items.push({ label: "Compress...", act: function () { fileMenu.askCompress(menuTargets(path)) } })
         items.push(
-            { label: "Cut", hint: "Ctrl+X", act: function () { clipPath = path; clipCut = true; statusMsg = "Cut " + name } },
-            { label: "Copy", hint: "Ctrl+C", act: function () { clipPath = path; clipCut = false; statusMsg = "Copied " + name } },
+            { label: "Cut", hint: "Ctrl+X", act: function () { var t = menuTargets(path); clipList = t.map(function (e) { return e.path }); clipCut = true; statusMsg = "Cut " + (t.length > 1 ? t.length + " items" : t[0].name) } },
+            { label: "Copy", hint: "Ctrl+C", act: function () { var t = menuTargets(path); clipList = t.map(function (e) { return e.path }); clipCut = false; statusMsg = "Copied " + (t.length > 1 ? t.length + " items" : t[0].name) } },
             { label: "Rename", hint: "F2", act: function () { fileMenu.askRename(path, name) } },
-            { label: "Move to Trash", hint: "Del", act: function () { fileMenu.askTrash(path, name) } },
+            { label: "Move to Trash", hint: "Del", act: function () { fileMenu.askTrash(menuTargets(path)) } },
             { label: "Properties", hint: "Alt+Enter", act: function () { var e = fmEntry(path); if (e) fileMenu.showProps(e) } })
         fileMenu.openMenu(g.x, g.y, items)
     }
@@ -428,7 +481,8 @@ FloatingWindow {
         fileMenu.openMenu(g.x, g.y, [
             { label: "New Folder", hint: "Ctrl+Shift+N", act: function () { fileMenu.askMkdir() } },
             { label: "New Text File", act: function () { fileMenu.askMkfile() } },
-            { label: "Paste", hint: "Ctrl+V", off: clipPath === "", act: function () { paste() } },
+            { label: "Paste", hint: "Ctrl+V", off: clipList.length === 0, act: function () { paste() } },
+            { label: "Undo", hint: "Ctrl+Z", act: function () { undo() } },
             { label: "Refresh", hint: "F5", act: function () { refreshFolder() } },
             { label: "Open Terminal Here", act: function () { openTerminal() } }
         ])
@@ -441,7 +495,7 @@ FloatingWindow {
                 var r
                 try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
                 if (r.ok) {
-                    if (opsProc.op === "move" && win.clipCut) { win.clipPath = ""; win.clipCut = false }
+                    if (opsProc.op === "move" && win.clipCut) { win.clipList = []; win.clipCut = false }
                     win.refreshFolder()
                     win.statusMsg = ({ trash: "Moved to Trash", copy: "Copied", move: "Moved", rename: "Renamed", mkdir: "Folder created" })[opsProc.op] || "Done"
                 } else {
@@ -603,6 +657,7 @@ FloatingWindow {
             else if (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Home) { win.go(app.home); ev.accepted = true }
             else if (ev.key === Qt.Key_F5) { win.refreshFolder(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_H) { win.showHidden = !win.showHidden; ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_Z) { win.undo(); ev.accepted = true }
             else if (ev.key === Qt.Key_Escape) { fileMenu.closeAll(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_T) { win.newTab(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_W) { win.closeTab(win.cur); ev.accepted = true }
@@ -611,6 +666,7 @@ FloatingWindow {
             else if (win.computerMode || win.archiveMode) { ev.accepted = false }
             else if (ev.key === Qt.Key_Delete) { win.trashSelection(); ev.accepted = true }
             else if (ev.key === Qt.Key_F2) { win.renameSelection(); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_A) { win.selectAll(); ev.accepted = true }
             else if (ev.modifiers & Qt.AltModifier && (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter)) { win.propsSelection(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_C) { win.clipSelection(false); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_X) { win.clipSelection(true); ev.accepted = true }
@@ -764,7 +820,7 @@ FloatingWindow {
                 NavBtn { id: newBtn; visible: win.statusH === 0; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(newBtn) }
                 NavBtn { visible: win.statusH === 0; icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
                 NavBtn { visible: win.statusH === 0; icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
-                NavBtn { visible: win.statusH === 0; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                NavBtn { visible: win.statusH === 0; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipList.length > 0 && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
                 NavBtn { visible: win.statusH === 0; icon: "trash"; tip: "Move to Trash (Del)"; enabled: win.opsSelection; onClicked: win.trashSelection() }
                 NavBtn { visible: win.statusH === 0; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                 NavBtn { id: sortBtn; visible: win.statusH === 0; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(sortBtn) }
@@ -833,7 +889,7 @@ FloatingWindow {
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { label: "Cut"; icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
                         ToolBtn { label: "Copy"; icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
-                        ToolBtn { label: "Paste"; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                        ToolBtn { label: "Paste"; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipList.length > 0 && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
                         ToolBtn { label: "Delete"; icon: "trash"; tip: "Move to Trash (Del)"; enabled: win.opsSelection; onClicked: win.trashSelection() }
                         ToolBtn { label: "Rename"; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                     }
@@ -923,7 +979,7 @@ FloatingWindow {
                     required property bool fileIsDir
                     width: grid.cellWidth; height: grid.cellHeight
                     opacity: win.isCut(cell.filePath) ? 0.55 : 1
-                    readonly property bool sel: grid.currentIndex === index
+                    readonly property bool sel: win.isSel(index)
                     Rectangle {
                         id: tile
                         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
@@ -946,11 +1002,18 @@ FloatingWindow {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                         onClicked: function (mouse) {
-                            grid.currentIndex = cell.index
-                            if (mouse.button === Qt.RightButton)
+                            if (mouse.button === Qt.RightButton) {
+                                if (!win.isSel(cell.index)) { win.selLock = true; grid.currentIndex = cell.index; win.selSet = [cell.index]; win.selLock = false }
                                 win.entryMenu(cellMa, mouse.x, mouse.y, cell.filePath, cell.fileName, cell.fileIsDir)
-                            else if (mouse.button === Qt.MiddleButton && cell.fileIsDir)
+                            } else if (mouse.button === Qt.MiddleButton && cell.fileIsDir) {
                                 win.newTab(cell.filePath)
+                            } else {
+                                // Selection first (Shift ranges from the old cursor), then the cursor.
+                                win.selLock = true
+                                win.clickSel(cell.index, mouse.modifiers)
+                                grid.currentIndex = cell.index
+                                win.selLock = false
+                            }
                         }
                         onDoubleClicked: function (mouse) {
                             if (mouse.button === Qt.LeftButton) win.openEntry(cell.filePath, cell.fileIsDir)
@@ -960,9 +1023,10 @@ FloatingWindow {
                 Keys.onReturnPressed: if (currentIndex >= 0) {
                     win.openEntry(fm.get(currentIndex, "filePath"), fm.get(currentIndex, "fileIsDir"))
                 }
-                onModelChanged: currentIndex = -1
+                onModelChanged: { currentIndex = -1; win.selSet = [] }
+                onCurrentIndexChanged: if (!win.selLock && currentIndex >= 0) win.selSet = [currentIndex]
             }
-            Connections { target: win; function onPathChanged() { grid.currentIndex = -1; win.clearSearch() } }
+            Connections { target: win; function onPathChanged() { grid.currentIndex = -1; win.selSet = []; win.clearSearch() } }
             Text {
                 visible: !win.computerMode && fm.count === 0 && fm.status === FolderListModel.Ready
                 anchors.centerIn: grid; text: "Nothing here"; color: th.textMuted

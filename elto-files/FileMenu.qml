@@ -25,7 +25,7 @@ Item {
     focus: fx.confirmPath !== "" || fx.props !== null
     function acceptConfirm() {
         if (fx.confirmMode === "empty") { fx.closeAll(); fx.win.emptyTrash() }
-        else { var p = fx.confirmPath; fx.closeAll(); fx.win.runOp("trash", [p]) }
+        else { var l = fx.confirmPaths; fx.closeAll(); fx.win.runOp("trash", l) }
     }
     Keys.onReturnPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
     Keys.onEnterPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
@@ -59,14 +59,21 @@ Item {
 
     // ---- confirm (Move to Trash / Empty Trash) ----
     property string confirmPath: ""
+    property var confirmPaths: []
     property string confirmName: ""
     property string confirmMode: "trash"   // "trash" | "empty"
-    function askTrash(path, name) { menuItems = []; inputMode = ""; confirmMode = "trash"; confirmPath = path; confirmName = name }
+    // entries: [{path, name}, ...] - one or many, from the selection.
+    function askTrash(entries) {
+        menuItems = []; inputMode = ""; confirmMode = "trash"; confirmPath = "trash"
+        confirmPaths = entries.map(function (e) { return e.path })
+        confirmName = entries.length > 1 ? entries.length + " items" : "'" + entries[0].name + "'"
+    }
     function askEmptyTrash() { menuItems = []; inputMode = ""; confirmMode = "empty"; confirmPath = "empty"; confirmName = "" }
 
     // ---- name dialog (rename / new folder) ----
     property string inputMode: ""   // "rename" | "mkdir"
     property string inputPath: ""
+    property var inputPaths: []
     function askRename(path, name) {
         menuItems = []; confirmPath = ""; inputMode = "rename"; inputPath = path
         nameEdit.text = name
@@ -85,10 +92,13 @@ Item {
     // filename-based filter), optional password (zip/7z only).
     property int compressFmt: 0
     readonly property var compressExts: ["zip", "tar.gz", "tar.xz", "7z"]
-    function askCompress(path, name) {
-        menuItems = []; confirmPath = ""; inputMode = "compress"; inputPath = path
+    // entries: [{path, name}, ...] - one or many, from the selection.
+    function askCompress(entries) {
+        menuItems = []; confirmPath = ""; inputMode = "compress"
+        inputPaths = entries.map(function (e) { return e.path })
+        var name = entries.length > 1 ? "Archive" : entries[0].name
         var dot = name.lastIndexOf(".")
-        nameEdit.text = dot > 0 ? name.slice(0, dot) : name
+        nameEdit.text = entries.length > 1 ? name : (dot > 0 ? name.slice(0, dot) : name)
         nameEdit.selectAll()
         pwEdit.text = ""
         compressFmt = 0
@@ -106,7 +116,7 @@ Item {
             var ext = compressExts[compressFmt]
             var pw = pwEdit.text
             if (pw !== "" && ext !== "zip" && ext !== "7z") { win.statusMsg = "Passwords need the zip or 7z format"; return }
-            win.compress([inputPath], win.path + "/" + t + "." + ext, pw)
+            win.compress(inputPaths, win.path + "/" + t + "." + ext, pw)
         }
         inputMode = ""
         win.refocusKeys()
@@ -184,7 +194,7 @@ Item {
             x: 14; y: 14; width: parent.width - 28; spacing: 10
             Text {
                 width: parent.width; wrapMode: Text.Wrap
-                text: fx.confirmMode === "empty" ? "Empty the Trash?" : "Move '" + fx.confirmName + "' to Trash?"
+                text: fx.confirmMode === "empty" ? "Empty the Trash?" : "Move " + fx.confirmName + " to Trash?"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
             Text {

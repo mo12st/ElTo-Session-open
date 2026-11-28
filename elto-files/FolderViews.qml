@@ -17,8 +17,9 @@ Item {
     readonly property bool bandSel: th.cardArt === "band"
     readonly property color selFill: bandSel ? th.selection : th.accent
     readonly property color selText: bandSel ? th.text : (th.lum(th.accent) < 0.5 ? th.surface : th.text)
-    onModeChanged: current = -1
-    Connections { target: fv.win; function onPathChanged() { fv.current = -1 } }
+    onModeChanged: { current = -1; win.selSet = [] }
+    onCurrentChanged: if (!win.selLock && current >= 0) win.selSet = [current]
+    Connections { target: fv.win; function onPathChanged() { fv.current = -1; fv.win.selSet = [] } }
 
     function size(b, dir) {
         if (dir) return ""
@@ -83,11 +84,19 @@ Item {
         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onClicked: function (mouse) {
-            fv.current = idx; fv.forceActiveFocus()
-            if (mouse.button === Qt.RightButton)
+            fv.forceActiveFocus()
+            if (mouse.button === Qt.RightButton) {
+                if (!fv.win.isSel(idx)) { fv.win.selLock = true; fv.current = idx; fv.win.selSet = [idx]; fv.win.selLock = false }
                 fv.win.entryMenu(self, mouse.x, mouse.y, fv.fm.get(idx, "filePath"), fv.fm.get(idx, "fileName"), fv.fm.get(idx, "fileIsDir"))
-            else if (mouse.button === Qt.MiddleButton && fv.fm.get(idx, "fileIsDir"))
+            } else if (mouse.button === Qt.MiddleButton && fv.fm.get(idx, "fileIsDir")) {
                 fv.win.newTab(fv.fm.get(idx, "filePath"))
+            } else {
+                // Selection first (Shift ranges from the old cursor), then the cursor.
+                fv.win.selLock = true
+                fv.win.clickSel(idx, mouse.modifiers)
+                fv.current = idx
+                fv.win.selLock = false
+            }
         }
         onDoubleClicked: function (mouse) { if (mouse.button === Qt.LeftButton) fv.open(idx) }
     }
@@ -107,7 +116,7 @@ Item {
             required property bool fileIsDir
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
-            readonly property bool sel: fv.current === index
+            readonly property bool sel: fv.win.isSel(index)
             width: vList.cellWidth; height: vList.cellHeight
             Ico { x: 2; y: 2; s: 20; dir: d1.fileIsDir; nm: d1.fileName; sel: d1.sel }
             Rectangle {
@@ -156,7 +165,7 @@ Item {
                 required property date fileModified
                 required property string filePath
                 opacity: fv.win.isCut(filePath) ? 0.55 : 1
-                readonly property bool sel: fv.current === index
+                readonly property bool sel: fv.win.isSel(index)
                 readonly property string gh: fv.groupLabel(index)
                 width: ListView.view.width; height: 30 + (d2.gh !== "" ? 22 : 0)
                 color: sel ? th.selection : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent")
@@ -185,7 +194,7 @@ Item {
             required property string fileSuffix
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
-            readonly property bool sel: fv.current === index
+            readonly property bool sel: fv.win.isSel(index)
             readonly property string gh: fv.groupLabel(index)
             width: vContent.width - 6; height: 52 + (d3.gh !== "" ? 22 : 0); radius: 4
             color: sel ? Qt.alpha(th.accent, 0.22) : (hit3.hov ? Qt.alpha(th.accent, 0.1) : "transparent")
@@ -214,7 +223,7 @@ Item {
             required property string fileSuffix
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
-            readonly property bool sel: fv.current === index
+            readonly property bool sel: fv.win.isSel(index)
             width: vTiles.cellWidth; height: vTiles.cellHeight
             Rectangle {
                 anchors { fill: parent; margins: 3 } radius: 12
@@ -244,7 +253,7 @@ Item {
             required property double fileSize
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
-            readonly property bool sel: fv.current === index
+            readonly property bool sel: fv.win.isSel(index)
             width: vCards.cellWidth; height: vCards.cellHeight
             Rectangle {
                 anchors { fill: parent; margins: 4 } radius: 2
@@ -279,7 +288,7 @@ Item {
             required property date fileModified
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
-            readonly property bool sel: fv.current === index
+            readonly property bool sel: fv.win.isSel(index)
             readonly property string gh: fv.groupLabel(index)
             width: vLs.width; height: 20 + (d6.gh !== "" ? 22 : 0)
             Rectangle { anchors.fill: parent; color: d6.sel ? th.text : (hit6.hov ? Qt.alpha(th.accent, 0.15) : "transparent") }
@@ -306,7 +315,7 @@ Item {
             required property double fileSize
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
-            readonly property bool sel: fv.current === index
+            readonly property bool sel: fv.win.isSel(index)
             readonly property string gh: fv.groupLabel(index)
             width: vNames.width; height: 40 + (d7.gh !== "" ? 22 : 0)
             Rectangle { width: parent.width; height: 1; y: parent.height - 1; color: th.divider }
