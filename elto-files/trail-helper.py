@@ -24,6 +24,7 @@
   trail-helper.py ops move SRC DSTDIR  -> move into DSTDIR, unique name (gio move)
   trail-helper.py ops rename P NAME    -> rename in place (gio move); NAME must not collide
   trail-helper.py ops mkdir DIR NAME   -> create folder, unique name (gio mkdir)
+  trail-helper.py ops mkfile DIR NAME  -> create empty file, unique name
   Every ops call prints one JSON line: {"ok": true, "dest": ...} or {"ok": false, "error": ...}.
 """
 import json, os, shutil, subprocess, sys, tempfile
@@ -139,6 +140,11 @@ def ops(args):
         if cmd == "mkdir" and len(args) == 3:
             dst = unique_path(args[1], clean_name(args[2]))
             gio("mkdir", "-p", dst)
+            return {"ok": True, "dest": dst}
+        if cmd == "mkfile" and len(args) == 3:
+            dst = unique_path(args[1], clean_name(args[2]))
+            fd = os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+            os.close(fd)
             return {"ok": True, "dest": dst}
     except (RuntimeError, ValueError, OSError) as e:
         return {"ok": False, "error": str(e)}
