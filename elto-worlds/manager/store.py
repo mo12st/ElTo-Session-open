@@ -586,6 +586,27 @@ class Store:
                 return it["path"]
         raise StoreError("rice %r is not installed" % key)
 
+    def rice_profile(self, key):
+        """Reviewed full-look profile for an installed rice: its variants and
+        the honest not-reproduced list. Writes the profile next to the store
+        so elto-world applyrice reads exactly what the UI showed. None-profile
+        rices (not yet reviewed) return profile=None."""
+        self.rice_dir(key)  # validates key + installed
+        rid = key[len("rice-"):]
+        try:
+            with open(os.path.join(HERE, "rices", "profiles.json")) as f:
+                prof = json.load(f).get(rid)
+        except (OSError, ValueError):
+            prof = None
+        if not prof:
+            return {"profile": None, "path": ""}
+        d = os.path.join(self.root, "profiles")
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, rid + ".json")
+        with open(path, "w") as f:
+            json.dump(prof, f)
+        return {"profile": prof, "path": path}
+
     def _fresh_url(self, entry, file_index):
         """Re-resolve the item's current download link from the OCS content
         detail: the signed links in a cached listing expire. None when the
@@ -753,6 +774,8 @@ def cli(argv):
             _jprint({"ok": True, "path": dest})
         elif len(argv) == 2 and argv[0] == "worlddir":
             _jprint({"ok": True, "path": st.world_dir(argv[1])})
+        elif len(argv) == 2 and argv[0] == "riceprofile":
+            _jprint(dict(ok=True, **st.rice_profile(argv[1])))
         elif len(argv) == 2 and argv[0] == "ricedir":
             _jprint({"ok": True, "path": st.rice_dir(argv[1])})
         elif argv == ["updates"]:
@@ -772,7 +795,7 @@ def cli(argv):
             st.remove(argv[1])
             _jprint({"ok": True})
         else:
-            _jprint({"ok": False, "error": "usage: worlds | kde <category> [search...] | kdedetail <id> | kdedir <key> | functions | rices | installrice <id> | ricedir <key> | installed | install | installarg <entry-json> | installworld <id> | worlddir <id> | updates | enable <key> | disable <key> | remove <key>"})
+            _jprint({"ok": False, "error": "usage: worlds | kde <category> [search...] | kdedetail <id> | kdedir <key> | functions | rices | installrice <id> | ricedir <key> | riceprofile <key> | installed | install | installarg <entry-json> | installworld <id> | worlddir <id> | updates | enable <key> | disable <key> | remove <key>"})
             return 1
         return 0
     except (StoreError, ValueError, OSError) as e:

@@ -1,7 +1,87 @@
 {
   "commit": "5eb5020c327e133ff147cf1f47b5ab2807f11ae3",
-  "fileCount": 229,
+  "fileCount": 245,
   "files": [
+    {
+      "path": "Kvantum/Graphite-rimless/Graphite-rimless.kvconfig",
+      "sha256": "106142cd2656a384bd02c637d37771d3b602e147696236df09031543f519ee15",
+      "size": 11062
+    },
+    {
+      "path": "Kvantum/Graphite-rimless/Graphite-rimless.svg",
+      "sha256": "116cd8b0565bb0676f98042f3989356d9622873f9217ed428074c3e55c0cefec",
+      "size": 166488
+    },
+    {
+      "path": "Kvantum/Graphite-rimless/Graphite-rimlessDark.kvconfig",
+      "sha256": "e3c52a712bc7163282536e0cf992a282f2d649932922a6ac234dba9f52d1d9c8",
+      "size": 10988
+    },
+    {
+      "path": "Kvantum/Graphite-rimless/Graphite-rimlessDark.svg",
+      "sha256": "e121b7fedc4d4c392ccd5e8a6e1a54b68d1c3c84a8b7319c46dfad6ca3ff522c",
+      "size": 168025
+    },
+    {
+      "path": "Kvantum/Graphite/Graphite.kvconfig",
+      "sha256": "106142cd2656a384bd02c637d37771d3b602e147696236df09031543f519ee15",
+      "size": 11062
+    },
+    {
+      "path": "Kvantum/Graphite/Graphite.svg",
+      "sha256": "ea5d8713ad2fce591aca52928aab75c51460a0b28fabb358cd176eabdc06d2fc",
+      "size": 167260
+    },
+    {
+      "path": "Kvantum/Graphite/GraphiteDark.kvconfig",
+      "sha256": "8a8259385f9ded149f58eebcbe0684079ed3a2e29476395e968d643c722be07c",
+      "size": 11217
+    },
+    {
+      "path": "Kvantum/Graphite/GraphiteDark.svg",
+      "sha256": "d52e138e3f0f0fa056d04ecdd0b60c90a6c439fe1b9f024a8413a6e673d707ad",
+      "size": 178128
+    },
+    {
+      "path": "Kvantum/GraphiteNord-rimless/GraphiteNord-rimless.kvconfig",
+      "sha256": "95dc60c76da74fe739ad4f8f8cfaf9250b6bd62c823fddc481dd837efb6fa779",
+      "size": 11068
+    },
+    {
+      "path": "Kvantum/GraphiteNord-rimless/GraphiteNord-rimless.svg",
+      "sha256": "6217e4e166c23c3348775358d4b0461f6eb96dda312d747c751c5403578c4c09",
+      "size": 166315
+    },
+    {
+      "path": "Kvantum/GraphiteNord-rimless/GraphiteNord-rimlessDark.kvconfig",
+      "sha256": "20072d105c0abc36eec7f92aae6ddecc49f7ed6fbd1819772bb4ae9671c7d340",
+      "size": 11030
+    },
+    {
+      "path": "Kvantum/GraphiteNord-rimless/GraphiteNord-rimlessDark.svg",
+      "sha256": "7421efb5ca2927d238fbffc84de0f804048b6f01a122c08cc0be0be15507cab5",
+      "size": 169148
+    },
+    {
+      "path": "Kvantum/GraphiteNord/GraphiteNord.kvconfig",
+      "sha256": "95dc60c76da74fe739ad4f8f8cfaf9250b6bd62c823fddc481dd837efb6fa779",
+      "size": 11068
+    },
+    {
+      "path": "Kvantum/GraphiteNord/GraphiteNord.svg",
+      "sha256": "ddf6bad8074cbddd6ea02c536e8d9e23efc0e2d307b54e1d6b43b11c2678bfe1",
+      "size": 167019
+    },
+    {
+      "path": "Kvantum/GraphiteNord/GraphiteNordDark.kvconfig",
+      "sha256": "7d3a89070ec16f2aa45a29c562805f5909385ce2493231cc2c1ecb916dbe315a",
+      "size": 11260
+    },
+    {
+      "path": "Kvantum/GraphiteNord/GraphiteNordDark.svg",
+      "sha256": "f4c660ff4120ad634c27c6351e5a4012ca86a4376b596114944385b46414caa5",
+      "size": 179752
+    },
     {
       "path": "LICENSE",
       "sha256": "fbbdd5ec489ab07265bcd7ea9072ff0a4f9c539294567ed346fe3cbc612a1aaf",
@@ -1154,7 +1234,8 @@
     "aurorae",
     "color-schemes",
     "plasma/desktoptheme",
-    "wallpaper"
+    "wallpaper",
+    "Kvantum"
   ],
-  "totalBytes": 2687432
+  "totalBytes": 4138322
 }

@@ -85,6 +85,17 @@ QtObject {
             run([eltoWorld, "applypart", o.path, fmt, name], function (ao) { _applyPartDone(ao); cb(ao) })
         })
     }
+    function riceProfile(key, cb) { _store(["riceprofile", key], cb) }
+    function applyRiceVariant(key, variant, cb) {
+        history.append({ title: key + " full look " + variant, state: "running", detail: "applying the reviewed data profile" })
+        _store(["ricedir", key], function (o) {
+            if (!o.ok) { _applyPartDone(o); cb(o); return }
+            _store(["riceprofile", key], function (po) {
+                if (!po.ok || !po.profile) { _applyPartDone(po.ok ? { ok: false, error: "no reviewed profile" } : po); cb(po); return }
+                run([eltoWorld, "applyrice", o.path, po.path, variant], function (ao) { _applyPartDone(ao); cb(ao) })
+            })
+        })
+    }
     function kdeParts(key, category, cb) {
         _store(["kdedir", key], function (o) {
             if (!o.ok) { cb(o); return }
