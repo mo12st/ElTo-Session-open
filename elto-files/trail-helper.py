@@ -15,6 +15,10 @@
                                           entries, Ark's rule); never silently overwrites
   trail-helper.py archive-open ARCHIVE INNER
                                        -> extract one entry into the cache dir, print its path
+  trail-helper.py archive-compress DEST SOURCE... [--password PWD]
+                                       -> create DEST (zip/tar.*/7z) from SOURCEs; encryption
+                                          for zip/7z only, like Ark. archive-list/extract/open
+                                          take a trailing --password PWD for encrypted archives
   trail-helper.py ops trash P ...      -> move to Trash (gio trash); never deletes permanently
   trail-helper.py ops copy SRC DSTDIR  -> copy into DSTDIR, unique name (gio copy)
   trail-helper.py ops move SRC DSTDIR  -> move into DSTDIR, unique name (gio move)
@@ -179,14 +183,24 @@ ARCHIVE_EXTS = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz",
 def is_archive(p):
     return p.lower().endswith(ARCHIVE_EXTS)
 
-def archive_list(path):
+class WrongPassword(RuntimeError):
+    pass
+
+def _encrypted_error(msg):
+    m = (msg or "").lower()
+    return "password" in m or "encrypted" in m
+
+def archive_list(path, password=None):
     lower = path.lower()
     entries = []
+    encrypted = False
     if lower.endswith(".zip"):
         import zipfile, datetime
         with zipfile.ZipFile(path) as z:
             for i in z.infolist():
                 d = i.is_dir()
+                if i.flag_bits & 0x1:
+                    encrypted = True
                 entries.append({"path": i.filename.rstrip("/"), "dir": d, "size": 0 if d else i.file_size,
                                 "mtime": int(datetime.datetime(*i.date_time).timestamp())})
     elif lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst")):
@@ -197,15 +211,27 @@ def archive_list(path):
                                 "size": 0 if m.isdir() else m.size, "mtime": int(m.mtime)})
     else:
         # 7z, rar and friends: names only through libarchive's bsdtar
-        r = subprocess.run(["bsdtar", "-tf", path], capture_output=True, text=True, timeout=120)
+        cmd = ["bsdtar", "-tf", path]
+        if password:
+            cmd += ["--passphrase", password]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
         if r.returncode != 0:
-            return {"ok": False, "error": (r.stderr or r.stdout).strip() or "bsdtar failed"}
+            err = (r.stderr or r.stdout).strip() or "bsdtar failed"
+            out = {"ok": False, "error": err}
+            if _encrypted_error(err):
+                out["encrypted"] = True
+                if password:
+                    out["wrongPassword"] = True
+            return out
         for name in r.stdout.splitlines():
             name = name.rstrip("/")
             if name:
                 entries.append({"path": name, "dir": False, "size": 0, "mtime": 0})
     sub, single = subfolder_decision(entries, path)
-    return {"ok": True, "entries": entries, "singleFolder": single, "subfolderName": sub}
+    out = {"ok": True, "entries": entries, "singleFolder": single, "subfolderName": sub}
+    if encrypted:
+        out["encrypted"] = True
+    return out
 
 
 def complete_base_name(p):
@@ -245,18 +271,24 @@ def subfolder_decision(entries, archive_name):
         single = False
     return (single and base) and base or complete_base_name(archive_name), single
 
-def _extract_to_tmp(archive, tmp, inner):
+def _extract_to_tmp(archive, tmp, inner, password=None):
     lower = archive.lower()
     if lower.endswith(".zip"):
         import zipfile
-        with zipfile.ZipFile(archive) as z:
-            if inner:
-                prefixes = [p.rstrip("/") + "/" for p in inner]
-                for n in z.namelist():
-                    if n.rstrip("/") in inner or any(n.startswith(p) for p in prefixes):
-                        z.extract(n, tmp)
-            else:
-                z.extractall(tmp)
+        pwd = password.encode() if password else None
+        try:
+            with zipfile.ZipFile(archive) as z:
+                if inner:
+                    prefixes = [p.rstrip("/") + "/" for p in inner]
+                    for n in z.namelist():
+                        if n.rstrip("/") in inner or any(n.startswith(p) for p in prefixes):
+                            z.extract(n, tmp, pwd=pwd)
+                else:
+                    z.extractall(tmp, pwd=pwd)
+        except RuntimeError as e:
+            if "password" in str(e).lower():
+                raise WrongPassword("That password did not work")
+            raise
     elif lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst")):
         import tarfile
         with tarfile.open(archive) as t:
@@ -268,15 +300,20 @@ def _extract_to_tmp(archive, tmp, inner):
             else:
                 t.extractall(tmp, filter="data")
     else:
-        r = subprocess.run(["bsdtar", "-xf", archive, "-C", tmp] + list(inner),
-                           capture_output=True, text=True, timeout=600)
+        cmd = ["bsdtar", "-xf", archive, "-C", tmp] + list(inner)
+        if password:
+            cmd += ["--passphrase", password]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
         if r.returncode != 0:
-            raise RuntimeError((r.stderr or r.stdout).strip() or "bsdtar failed")
+            err = (r.stderr or r.stdout).strip() or "bsdtar failed"
+            if _encrypted_error(err):
+                raise WrongPassword("That password did not work")
+            raise RuntimeError(err)
 
-def archive_extract(archive, dest, inner, auto_subfolder):
+def archive_extract(archive, dest, inner, auto_subfolder, password=None):
     target = dest
     if auto_subfolder and not inner:
-        listing = archive_list(archive)
+        listing = archive_list(archive, password)
         if not listing.get("ok"):
             return listing
         sub, single = subfolder_decision(listing["entries"], archive)
@@ -285,24 +322,29 @@ def archive_extract(archive, dest, inner, auto_subfolder):
             gio("mkdir", "-p", target)
     tmp = tempfile.mkdtemp(prefix="trail-extract-")
     try:
-        _extract_to_tmp(archive, tmp, inner)
+        _extract_to_tmp(archive, tmp, inner, password)
         moved = []
         for name in os.listdir(tmp):
             dst = unique_path(target, name)
             gio("move", os.path.join(tmp, name), dst)
             moved.append(dst)
         return {"ok": True, "dest": target, "moved": moved}
+    except WrongPassword as e:
+        return {"ok": False, "error": str(e), "wrongPassword": True}
     except (RuntimeError, OSError, ValueError) as e:
         return {"ok": False, "error": str(e)}
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
-def archive_open(archive, inner):
+def archive_open(archive, inner, password=None):
     cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "elto-trail")
     os.makedirs(cache, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="open-", dir=cache)
     try:
-        _extract_to_tmp(archive, tmp, [inner])
+        _extract_to_tmp(archive, tmp, [inner], password)
+    except WrongPassword as e:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return {"ok": False, "error": str(e), "wrongPassword": True}
     except (RuntimeError, OSError, ValueError) as e:
         shutil.rmtree(tmp, ignore_errors=True)
         return {"ok": False, "error": str(e)}
@@ -315,6 +357,63 @@ def archive_open(archive, inner):
                 break
     return {"ok": True, "dest": dest}
 
+def archive_compress(dest, sources, password=None):
+    # Ported from Ark's AddToArchive job flow: Ark hands the selected files to a
+    # kerfuffle AddJob whose entries are relative paths under a working directory,
+    # and the cli7z/clizip plugins turn encryption on with -p (plus -mhe=on header
+    # encryption for 7z). Here python does zip/tar.* itself and 7z is shelled out
+    # to, matching Ark's own backend choices (kerfuffle, BSD-2-Clause; NOTICE).
+    if not sources:
+        return {"ok": False, "error": "nothing to compress"}
+    lower = dest.lower()
+    if os.path.exists(dest):
+        return {"ok": False, "error": "'" + os.path.basename(dest) + "' already exists"}
+    if password and not lower.endswith((".zip", ".7z")):
+        return {"ok": False, "error": "password protection needs the zip or 7z format"}
+    if password or lower.endswith(".7z"):
+        cmd = ["7z", "a", "-t" + ("7z" if lower.endswith(".7z") else "zip"), dest] + list(sources)
+        if password:
+            cmd += ["-p" + password]
+            if lower.endswith(".7z"):
+                cmd += ["-mhe=on"]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+        except FileNotFoundError:
+            return {"ok": False, "error": "7z is not installed on this system"}
+        if r.returncode != 0:
+            return {"ok": False, "error": (r.stderr or r.stdout).strip() or "7z failed"}
+        return {"ok": True, "dest": dest}
+    try:
+        if lower.endswith(".zip"):
+            import zipfile
+            with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+                for src in sources:
+                    if os.path.isdir(src):
+                        for dirpath, dirnames, filenames in os.walk(src):
+                            z.write(dirpath, os.path.relpath(dirpath, os.path.dirname(src)))
+                            for f in filenames:
+                                full = os.path.join(dirpath, f)
+                                z.write(full, os.path.relpath(full, os.path.dirname(src)))
+                    else:
+                        z.write(src, os.path.basename(src))
+        elif lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2")):
+            import tarfile
+            mode = {".tar": "w", ".tar.gz": "w:gz", ".tgz": "w:gz",
+                    ".tar.xz": "w:xz", ".txz": "w:xz", ".tar.bz2": "w:bz2", ".tbz2": "w:bz2"}[
+                next(e for e in (".tar.gz", ".tar.xz", ".tar.bz2", ".tgz", ".txz", ".tbz2", ".tar") if lower.endswith(e))]
+            with tarfile.open(dest, mode) as t:
+                for src in sources:
+                    t.add(src, os.path.basename(src))
+        else:
+            return {"ok": False, "error": "unsupported archive format"}
+    except (OSError, ValueError) as e:
+        try:
+            os.unlink(dest)
+        except OSError:
+            pass
+        return {"ok": False, "error": str(e)}
+    return {"ok": True, "dest": dest}
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "drives":
@@ -325,17 +424,38 @@ def main():
             print(json.dumps(drives()))
     elif cmd == "counts":
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
-    elif cmd == "archive-list" and len(sys.argv) == 3:
+    elif cmd == "archive-list" and len(sys.argv) >= 3:
+        password = None
+        rest = sys.argv[3:]
+        if rest[:1] == ["--password"]:
+            password = rest[1]
         try:
-            print(json.dumps(archive_list(sys.argv[2])))
+            print(json.dumps(archive_list(sys.argv[2], password)))
         except Exception as e:
             print(json.dumps({"ok": False, "error": str(e)}))
     elif cmd == "archive-extract" and len(sys.argv) >= 4:
         auto = "--auto-subfolder" in sys.argv[4:]
-        inner = [a for a in sys.argv[4:] if a != "--auto-subfolder"]
-        print(json.dumps(archive_extract(sys.argv[2], sys.argv[3], inner, auto)))
-    elif cmd == "archive-open" and len(sys.argv) == 4:
-        print(json.dumps(archive_open(sys.argv[2], sys.argv[3])))
+        password = None
+        rest = [a for a in sys.argv[4:] if a != "--auto-subfolder"]
+        if "--password" in rest:
+            i = rest.index("--password")
+            password = rest[i + 1]
+            rest = rest[:i]
+        print(json.dumps(archive_extract(sys.argv[2], sys.argv[3], rest, auto, password)))
+    elif cmd == "archive-open" and len(sys.argv) >= 4:
+        password = None
+        rest = sys.argv[4:]
+        if rest[:1] == ["--password"]:
+            password = rest[1]
+        print(json.dumps(archive_open(sys.argv[2], sys.argv[3], password)))
+    elif cmd == "archive-compress" and len(sys.argv) >= 4:
+        password = None
+        rest = sys.argv[3:]
+        if "--password" in rest:
+            i = rest.index("--password")
+            password = rest[i + 1]
+            rest = rest[:i] + rest[i + 2:]
+        print(json.dumps(archive_compress(sys.argv[2], rest, password)))
     elif cmd == "search" and len(sys.argv) == 4:
         print(json.dumps(search(sys.argv[2], sys.argv[3])))
     elif cmd == "ops":
