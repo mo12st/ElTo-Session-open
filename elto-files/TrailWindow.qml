@@ -222,6 +222,7 @@ FloatingWindow {
     function runOp(op, args) { opsProc.op = op; opsProc.command = ["python3", app.helper, "ops", op].concat(args); opsProc.running = true }
     function refreshFolder() { var f = fm.folder; fm.folder = "file:///"; fm.folder = f }
     function selIndex() { return fview === "icons" ? grid.currentIndex : views.current }
+    readonly property bool opsSelection: !computerMode && !archiveMode && !searchMode && selIndex() >= 0
     function selEntry() {
         var i = selIndex()
         return i >= 0 ? { path: fm.get(i, "filePath"), name: fm.get(i, "fileName"), dir: fm.get(i, "fileIsDir") } : null
@@ -523,12 +524,17 @@ FloatingWindow {
             Row {
                 id: bar
                 anchors { top: tabBar.bottom; topMargin: 6 }
-                width: parent.width; height: win.statusH > 0 ? 66 : 32; spacing: 8
+                width: parent.width; height: win.statusH > 0 ? 100 : 32; spacing: 8
                 NavBtn { visible: win.statusH === 0; icon: "chev-left"; enabled: win.hi > 0; onClicked: win.back() }
                 NavBtn { visible: win.statusH === 0; icon: "chev-right"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
+                NavBtn { visible: win.statusH === 0; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: fileMenu.askMkdir() }
+                NavBtn { visible: win.statusH === 0; icon: "cut"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
+                NavBtn { visible: win.statusH === 0; icon: "copy"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
+                NavBtn { visible: win.statusH === 0; icon: "paste"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                NavBtn { visible: win.statusH === 0; icon: "trash"; enabled: win.opsSelection; onClicked: win.trashSelection() }
                 Rectangle {
                     visible: win.statusH === 0
-                    width: parent.width - 80 - 200; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+                    width: parent.width - 80 - 200 - 200; height: 32; radius: th.radiusPill; color: th.surfaceAlt
                     clip: true
                     Bevel { th: win.th; raised: false }
                     Row {
@@ -561,7 +567,7 @@ FloatingWindow {
                 id: bandBar
                 visible: win.statusH > 0
                 anchors { top: bar.top; left: parent.left; right: parent.right }
-                height: 66
+                height: 100
                 Rectangle {   // toolbar strip
                     width: parent.width; height: 32; radius: 4
                     gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(th.surface, 1.1) } GradientStop { position: 1; color: th.surfaceAlt } }
@@ -574,12 +580,26 @@ FloatingWindow {
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { label: "Views"; icon: "docs"; onClicked: win.cycleView() }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
-                        SearchField { id: bandSearchField; width: 190; height: 26; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
+                        SearchField { id: bandSearchField; width: 170; height: 26; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
                     }
                 }
-                Text { x: 4; y: 41; text: "Address"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Rectangle {   // operations strip
+                    y: 34; width: parent.width; height: 28; radius: 4
+                    gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(th.surface, 1.1) } GradientStop { position: 1; color: th.surfaceAlt } }
+                    border.width: 1; border.color: th.divider
+                    Row {
+                        x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
+                        ToolBtn { label: "New Folder"; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: fileMenu.askMkdir() }
+                        Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
+                        ToolBtn { label: "Cut"; icon: "cut"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
+                        ToolBtn { label: "Copy"; icon: "copy"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
+                        ToolBtn { label: "Paste"; icon: "paste"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                        ToolBtn { label: "Delete"; icon: "trash"; enabled: win.opsSelection; onClicked: win.trashSelection() }
+                    }
+                }
+                Text { x: 4; y: 75; text: "Address"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                 Rectangle {
-                    x: 56; y: 36; width: parent.width - 56 - 64; height: 26; color: th.surface; border.width: 1; border.color: th.bandTop
+                    x: 56; y: 70; width: parent.width - 56 - 64; height: 26; color: th.surface; border.width: 1; border.color: th.bandTop
                     TextInput {
                         id: addr
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; clip: true
@@ -589,7 +609,7 @@ FloatingWindow {
                     }
                 }
                 Rectangle {   // Go: the primary, green action
-                    x: parent.width - 58; y: 36; width: 58; height: 26; radius: 4
+                    x: parent.width - 58; y: 70; width: 58; height: 26; radius: 4
                     gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(th.accent, 1.3) } GradientStop { position: 1; color: Qt.darker(th.accent, 1.15) } }
                     border.width: 1; border.color: Qt.darker(th.accent, 1.5)
                     Rectangle { x: 2; y: 2; width: parent.width - 4; height: parent.height / 2 - 2; radius: 3; color: Qt.alpha("white", 0.28) }
