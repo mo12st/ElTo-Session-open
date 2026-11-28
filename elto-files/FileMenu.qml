@@ -42,11 +42,13 @@ Item {
         nameEdit.select(0, dot > 0 && dot < name.length - 1 ? dot : name.length)
     }
     function askMkdir() { menuItems = []; confirmPath = ""; inputMode = "mkdir"; inputPath = ""; nameEdit.text = "New folder"; nameEdit.selectAll() }
+    function askExtractTo(path) { menuItems = []; confirmPath = ""; inputMode = "extractto"; inputPath = path; nameEdit.text = win.path; nameEdit.selectAll() }
     function submitName() {
         var t = nameEdit.text.trim()
         if (t === "") return
         if (inputMode === "rename") win.runOp("rename", [inputPath, t])
         else if (inputMode === "mkdir") win.runOp("mkdir", [win.path, t])
+        else if (inputMode === "extractto") win.extractTo(inputPath, t)
         inputMode = ""
     }
 
@@ -142,7 +144,7 @@ Item {
             id: inputCol
             x: 14; y: 14; width: parent.width - 28; spacing: 10
             Text {
-                text: fx.inputMode === "rename" ? "Rename" : "New folder"
+                text: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract to..." : "New folder"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
             Rectangle {
@@ -161,7 +163,7 @@ Item {
             Row {
                 anchors.right: parent.right; spacing: 8
                 DialogButton { label: "Cancel"; onPicked: fx.closeAll() }
-                DialogButton { label: fx.inputMode === "rename" ? "Rename" : "Create"; primary: true; onPicked: fx.submitName() }
+                DialogButton { label: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract" : "Create"; primary: true; onPicked: fx.submitName() }
             }
         }
     }

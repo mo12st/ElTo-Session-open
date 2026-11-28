@@ -86,7 +86,7 @@ Item {
     }
     function openItem(it) {
         if (it.dir) win.go("archive:" + win.archiveFile + "!/" + it.path)
-        else win.statusMsg = "Opening files from inside an archive comes with extraction (next step)"
+        else win.openFromArchive(it.path)
     }
     Text {
         visible: win.archiveLoading
