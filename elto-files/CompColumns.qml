@@ -20,7 +20,7 @@ Item {
                     readonly property int pc: page.pct(modelData)
                     width: r.width / Math.max(1, app.drives.length); height: 150
                     Rectangle { visible: dc.index > 0; width: 1; height: parent.height; color: th.divider }
-                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(dc.modelData.mount) }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(dc, mouse.x, mouse.y, dc.modelData); else app.clickDrive(dc.modelData) } }
                     Text { x: 18; y: 0; text: dc.modelData.name; color: th.text; font.family: th.sans; font.pixelSize: 14; font.weight: Font.Medium }
                     Text { x: 18; y: 18; text: dc.modelData.kind; color: th.textMuted; font.family: th.sans; font.pixelSize: 9 }
                     Text { x: 18; y: 34; text: Math.round(dc.modelData.free / 1e9); color: dc.pc >= 85 ? th.accent : th.text; font.family: th.sans; font.weight: Font.Light; font.pixelSize: 64 }
@@ -43,7 +43,7 @@ Item {
                 Row {
                     id: fl
                     required property string modelData
-                    readonly property string p: app.home + "/" + modelData
+                    readonly property string p: page.folderPath(modelData)
                     spacing: 6
                     Text { text: fl.modelData; color: th.text; font.family: th.sans; font.pixelSize: 20; font.weight: Font.Light; font.underline: fma.containsMouse
                         MouseArea { id: fma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(fl.p) } }

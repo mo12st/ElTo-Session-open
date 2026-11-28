@@ -29,7 +29,7 @@ Flickable {
                     text: r.pad(tr.modelData.name, 14) + r.lpad(page.gb(tr.modelData.total), 8) + r.lpad(page.gb(tr.modelData.used), 8) + r.lpad(page.gb(tr.modelData.free), 8) + "  " + r.bar(tr.pc) + r.lpad(tr.pc + "%", 4) + "  " + tr.modelData.mount
                     color: tr.pc >= 85 ? th.accent : th.text
                 }
-                MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(tr.modelData.mount) }
+                MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(tr, mouse.x, mouse.y, tr.modelData); else app.clickDrive(tr.modelData) } }
                 Text {
                     visible: tr.modelData.removable && tr.modelData.dev !== ""
                     anchors { right: parent.right; rightMargin: 4 }
@@ -46,7 +46,7 @@ Flickable {
             Item {
                 id: lr
                 required property string modelData
-                readonly property string p: app.home + "/" + modelData
+                readonly property string p: page.folderPath(modelData)
                 width: r.width; height: 18
                 Rectangle { anchors.fill: parent; color: fma.containsMouse ? Qt.alpha(th.accent, 0.15) : "transparent" }
                 Line { text: "drwxr-xr-x  " + r.lpad(app.counts[lr.p] || 0, 5) + "  " + lr.modelData + "/" }

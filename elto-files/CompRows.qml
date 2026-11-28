@@ -28,7 +28,7 @@ Flickable {
         width: r.width - 8; height: 54; radius: 4
         color: ma.containsMouse ? Qt.alpha(th.accent, 0.12) : "transparent"
         border.width: ma.containsMouse ? 1 : 0; border.color: Qt.alpha(th.accent, 0.5)
-        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(row.d.mount) }
+        MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(ma, mouse.x, mouse.y, row.d); else app.clickDrive(row.d) } }
         DriveArt { th: r.th; x: 10; y: 8; width: 52; usb: row.d.removable }
         Text { x: 78; y: 4; text: row.d.name; color: th.text; font.family: th.sans; font.pixelSize: 14 }
         Rectangle {
@@ -39,7 +39,7 @@ Flickable {
                 Rectangle { width: parent.width; height: parent.height / 2; color: Qt.alpha("white", 0.4) }
             }
         }
-        Text { x: 78; y: 37; text: page.gb(row.d.free) + " free of " + page.gb(row.d.total); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
+        Text { x: 78; y: 37; text: page.driveSub(row.d); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
         Rectangle {
             visible: row.d.removable && row.d.dev !== ""
             anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -59,7 +59,7 @@ Flickable {
                 Rectangle {
                     id: fr
                     required property string modelData
-                    readonly property string p: app.home + "/" + modelData
+                    readonly property string p: page.folderPath(modelData)
                     width: (r.width - 8) / 3; height: 34; radius: 4
                     color: fma.containsMouse ? Qt.alpha(th.accent, 0.12) : "transparent"
                     border.width: fma.containsMouse ? 1 : 0; border.color: Qt.alpha(th.accent, 0.5)

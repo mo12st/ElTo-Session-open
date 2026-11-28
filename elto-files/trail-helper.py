@@ -4,6 +4,7 @@
 """Trail helper: drive and folder facts as JSON, Eject, and file operations.
   trail-helper.py drives               -> JSON list of mounted drives with usage
   trail-helper.py counts P1 P2 ...     -> JSON {path: item_count}
+  trail-helper.py userdirs             -> JSON list of XDG user folders [{name, path}]
   trail-helper.py eject /dev/sdX1      -> unmount and power off (udisksctl)
   trail-helper.py search ROOT QUERY    -> JSON list of {path, name, dir, size, mtime} matches
   trail-helper.py archive-list FILE    -> JSON {"ok": true, "entries": [{path, dir, size, mtime}],
@@ -59,7 +60,7 @@ def drives():
         if d.get("type") in ("loop", "rom") or not d.get("fstype"):
             continue
         mp = pick_mount(d.get("mountpoints"))
-        if not mp or d["path"] in seen:
+        if d["path"] in seen:
             continue
         seen.add(d["path"])
         top = d["_parent"] or d
@@ -69,7 +70,7 @@ def drives():
         removable = tran == "usb" or str(top.get("rm")).lower() in ("1", "true")
         rota = str(top.get("rota")).lower() in ("1", "true")
         try:
-            u = shutil.disk_usage(mp)
+            u = shutil.disk_usage(mp) if mp else None
         except OSError:
             continue
         fs = FSNAME.get(d["fstype"], d["fstype"])
@@ -77,16 +78,39 @@ def drives():
             kind = "USB drive, " + fs
         else:
             kind = ("Internal HDD, " if rota else "Internal SSD, ") + fs
-        name = d.get("label") or ("System" if mp == "/" else os.path.basename(mp.rstrip("/")) or mp)
+        name = d.get("label") or ("System" if mp == "/" else os.path.basename(mp.rstrip("/")) if mp else d["path"].split("/")[-1])
         res.append({"dev": d["path"], "disk": top["path"], "name": name, "kind": kind,
-                    "mount": mp, "removable": removable, "total": u.total, "used": u.used,
-                    "free": u.free})
+                    "mount": mp, "removable": removable,
+                    "total": u.total if u else 0, "used": u.used if u else 0,
+                    "free": u.free if u else 0})
     if not res:  # no block-device info (container, odd setup): show the root filesystem
         u = shutil.disk_usage("/")
         res.append({"dev": "", "disk": "", "name": "System", "kind": "Internal, root filesystem",
                     "mount": "/", "removable": False, "total": u.total, "used": u.used, "free": u.free})
-    res.sort(key=lambda r: (r["mount"] != "/", r["removable"], r["name"]))
+    res.sort(key=lambda r: (r["mount"] == "", r["mount"] != "/", r["removable"], r["name"]))
     return res
+
+def userdirs():
+    # XDG user dirs (freedesktop user-dirs.dirs), falling back to the usual names.
+    wanted = [("XDG_DESKTOP_DIR", "Desktop"), ("XDG_DOCUMENTS_DIR", "Documents"),
+              ("XDG_DOWNLOAD_DIR", "Downloads"), ("XDG_PICTURES_DIR", "Pictures"),
+              ("XDG_MUSIC_DIR", "Music"), ("XDG_VIDEOS_DIR", "Videos")]
+    conf = os.path.expanduser("~/.config/user-dirs.dirs")
+    vals = {}
+    try:
+        for line in open(conf):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                vals[k] = v.strip('"').replace("$HOME", os.path.expanduser("~"))
+    except OSError:
+        pass
+    out = []
+    for key, name in wanted:
+        p = vals.get(key) or os.path.join(os.path.expanduser("~"), name)
+        if os.path.isdir(p):
+            out.append({"name": name, "path": p})
+    return out
 
 def count(p):
     try:
@@ -141,6 +165,17 @@ def ops(args):
             dst = unique_path(args[1], clean_name(args[2]))
             gio("mkdir", "-p", dst)
             return {"ok": True, "dest": dst}
+        if cmd == "mount" and len(args) == 2 and args[1].startswith("/dev/"):
+            r = subprocess.run(["udisksctl", "mount", "-b", args[1]], capture_output=True, text=True)
+            if r.returncode != 0:
+                return {"ok": False, "error": r.stderr.strip() or r.stdout.strip()}
+            mp = ""
+            words = r.stdout.strip().split()
+            if " at " in r.stdout:
+                mp = r.stdout.strip().split(" at ", 1)[1].rstrip(".")
+            elif words:
+                mp = words[-1].rstrip(".")
+            return {"ok": True, "dest": mp}
         if cmd == "mkfile" and len(args) == 3:
             dst = unique_path(args[1], clean_name(args[2]))
             fd = os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
@@ -428,6 +463,8 @@ def main():
             print(open(fixture).read())
         else:
             print(json.dumps(drives()))
+    elif cmd == "userdirs":
+        print(json.dumps(userdirs()))
     elif cmd == "counts":
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
     elif cmd == "archive-list" and len(sys.argv) >= 3:
