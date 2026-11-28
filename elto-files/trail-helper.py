@@ -455,6 +455,68 @@ def archive_compress(dest, sources, password=None):
         return {"ok": False, "error": str(e)}
     return {"ok": True, "dest": dest}
 
+def trash_dir():
+    return os.path.expanduser("~/.local/share/Trash")
+
+def trash_list():
+    # freedesktop Trash: files/ holds the payload, info/<name>.trashinfo the
+    # original path and deletion date.
+    info = os.path.join(trash_dir(), "info")
+    out = []
+    try:
+        names = os.listdir(info)
+    except OSError:
+        return out
+    for n in names:
+        if not n.endswith(".trashinfo"):
+            continue
+        orig, when = "", ""
+        try:
+            for line in open(os.path.join(info, n)):
+                if line.startswith("Path="):
+                    orig = line[5:].strip()
+                elif line.startswith("DeletionDate="):
+                    when = line[13:].strip()
+        except OSError:
+            continue
+        payload = os.path.join(trash_dir(), "files", n[:-10])
+        out.append({"name": n[:-10], "path": orig.replace("%20", " "), "when": when,
+                    "size": os.path.getsize(payload) if os.path.isfile(payload) else 0,
+                    "dir": os.path.isdir(payload)})
+    return out
+
+def trash_restore(name):
+    # Restore like Dolphin's Trash restore: move the payload back to the recorded
+    # original path, never overwriting whatever sits there now, then drop the info.
+    safe = os.path.basename(name)
+    info = os.path.join(trash_dir(), "info", safe + ".trashinfo")
+    payload = os.path.join(trash_dir(), "files", safe)
+    orig = ""
+    for line in open(info):
+        if line.startswith("Path="):
+            orig = line[5:].strip().replace("%20", " ")
+    if not orig or not os.path.lexists(payload):
+        return {"ok": False, "error": "trash entry is broken"}
+    dst = unique_path(os.path.dirname(orig), os.path.basename(orig))
+    gio("move", payload, dst)
+    os.unlink(info)
+    return {"ok": True, "dest": dst}
+
+def trash_empty():
+    # Dolphin asks first (the UI does); then empties both halves of the trash dir.
+    for sub in ("files", "info"):
+        d = os.path.join(trash_dir(), sub)
+        try:
+            for n in os.listdir(d):
+                p = os.path.join(d, n)
+                if os.path.isdir(p) and not os.path.islink(p):
+                    shutil.rmtree(p)
+                else:
+                    os.unlink(p)
+        except OSError:
+            pass
+    return {"ok": True}
+
 def terminal(path):
     # Open Terminal Here: the session's terminal is foot; fall back to the
     # xdg terminal launcher, then xterm. All start in the current folder.
@@ -516,6 +578,12 @@ def main():
         print(json.dumps(archive_compress(sys.argv[2], rest, password)))
     elif cmd == "search" and len(sys.argv) == 4:
         print(json.dumps(search(sys.argv[2], sys.argv[3])))
+    elif cmd == "trash-list":
+        print(json.dumps(trash_list()))
+    elif cmd == "trash-restore" and len(sys.argv) == 3:
+        print(json.dumps(trash_restore(sys.argv[2])))
+    elif cmd == "trash-empty":
+        print(json.dumps(trash_empty()))
     elif cmd == "terminal" and len(sys.argv) == 3:
         print(json.dumps(terminal(sys.argv[2])))
     elif cmd == "ops":
