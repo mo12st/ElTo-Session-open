@@ -1,7 +1,13 @@
 // SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-FileCopyrightText: 2011 Peter Penz <peter.penz19@gmail.com> (cut-clipboard adaptation only, see NOTICE)
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Trail window: sidebar, back/forward, breadcrumb pill, folder and file grid.
+// Trail window: sidebar, back/forward, breadcrumb pill, folder and file grid,
+// and file operations (copy, cut/paste, rename, new folder, move to Trash).
+// The cut-clipboard model (a cut entry is remembered and shown dimmed until pasted;
+// cutting again replaces it, copying clears it) is adapted from KDE Dolphin's
+// src/kitemviews/private/kfileitemclipboard.cpp, GPL-2.0-or-later; see NOTICE.
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import Qt.labs.folderlistmodel
 
@@ -27,6 +33,64 @@ FloatingWindow {
     property string path: app.start === "computer" ? computerPath : app.home
     property var hist: [path]
     property int hi: 0
+
+    // ---- file operations (copy, cut/paste, rename, new folder, move to Trash) ----
+    property string clipPath: ""
+    property bool clipCut: false
+    property string statusMsg: ""
+    function isCut(p) { return clipCut && clipPath === p }
+    function runOp(op, args) { opsProc.op = op; opsProc.command = ["python3", app.helper, "ops", op].concat(args); opsProc.running = true }
+    function refreshFolder() { var f = fm.folder; fm.folder = "file:///"; fm.folder = f }
+    function selIndex() { return fview === "icons" ? grid.currentIndex : views.current }
+    function selEntry() {
+        var i = selIndex()
+        return i >= 0 ? { path: fm.get(i, "filePath"), name: fm.get(i, "fileName"), dir: fm.get(i, "fileIsDir") } : null
+    }
+    function trashSelection() { var s = selEntry(); if (s) fileMenu.askTrash(s.path, s.name) }
+    function renameSelection() { var s = selEntry(); if (s) fileMenu.askRename(s.path, s.name) }
+    function clipSelection(cut) {
+        var s = selEntry(); if (!s) return
+        clipPath = s.path; clipCut = cut
+        statusMsg = (cut ? "Cut " : "Copied ") + s.name
+    }
+    function paste() {
+        if (clipPath === "" || computerMode) return
+        runOp(clipCut ? "move" : "copy", [clipPath, path])
+    }
+    function entryMenu(item, x, y, path, name, isDir) {
+        var g = item.mapToItem(fileMenu, x, y)
+        fileMenu.openMenu(g.x, g.y, [
+            { label: "Open", act: function () { openEntry(path, isDir) } },
+            { label: "Cut", act: function () { clipPath = path; clipCut = true; statusMsg = "Cut " + name } },
+            { label: "Copy", act: function () { clipPath = path; clipCut = false; statusMsg = "Copied " + name } },
+            { label: "Rename", act: function () { fileMenu.askRename(path, name) } },
+            { label: "Move to Trash", act: function () { fileMenu.askTrash(path, name) } }
+        ])
+    }
+    function bgMenu(item, x, y) {
+        var g = item.mapToItem(fileMenu, x, y)
+        fileMenu.openMenu(g.x, g.y, [
+            { label: "New Folder", act: function () { fileMenu.askMkdir() } },
+            { label: "Paste", off: clipPath === "", act: function () { paste() } }
+        ])
+    }
+    Process {
+        id: opsProc
+        property string op: ""
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var r
+                try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
+                if (r.ok) {
+                    if (opsProc.op === "move" && win.clipCut) { win.clipPath = ""; win.clipCut = false }
+                    win.refreshFolder()
+                    win.statusMsg = ({ trash: "Moved to Trash", copy: "Copied", move: "Moved", rename: "Renamed", mkdir: "Folder created" })[opsProc.op] || "Done"
+                } else {
+                    win.statusMsg = r.error || "That did not work"
+                }
+            }
+        }
+    }
 
     function go(p) {
         if (p === path) return
@@ -102,6 +166,14 @@ FloatingWindow {
         Keys.onPressed: function (ev) {
             if (ev.key === Qt.Key_Backspace || (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Left)) { win.back(); ev.accepted = true }
             else if (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Right) { win.forward(); ev.accepted = true }
+            else if (ev.key === Qt.Key_Escape) { fileMenu.closeAll(); ev.accepted = true }
+            else if (win.computerMode) { ev.accepted = false }
+            else if (ev.key === Qt.Key_Delete) { win.trashSelection(); ev.accepted = true }
+            else if (ev.key === Qt.Key_F2) { win.renameSelection(); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_C) { win.clipSelection(false); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_X) { win.clipSelection(true); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_V) { win.paste(); ev.accepted = true }
+            else if ((ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) === (Qt.ControlModifier | Qt.ShiftModifier) && ev.key === Qt.Key_N) { fileMenu.askMkdir(); ev.accepted = true }
         }
 
         // ---- sidebar: look and arrangement follow the world's card art (shape.cardArt) ----
@@ -261,6 +333,13 @@ FloatingWindow {
                 }
             }
 
+            MouseArea {
+                id: bgArea
+                anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
+                acceptedButtons: Qt.RightButton
+                enabled: !win.computerMode
+                onClicked: function (mouse) { win.bgMenu(bgArea, mouse.x, mouse.y) }
+            }
             ComputerPage {
                 visible: win.computerMode
                 anchors { top: bar.bottom; topMargin: 6; left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -284,6 +363,7 @@ FloatingWindow {
                 sortField: FolderListModel.Name; caseSensitive: false
             }
             FolderViews {
+                id: views
                 visible: !win.computerMode && win.fview !== "icons"
                 win: win; fm: fm
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -301,6 +381,7 @@ FloatingWindow {
                     required property string filePath
                     required property bool fileIsDir
                     width: grid.cellWidth; height: grid.cellHeight
+                    opacity: win.isCut(cell.filePath) ? 0.55 : 1
                     readonly property bool sel: grid.currentIndex === index
                     Rectangle {
                         id: tile
@@ -320,9 +401,17 @@ FloatingWindow {
                         text: cell.fileName; color: th.text; font.family: th.sans; font.pixelSize: 12
                     }
                     MouseArea {
+                        id: cellMa
                         anchors.fill: parent
-                        onClicked: grid.currentIndex = cell.index
-                        onDoubleClicked: win.openEntry(cell.filePath, cell.fileIsDir)
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: function (mouse) {
+                            grid.currentIndex = cell.index
+                            if (mouse.button === Qt.RightButton)
+                                win.entryMenu(cellMa, mouse.x, mouse.y, cell.filePath, cell.fileName, cell.fileIsDir)
+                        }
+                        onDoubleClicked: function (mouse) {
+                            if (mouse.button === Qt.LeftButton) win.openEntry(cell.filePath, cell.fileIsDir)
+                        }
                     }
                 }
                 Keys.onReturnPressed: if (currentIndex >= 0) {
@@ -337,6 +426,7 @@ FloatingWindow {
                 font.family: th.serif; font.italic: true; font.pixelSize: 15
             }
         }
+        FileMenu { id: fileMenu; win: win }
     }
 
     component SideHead: Item {
