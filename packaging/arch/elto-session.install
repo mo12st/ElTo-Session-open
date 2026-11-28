@@ -1,0 +1,8 @@
+post_install() {
+  # Quickshell's polkit dialog needs the helper setuid root (stock Arch image shipped it 0755).
+  H=/usr/lib/polkit-1/polkit-agent-helper-1
+  [ -e "$H" ] && chown root:root "$H" && chmod 4755 "$H"
+  systemctl preset sddm.service NetworkManager.service bluetooth.service >/dev/null 2>&1 || true
+  echo "ElTo installed. Log out and choose the ElTo session on the login screen."
+}
+post_upgrade() { post_install; }

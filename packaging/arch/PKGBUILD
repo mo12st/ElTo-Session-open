@@ -1,0 +1,85 @@
+# Maintainer: mo12st
+# ElTo session as a pacman package. CONCEPT / TEST BUILD. Free, no AUR, no network at build.
+# Build from the repo checkout:  cd packaging/arch && makepkg -f      (or: bash packaging/arch/build-repo.sh)
+# Install:                       sudo pacman -U elto-session-*.pkg.tar.zst elto-2*.pkg.tar.zst
+# Update path: bump pkgver/pkgrel, rebuild, repo-add into the repo, then `pacman -Syu` picks it up.
+# Does NOT touch /usr/lib/os-release, /etc/hostname or /etc/issue (identity stays the host's).
+pkgbase=elto
+pkgname=(elto-session elto)
+pkgver=2026.11.28
+pkgrel=1
+pkgdesc="ElTo desktop session: KWin + Quickshell shell, store, themes (test build)"
+arch=(x86_64)
+url="https://github.com/mo12st/ElTo-Session-open"
+license=(custom:all-rights-reserved)
+options=(!strip !debug)
+_root=$(cd "$startdir/../.." && pwd)
+_lists() { sed 's/#.*$//' "$_root"/elto-packages/lists/{10-session,20-services,30-fonts,40-apps}.packages | tr -s ' \t' '\n' | grep -v '^$' | sort -u; }
+makedepends=($(sed 's/#.*$//' "$_root"/elto-packages/lists/90-build.packages | tr -s ' \t' '\n' | grep -v '^$' | sort -u))
+
+prepare() {
+  rm -rf "$srcdir/tree"; mkdir -p "$srcdir/tree"
+  (cd "$_root" && tar --exclude=.git --exclude=spike/qemu --exclude=packaging --exclude=iso -cf - .) | tar -xf - -C "$srcdir/tree"
+}
+
+build() {
+  cd "$srcdir/tree/plugin/windowlist" && make
+}
+
+package_elto-session() {
+  depends=($(_lists))
+  install=elto-session.install
+  local R="$srcdir/tree" O="$pkgdir/opt/elto-session"
+  install -d "$O" "$O/lock"
+  cp -r "$R/panel-widgets" "$R/wallpaper" "$R/wallpapers" "$R/palette" "$R/themes" "$R/icons" "$R/textures" "$O/"
+  cp -r "$R/lock/assets" "$O/lock/"
+  install -d "$O/welcome" "$O/elto-control"
+  cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/elto-welcome-autostart.sh" "$O/welcome/"
+  chmod 755 "$O/welcome/elto-welcome-autostart.sh"
+  cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/icons" "$O/elto-control/"
+  # store (worlds manager) and package discovery helper, launched by `elto-worlds`
+  cp -r "$R/elto-worlds" "$O/elto-worlds"; rm -rf "$O/elto-worlds/tests"
+  cp -r "$R/elto-discovery" "$O/elto-discovery"; rm -rf "$O/elto-discovery/tests"
+  cp -r "$R/elto-files" "$O/elto-files"
+  install -Dm644 "$R/elto-files/trail.desktop" "$pkgdir/usr/share/applications/trail.desktop"
+  install -Dm644 "$R/elto-files/trail-computer.desktop" "$pkgdir/usr/share/applications/trail-computer.desktop"
+  # executables in /usr/bin (never /usr/local)
+  install -Dm755 "$R/session/elto-session" "$pkgdir/usr/bin/elto-session"
+  sed -i 's|/usr/local/bin/elto-windowlist|/usr/bin/elto-windowlist|' "$pkgdir/usr/bin/elto-session"
+  install -Dm755 "$R/plugin/windowlist/elto-windowlist" "$pkgdir/usr/bin/elto-windowlist"
+  install -Dm755 "$R/elto-control/elto-control" "$pkgdir/usr/bin/elto-control"
+  printf '#!/bin/sh\nexec quickshell -p /opt/elto-session/elto-worlds/manager/ui/ManagerWindow.qml "$@"\n' > "$srcdir/elto-worlds"
+  install -Dm755 "$srcdir/elto-worlds" "$pkgdir/usr/bin/elto-worlds"
+  install -Dm644 "$R/session/elto.desktop" "$pkgdir/usr/share/wayland-sessions/elto.desktop"
+  sed -i 's|/usr/local/bin/elto-session|/usr/bin/elto-session|' "$pkgdir/usr/share/wayland-sessions/elto.desktop"
+  install -Dm644 "$R/session/elto-customize.desktop" "$pkgdir/usr/share/applications/elto-customize.desktop"
+  install -Dm644 "$R/elto-control/elto-control.desktop" "$pkgdir/usr/share/applications/elto-control.desktop"
+  install -Dm644 "$R/welcome/elto-welcome.desktop" "$pkgdir/usr/share/applications/elto-welcome.desktop"
+  install -Dm644 "$R/welcome/elto-welcome-autostart.desktop" "$pkgdir/etc/xdg/autostart/elto-welcome-autostart.desktop"
+  # window decoration, SDDM theme, lock screen package
+  install -d "$pkgdir/usr/share/aurorae/themes" "$pkgdir/usr/share/sddm/themes"
+  cp -r "$R/aurorae/ElToClassic" "$pkgdir/usr/share/aurorae/themes/"
+  cp -r "$R/spike/sddm/elto-classic" "$pkgdir/usr/share/sddm/themes/"
+  local D="$pkgdir/usr/share/plasma/shells/org.elto.shell"
+  install -d "$D/contents/lockscreen"
+  cp "$R/lock/metadata.json" "$D/"; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/assets" "$D/contents/lockscreen/"
+  # ElTo defaults + behavior (no identity files)
+  local C="$R/elto-core"
+  install -Dm644 "$C/defaults/kdeglobals" "$pkgdir/etc/xdg/kdeglobals"
+  install -Dm644 "$C/defaults/kwinrc" "$pkgdir/etc/xdg/kwinrc"
+  install -Dm644 "$C/defaults/plasmashellrc" "$pkgdir/etc/xdg/plasmashellrc"
+  install -Dm644 "$C/defaults/mimeapps.list" "$pkgdir/etc/xdg/mimeapps.list"
+  install -Dm644 "$C/defaults/sddm.conf.d/elto.conf" "$pkgdir/etc/sddm.conf.d/elto.conf"
+  install -Dm644 "$C/behavior/00-elto.preset" "$pkgdir/usr/lib/systemd/system-preset/00-elto.preset"
+  install -Dm644 "$C/behavior/90-elto.conf" "$pkgdir/usr/lib/environment.d/90-elto.conf"
+  install -Dm644 "$R/LICENSE" "$pkgdir/usr/share/licenses/elto-session/LICENSE"
+  [ -f "$R/THIRD-PARTY-LICENSES.md" ] && install -Dm644 "$R/THIRD-PARTY-LICENSES.md" "$pkgdir/usr/share/licenses/elto-session/THIRD-PARTY-LICENSES.md"
+  [ -f "$R/CREDITS.md" ] && install -Dm644 "$R/CREDITS.md" "$pkgdir/usr/share/licenses/elto-session/CREDITS.md"
+  true
+}
+
+package_elto() {
+  pkgdesc="ElTo desktop (meta-package): pulls in elto-session"
+  depends=("elto-session=$pkgver-$pkgrel")
+  arch=(any)
+}
