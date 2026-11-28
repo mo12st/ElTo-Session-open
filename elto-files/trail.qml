@@ -3,8 +3,9 @@
 // Trail: ElTo file browser (v1) and the "This computer" page, as standalone Quickshell windows.
 // Run: quickshell -p elto-files/trail.qml
 // Start page: TRAIL_START=computer (This computer page) | an absolute folder path | (unset: home folder).
-// v1 scope: browse, open (gio open), sidebar, breadcrumb, back/forward, drive cards with Eject.
-// File operations (copy, move, delete, network) come later through KDE KIO, not copied Dolphin code.
+// Scope: browse, open (gio open), sidebar, breadcrumb, back/forward, drive cards with Eject,
+// and file operations: copy, cut/paste (move), rename, new folder, move to Trash with a confirm
+// (gio trash; no permanent delete). Some parts are adapted from KDE Dolphin; see LICENSE and NOTICE.
 // Theme: every colour, radius and font comes from the ElTo theme tokens (themes/soft-paper/theme.json + the user overlay
 // ~/.config/elto/theme.json, watched, so a theme or world switch restyles Trail live). No hex in the QML.
 import Quickshell
