@@ -29,6 +29,24 @@ Item {
     readonly property var words: ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     function word(n) { return n < words.length ? words[n] : String(n) }
     function gb(b) { var v = b / 1e9; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " GB" }
+    // XDG user folders: names stay, but paths come from the helper (user-dirs.dirs),
+    // so a moved Documents folder still opens. folderPath falls back to ~/<name>.
+    function folderPath(name) {
+        var ds = app.userDirsOrDefault
+        for (var i = 0; i < ds.length; i++) if (ds[i].name === name) return ds[i].path
+        return app.home + "/" + name
+    }
+    function driveSub(d) { return d.mount === "" ? "Not mounted" : gb(d.free) + " free of " + gb(d.total) }
+    // Drive menu, like Explorer's This PC right-click: Open, Mount, Eject, Properties.
+    property var menuDrive: null
+    property real menuX: 0
+    property real menuY: 0
+    property bool propsOpen: false
+    function driveMenu(item, x, y, d) {
+        var g = item.mapToItem(page, x, y)
+        menuDrive = d; propsOpen = false; menuX = g.x; menuY = g.y
+    }
+    function closeDriveMenu() { menuDrive = null }
     function pct(d) { return d.total > 0 ? Math.round(d.used * 100 / d.total) : 0 }
 
     component Head: Item {
@@ -116,7 +134,7 @@ Item {
                     model: page.folders
                     Item {
                         required property string modelData
-                        readonly property string p: app.home + "/" + modelData
+                        readonly property string p: page.folderPath(modelData)
                         width: fRow.width / page.folders.length; height: 104
                         FolderArt { th: page.th; anchors { top: parent.top; horizontalCenter: parent.horizontalCenter } }
                         Text {
@@ -134,6 +152,8 @@ Item {
                 }
             }
 
+            readonly property var fixedDrives: { var o = []; for (var i = 0; i < app.drives.length; i++) if (!app.drives[i].removable) o.push(app.drives[i]); o }
+            readonly property var usbDrives: { var o = []; for (var i = 0; i < app.drives.length; i++) if (app.drives[i].removable) o.push(app.drives[i]); o }
             Head { visible: page.layout === "cards"; y: 236; label: "Drives"; ruleX: 60 }
             Flickable {
                 visible: page.layout === "cards"
@@ -158,6 +178,7 @@ Item {
                             readonly property color tone: pc >= 85 ? th.accent : (ca === "plain" || ca === "term" ? th.text : th.textMuted)
                             readonly property bool grad: ca === "aero" || ca === "chrome" || ca === "pearl"
                             width: Math.max(170, (page.width - 28) / 3 / page.cardScale - 6); height: 156
+                            opacity: card.modelData.mount === "" ? 0.65 : 1
                             radius: ca === "w95" || ca === "vapor" || ca === "term" || ca === "plain" ? 0 : ca === "pearl" ? 28 : ca === "chrome" ? 3 : th.radiusCard + 2
                             color: ca === "term" || ca === "plain" ? "transparent"
                                  : ca === "paper" ? Qt.alpha(Qt.lighter(th.surface, 1.35), th.surfaceAlpha < 1 ? th.surfaceAlpha * 0.8 : 1)
@@ -236,7 +257,7 @@ Item {
                             }
                             Rectangle {   // Eject (removable drives only), styled per card art
                                 id: ej
-                                visible: card.modelData.removable && card.modelData.dev !== ""
+                                visible: card.modelData.removable && card.modelData.dev !== "" && card.modelData.mount !== ""
                                 anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 66 }
                                 width: card.ca === "term" || card.ca === "plain" ? 64 : 64; height: 22
                                 radius: card.ca === "w95" || card.ca === "vapor" || card.ca === "term" || card.ca === "plain" ? 0 : card.ca === "chrome" ? 2 : th.radiusPill
@@ -304,18 +325,22 @@ Item {
                             }
                             Text {
                                 x: 16; y: 124
-                                text: page.gb(card.modelData.used) + " of " + page.gb(card.modelData.total) + " used"
+                                text: card.modelData.mount === "" ? "Not mounted" : page.gb(card.modelData.used) + " of " + page.gb(card.modelData.total) + " used"
                                 color: th.text; font.family: card.ca === "term" || card.ca === "vapor" ? th.mono : th.sans; font.pixelSize: 9; font.weight: Font.Medium
                             }
                             Text {
                                 anchors { right: parent.right; rightMargin: 16 }
                                 y: 123
-                                text: page.gb(card.modelData.free) + " free"
+                                text: card.modelData.mount === "" ? "Not mounted" : page.gb(card.modelData.free) + " free"
                                 color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 10
                             }
                             MouseArea {
                                 anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor
-                                onClicked: app.openPath(card.modelData.mount)
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: function (mouse) {
+                                    if (mouse.button === Qt.RightButton) page.driveMenu(parent, mouse.x, mouse.y, card.modelData)
+                                    else app.clickDrive(card.modelData)
+                                }
                             }
                         }
                         }
@@ -330,5 +355,89 @@ Item {
                 Component.onCompleted: load()
                 onFileChanged: load()
             }
+    }
+
+    // ---- drive menu and properties (overlay the page) ----
+    Rectangle {
+        anchors.fill: parent; visible: page.menuDrive !== null || page.propsOpen
+        color: "transparent"
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; onPressed: { page.menuDrive = null; page.propsOpen = false } }
+    }
+    Rectangle {
+        id: driveMenuBox
+        visible: page.menuDrive !== null && !page.propsOpen
+        x: Math.max(4, Math.min(page.menuX, page.width - width - 8))
+        y: Math.max(4, Math.min(page.menuY, page.height - height - 8))
+        width: 170; height: dmenuCol.height + 8
+        radius: page.paper ? page.th.radiusCard : 2
+        color: page.th.surface; border.width: 1; border.color: page.th.divider; z: 70
+        Column {
+            id: dmenuCol
+            x: 4; y: 4; width: parent.width - 8; spacing: 1
+            Repeater {
+                model: page.menuDrive === null ? [] : [
+                    { label: "Open", off: page.menuDrive.mount === "", act: function () { app.openPath(page.menuDrive.mount) } },
+                    { label: "Mount", off: page.menuDrive.mount !== "", act: function () { app.clickDrive(page.menuDrive) } },
+                    { label: "Eject", off: !page.menuDrive.removable || page.menuDrive.mount === "", act: function () { app.eject(page.menuDrive.dev) } },
+                    { label: "Properties", off: false, act: function () { page.propsOpen = true } }]
+                delegate: Rectangle {
+                    id: dmi
+                    required property var modelData
+                    width: dmenuCol.width; height: 26; radius: 4
+                    opacity: dmi.modelData.off ? 0.45 : 1
+                    color: dmima.containsMouse && !dmi.modelData.off ? Qt.alpha(page.th.accent, 0.18) : "transparent"
+                    Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: dmi.modelData.label; color: page.th.text; font.family: page.th.sans; font.pixelSize: 12 }
+                    MouseArea {
+                        id: dmima
+                        anchors.fill: parent; hoverEnabled: true; enabled: !dmi.modelData.off
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { var a = dmi.modelData.act; page.menuDrive = page.menuDrive; var d = page.menuDrive; a(); if (!page.propsOpen) page.menuDrive = null }
+                    }
+                }
+            }
+        }
+    }
+    Rectangle {
+        id: propsBox
+        visible: page.propsOpen && page.menuDrive !== null
+        anchors.centerIn: parent; z: 71
+        width: 340; height: propsCol.height + 28
+        radius: page.th.radiusCard; color: page.th.surface
+        border.width: 1; border.color: page.th.divider
+        Bevel { th: page.th }
+        Column {
+            id: propsCol
+            x: 14; y: 14; width: parent.width - 28; spacing: 8
+            Text { text: page.menuDrive === null ? "" : page.menuDrive.name; color: page.th.text; font.family: page.hf; font.pixelSize: 15; font.bold: page.boldHead }
+            Repeater {
+                model: page.menuDrive === null ? [] : [
+                    ["Type", page.menuDrive.kind],
+                    ["Device", page.menuDrive.dev === "" ? "-" : page.menuDrive.dev],
+                    ["Mounted at", page.menuDrive.mount === "" ? "Not mounted" : page.menuDrive.mount],
+                    ["Capacity", page.menuDrive.total > 0 ? page.gb(page.menuDrive.total) : "-"],
+                    ["Used", page.menuDrive.total > 0 ? page.gb(page.menuDrive.used) + " (" + page.pct(page.menuDrive) + "%)" : "-"],
+                    ["Available", page.menuDrive.total > 0 ? page.gb(page.menuDrive.free) : "-"]]
+                delegate: Row {
+                    required property var modelData
+                    width: propsCol.width
+                    Text { width: 90; text: modelData[0]; color: page.th.textMuted; font.family: page.th.sans; font.pixelSize: 11 }
+                    Text { width: propsCol.width - 90; elide: Text.ElideRight; text: modelData[1]; color: page.th.text; font.family: page.th.sans; font.pixelSize: 11 }
+                }
+            }
+            Rectangle {
+                visible: page.menuDrive !== null && page.menuDrive.total > 0
+                width: parent.width; height: 10; radius: 3; color: page.th.surfaceAlt; border.width: 1; border.color: page.th.divider
+                Rectangle { width: page.menuDrive === null || page.menuDrive.total <= 0 ? 0 : Math.max(3, (parent.width - 2) * page.pct(page.menuDrive) / 100); height: parent.height - 2; x: 1; y: 1; radius: 2; color: page.th.accent }
+            }
+            Row {
+                anchors.right: parent.right
+                Rectangle {
+                    width: closeText.implicitWidth + 24; height: 28; radius: page.th.radiusCard / 2
+                    color: page.th.accent
+                    Text { id: closeText; anchors.centerIn: parent; text: "Close"; color: page.accentText; font.family: page.th.sans; font.pixelSize: 12; font.bold: true }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { page.propsOpen = false; page.menuDrive = null } }
+                }
+            }
+        }
     }
 }
