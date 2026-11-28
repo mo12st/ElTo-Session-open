@@ -11,6 +11,7 @@ import QtQuick
 Variants {
     model: Quickshell.screens
     PanelWindow {
+        id: win
         required property var modelData
         screen: modelData
         WlrLayershell.layer: WlrLayer.Background
@@ -22,6 +23,8 @@ Variants {
         readonly property bool isAnim: /\.(gif|apng|webp)$/i.test(userPath)
         readonly property bool isVideo: /\.(mp4|webm|mkv|mov)$/i.test(userPath)
         readonly property bool paused: UPower.onBattery
+        onPausedChanged: console.log("ELTOWALL paused=" + paused + " (onBattery)")
+        Component.onCompleted: console.log("ELTOWALL start onBattery=" + UPower.onBattery + " file=" + userPath)
         Image {
             anchors.fill: parent
             source: Quickshell.env("ELTO_WALLPAPER") ? "file://" + Quickshell.env("ELTO_WALLPAPER")
@@ -48,7 +51,7 @@ Variants {
             sourceSize.width: 1920
             sourceSize.height: 1200
             asynchronous: true
-            playing: !paused
+            playing: !win.paused   // win.: AnimatedImage has its own 'paused', which would shadow ours
         }
         // QtMultimedia lives only in WallpaperVideo.qml, so its absence leaves the static image, never breaks the shell.
         Loader {
@@ -56,7 +59,7 @@ Variants {
             active: isVideo
             source: Qt.resolvedUrl("WallpaperVideo.qml")
             onStatusChanged: if (status === Loader.Error) console.log("ELTOWALL QtMultimedia unavailable, video wallpaper off")
-            onLoaded: { item.path = "file://" + userPath; item.paused = Qt.binding(function() { return paused }) }
+            onLoaded: { item.path = "file://" + userPath; item.paused = Qt.binding(function() { return win.paused }) }
         }
     }
 }

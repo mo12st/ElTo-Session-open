@@ -16,7 +16,7 @@ Item {
         loops: MediaPlayer.Infinite
         videoOutput: video
         audioOutput: null
-        onErrorOccurred: function(error, errorString) { console.log("ELTOWALL video error: " + errorString) }
+        onErrorOccurred: function(error, errorString) { console.log("ELTOWALL video error: " + errorString + " source=" + root.path) }
         Component.onCompleted: if (!root.paused) play()
     }
     VideoOutput {
