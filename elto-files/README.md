@@ -26,14 +26,16 @@ Keyboard shortcuts (matching Dolphin and Explorer where they agree; menus show t
 | F2 | Rename |
 | Delete | Move to Trash (with a confirm; no permanent delete) |
 | Ctrl+Shift+N | New folder |
+| Ctrl+A | Select all (plain click picks one, Ctrl+click toggles, Shift+click ranges; copy, cut, trash and compress work on the set) |
 | Ctrl+F | Search this folder |
 | Ctrl+L | Go to address (address bar on band worlds, prompt on soft worlds) |
 | Ctrl+H | Show or hide hidden files |
 | F5 | Refresh |
+| Ctrl+Z | Undo the last copy, move, rename, new folder/file or trash (undo of a copy or new item moves it to the Trash; nothing is ever deleted permanently) |
 | Alt+Enter | Properties (kind, size, modified, location) |
 | Escape | Close menus and dialogs |
 
-Not assigned, deliberately: Shift+Delete (Trail never deletes permanently), Ctrl+Z/Y (no undo stack yet), Ctrl+A (single-selection views), F3 (no split view yet), Ctrl+N (one window per launch).
+Not assigned, deliberately: Shift+Delete (Trail never deletes permanently), Ctrl+Y (no redo stack yet), F3 (no split view yet), Ctrl+N (one window per launch). No rubber-band selection yet; Ctrl+click and Shift+click cover it.
 
 File operations: right-click an entry (or select and use the keyboard) for Open, Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Rename (F2, base name preselected like Dolphin's inline rename), Move to Trash (Delete, with a confirm; Trash only, no permanent delete) and Properties (Alt+Enter). Right-click the background (or Ctrl+Shift+N) for New Folder, Paste and Refresh. Operations run through gio (trash, copy, move, mkdir) in `trail-helper.py ops`; pasted or created names that collide get a unique "name (2)" suffix, and a cut entry is shown dimmed until the paste (a clipboard model adapted from KDE Dolphin, see NOTICE). Errors and results show as a toast.
 
