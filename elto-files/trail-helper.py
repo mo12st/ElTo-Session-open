@@ -458,6 +458,15 @@ def archive_compress(dest, sources, password=None):
 def trash_dir():
     return os.path.expanduser("~/.local/share/Trash")
 
+def trash_ensure():
+    # The Trash page must exist on disk before the folder model points at it:
+    # a folder model aimed at a missing directory keeps showing the previous
+    # folder, and the page then offers to "restore" files that were never
+    # trashed. Opening Trash creates the freedesktop layout first, like Dolphin.
+    for sub in ("files", "info"):
+        os.makedirs(os.path.join(trash_dir(), sub), exist_ok=True)
+    return {"ok": True}
+
 def trash_list():
     # freedesktop Trash: files/ holds the payload, info/<name>.trashinfo the
     # original path and deletion date.
@@ -580,6 +589,8 @@ def main():
         print(json.dumps(search(sys.argv[2], sys.argv[3])))
     elif cmd == "trash-list":
         print(json.dumps(trash_list()))
+    elif cmd == "trash-ensure":
+        print(json.dumps(trash_ensure()))
     elif cmd == "trash-restore" and len(sys.argv) == 3:
         print(json.dumps(trash_restore(sys.argv[2])))
     elif cmd == "trash-empty":
