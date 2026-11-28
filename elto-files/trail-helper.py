@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 mo12st
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Trail helper: read-only drive and folder facts as JSON, plus Eject.
-  trail-helper.py drives            -> JSON list of mounted drives with usage
-  trail-helper.py counts P1 P2 ...  -> JSON {path: item_count}
-  trail-helper.py eject /dev/sdX1   -> unmount and power off (udisksctl)
-File operations (copy, move, delete) are not part of v1; they will use KDE KIO later."""
+"""Trail helper: drive and folder facts as JSON, Eject, and file operations.
+  trail-helper.py drives               -> JSON list of mounted drives with usage
+  trail-helper.py counts P1 P2 ...     -> JSON {path: item_count}
+  trail-helper.py eject /dev/sdX1      -> unmount and power off (udisksctl)
+  trail-helper.py ops trash P ...      -> move to Trash (gio trash); never deletes permanently
+  trail-helper.py ops copy SRC DSTDIR  -> copy into DSTDIR, unique name (gio copy)
+  trail-helper.py ops move SRC DSTDIR  -> move into DSTDIR, unique name (gio move)
+  trail-helper.py ops rename P NAME    -> rename in place (gio move); NAME must not collide
+  trail-helper.py ops mkdir DIR NAME   -> create folder, unique name (gio mkdir)
+  Every ops call prints one JSON line: {"ok": true, "dest": ...} or {"ok": false, "error": ...}.
+"""
 import json, os, shutil, subprocess, sys
 
 FSNAME = {"btrfs": "Btrfs", "ext4": "ext4", "ext3": "ext3", "xfs": "XFS", "vfat": "FAT32",
@@ -73,6 +79,57 @@ def count(p):
     except OSError:
         return 0
 
+
+def gio(*args):
+    r = subprocess.run(["gio", *args], capture_output=True, text=True, timeout=600)
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout).strip() or ("gio " + args[0] + " failed"))
+
+def unique_path(dst_dir, name):
+    cand = os.path.join(dst_dir, name)
+    if not os.path.lexists(cand):
+        return cand
+    stem, ext = os.path.splitext(name)
+    if os.path.isdir(cand) and not os.path.islink(cand):
+        stem, ext = name, ""
+    i = 2
+    while os.path.lexists(os.path.join(dst_dir, "%s (%d)%s" % (stem, i, ext))):
+        i += 1
+    return os.path.join(dst_dir, "%s (%d)%s" % (stem, i, ext))
+
+def clean_name(n):
+    n = n.strip()
+    if not n or n in (".", "..") or "/" in n or "\0" in n:
+        raise ValueError("a name cannot be empty or contain /")
+    return n
+
+def ops(args):
+    cmd = args[0] if args else ""
+    try:
+        if cmd == "trash" and len(args) >= 2:
+            gio("trash", *args[1:])
+            return {"ok": True}
+        if cmd in ("copy", "move") and len(args) == 3:
+            dst = unique_path(args[2], os.path.basename(args[1].rstrip("/")))
+            gio(cmd, args[1], dst)
+            return {"ok": True, "dest": dst}
+        if cmd == "rename" and len(args) == 3:
+            src = args[1].rstrip("/")
+            new = clean_name(args[2])
+            dst = os.path.join(os.path.dirname(src), new)
+            if dst != src:
+                if os.path.lexists(dst):
+                    return {"ok": False, "error": "'" + new + "' already exists here"}
+                gio("move", src, dst)
+            return {"ok": True, "dest": dst}
+        if cmd == "mkdir" and len(args) == 3:
+            dst = unique_path(args[1], clean_name(args[2]))
+            gio("mkdir", "-p", dst)
+            return {"ok": True, "dest": dst}
+    except (RuntimeError, ValueError, OSError) as e:
+        return {"ok": False, "error": str(e)}
+    return {"ok": False, "error": "unknown op"}
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "drives":
@@ -83,6 +140,8 @@ def main():
             print(json.dumps(drives()))
     elif cmd == "counts":
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
+    elif cmd == "ops":
+        print(json.dumps(ops(sys.argv[2:])))
     elif cmd == "eject" and len(sys.argv) == 3 and sys.argv[2].startswith("/dev/"):
         dev = sys.argv[2]
         r = subprocess.run(["udisksctl", "unmount", "-b", dev], capture_output=True, text=True)

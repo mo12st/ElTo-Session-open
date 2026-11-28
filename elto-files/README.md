@@ -4,9 +4,11 @@ ElTo file browser and the "This computer" page, built from the approved design i
 
 Run: `quickshell -p elto-files/trail.qml` (one Trail window; "This computer" is a page in its sidebar, like Explorer). `TRAIL_START=computer` opens on that page; `TRAIL_START=/some/folder` opens Trail there. Launchers: `trail.desktop`, `trail-computer.desktop`.
 
-v1 scope: browse folders, open files with gio open, sidebar (This computer, Home, Documents, Downloads, Pictures, Trash), breadcrumb, back/forward (also Backspace, Alt+Left/Right), "This computer" with folder shortcuts (item counts) and drive cards (usage bar, percent, Eject for USB drives).
+Scope: browse folders, open files with gio open, sidebar (This computer, Home, Documents, Downloads, Pictures, Trash), breadcrumb, back/forward (also Backspace, Alt+Left/Right), "This computer" with folder shortcuts (item counts) and drive cards (usage bar, percent, Eject for USB drives).
 
-Not in v1: copy, move, delete, rename, tabs, search, network. Those come later through KDE KIO.
+File operations: right-click an entry (or select and use the keyboard) for Open, Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Rename (F2, base name preselected like Dolphin's inline rename) and Move to Trash (Delete, with a confirm; Trash only, no permanent delete). Right-click the background (or Ctrl+Shift+N) for New Folder and Paste. Operations run through gio (trash, copy, move, mkdir) in `trail-helper.py ops`; pasted or created names that collide get a unique "name (2)" suffix, and a cut entry is shown dimmed until the paste (a clipboard model adapted from KDE Dolphin, see NOTICE). Errors and results show as a toast.
+
+Not yet: tabs, search, network.
 
 `trail-helper.py` reads drives (lsblk + disk usage) and folder item counts as JSON and ejects with udisksctl. Windows are decorated by KWin (Aurorae theme), like the Welcome app. Theme: `themes/soft-paper` plus the user overlay.
 
