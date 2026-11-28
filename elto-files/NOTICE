@@ -13,6 +13,46 @@ the copyright holder's decision (2026-11-28).
 Upstream source reused
 ----------------------
 
+KDE Ark - https://invent.kde.org/utilities/ark
+Fetched commit: 5bf6cffaf7dd32fc93101f72fcd82ce48229ab0a
+Ark's kerfuffle library is BSD-2-Clause; its CLI plugins and app are
+GPL-2.0-or-later (per-file SPDX headers checked at that commit).
+
+Adapted material:
+
+  - kerfuffle/jobs.cpp (LoadJob::onNewEntry, isSingleFolderArchive,
+    subfolderName). Copyright (C) 2007 Henrique Pinto, 2008-2009 Harald
+    Hvaal, 2009-2012 Raphael Kubo da Costa, 2016 Vladyslav Batyrenko;
+    BSD-2-Clause. The single-folder-archive rule: if every entry shares
+    one top-level base path (and the archive is not a single file), the
+    archive extracts into that folder; anything else extracts into a
+    folder named after the archive's completeBaseName. Ported to Python
+    in trail-helper.py (subfolder_decision, complete_base_name) and used
+    by archive-extract --auto-subfolder. The BSD-2-Clause text:
+
+    Redistribution and use in source and binary forms, with or without
+    modification, are permitted provided that the following conditions
+    are met:
+    1. Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer.
+    2. Redistributions in binary form must reproduce the above copyright
+       notice, this list of conditions and the following disclaimer in the
+       documentation and/or other materials provided with the distribution.
+
+    THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+    IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+    OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+    IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+    INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+    NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+    DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+    THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+    THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Behaviour reference only (studied, not copied): Ark's extraction dialog
+flow (kerfuffle/extractiondialog.cpp, BSD-2-Clause).
+
 KDE Dolphin - https://invent.kde.org/system/dolphin
 Fetched commit: d7dc02ad210c342402407bdb26955ce4ea4647dd
 Dolphin source files are SPDX-License-Identifier: GPL-2.0-or-later
