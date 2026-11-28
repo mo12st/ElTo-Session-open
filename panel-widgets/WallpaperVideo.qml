@@ -6,13 +6,17 @@ Item {
     id: root
     property string path: ""
     property bool paused: false
-    visible: player.playbackState !== MediaPlayer.StoppedState && video.hasVideo !== false
+    // Shown only while the file actually decodes; on a decode error the static wallpaper underneath stays.
+    visible: player.error === MediaPlayer.NoError
+          && (player.mediaStatus === MediaPlayer.LoadedMedia || player.mediaStatus === MediaPlayer.BufferedMedia
+              || player.mediaStatus === MediaPlayer.BufferingMedia || player.mediaStatus === MediaPlayer.StalledMedia)
     MediaPlayer {
         id: player
         source: root.path
         loops: MediaPlayer.Infinite
         videoOutput: video
         audioOutput: null
+        onErrorOccurred: function(error, errorString) { console.log("ELTOWALL video error: " + errorString) }
         Component.onCompleted: if (!root.paused) play()
     }
     VideoOutput {
