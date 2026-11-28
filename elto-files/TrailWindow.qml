@@ -382,7 +382,8 @@ FloatingWindow {
         fileMenu.openMenu(g.x, g.y, [
             { label: "New Folder", act: function () { fileMenu.askMkdir() } },
             { label: "New Text File", act: function () { fileMenu.askMkfile() } },
-            { label: "Paste", off: clipPath === "", act: function () { paste() } }
+            { label: "Paste", off: clipPath === "", act: function () { paste() } },
+            { label: "Open Terminal Here", act: function () { openTerminal() } }
         ])
     }
     Process {
@@ -426,6 +427,21 @@ FloatingWindow {
     property string viewMode: ""
     readonly property string fview: viewMode !== "" ? viewMode : th.folderView
     function cycleView() { var o = ["tiles", "details", "icons"]; viewMode = o[(o.indexOf(fview) + 1) % o.length] }
+    // Ctrl+L focuses the address (band worlds) or asks for a path (soft worlds),
+    // like Explorer's address bar shortcut.
+    Shortcut { sequences: ["Ctrl+L"]; onActivated: win.focusAddress() }
+    function focusAddress() {
+        if (statusH > 0) { addr.forceActiveFocus(); addr.selectAll() }
+        else fileMenu.askGoto()
+    }
+    // Open Terminal Here: foot in the current folder (session terminal), with
+    // fallbacks in the helper.
+    Process { id: termProc; stdout: StdioCollector {} }
+    function openTerminal() {
+        if (computerMode || archiveMode) return
+        termProc.command = ["python3", app.helper, "terminal", path]
+        termProc.running = true
+    }
     function goTyped(t) {
         t = t.trim()
         if (t === "" || t === "This computer" || t === computerPath) go(computerPath)
