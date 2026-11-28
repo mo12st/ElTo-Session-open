@@ -40,6 +40,9 @@ package_elto-session() {
   # store (worlds manager) and package discovery helper, launched by `elto-worlds`
   cp -r "$R/elto-worlds" "$O/elto-worlds"; rm -rf "$O/elto-worlds/tests"
   cp -r "$R/elto-discovery" "$O/elto-discovery"; rm -rf "$O/elto-discovery/tests"
+  cp -r "$R/elto-files" "$O/elto-files"
+  install -Dm644 "$R/elto-files/trail.desktop" "$pkgdir/usr/share/applications/trail.desktop"
+  install -Dm644 "$R/elto-files/trail-computer.desktop" "$pkgdir/usr/share/applications/trail-computer.desktop"
   # executables in /usr/bin (never /usr/local)
   install -Dm755 "$R/session/elto-session" "$pkgdir/usr/bin/elto-session"
   sed -i 's|/usr/local/bin/elto-windowlist|/usr/bin/elto-windowlist|' "$pkgdir/usr/bin/elto-session"
