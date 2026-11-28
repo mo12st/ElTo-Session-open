@@ -1,8 +1,11 @@
 // Desktop wallpaper: one background-layer window per screen. The file name comes from Theme (options.wallpaper).
 // ~/.config/elto/wallpapers/<name> wins when it exists, otherwise the shipped wallpapers/<name> shows.
 // ELTO_WALLPAPER (full path) still overrides, for testing.
+// Animated: a .gif/.apng/.webp plays through AnimatedImage, a .mp4/.webm/.mkv/.mov through WallpaperVideo.qml
+// (QtMultimedia, loaded on demand). The static images stay underneath as the fallback. Both pause on battery.
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Services.UPower
 import QtQuick
 
 Variants {
@@ -14,6 +17,11 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         anchors { left: true; right: true; top: true; bottom: true }
         color: Theme.surface
+        readonly property string userPath: Quickshell.env("ELTO_WALLPAPER") ? Quickshell.env("ELTO_WALLPAPER")
+            : Quickshell.env("HOME") + "/.config/elto/wallpapers/" + Theme.wallpaper
+        readonly property bool isAnim: /\.(gif|apng|webp)$/i.test(userPath)
+        readonly property bool isVideo: /\.(mp4|webm|mkv|mov)$/i.test(userPath)
+        readonly property bool paused: UPower.onBattery
         Image {
             anchors.fill: parent
             source: Quickshell.env("ELTO_WALLPAPER") ? "file://" + Quickshell.env("ELTO_WALLPAPER")
@@ -31,6 +39,24 @@ Variants {
             sourceSize.width: 1920
             sourceSize.height: 1200
             asynchronous: true
+        }
+        AnimatedImage {
+            anchors.fill: parent
+            visible: status === Image.Ready
+            source: isAnim ? "file://" + userPath : ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize.width: 1920
+            sourceSize.height: 1200
+            asynchronous: true
+            playing: !paused
+        }
+        // QtMultimedia lives only in WallpaperVideo.qml, so its absence leaves the static image, never breaks the shell.
+        Loader {
+            anchors.fill: parent
+            active: isVideo
+            source: Qt.resolvedUrl("WallpaperVideo.qml")
+            onStatusChanged: if (status === Loader.Error) console.log("ELTOWALL QtMultimedia unavailable, video wallpaper off")
+            onLoaded: { item.path = "file://" + userPath; item.paused = Qt.binding(function() { return paused }) }
         }
     }
 }
