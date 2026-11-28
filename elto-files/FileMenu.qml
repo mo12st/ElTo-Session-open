@@ -19,6 +19,17 @@ Item {
 
     function accentText() { return th.lum(th.accent) < 0.5 ? th.surface : th.text }
 
+    // The confirm dialog has no text field, so the keyboard has to be aimed at it:
+    // it takes the focus while open; Return accepts, Escape cancels.
+    focus: fx.confirmPath !== ""
+    function acceptConfirm() {
+        if (fx.confirmMode === "empty") { fx.closeAll(); fx.win.emptyTrash() }
+        else { var p = fx.confirmPath; fx.closeAll(); fx.win.runOp("trash", [p]) }
+    }
+    Keys.onReturnPressed: if (fx.confirmPath !== "") fx.acceptConfirm()
+    Keys.onEnterPressed: if (fx.confirmPath !== "") fx.acceptConfirm()
+    Keys.onEscapePressed: fx.closeAll()
+
     // ---- context menu ----
     property var menuItems: []
     property real menuX: 0
@@ -160,10 +171,7 @@ Item {
                 anchors.right: parent.right; spacing: 8
                 DialogButton { label: "Cancel"; onPicked: fx.closeAll() }
                 DialogButton { label: fx.confirmMode === "empty" ? "Empty Trash" : "Move to Trash"; primary: true
-                    onPicked: {
-                        if (fx.confirmMode === "empty") { fx.closeAll(); fx.win.emptyTrash() }
-                        else { var p = fx.confirmPath; fx.closeAll(); fx.win.runOp("trash", [p]) }
-                    } }
+                    onPicked: fx.acceptConfirm() }
             }
         }
     }
