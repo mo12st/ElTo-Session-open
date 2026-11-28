@@ -17,7 +17,8 @@ Item {
         videoOutput: video
         audioOutput: null
         onErrorOccurred: function(error, errorString) { console.log("ELTOWALL video error: " + errorString + " source=" + root.path) }
-        Component.onCompleted: if (!root.paused) play()
+        // path arrives after creation (Loader.onLoaded), so start playback when the file has loaded, not on completion
+        onMediaStatusChanged: if (mediaStatus === MediaPlayer.LoadedMedia && !root.paused) play()
     }
     VideoOutput {
         id: video
