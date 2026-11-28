@@ -28,6 +28,38 @@ Item {
         return (Math.round(b / 107374182.4) / 10) + " GB"
     }
     function kind(dir, suf) { return dir ? "Folder" : (suf !== "" ? suf.toUpperCase() + " file" : "File") }
+    // Grouping (Windows Explorer "Group by"). The model is already sorted by the same
+    // key, so groups are contiguous: a delegate draws a header when its bucket differs
+    // from the previous row's. Grid-style views (list/tiles/cards/icons) stay ungrouped.
+    function groupOf(i) {
+        if (fm.get(i, "fileIsDir")) return "Folders"
+        if (win.groupBy === "name") {
+            var n = fm.get(i, "fileName")
+            var c = n.length > 0 ? n.charAt(0).toUpperCase() : "#"
+            return (c >= "A" && c <= "Z") ? c : ((c >= "0" && c <= "9") ? "0-9" : "#")
+        }
+        if (win.groupBy === "time") return win.timeBucket(fm.get(i, "fileModified"))
+        if (win.groupBy === "size") {
+            var b = fm.get(i, "fileSize")
+            return b <= 0 ? "Empty" : b < 1048576 ? "Small (under 1 MB)" : b < 104857600 ? "Medium (1-100 MB)" : "Large (over 100 MB)"
+        }
+        if (win.groupBy === "type") {
+            var suf = fm.get(i, "fileSuffix")
+            return suf !== "" ? suf.toUpperCase() + " files" : "Files"
+        }
+        return ""
+    }
+    function groupLabel(i) {
+        if (win.groupBy === "none" || i < 0) return ""
+        var g = groupOf(i)
+        return (i === 0 || groupOf(i - 1) !== g) ? g : ""
+    }
+    component GroupHead: Text {
+        property string g
+        visible: g !== ""
+        x: 38; y: 4; height: 18
+        text: g; color: fv.th.textMuted; font.family: fv.th.sans; font.pixelSize: 10; font.bold: true
+    }
     function when(d) { return Qt.formatDate(d, "yyyy-MM-dd") }
     function open(i) { win.openEntry(fm.get(i, "filePath"), fm.get(i, "fileIsDir")) }
     function pad(s, n) { s = String(s); return s.length >= n ? s.substring(0, n - 1) + " " : s + " ".repeat(n - s.length) }
@@ -81,7 +113,7 @@ Item {
             Rectangle {
                 x: 26; anchors.verticalCenter: parent.verticalCenter; width: lab.width + 6; height: 18
                 color: d1.sel ? th.selection : "transparent"; border.width: d1.sel ? 1 : 0; border.color: th.text
-                Text { id: lab; anchors.centerIn: parent; text: d1.fileName; color: d1.sel ? th.onSel() : th.text; font.family: th.sans; font.pixelSize: 11 }
+                Text { id: lab; anchors.centerIn: parent; text: fv.win.displayName(d1.fileName, d1.fileIsDir); color: d1.sel ? th.onSel() : th.text; font.family: th.sans; font.pixelSize: 11 }
             }
             Hit { idx: d1.index }
         }
@@ -125,12 +157,14 @@ Item {
                 required property string filePath
                 opacity: fv.win.isCut(filePath) ? 0.55 : 1
                 readonly property bool sel: fv.current === index
-                width: ListView.view.width; height: 30
+                readonly property string gh: fv.groupLabel(index)
+                width: ListView.view.width; height: 30 + (d2.gh !== "" ? 22 : 0)
                 color: sel ? th.selection : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent")
-                Ico { x: 10; y: 6; s: 20; dir: d2.fileIsDir; nm: d2.fileName; sel: d2.sel }
-                Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: d2.fileName; color: d2.sel ? th.onSel() : th.text; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 12 }
-                Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; text: fv.size(d2.fileSize, d2.fileIsDir); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
-                Text { x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; text: fv.when(d2.fileModified); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
+                GroupHead { g: d2.gh }
+                Ico { x: 10; y: 6 + (d2.gh !== "" ? 22 : 0); s: 20; dir: d2.fileIsDir; nm: d2.fileName; sel: d2.sel }
+                Text { x: 38; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.win.displayName(d2.fileName, d2.fileIsDir); color: d2.sel ? th.onSel() : th.text; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 12 }
+                Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.size(d2.fileSize, d2.fileIsDir); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
+                Text { x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.when(d2.fileModified); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
                 Hit { idx: d2.index }
             }
         }
@@ -152,13 +186,15 @@ Item {
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
-            width: vContent.width - 6; height: 52; radius: 4
+            readonly property string gh: fv.groupLabel(index)
+            width: vContent.width - 6; height: 52 + (d3.gh !== "" ? 22 : 0); radius: 4
             color: sel ? Qt.alpha(th.accent, 0.22) : (hit3.hov ? Qt.alpha(th.accent, 0.1) : "transparent")
             border.width: sel || hit3.hov ? 1 : 0; border.color: Qt.alpha(th.accent, sel ? 0.6 : 0.3)
             Rectangle { visible: d3.sel || hit3.hov; anchors { fill: parent; margins: 1 } radius: 3; color: "transparent"; border.width: 1; border.color: Qt.alpha("white", 0.5) }
-            Ico { x: 8; y: 6; s: 40; dir: d3.fileIsDir; nm: d3.fileName }
-            Text { x: 58; y: 8; text: d3.fileName; color: th.text; font.family: th.sans; font.pixelSize: 13 }
-            Text { x: 58; y: 28; text: fv.kind(d3.fileIsDir, d3.fileSuffix) + (d3.fileIsDir ? "" : "   " + fv.size(d3.fileSize, false)) + "   " + fv.when(d3.fileModified); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
+            GroupHead { g: d3.gh; x: 58 }
+            Ico { x: 8; y: 6 + (d3.gh !== "" ? 22 : 0); s: 40; dir: d3.fileIsDir; nm: d3.fileName }
+            Text { x: 58; y: 8 + (d3.gh !== "" ? 22 : 0); text: fv.win.displayName(d3.fileName, d3.fileIsDir); color: th.text; font.family: th.sans; font.pixelSize: 13 }
+            Text { x: 58; y: 28 + (d3.gh !== "" ? 22 : 0); text: fv.kind(d3.fileIsDir, d3.fileSuffix) + (d3.fileIsDir ? "" : "   " + fv.size(d3.fileSize, false)) + "   " + fv.when(d3.fileModified); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
             Hit { id: hit3; idx: d3.index }
         }
     }
@@ -185,7 +221,7 @@ Item {
                 color: d4.sel ? fv.selFill : (hit4.hov ? Qt.alpha(th.accent, 0.15) : "transparent")
                 border.width: d4.sel ? 2 : 0; border.color: Qt.alpha("white", 0.9)
                 Ico { x: 8; y: 5; s: 44; dir: d4.fileIsDir; nm: d4.fileName }
-                Text { x: 62; y: 10; width: parent.width - 70; elide: Text.ElideRight; text: d4.fileName; font.bold: true; font.family: th.sans; font.pixelSize: 13
+                Text { x: 62; y: 10; width: parent.width - 70; elide: Text.ElideRight; text: fv.win.displayName(d4.fileName, d4.fileIsDir); font.bold: true; font.family: th.sans; font.pixelSize: 13
                     color: d4.sel ? fv.selText : th.text }
                 Text { x: 62; y: 30; text: fv.kind(d4.fileIsDir, d4.fileSuffix) + (d4.fileIsDir ? "" : ", " + fv.size(d4.fileSize, false)); font.family: th.sans; font.pixelSize: 10
                     color: d4.sel ? fv.selText : th.textMuted }
@@ -220,7 +256,7 @@ Item {
                 Rectangle { width: parent.width; height: 2; y: parent.height - 2; color: th.accent; opacity: d5.sel ? 1 : 0.4 }
                 Ico { anchors.horizontalCenter: parent.horizontalCenter; y: 8; s: 44; dir: d5.fileIsDir; nm: d5.fileName }
                 Text { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 58 } width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
-                    text: d5.fileName.toUpperCase(); color: th.text; font.family: th.sans; font.bold: true; font.letterSpacing: 1; font.pixelSize: 10 }
+                    text: fv.win.displayName(d5.fileName, d5.fileIsDir).toUpperCase(); color: th.text; font.family: th.sans; font.bold: true; font.letterSpacing: 1; font.pixelSize: 10 }
                 Text { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 74 } text: d5.fileIsDir ? "FOLDER" : fv.size(d5.fileSize, false).toUpperCase()
                     color: th.accent; font.family: th.sans; font.pixelSize: 9; font.letterSpacing: 1 }
             }
@@ -244,11 +280,13 @@ Item {
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
-            width: vLs.width; height: 20
+            readonly property string gh: fv.groupLabel(index)
+            width: vLs.width; height: 20 + (d6.gh !== "" ? 22 : 0)
             Rectangle { anchors.fill: parent; color: d6.sel ? th.text : (hit6.hov ? Qt.alpha(th.accent, 0.15) : "transparent") }
+            GroupHead { g: d6.gh; x: 4 }
             Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: (d6.fileIsDir ? "drwxr-xr-x" : "-rw-r--r--") + "  " + fv.lpad(d6.fileIsDir ? "-" : fv.size(d6.fileSize, false), 9) + "  " + fv.when(d6.fileModified) + "  " + d6.fileName + (d6.fileIsDir ? "/" : "")
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d6.gh !== "" ? 11 : 0
+                text: (d6.fileIsDir ? "drwxr-xr-x" : "-rw-r--r--") + "  " + fv.lpad(d6.fileIsDir ? "-" : fv.size(d6.fileSize, false), 9) + "  " + fv.when(d6.fileModified) + "  " + fv.win.displayName(d6.fileName, d6.fileIsDir) + (d6.fileIsDir ? "/" : "")
                 color: d6.sel ? th.surface : (d6.fileIsDir ? th.accent : th.text); font.family: th.mono; font.pixelSize: 12
             }
             Hit { id: hit6; idx: d6.index }
@@ -269,10 +307,12 @@ Item {
             required property string filePath
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
-            width: vNames.width; height: 40
+            readonly property string gh: fv.groupLabel(index)
+            width: vNames.width; height: 40 + (d7.gh !== "" ? 22 : 0)
             Rectangle { width: parent.width; height: 1; y: parent.height - 1; color: th.divider }
             Rectangle { visible: d7.sel; width: 2; height: parent.height - 8; y: 4; color: th.text }
-            Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: d7.fileName + (d7.fileIsDir ? "  /" : ""); color: th.text
+            GroupHead { g: d7.gh; x: 14 }
+            Text { x: 14; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d7.gh !== "" ? 11 : 0; text: fv.win.displayName(d7.fileName, d7.fileIsDir) + (d7.fileIsDir ? "  /" : ""); color: th.text
                 font.family: th.sans; font.pixelSize: 20; font.weight: d7.sel || hit7.hov ? Font.Normal : Font.Light; font.underline: hit7.hov }
             Text { anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } text: fv.size(d7.fileSize, d7.fileIsDir); color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
             Hit { id: hit7; idx: d7.index }
