@@ -541,5 +541,68 @@ class KdePartsTest(unittest.TestCase):
         self.assertIn("kvantum", out["error"])
 
 
+class WallpaperEngineFolderTest(ApplyWallpaperTest):
+    """Wallpaper Engine project folders (project.json + file): only type video is
+    installed, as <folder>.<ext>; scene/web and malformed projects are skipped."""
+
+    def make_project(self, name, proj, files=("loop.mp4",)):
+        d = os.path.join(self.wdir, "assets", "wallpapers", name)
+        os.makedirs(d)
+        with open(os.path.join(d, "project.json"), "w") as f:
+            json.dump(proj, f)
+        for fn in files:
+            with open(os.path.join(d, fn), "wb") as f:
+                f.write(b"\x00\x00\x00\x18ftypmp42")
+        return "assets/wallpapers/" + name
+
+    def set_world(self, rel):
+        w = json.loads(json.dumps(WORLD))
+        w["defaults"]["wallpaper"] = rel
+        w["options"]["wallpapers"] = [{"path": rel, "label": "WE"}]
+        with open(os.path.join(self.wdir, "world.json"), "w") as f:
+            json.dump(w, f)
+
+    def test_video_project_installs_and_is_selected(self):
+        self.set_world(self.make_project("Rain", {"type": "Video", "file": "loop.mp4", "title": "Rain"}))
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read_overlay()["options"].get("wallpaper"), "Rain.mp4")
+        self.assertTrue(os.path.isfile(os.path.join(self.env["XDG_CONFIG_HOME"], "elto", "wallpapers", "Rain.mp4")))
+
+    def test_project_mp3_installed_next_to_video(self):
+        rel = self.make_project("Rain", {"type": "video", "file": "loop.mp4"}, files=("loop.mp4", "bed.mp3"))
+        self.set_world(rel)
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        wd = os.path.join(self.env["XDG_CONFIG_HOME"], "elto", "wallpapers")
+        self.assertTrue(os.path.isfile(os.path.join(wd, "Rain.mp4")))
+        self.assertTrue(os.path.isfile(os.path.join(wd, "Rain.mp3")))
+
+    def test_scene_project_is_skipped_with_reason(self):
+        self.set_world(self.make_project("Scn", {"type": "scene", "file": "scene.pkg"}, files=("scene.pkg",)))
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("wallpaper", self.read_overlay()["options"])
+        self.assertFalse(os.path.exists(os.path.join(self.env["XDG_CONFIG_HOME"], "elto", "wallpapers", "Scn.pkg")))
+        self.assertTrue(any("scene" in str(s) and "not supported" in str(s) for s in out["steps"]), out["steps"])
+
+    def test_path_traversal_file_is_refused(self):
+        self.set_world(self.make_project("Bad", {"type": "video", "file": "../x.mp4"}, files=()))
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("wallpaper", self.read_overlay()["options"])
+        self.assertTrue(any("plain video file" in str(s) for s in out["steps"]), out["steps"])
+
+    def test_plain_gif_asset_installs_by_name(self):
+        rel = "assets/wallpapers/loop.gif"
+        os.makedirs(os.path.join(self.wdir, "assets", "wallpapers"))
+        with open(os.path.join(self.wdir, rel), "wb") as f:
+            f.write(b"GIF89a")
+        self.set_world(rel)
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read_overlay()["options"].get("wallpaper"), "loop.gif")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -40,7 +40,7 @@ Item {
         return detailItem && detailItem.preview ? [detailItem.preview] : []
     }
 
-    readonly property bool isKde: category !== "worlds" && category !== "filemanager" && category !== "functions" && category !== "rices"
+    readonly property bool isKde: category !== "worlds" && category !== "filemanager" && category !== "animated-wallpapers" && category !== "functions" && category !== "rices"
 
     function matches(it) {
         if (page.search === "" || page.isKde) return true
@@ -59,6 +59,8 @@ Item {
             })
         } else if (category === "filemanager") {
             page.notice = "File manager looks arrive with the per-world filemanager block (schema decision pending)."
+        } else if (category === "animated-wallpapers") {
+            page.notice = "Animated wallpapers are yours to supply: drop a gif, webp, mp4/webm or a Wallpaper Engine video folder (project.json + file) into ~/.config/elto/wallpapers/. Scene and web wallpapers work only if you install linux-wallpaperengine yourself, and only partly (they need assets from your own Steam copy of Wallpaper Engine). Drop their folder in the same place and pick it by folder name."
         } else if (category === "functions") {
             bridge.functions(function (o) { if (o.ok) page.items = o.items })
         } else if (category === "rices") {
@@ -320,7 +322,7 @@ Item {
         wrapMode: Text.WordWrap
         text: page.search !== "" ? "Nothing matches \"" + page.search + "\" here."
             : page.isKde ? "This category is empty right now."
-            : page.category === "filemanager" ? ""
+            : page.category === "filemanager" || page.category === "animated-wallpapers" ? ""
             : "Nothing here yet."
         color: page.st.muted; font.pixelSize: 13
     }

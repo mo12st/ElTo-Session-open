@@ -76,6 +76,13 @@ class CatalogBuildTest(unittest.TestCase):
         fm = next(c for c in self.catalog["categories"] if c["id"] == "filemanager")
         self.assertEqual(fm.get("status"), "pending-schema")
 
+    def test_animated_wallpapers_category_is_user_supplied(self):
+        ac = next(c for c in self.catalog["categories"] if c["id"] == "animated-wallpapers")
+        self.assertEqual(ac["source"], "user-supplied")
+        self.assertTrue(self.mod._has_animated({"options": {"wallpapers": [{"path": "assets/wallpapers/x.webm"}]}}))
+        self.assertTrue(self.mod._has_animated({"defaults": {"wallpaper": "assets/wallpapers/Rain/"}, "options": {"wallpapers": ["a/b.gif"]}}))
+        self.assertFalse(self.mod._has_animated({"options": {"wallpapers": [{"path": "assets/wallpapers/x.jpg"}]}}))
+
     def test_output_is_deterministic(self):
         self.assertEqual(self.mod.render(self.mod.build()),
                          self.mod.render(self.mod.build()))

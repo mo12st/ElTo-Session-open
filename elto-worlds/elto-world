@@ -473,6 +473,7 @@ def build_overlay(w, wdir, run, cur, installed_wallpapers=(), warnings=None):
     candidate = dfl.get("wallpaper", (w.get("options") or {}).get("wallpaper"))
     if candidate:
         base = os.path.basename(candidate)
+        base = getattr(installed_wallpapers, "alias", {}).get(base, base)
         if base in installed_wallpapers:
             opts["wallpaper"] = base
         elif opts.get("wallpaper"):
@@ -509,6 +510,42 @@ def build_overlay(w, wdir, run, cur, installed_wallpapers=(), warnings=None):
     cur["sounds"] = {"enabled": dfl.get("sounds", snd.get("enabled", True))}
     return cur
 
+ANIMATED_EXTS = (".gif", ".apng", ".webp", ".mp4", ".webm", ".mkv", ".mov")
+WE_VIDEO_EXTS = (".mp4", ".webm", ".mkv", ".mov")
+
+
+class _Installed(list):
+    """Installed wallpaper basenames; .alias maps a folder name (a Wallpaper Engine
+    project) to the playable file that was installed for it."""
+    def __init__(self, *a):
+        list.__init__(self, *a)
+        self.alias = {}
+
+
+def we_project_video(src):
+    """(file_name, None) for a Wallpaper Engine project folder of type video, else
+    (None, reason). Data only: project.json is read, never run, and "file" must be a
+    plain video file inside the folder."""
+    try:
+        with open(os.path.join(src, "project.json"), encoding="utf-8") as f:
+            proj = json.load(f)
+    except (OSError, ValueError):
+        return None, "project.json missing or not valid JSON"
+    if not isinstance(proj, dict):
+        return None, "project.json is not an object"
+    ptype = str(proj.get("type") or "").lower()
+    if ptype != "video":
+        return None, ("Wallpaper Engine type '%s' is not supported (needs the Wallpaper Engine "
+                      "renderer and assets; only type video plays)" % (ptype or "unknown"))
+    name = proj.get("file")
+    if not isinstance(name, str) or not name or os.path.basename(name) != name \
+            or not name.lower().endswith(WE_VIDEO_EXTS):
+        return None, "project.json 'file' is not a plain video file inside the folder"
+    if not os.path.isfile(os.path.join(src, name)):
+        return None, "video file %s is missing from the project folder" % name
+    return name, None
+
+
 def install_wallpapers(w, wdir, run):
     """Copy the wallpaper set into ~/.config/elto/wallpapers/ and point the default at it."""
     wps = []
@@ -517,10 +554,26 @@ def install_wallpapers(w, wdir, run):
     dflt = (w.get("defaults") or {}).get("wallpaper") or (w.get("options") or {}).get("wallpaper")
     if dflt and dflt not in wps:
         wps.insert(0, dflt)
-    installed = []
+    installed = _Installed()
     wd = os.path.join(XDG_CONFIG, "elto", "wallpapers")
     for rel in wps:
         src = os.path.join(wdir, rel)
+        if os.path.isdir(src) and os.path.isfile(os.path.join(src, "project.json")):
+            vname, why = we_project_video(src)
+            if not vname:
+                run.steps.append({"step": "wallpaper", "status": "skipped", "detail": rel + " (" + why + ")"})
+                continue
+            folder = os.path.basename(os.path.normpath(rel))
+            out = folder + os.path.splitext(vname)[1].lower()
+            run.copy(os.path.join(src, vname), os.path.join(wd, out), "wallpaper")
+            # a plain mp3 in the project folder plays alongside when options.wallpaperAudio is on
+            mp3s = sorted(f for f in os.listdir(src) if f.lower().endswith(".mp3")
+                          and os.path.isfile(os.path.join(src, f)))
+            if mp3s:
+                run.copy(os.path.join(src, mp3s[0]), os.path.join(wd, folder + ".mp3"), "wallpaper")
+            installed.append(out)
+            installed.alias[folder] = out
+            continue
         if not os.path.isfile(src):
             run.steps.append({"step": "wallpaper", "status": "skipped",
                               "detail": rel + " (asset not present yet)"})
