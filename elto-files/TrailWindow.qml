@@ -25,8 +25,12 @@ FloatingWindow {
     visible: app.trailVisible
     onVisibleChanged: app.trailVisible = visible
 
-    // Soft content corners. The window frame (Aurorae) must follow this one value; do not change it here without the frame.
-    readonly property int contentRadius: th.radiusWindow
+    // The window's outer shape belongs to the frame (the Aurorae decoration): Trail
+    // fills its whole client rectangle, so no transparent gap can open between the
+    // content and the border, whatever radius a world asks its windows to have.
+    // Inner corners (cards, pills, dialogs, menus) keep the world radii. If the
+    // decoration's own corner radius changes, nothing here needs to follow it.
+    readonly property int contentRadius: 0
     readonly property int statusH: th.cardArt === "band" ? 24 : 0
     property bool compOpen: true
     property bool placesOpen: true
@@ -706,7 +710,9 @@ FloatingWindow {
                 NavBtn { id: viewBtn; visible: win.statusH === 0; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(viewBtn) }
                 Rectangle {
                     visible: win.statusH === 0
-                    width: parent.width - 80 - 200 - 320; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+                    // Whatever the row leaves after the buttons and the search field;
+                    // the search field narrows first on small windows.
+                    width: Math.max(80, parent.width - 404 - searchField.width - 16); height: 32; radius: th.radiusPill; color: th.surfaceAlt
                     clip: true
                     Bevel { th: win.th; raised: false }
                     Row {
@@ -731,7 +737,7 @@ FloatingWindow {
                         }
                     }
                 }
-                SearchField { id: searchField; visible: win.statusH === 0; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
+                SearchField { id: searchField; visible: win.statusH === 0; width: parent.width > 1050 ? 188 : 140; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
             }
 
             // Band worlds: explorer toolbar with labelled buttons, address field with a Go button.
