@@ -6,6 +6,8 @@
   trail-helper.py counts P1 P2 ...     -> JSON {path: item_count}
   trail-helper.py eject /dev/sdX1      -> unmount and power off (udisksctl)
   trail-helper.py search ROOT QUERY    -> JSON list of {path, name, dir, size, mtime} matches
+  trail-helper.py archive-list FILE    -> JSON {"ok": true, "entries": [{path, dir, size, mtime}]}
+                                          zip/tar.* via python, 7z/rar via bsdtar (names only)
   trail-helper.py ops trash P ...      -> move to Trash (gio trash); never deletes permanently
   trail-helper.py ops copy SRC DSTDIR  -> copy into DSTDIR, unique name (gio copy)
   trail-helper.py ops move SRC DSTDIR  -> move into DSTDIR, unique name (gio move)
@@ -163,6 +165,40 @@ def search(root, query, limit=200):
     out.sort(key=lambda r: (not r["name"].lower().startswith(q), r["name"].lower()))
     return out[:limit]
 
+
+ARCHIVE_EXTS = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz",
+                ".tar.bz2", ".tbz2", ".tar.zst", ".7z", ".rar")
+
+def is_archive(p):
+    return p.lower().endswith(ARCHIVE_EXTS)
+
+def archive_list(path):
+    lower = path.lower()
+    entries = []
+    if lower.endswith(".zip"):
+        import zipfile, datetime
+        with zipfile.ZipFile(path) as z:
+            for i in z.infolist():
+                d = i.is_dir()
+                entries.append({"path": i.filename.rstrip("/"), "dir": d, "size": 0 if d else i.file_size,
+                                "mtime": int(datetime.datetime(*i.date_time).timestamp())})
+    elif lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst")):
+        import tarfile
+        with tarfile.open(path) as t:
+            for m in t.getmembers():
+                entries.append({"path": m.name.rstrip("/"), "dir": m.isdir(),
+                                "size": 0 if m.isdir() else m.size, "mtime": int(m.mtime)})
+    else:
+        # 7z, rar and friends: names only through libarchive's bsdtar
+        r = subprocess.run(["bsdtar", "-tf", path], capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            return {"ok": False, "error": (r.stderr or r.stdout).strip() or "bsdtar failed"}
+        for name in r.stdout.splitlines():
+            name = name.rstrip("/")
+            if name:
+                entries.append({"path": name, "dir": False, "size": 0, "mtime": 0})
+    return {"ok": True, "entries": entries}
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "drives":
@@ -173,6 +209,11 @@ def main():
             print(json.dumps(drives()))
     elif cmd == "counts":
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
+    elif cmd == "archive-list" and len(sys.argv) == 3:
+        try:
+            print(json.dumps(archive_list(sys.argv[2])))
+        except Exception as e:
+            print(json.dumps({"ok": False, "error": str(e)}))
     elif cmd == "search" and len(sys.argv) == 4:
         print(json.dumps(search(sys.argv[2], sys.argv[3])))
     elif cmd == "ops":

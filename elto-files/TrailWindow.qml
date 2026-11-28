@@ -37,11 +37,56 @@ FloatingWindow {
     property var hist: [path]
     property int hi: 0
 
+    // ---- archives: browse an archive like a folder at archive:FILE!/inner/path ----
+    readonly property bool archiveMode: path.indexOf("archive:") === 0
+    function archiveParts() {
+        var b = path.slice(8)
+        var i = b.indexOf("!/")
+        return i < 0 ? { file: b, inner: "" } : { file: b.slice(0, i), inner: b.slice(i + 2) }
+    }
+    readonly property string archiveFile: archiveMode ? archiveParts().file : ""
+    readonly property string archiveInner: archiveMode ? archiveParts().inner : ""
+    property var archiveEntries: []
+    property bool archiveLoading: false
+    property string archiveLoadedFor: ""
+    function isArchiveName(n) {
+        n = n.toLowerCase()
+        var exts = [".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst", ".7z", ".rar"]
+        for (var i = 0; i < exts.length; i++) if (n.length > exts[i].length && n.slice(n.length - exts[i].length) === exts[i]) return true
+        return false
+    }
+    Process {
+        id: archiveProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                win.archiveLoading = false
+                var r
+                try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
+                if (r.ok) win.archiveEntries = r.entries
+                else { win.archiveEntries = []; win.statusMsg = r.error || "Could not read the archive" }
+            }
+        }
+    }
+    onArchiveFileChanged: {
+        if (!archiveMode || archiveFile === archiveLoadedFor) return
+        archiveLoadedFor = archiveFile
+        archiveLoading = true
+        archiveProc.command = ["python3", app.helper, "archive-list", archiveFile]
+        archiveProc.running = true
+    }
+
     // ---- tabs: the window-level path/hist/hi/viewMode mirror the active tab ----
     property var tabs: []
     property int cur: 0
     function titleFor(p) {
         if (p === computerPath) return "This computer"
+        if (p.indexOf("archive:") === 0) {
+            var b = p.slice(8)
+            var i = b.indexOf("!/")
+            if (i < 0) { var fi = b.lastIndexOf("/"); return fi < 0 ? b : b.slice(fi + 1) }
+            var li = b.lastIndexOf("/")
+            return li > i + 1 ? b.slice(li + 1) : b.slice(i + 2)
+        }
         if (p === app.home) return "Home"
         if (p === app.home + "/.local/share/Trash/files") return "Trash"
         var i = p.lastIndexOf("/"); return p === "/" ? "/" : p.slice(i + 1)
@@ -91,7 +136,7 @@ FloatingWindow {
     property string searchText: ""
     property var searchResults: []
     property bool searching: false
-    readonly property bool searchMode: searchText.trim() !== "" && !computerMode
+    readonly property bool searchMode: searchText.trim() !== "" && !computerMode && !archiveMode
     function runSearch() {
         var q = searchText.trim()
         if (q === "" || computerMode) { searchResults = []; searching = false; return }
@@ -155,7 +200,7 @@ FloatingWindow {
         statusMsg = (cut ? "Cut " : "Copied ") + s.name
     }
     function paste() {
-        if (clipPath === "" || computerMode) return
+        if (clipPath === "" || computerMode || archiveMode) return
         runOp(clipCut ? "move" : "copy", [clipPath, path])
     }
     function entryMenu(item, x, y, path, name, isDir) {
@@ -201,6 +246,16 @@ FloatingWindow {
     }
     function up() {
         if (computerMode) return
+        if (archiveMode) {
+            if (archiveInner !== "") {
+                var i = archiveInner.lastIndexOf("/")
+                go("archive:" + archiveFile + (i < 0 ? "" : "!/" + archiveInner.slice(0, i)))
+            } else {
+                var j = archiveFile.lastIndexOf("/")
+                go(j <= 0 ? "/" : archiveFile.slice(0, j))
+            }
+            return
+        }
         if (path === app.home) { go(computerPath); return }
         var i = path.lastIndexOf("/"); go(i <= 0 ? "/" : path.slice(0, i))
     }
@@ -216,7 +271,7 @@ FloatingWindow {
     }
     function back() { if (hi > 0) { hi--; path = hist[hi] } }
     function forward() { if (hi < hist.length - 1) { hi++; path = hist[hi] } }
-    function openEntry(p, isDir) { if (isDir) go(p); else app.openFile(p) }
+    function openEntry(p, isDir) { if (isDir) go(p); else if (isArchiveName(p)) go("archive:" + p); else app.openFile(p) }
     Connections {
         target: app
         function onGotoSerialChanged() { win.go(app.trailGoto) }
@@ -236,6 +291,16 @@ FloatingWindow {
     readonly property var crumbs: {
         var out = [], base, rest
         if (path === computerPath) return [{ label: "This computer", path: computerPath }]
+        if (path.indexOf("archive:") === 0) {
+            var b = path.slice(8), i = b.indexOf("!/")
+            var file = i < 0 ? b : b.slice(0, i), inner = i < 0 ? "" : b.slice(i + 2)
+            var fi = file.lastIndexOf("/")
+            out.push({ label: fi < 0 ? file : file.slice(fi + 1), path: "archive:" + file })
+            var parts = inner.split("/").filter(function (s2) { return s2.length > 0 })
+            var acc = ""
+            for (var k = 0; k < parts.length; k++) { acc += (k > 0 ? "/" : "") + parts[k]; out.push({ label: parts[k], path: "archive:" + file + "!/" + acc }) }
+            return out
+        }
         if (path === app.home || path.indexOf(app.home + "/") === 0) {
             out.push({ label: "Home", path: app.home }); base = app.home; rest = path.slice(app.home.length)
         } else { out.push({ label: "/", path: "/" }); base = ""; rest = path }
@@ -273,7 +338,7 @@ FloatingWindow {
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_W) { win.closeTab(win.cur); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_Tab) { win.switchTab((win.cur + 1) % win.tabs.length); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_Backtab) { win.switchTab((win.cur - 1 + win.tabs.length) % win.tabs.length); ev.accepted = true }
-            else if (win.computerMode) { ev.accepted = false }
+            else if (win.computerMode || win.archiveMode) { ev.accepted = false }
             else if (ev.key === Qt.Key_Delete) { win.trashSelection(); ev.accepted = true }
             else if (ev.key === Qt.Key_F2) { win.renameSelection(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_C) { win.clipSelection(false); ev.accepted = true }
@@ -499,7 +564,7 @@ FloatingWindow {
                 id: bgArea
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
                 acceptedButtons: Qt.RightButton
-                enabled: !win.computerMode && !win.searchMode
+                enabled: !win.computerMode && !win.archiveMode && !win.searchMode
                 onClicked: function (mouse) { win.bgMenu(bgArea, mouse.x, mouse.y) }
             }
             ComputerPage {
@@ -524,6 +589,11 @@ FloatingWindow {
                 showDirsFirst: true; showDotAndDotDot: false; showHidden: false
                 sortField: FolderListModel.Name; caseSensitive: false
             }
+            ArchivePane {
+                visible: win.archiveMode
+                win: win
+                anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
+            }
             SearchPane {
                 visible: win.searchMode
                 win: win
@@ -531,13 +601,13 @@ FloatingWindow {
             }
             FolderViews {
                 id: views
-                visible: !win.computerMode && !win.searchMode && win.fview !== "icons"
+                visible: !win.computerMode && !win.archiveMode && !win.searchMode && win.fview !== "icons"
                 win: win; fm: fm
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
             }
             GridView {
                 id: grid
-                visible: !win.computerMode && !win.searchMode && win.fview === "icons"
+                visible: !win.computerMode && !win.archiveMode && !win.searchMode && win.fview === "icons"
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
                 clip: true; model: fm; cellWidth: 120; cellHeight: 112
                 currentIndex: -1; boundsBehavior: Flickable.StopAtBounds
