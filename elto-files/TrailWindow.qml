@@ -55,6 +55,9 @@ FloatingWindow {
         for (var i = 0; i < exts.length; i++) if (n.length > exts[i].length && n.slice(n.length - exts[i].length) === exts[i]) return true
         return false
     }
+    // Password for the archive in view (encrypted 7z needs it to even list; encrypted
+    // zip lists fine but needs it to extract). Kept for the session of one archive.
+    property string archivePassword: ""
     Process {
         id: archiveProc
         stdout: StdioCollector {
@@ -63,16 +66,32 @@ FloatingWindow {
                 var r
                 try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
                 if (r.ok) win.archiveEntries = r.entries
+                else if (r.encrypted) { win.archiveEntries = []; fileMenu.askPassword() }
                 else { win.archiveEntries = []; win.statusMsg = r.error || "Could not read the archive" }
             }
         }
     }
     onArchiveFileChanged: {
+        archivePassword = ""
         if (!archiveMode || archiveFile === archiveLoadedFor) return
         archiveLoadedFor = archiveFile
         archiveLoading = true
         archiveProc.command = ["python3", app.helper, "archive-list", archiveFile]
         archiveProc.running = true
+    }
+    // After a password prompt: reload a header-encrypted archive, or retry the
+    // extraction that failed with a wrong/missing password.
+    function submitArchivePassword(pw) {
+        archivePassword = pw
+        if (extractProc.retryCmd.length > 0) {
+            extractProc.command = extractProc.retryCmd.concat(["--password", pw])
+            extractProc.retryCmd = []
+            extractProc.running = true
+        } else if (archiveMode) {
+            archiveLoading = true
+            archiveProc.command = ["python3", app.helper, "archive-list", archiveFile, "--password", pw]
+            archiveProc.running = true
+        }
     }
 
     // Extraction (Ark's auto-subfolder rule runs in the helper): extract a whole archive
@@ -80,6 +99,7 @@ FloatingWindow {
     Process {
         id: extractProc
         property string mode: "extract"   // "extract" | "open"
+        property var retryCmd: []
         stdout: StdioCollector {
             onStreamFinished: {
                 var r
@@ -87,7 +107,10 @@ FloatingWindow {
                 if (r.ok) {
                     if (extractProc.mode === "open") app.openFile(r.dest)
                     else { win.refreshFolder(); win.statusMsg = "Extracted to " + r.dest }
+                } else if (r.wrongPassword && extractProc.retryCmd.length > 0) {
+                    fileMenu.askPassword()
                 } else {
+                    extractProc.retryCmd = []
                     win.statusMsg = r.error || "Extraction failed"
                 }
             }
@@ -95,18 +118,44 @@ FloatingWindow {
     }
     function extractHere(p) {
         extractProc.mode = "extract"
-        extractProc.command = ["python3", app.helper, "archive-extract", p, path, "--auto-subfolder"]
+        extractProc.retryCmd = ["python3", app.helper, "archive-extract", p, path, "--auto-subfolder"]
+        extractProc.command = archivePassword !== "" ? extractProc.retryCmd.concat(["--password", archivePassword]) : extractProc.retryCmd
         extractProc.running = true
     }
     function extractTo(p, dest) {
         extractProc.mode = "extract"
-        extractProc.command = ["python3", app.helper, "archive-extract", p, dest, "--auto-subfolder"]
+        extractProc.retryCmd = ["python3", app.helper, "archive-extract", p, dest, "--auto-subfolder"]
+        extractProc.command = archivePassword !== "" ? extractProc.retryCmd.concat(["--password", archivePassword]) : extractProc.retryCmd
         extractProc.running = true
     }
     function openFromArchive(inner) {
         extractProc.mode = "open"
-        extractProc.command = ["python3", app.helper, "archive-open", archiveFile, inner]
+        extractProc.retryCmd = ["python3", app.helper, "archive-open", archiveFile, inner]
+        extractProc.command = archivePassword !== "" ? extractProc.retryCmd.concat(["--password", archivePassword]) : extractProc.retryCmd
         extractProc.running = true
+    }
+
+    // Compress the given real paths into a new archive (Ark's AddToArchive flow;
+    // format comes from the destination extension, encryption for zip/7z only).
+    Process {
+        id: compressProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                win.compressing = false
+                var r
+                try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
+                if (r.ok) { win.refreshFolder(); win.statusMsg = "Created " + r.dest.slice(r.dest.lastIndexOf("/") + 1) }
+                else win.statusMsg = r.error || "Compression failed"
+            }
+        }
+    }
+    property bool compressing: false
+    function compress(files, dest, password) {
+        compressing = true
+        var cmd = ["python3", app.helper, "archive-compress", dest].concat(files)
+        if (password !== "") cmd = cmd.concat(["--password", password])
+        compressProc.command = cmd
+        compressProc.running = true
     }
 
     // ---- tabs: the window-level path/hist/hi/viewMode mirror the active tab ----
@@ -247,6 +296,8 @@ FloatingWindow {
             items.push({ label: "Extract Here", act: function () { extractHere(path) } })
             items.push({ label: "Extract To...", act: function () { fileMenu.askExtractTo(path) } })
         }
+        if (!archiveMode && !computerMode && !searchMode)
+            items.push({ label: "Compress...", act: function () { fileMenu.askCompress(path, name) } })
         items.push(
             { label: "Cut", act: function () { clipPath = path; clipCut = true; statusMsg = "Cut " + name } },
             { label: "Copy", act: function () { clipPath = path; clipCut = false; statusMsg = "Copied " + name } },
