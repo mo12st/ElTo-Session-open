@@ -569,6 +569,15 @@ class WallpaperEngineFolderTest(ApplyWallpaperTest):
         self.assertEqual(self.read_overlay()["options"].get("wallpaper"), "Rain.mp4")
         self.assertTrue(os.path.isfile(os.path.join(self.env["XDG_CONFIG_HOME"], "elto", "wallpapers", "Rain.mp4")))
 
+    def test_project_mp3_installed_next_to_video(self):
+        rel = self.make_project("Rain", {"type": "video", "file": "loop.mp4"}, files=("loop.mp4", "bed.mp3"))
+        self.set_world(rel)
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        wd = os.path.join(self.env["XDG_CONFIG_HOME"], "elto", "wallpapers")
+        self.assertTrue(os.path.isfile(os.path.join(wd, "Rain.mp4")))
+        self.assertTrue(os.path.isfile(os.path.join(wd, "Rain.mp3")))
+
     def test_scene_project_is_skipped_with_reason(self):
         self.set_world(self.make_project("Scn", {"type": "scene", "file": "scene.pkg"}, files=("scene.pkg",)))
         rc, out = self.cli("apply", self.wdir)

@@ -566,6 +566,11 @@ def install_wallpapers(w, wdir, run):
             folder = os.path.basename(os.path.normpath(rel))
             out = folder + os.path.splitext(vname)[1].lower()
             run.copy(os.path.join(src, vname), os.path.join(wd, out), "wallpaper")
+            # a plain mp3 in the project folder plays alongside when options.wallpaperAudio is on
+            mp3s = sorted(f for f in os.listdir(src) if f.lower().endswith(".mp3")
+                          and os.path.isfile(os.path.join(src, f)))
+            if mp3s:
+                run.copy(os.path.join(src, mp3s[0]), os.path.join(wd, folder + ".mp3"), "wallpaper")
             installed.append(out)
             installed.alias[folder] = out
             continue
