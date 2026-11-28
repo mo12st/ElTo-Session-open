@@ -43,12 +43,34 @@ Item {
     }
     function askMkdir() { menuItems = []; confirmPath = ""; inputMode = "mkdir"; inputPath = ""; nameEdit.text = "New folder"; nameEdit.selectAll() }
     function askExtractTo(path) { menuItems = []; confirmPath = ""; inputMode = "extractto"; inputPath = path; nameEdit.text = win.path; nameEdit.selectAll() }
+    // Password prompt for encrypted archives (submit goes to the window, which
+    // retries the listing or the extraction that asked).
+    function askPassword() { menuItems = []; confirmPath = ""; inputMode = "password"; inputPath = ""; nameEdit.text = "" }
+    // Compress dialog: archive name, format (extension decides, like Ark's
+    // filename-based filter), optional password (zip/7z only).
+    property int compressFmt: 0
+    readonly property var compressExts: ["zip", "tar.gz", "tar.xz", "7z"]
+    function askCompress(path, name) {
+        menuItems = []; confirmPath = ""; inputMode = "compress"; inputPath = path
+        var dot = name.lastIndexOf(".")
+        nameEdit.text = dot > 0 ? name.slice(0, dot) : name
+        nameEdit.selectAll()
+        pwEdit.text = ""
+        compressFmt = 0
+    }
     function submitName() {
         var t = nameEdit.text.trim()
         if (t === "") return
         if (inputMode === "rename") win.runOp("rename", [inputPath, t])
         else if (inputMode === "mkdir") win.runOp("mkdir", [win.path, t])
         else if (inputMode === "extractto") win.extractTo(inputPath, t)
+        else if (inputMode === "password") win.submitArchivePassword(t)
+        else if (inputMode === "compress") {
+            var ext = compressExts[compressFmt]
+            var pw = pwEdit.text
+            if (pw !== "" && ext !== "zip" && ext !== "7z") { win.statusMsg = "Passwords need the zip or 7z format"; return }
+            win.compress([inputPath], win.path + "/" + t + "." + ext, pw)
+        }
         inputMode = ""
     }
 
@@ -144,8 +166,16 @@ Item {
             id: inputCol
             x: 14; y: 14; width: parent.width - 28; spacing: 10
             Text {
-                text: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract to..." : "New folder"
+                text: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract to..."
+                    : fx.inputMode === "password" ? "Password required"
+                    : fx.inputMode === "compress" ? "Compress" : "New folder"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
+            }
+            Text {
+                visible: fx.inputMode === "password"
+                width: parent.width; wrapMode: Text.Wrap
+                text: "This archive is protected. Enter its password to continue."
+                color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12
             }
             Rectangle {
                 width: parent.width; height: 30; radius: 4
@@ -154,6 +184,7 @@ Item {
                     id: nameEdit
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                     verticalAlignment: TextInput.AlignVCenter; clip: true
+                    echoMode: fx.inputMode === "password" ? TextInput.Password : TextInput.Normal
                     color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 13; selectByMouse: true
                     focus: fx.inputMode !== ""
                     onAccepted: fx.submitName()
@@ -161,9 +192,52 @@ Item {
                 }
             }
             Row {
+                visible: fx.inputMode === "compress"
+                spacing: 6
+                Repeater {
+                    model: fx.compressExts
+                    delegate: Rectangle {
+                        id: fmtChip
+                        required property int index
+                        required property var modelData
+                        width: fmtText.implicitWidth + 16; height: 26; radius: fx.th.radiusPill
+                        color: fx.compressFmt === fmtChip.index ? fx.th.accent : fx.th.surfaceAlt
+                        border.width: 1; border.color: fx.th.divider
+                        Text {
+                            id: fmtText
+                            anchors.centerIn: parent; text: fmtChip.modelData
+                            color: fx.compressFmt === fmtChip.index ? fx.accentText() : fx.th.text
+                            font.family: fx.th.sans; font.pixelSize: 12
+                        }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: fx.compressFmt = fmtChip.index }
+                    }
+                }
+            }
+            Rectangle {
+                visible: fx.inputMode === "compress"
+                width: parent.width; height: 30; radius: 4
+                color: fx.th.surfaceAlt; border.width: 1; border.color: fx.th.divider
+                TextInput {
+                    id: pwEdit
+                    anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                    verticalAlignment: TextInput.AlignVCenter; clip: true
+                    echoMode: TextInput.Password
+                    color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 13; selectByMouse: true
+                    onAccepted: fx.submitName()
+                    Keys.onEscapePressed: fx.closeAll()
+                }
+                Text {
+                    anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                    visible: pwEdit.text === ""
+                    text: "Password (optional, zip and 7z only)"
+                    color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12
+                }
+            }
+            Row {
                 anchors.right: parent.right; spacing: 8
                 DialogButton { label: "Cancel"; onPicked: fx.closeAll() }
-                DialogButton { label: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract" : "Create"; primary: true; onPicked: fx.submitName() }
+                DialogButton { label: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract"
+                    : fx.inputMode === "password" ? "OK" : fx.inputMode === "compress" ? "Compress" : "Create"; primary: true; onPicked: fx.submitName() }
             }
         }
     }
