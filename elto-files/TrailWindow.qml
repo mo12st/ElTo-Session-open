@@ -206,6 +206,13 @@ FloatingWindow {
             { label: gm("size") + "Size", act: function () { win.groupBy = "size"; win.sortKey = "size" } }
         ])
     }
+    function newMenu(item) {
+        var g = item.mapToItem(fileMenu, 0, item.height + 4)
+        fileMenu.openMenu(g.x, g.y, [
+            { label: "Folder", act: function () { fileMenu.askMkdir() } },
+            { label: "Text File", act: function () { fileMenu.askMkfile() } }
+        ])
+    }
     function viewMenu(item) {
         var g = item.mapToItem(fileMenu, 0, item.height + 4)
         function m(k) { return win.fview === k ? "\u25CF " : "   " }
@@ -374,6 +381,7 @@ FloatingWindow {
         var g = item.mapToItem(fileMenu, x, y)
         fileMenu.openMenu(g.x, g.y, [
             { label: "New Folder", act: function () { fileMenu.askMkdir() } },
+            { label: "New Text File", act: function () { fileMenu.askMkfile() } },
             { label: "Paste", off: clipPath === "", act: function () { paste() } }
         ])
     }
@@ -643,16 +651,17 @@ FloatingWindow {
                 width: parent.width; height: win.statusH > 0 ? 100 : 32; spacing: 8
                 NavBtn { visible: win.statusH === 0; icon: "chev-left"; enabled: win.hi > 0; onClicked: win.back() }
                 NavBtn { visible: win.statusH === 0; icon: "chev-right"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
-                NavBtn { visible: win.statusH === 0; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: fileMenu.askMkdir() }
+                NavBtn { id: newBtn; visible: win.statusH === 0; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(newBtn) }
                 NavBtn { visible: win.statusH === 0; icon: "cut"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
                 NavBtn { visible: win.statusH === 0; icon: "copy"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
                 NavBtn { visible: win.statusH === 0; icon: "paste"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
                 NavBtn { visible: win.statusH === 0; icon: "trash"; enabled: win.opsSelection; onClicked: win.trashSelection() }
+                NavBtn { visible: win.statusH === 0; icon: "rename"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                 NavBtn { id: sortBtn; visible: win.statusH === 0; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(sortBtn) }
                 NavBtn { id: viewBtn; visible: win.statusH === 0; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(viewBtn) }
                 Rectangle {
                     visible: win.statusH === 0
-                    width: parent.width - 80 - 200 - 280; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+                    width: parent.width - 80 - 200 - 320; height: 32; radius: th.radiusPill; color: th.surfaceAlt
                     clip: true
                     Bevel { th: win.th; raised: false }
                     Row {
@@ -708,12 +717,13 @@ FloatingWindow {
                     border.width: 1; border.color: th.divider
                     Row {
                         x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                        ToolBtn { label: "New Folder"; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: fileMenu.askMkdir() }
+                        ToolBtn { id: bandNewBtn; label: "New"; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(bandNewBtn) }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { label: "Cut"; icon: "cut"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
                         ToolBtn { label: "Copy"; icon: "copy"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
                         ToolBtn { label: "Paste"; icon: "paste"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
                         ToolBtn { label: "Delete"; icon: "trash"; enabled: win.opsSelection; onClicked: win.trashSelection() }
+                        ToolBtn { label: "Rename"; icon: "rename"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                     }
                 }
                 Text { x: 4; y: 75; text: "Address"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
