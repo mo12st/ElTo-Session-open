@@ -224,7 +224,7 @@ FloatingWindow {
             { label: m("tiles") + "Tiles", act: function () { win.viewMode = "tiles" } },
             { label: m("details") + "Details", act: function () { win.viewMode = "details" } },
             { label: m("icons") + "Icons", act: function () { win.viewMode = "icons" } },
-            { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", act: function () { win.showHidden = !win.showHidden } },
+            { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", hint: "Ctrl+H", act: function () { win.showHidden = !win.showHidden } },
             { label: (win.showExtensions ? "\u25CF " : "   ") + "File name extensions", act: function () { win.showExtensions = !win.showExtensions } }
         ])
     }
@@ -350,8 +350,24 @@ FloatingWindow {
     readonly property bool opsSelection: !computerMode && !archiveMode && !searchMode && selIndex() >= 0
     function selEntry() {
         var i = selIndex()
-        return i >= 0 ? { path: fm.get(i, "filePath"), name: fm.get(i, "fileName"), dir: fm.get(i, "fileIsDir") } : null
+        return i >= 0 ? { path: fm.get(i, "filePath"), name: fm.get(i, "fileName"), dir: fm.get(i, "fileIsDir"),
+                          size: fm.get(i, "fileSize"), modified: fm.get(i, "fileModified") } : null
     }
+    // Same lookup by path, for context-menu entries that are not the selected row.
+    function fmEntry(path) {
+        for (var i = 0; i < fm.count; i++)
+            if (fm.get(i, "filePath") === path)
+                return { path: path, name: fm.get(i, "fileName"), dir: fm.get(i, "fileIsDir"),
+                         size: fm.get(i, "fileSize"), modified: fm.get(i, "fileModified") }
+        return null
+    }
+    function fmtSize(b) {
+        if (b >= 1e9) return (Math.round(b / 1e8) / 10) + " GB"
+        if (b >= 1e6) return (Math.round(b / 1e5) / 10) + " MB"
+        if (b >= 1e3) return (Math.round(b / 100) / 10) + " KB"
+        return b + " B"
+    }
+    function propsSelection() { var s = selEntry(); if (s) fileMenu.showProps(s) }
     function trashSelection() { var s = selEntry(); if (s) fileMenu.askTrash(s.path, s.name) }
     function renameSelection() { var s = selEntry(); if (s) fileMenu.askRename(s.path, s.name) }
     function clipSelection(cut) {
@@ -374,7 +390,7 @@ FloatingWindow {
             return
         }
         var items = [
-            { label: "Open", act: function () { openEntry(path, isDir) } }]
+            { label: "Open", hint: "Enter", act: function () { openEntry(path, isDir) } }]
         if (isDir) items.push({ label: "Open in New Tab", act: function () { newTab(path) } })
         if (!isDir && isArchiveName(name)) {
             items.push({ label: "Extract Here", act: function () { extractHere(path) } })
@@ -383,10 +399,11 @@ FloatingWindow {
         if (!archiveMode && !computerMode && !searchMode)
             items.push({ label: "Compress...", act: function () { fileMenu.askCompress(path, name) } })
         items.push(
-            { label: "Cut", act: function () { clipPath = path; clipCut = true; statusMsg = "Cut " + name } },
-            { label: "Copy", act: function () { clipPath = path; clipCut = false; statusMsg = "Copied " + name } },
-            { label: "Rename", act: function () { fileMenu.askRename(path, name) } },
-            { label: "Move to Trash", act: function () { fileMenu.askTrash(path, name) } })
+            { label: "Cut", hint: "Ctrl+X", act: function () { clipPath = path; clipCut = true; statusMsg = "Cut " + name } },
+            { label: "Copy", hint: "Ctrl+C", act: function () { clipPath = path; clipCut = false; statusMsg = "Copied " + name } },
+            { label: "Rename", hint: "F2", act: function () { fileMenu.askRename(path, name) } },
+            { label: "Move to Trash", hint: "Del", act: function () { fileMenu.askTrash(path, name) } },
+            { label: "Properties", hint: "Alt+Enter", act: function () { var e = fmEntry(path); if (e) fileMenu.showProps(e) } })
         fileMenu.openMenu(g.x, g.y, items)
     }
     // Trash entries restore to their recorded original path; the trash background
@@ -409,9 +426,10 @@ FloatingWindow {
             return
         }
         fileMenu.openMenu(g.x, g.y, [
-            { label: "New Folder", act: function () { fileMenu.askMkdir() } },
+            { label: "New Folder", hint: "Ctrl+Shift+N", act: function () { fileMenu.askMkdir() } },
             { label: "New Text File", act: function () { fileMenu.askMkfile() } },
-            { label: "Paste", off: clipPath === "", act: function () { paste() } },
+            { label: "Paste", hint: "Ctrl+V", off: clipPath === "", act: function () { paste() } },
+            { label: "Refresh", hint: "F5", act: function () { refreshFolder() } },
             { label: "Open Terminal Here", act: function () { openTerminal() } }
         ])
     }
@@ -433,8 +451,26 @@ FloatingWindow {
         }
     }
 
+    // Opening Trash first makes sure the trash folders exist on disk: a folder
+    // model aimed at a missing directory keeps showing the previous folder, and
+    // the Trash page would then offer to "restore" files that were never trashed.
+    property bool trashReady: false
+    property string pendingGo: ""
+    Process {
+        id: trashEnsureProc
+        command: ["python3", app.helper, "trash-ensure"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                win.trashReady = true
+                var p = win.pendingGo
+                win.pendingGo = ""
+                if (p !== "") win.go(p)
+            }
+        }
+    }
     function go(p) {
         if (p === path) return
+        if (p === trashDir && !trashReady) { pendingGo = p; trashEnsureProc.running = true; return }
         hist = hist.slice(0, hi + 1).concat([p]); hi = hist.length - 1; path = p
     }
     function up() {
@@ -461,6 +497,24 @@ FloatingWindow {
     Shortcut { sequences: ["Ctrl+L"]; onActivated: win.focusAddress() }
     // Dialogs and menus take the keyboard focus with them when they close; hand it
     // back to the pane that owns the key handling, or Delete/F2/typeahead go dead.
+    // Shared hover tooltip: menus carry shortcut hints in the item itself; the
+    // icon buttons and the tab bar "+" carry them here, like Dolphin's tooltips.
+    property string hoverTip: ""
+    property point hoverTipAt: Qt.point(0, 0)
+    Timer {
+        id: tipTimer
+        interval: 450
+        property string text: ""
+        onTriggered: win.hoverTip = text
+    }
+    function showTip(item, text) {
+        if (text === "") return
+        tipTimer.text = text
+        var p = item.mapToItem(keyPane, 0, item.height + 8)
+        hoverTipAt = Qt.point(Math.max(4, Math.min(p.x, keyPane.width - 170)), p.y)
+        tipTimer.restart()
+    }
+    function hideTip() { tipTimer.stop(); tipTimer.text = ""; win.hoverTip = "" }
     function refocusKeys() { keyPane.forceActiveFocus() }
     function focusAddress() {
         if (statusH > 0) { addr.forceActiveFocus(); addr.selectAll() }
@@ -545,6 +599,10 @@ FloatingWindow {
         Keys.onPressed: function (ev) {
             if (ev.key === Qt.Key_Backspace || (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Left)) { win.back(); ev.accepted = true }
             else if (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Right) { win.forward(); ev.accepted = true }
+            else if (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Up) { win.up(); ev.accepted = true }
+            else if (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Home) { win.go(app.home); ev.accepted = true }
+            else if (ev.key === Qt.Key_F5) { win.refreshFolder(); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_H) { win.showHidden = !win.showHidden; ev.accepted = true }
             else if (ev.key === Qt.Key_Escape) { fileMenu.closeAll(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_T) { win.newTab(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_W) { win.closeTab(win.cur); ev.accepted = true }
@@ -553,6 +611,7 @@ FloatingWindow {
             else if (win.computerMode || win.archiveMode) { ev.accepted = false }
             else if (ev.key === Qt.Key_Delete) { win.trashSelection(); ev.accepted = true }
             else if (ev.key === Qt.Key_F2) { win.renameSelection(); ev.accepted = true }
+            else if (ev.modifiers & Qt.AltModifier && (ev.key === Qt.Key_Return || ev.key === Qt.Key_Enter)) { win.propsSelection(); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_C) { win.clipSelection(false); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_X) { win.clipSelection(true); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_V) { win.paste(); ev.accepted = true }
@@ -687,25 +746,27 @@ FloatingWindow {
                     }
                 }
                 Rectangle {
+                    id: plusBtn
                     width: 30; height: 28; radius: th.radiusPill
                     color: plusMa.containsMouse ? Qt.alpha(th.accent, 0.15) : "transparent"
                     border.width: 1; border.color: th.divider
                     Text { anchors.centerIn: parent; text: "+"; color: th.text; font.family: th.sans; font.pixelSize: 15 }
-                    MouseArea { id: plusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.newTab() }
+                    MouseArea { id: plusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                        onClicked: win.newTab(); onEntered: win.showTip(plusBtn, "New tab (Ctrl+T)"); onExited: win.hideTip() }
                 }
             }
             Row {
                 id: bar
                 anchors { top: tabBar.bottom; topMargin: 6 }
                 width: parent.width; height: win.statusH > 0 ? 100 : 32; spacing: 8
-                NavBtn { visible: win.statusH === 0; icon: "chev-left"; enabled: win.hi > 0; onClicked: win.back() }
-                NavBtn { visible: win.statusH === 0; icon: "chev-right"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
+                NavBtn { visible: win.statusH === 0; icon: "chev-left"; tip: "Back (Alt+Left)"; enabled: win.hi > 0; onClicked: win.back() }
+                NavBtn { visible: win.statusH === 0; icon: "chev-right"; tip: "Forward (Alt+Right)"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
                 NavBtn { id: newBtn; visible: win.statusH === 0; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(newBtn) }
-                NavBtn { visible: win.statusH === 0; icon: "cut"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
-                NavBtn { visible: win.statusH === 0; icon: "copy"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
-                NavBtn { visible: win.statusH === 0; icon: "paste"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
-                NavBtn { visible: win.statusH === 0; icon: "trash"; enabled: win.opsSelection; onClicked: win.trashSelection() }
-                NavBtn { visible: win.statusH === 0; icon: "rename"; enabled: win.opsSelection; onClicked: win.renameSelection() }
+                NavBtn { visible: win.statusH === 0; icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
+                NavBtn { visible: win.statusH === 0; icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
+                NavBtn { visible: win.statusH === 0; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                NavBtn { visible: win.statusH === 0; icon: "trash"; tip: "Move to Trash (Del)"; enabled: win.opsSelection; onClicked: win.trashSelection() }
+                NavBtn { visible: win.statusH === 0; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                 NavBtn { id: sortBtn; visible: win.statusH === 0; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(sortBtn) }
                 NavBtn { id: viewBtn; visible: win.statusH === 0; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(viewBtn) }
                 Rectangle {
@@ -752,9 +813,9 @@ FloatingWindow {
                     border.width: 1; border.color: th.divider
                     Row {
                         x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                        ToolBtn { label: "Back"; icon: "chev-left"; enabled: win.hi > 0; onClicked: win.back() }
-                        ToolBtn { label: "Forward"; icon: "chev-right"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
-                        ToolBtn { label: "Up"; icon: "chev-left"; iconRotation: 90; enabled: !win.computerMode; onClicked: win.up() }
+                        ToolBtn { label: "Back"; icon: "chev-left"; tip: "Back (Alt+Left)"; enabled: win.hi > 0; onClicked: win.back() }
+                        ToolBtn { label: "Forward"; icon: "chev-right"; tip: "Forward (Alt+Right)"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
+                        ToolBtn { label: "Up"; icon: "chev-left"; iconRotation: 90; tip: "Up (Alt+Up)"; enabled: !win.computerMode; onClicked: win.up() }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { id: bandSortBtn; label: "Sort"; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(bandSortBtn) }
                         ToolBtn { id: bandViewBtn; label: "View"; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(bandViewBtn) }
@@ -770,11 +831,11 @@ FloatingWindow {
                         x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                         ToolBtn { id: bandNewBtn; label: "New"; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(bandNewBtn) }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
-                        ToolBtn { label: "Cut"; icon: "cut"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
-                        ToolBtn { label: "Copy"; icon: "copy"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
-                        ToolBtn { label: "Paste"; icon: "paste"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
-                        ToolBtn { label: "Delete"; icon: "trash"; enabled: win.opsSelection; onClicked: win.trashSelection() }
-                        ToolBtn { label: "Rename"; icon: "rename"; enabled: win.opsSelection; onClicked: win.renameSelection() }
+                        ToolBtn { label: "Cut"; icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
+                        ToolBtn { label: "Copy"; icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
+                        ToolBtn { label: "Paste"; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                        ToolBtn { label: "Delete"; icon: "trash"; tip: "Move to Trash (Del)"; enabled: win.opsSelection; onClicked: win.trashSelection() }
+                        ToolBtn { label: "Rename"; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                     }
                 }
                 Text { x: 4; y: 75; text: "Address"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
@@ -909,6 +970,15 @@ FloatingWindow {
             }
         }
         FileMenu { id: fileMenu; win: win }
+
+        // Shared tooltip bubble (shortcut hints on the icon buttons and tab "+").
+        Rectangle {
+            visible: win.hoverTip !== ""
+            z: 200; x: win.hoverTipAt.x; y: win.hoverTipAt.y
+            width: tipText.implicitWidth + 16; height: 24; radius: th.radiusPill
+            color: th.surface; border.width: 1; border.color: th.divider
+            Text { id: tipText; anchors.centerIn: parent; text: win.hoverTip; color: th.text; font.family: th.sans; font.pixelSize: 11 }
+        }
     }
 
     component SearchField: Rectangle {
@@ -1030,6 +1100,7 @@ FloatingWindow {
         id: tb
         property string label
         property string icon
+        property string tip: ""
         property real iconRotation: 0
         signal clicked()
         width: lab.width + 38; height: 26; radius: 4
@@ -1042,16 +1113,19 @@ FloatingWindow {
         Rectangle { x: 1; y: parent.height - 2; width: parent.width - 2; height: 1; color: Qt.alpha("black", 0.12) }
         LIcon { th: win.th; x: 8; anchors.verticalCenter: parent.verticalCenter; size: 12; name: tb.icon; tint: th.bandBottom; rotation: tb.iconRotation }
         Text { id: lab; x: 26; anchors.verticalCenter: parent.verticalCenter; text: tb.label; color: th.text; font.family: th.sans; font.pixelSize: 12 }
-        MouseArea { id: tbm; anchors.fill: parent; hoverEnabled: true; enabled: tb.enabled; cursorShape: Qt.PointingHandCursor; onClicked: tb.clicked() }
+        MouseArea { id: tbm; anchors.fill: parent; hoverEnabled: true; enabled: tb.enabled; cursorShape: Qt.PointingHandCursor
+            onClicked: tb.clicked(); onEntered: win.showTip(tb, tb.tip); onExited: win.hideTip() }
     }
     component NavBtn: Rectangle {
         id: nb
         property string icon
+        property string tip: ""
         signal clicked()
         width: 32; height: 32; radius: th.radiusPill; color: th.surfaceAlt
         opacity: enabled ? 1 : 0.4
         Bevel { th: win.th }
         LIcon { th: win.th; anchors.centerIn: parent; size: 14; name: nb.icon; tint: th.text }
-        MouseArea { anchors.fill: parent; enabled: nb.enabled; cursorShape: Qt.PointingHandCursor; onClicked: nb.clicked() }
+        MouseArea { anchors.fill: parent; enabled: nb.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: nb.clicked(); onEntered: win.showTip(nb, nb.tip); onExited: win.hideTip() }
     }
 }
