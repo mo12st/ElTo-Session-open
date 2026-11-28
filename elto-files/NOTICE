@@ -1,0 +1,56 @@
+Trail, the ElTo file manager - upstream reuse notice
+====================================================
+
+Trail (this directory, elto-files/) is free software under the GNU General
+Public License; see LICENSE. The rest of the ElTo-Session-open repository
+keeps its own all-rights-reserved notice (see the repository root LICENSE);
+only this directory is GPL.
+
+Trail's own code and art (QML, trail-helper.py, icons/, icons-bold/,
+icons-thin/) are original work by mo12st, relicensed GPL-3.0-or-later by
+the copyright holder's decision (2026-11-28).
+
+Upstream source reused
+----------------------
+
+KDE Dolphin - https://invent.kde.org/system/dolphin
+Fetched commit: d7dc02ad210c342402407bdb26955ce4ea4647dd
+Dolphin source files are SPDX-License-Identifier: GPL-2.0-or-later
+(per-file SPDX headers checked at that commit). GPL-2.0-or-later permits
+combination under GPL-3.0-or-later, which Trail uses; see LICENSE.
+
+Adapted material (each adapted file also keeps the Dolphin copyright and
+SPDX header above its own):
+
+  - src/kitemviews/private/kfileitemclipboard.cpp
+    Copyright (C) 2011 Peter Penz <peter.penz19@gmail.com>, GPL-2.0-or-later.
+    The cut-clipboard model: a cut selection is remembered and its entries
+    are shown dimmed until the paste happens; cutting again replaces the
+    set, and copying clears it. Adapted into TrailWindow.qml (clipPath,
+    clipCut, dimmed rendering of the cut entry) and FolderViews.qml.
+
+  - src/kitemviews/kitemlistkeyboardsearchmanager.cpp
+    Copyright (C) 2011 Peter Penz <peter.penz19@gmail.com>, GPL-2.0-or-later.
+    The typeahead search algorithm: typed keys accumulate into a search
+    string, matching starts after the current item, wraps around, and a
+    timeout resets the string. Adapted into SearchBar.qml / TrailWindow.qml
+    for the in-folder typeahead.
+
+  - src/dolphincontextmenu.cpp
+    Copyright (C) 2006 Peter Penz (peter.penz@gmx.at) and Cvetoslav
+    Ludmiloff, GPL-2.0-or-later. The entry menu structure: Open, Cut, Copy,
+    Rename, Move to Trash on items; New Folder, Paste, Undo-less actions on
+    the background. Adapted into FileMenu.qml.
+
+Behaviour reference only (studied, not copied): DolphinView's trash flow
+(confirm first, select the next item after a trash), and its "rename keeps
+the item selected and scrolled into view after resort" behaviour
+(src/views/dolphinview.cpp). These are ideas, not copied code.
+
+Boundary
+--------
+
+Trail reads the ElTo theme files (themes/soft-paper/theme.json and the user
+overlay) and the session icons outside this directory at runtime, as data.
+Those files are not part of Trail and keep the repository's own notice.
+Nothing from them is copied into this directory.

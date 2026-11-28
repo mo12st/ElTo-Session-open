@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Internal drive or USB stick drawn from theme colours; follows shape.folderArt for its fill and outline style.
 import QtQuick
 

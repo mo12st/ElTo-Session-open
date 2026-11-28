@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Meadow This computer, in the spirit of an early-2000s explorer: collapsible gradient group headers,
 // bright folder icons, and drive tiles with a segmented green bar. Original art, token colours only.
 import QtQuick

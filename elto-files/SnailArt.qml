@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Small snail. Style from the token shape.snail: solid (default), outline, pixel, glass. Style only, no behaviour.
 import QtQuick
 

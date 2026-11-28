@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Terminal-style This computer: a df -h style table and an ls -l style folder listing, all monospace text.
 import QtQuick
 

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Chrome-style This computer: ring gauges per drive, then an angular folder tab strip.
 import QtQuick
 

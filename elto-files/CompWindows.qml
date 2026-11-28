@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Retro 95 This computer: a stack of framed windows. One for folders, one per drive, each with a title bar.
 import QtQuick
 

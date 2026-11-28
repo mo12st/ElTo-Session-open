@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 mo12st
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Trail helper: read-only drive and folder facts as JSON, plus Eject.
   trail-helper.py drives            -> JSON list of mounted drives with usage
   trail-helper.py counts P1 P2 ...  -> JSON {path: item_count}
