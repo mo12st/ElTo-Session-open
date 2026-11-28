@@ -54,6 +54,16 @@ PART_KEYS = (
     ("widgets", "kvantum"),
 )
 
+ANIMATED_EXTS = (".gif", ".apng", ".webp", ".mp4", ".webm", ".mkv", ".mov")
+
+
+def _has_animated(world):
+    opts = world.get("options") or {}
+    paths = [e["path"] if isinstance(e, dict) else e for e in opts.get("wallpapers") or []]
+    paths.append((world.get("defaults") or {}).get("wallpaper") or opts.get("wallpaper") or "")
+    return any(isinstance(p, str) and p.lower().rstrip("/").endswith(ANIMATED_EXTS) for p in paths)
+
+
 CATEGORIES = [
     {"id": "worlds", "label": "Worlds", "source": "elto"},
     {"id": "window-frame", "label": "Window frames", "source": "kde-import"},
@@ -62,6 +72,10 @@ CATEGORIES = [
     {"id": "cursor", "label": "Cursors", "source": "kde-import"},
     {"id": "wallpapers", "label": "Wallpapers", "source": "kde-import"},
     {"id": "sounds", "label": "Sounds", "source": "kde-import"},
+    # Animated wallpapers (gif/apng/webp, video, Wallpaper Engine video projects) are
+    # supplied by the user, never shipped or hosted by ElTo. Worlds list this part when
+    # their wallpaper set contains one.
+    {"id": "animated-wallpapers", "label": "Animated wallpapers", "source": "user-supplied"},
     {"id": "greeter", "label": "Greeter", "source": "kde-import"},
     {"id": "boot", "label": "Boot and splash", "source": "kde-import"},
     {"id": "animations", "label": "Animations", "source": "kde-import"},
@@ -129,6 +143,8 @@ def validate_world(world, dirname):
 def catalog_entry(world, dirname):
     identity = world.get("identity", {}) if isinstance(world.get("identity"), dict) else {}
     parts = sorted(pid for pid, key in PART_KEYS if _present(_get(world, key)))
+    if _has_animated(world):
+        parts = sorted(parts + ["animated-wallpapers"])
     entry = {
         "id": world["id"],
         "label": world["label"],

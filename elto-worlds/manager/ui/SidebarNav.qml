@@ -17,6 +17,7 @@ Column {
             { id: "icons", t: "Icons" },
             { id: "cursor", t: "Cursors" },
             { id: "wallpapers", t: "Wallpapers" },
+            { id: "animated-wallpapers", t: "Animated wallpapers" },
             { id: "sounds", t: "Sounds" },
             { id: "greeter", t: "Greeter" },
             { id: "boot", t: "Boot and splash" },

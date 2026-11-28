@@ -36,6 +36,11 @@
       "source": "kde-import"
     },
     {
+      "id": "animated-wallpapers",
+      "label": "Animated wallpapers",
+      "source": "user-supplied"
+    },
+    {
       "id": "greeter",
       "label": "Greeter",
       "source": "kde-import"
