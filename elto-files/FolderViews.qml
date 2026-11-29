@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: 2026 mo12st
 // SPDX-License-Identifier: GPL-3.0-or-later
+// The cut-entry dimming follows the cut-clipboard model adapted from KDE Dolphin's
+// src/kitemviews/private/kfileitemclipboard.cpp, GPL-2.0-or-later; see NOTICE.
 // Folder contents in the arrangement of the world's era (shape.folderView): list, details, content, tiles, cards, ls, names.
 // The default look (icons) stays in TrailWindow. Same model, same open and select behaviour in every mode.
 import QtQuick
@@ -47,8 +49,13 @@ Item {
         property alias hov: self.containsMouse
         id: self
         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-        onClicked: { fv.current = idx; fv.forceActiveFocus() }
-        onDoubleClicked: fv.open(idx)
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: function (mouse) {
+            fv.current = idx; fv.forceActiveFocus()
+            if (mouse.button === Qt.RightButton)
+                fv.win.entryMenu(self, mouse.x, mouse.y, fv.fm.get(idx, "filePath"), fv.fm.get(idx, "fileName"), fv.fm.get(idx, "fileIsDir"))
+        }
+        onDoubleClicked: function (mouse) { if (mouse.button === Qt.LeftButton) fv.open(idx) }
     }
     Keys.onReturnPressed: if (current >= 0) open(current)
 
@@ -64,6 +71,8 @@ Item {
             required property int index
             required property string fileName
             required property bool fileIsDir
+            required property string filePath
+            opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
             width: vList.cellWidth; height: vList.cellHeight
             Ico { x: 2; y: 2; s: 20; dir: d1.fileIsDir; nm: d1.fileName; sel: d1.sel }
@@ -111,6 +120,8 @@ Item {
                 required property bool fileIsDir
                 required property double fileSize
                 required property date fileModified
+                required property string filePath
+                opacity: fv.win.isCut(filePath) ? 0.55 : 1
                 readonly property bool sel: fv.current === index
                 width: ListView.view.width; height: 30
                 color: sel ? th.selection : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent")
@@ -136,6 +147,8 @@ Item {
             required property double fileSize
             required property date fileModified
             required property string fileSuffix
+            required property string filePath
+            opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
             width: vContent.width - 6; height: 52; radius: 4
             color: sel ? Qt.alpha(th.accent, 0.22) : (hit3.hov ? Qt.alpha(th.accent, 0.1) : "transparent")
@@ -161,6 +174,8 @@ Item {
             required property bool fileIsDir
             required property double fileSize
             required property string fileSuffix
+            required property string filePath
+            opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
             width: vTiles.cellWidth; height: vTiles.cellHeight
             Rectangle {
@@ -189,6 +204,8 @@ Item {
             required property string fileName
             required property bool fileIsDir
             required property double fileSize
+            required property string filePath
+            opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
             width: vCards.cellWidth; height: vCards.cellHeight
             Rectangle {
@@ -222,6 +239,8 @@ Item {
             required property bool fileIsDir
             required property double fileSize
             required property date fileModified
+            required property string filePath
+            opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
             width: vLs.width; height: 20
             Rectangle { anchors.fill: parent; color: d6.sel ? th.text : (hit6.hov ? Qt.alpha(th.accent, 0.15) : "transparent") }
@@ -245,6 +264,8 @@ Item {
             required property string fileName
             required property bool fileIsDir
             required property double fileSize
+            required property string filePath
+            opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.current === index
             width: vNames.width; height: 40
             Rectangle { width: parent.width; height: 1; y: parent.height - 1; color: th.divider }
