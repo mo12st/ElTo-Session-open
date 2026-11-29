@@ -133,9 +133,9 @@ sleep 8; shot_n s0_open
 $S 'curl -sI -m 8 https://store.kde.org 2>&1 | head -2'
 
 click 130 495; shot_n p0_page
-click 278 173; sleep 4; shot_n p1_taskbar_off
-click 278 173; sleep 4; shot_n p2_taskbar_on
-click 634 310; sleep 5; shot_n p3_ribbon_chip
-click 278 217; sleep 5; shot_n p4_notch_off
-click 278 217; sleep 5; shot_n p5_notch_on
+click 326 210; sleep 4; shot_n p1_taskbar_off
+click 326 210; sleep 4; shot_n p2_taskbar_on
+click 683 343; sleep 5; shot_n p3_ribbon_chip
+click 326 255; sleep 5; shot_n p4_notch_off
+click 326 255; sleep 5; shot_n p5_notch_on
 $S 'cat ~/.config/elto/theme.json'
