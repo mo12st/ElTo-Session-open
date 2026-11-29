@@ -1,0 +1,58 @@
+name: Build clean ElTo live ISO
+# Manual only. Output is a short-retention Actions artifact (no release asset, nothing published).
+on:
+  workflow_dispatch:
+    inputs:
+      src_ref:
+        description: "Ref to build (informational; the workflow builds the dispatched ref)"
+        default: main
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free runner disk
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          sudo mkdir -p /mnt/work && sudo chmod 777 /mnt/work
+          df -h / /mnt | cat
+      - name: Build the ISO in an Arch container
+        run: |
+          docker run --rm --privileged -e SRC=/src -v "$PWD":/src:ro -v "$PWD/iso-clean":/iso:ro -v /mnt/work:/work archlinux:latest \
+            bash -c 'OUT=/work/out WORKDIR=/work/w bash /iso/build.sh' > /tmp/isobuild.log 2>&1 || { tail -n 80 /tmp/isobuild.log | cut -c1-200; exit 1; }
+          tail -n 25 /tmp/isobuild.log | cut -c1-200
+          ls -la /mnt/work/out
+      - name: Boot the ISO in QEMU (BIOS) and take screenshots
+        run: |
+          sudo chmod 666 /dev/kvm || true
+          sudo apt-get install -y -qq imagemagick qemu-system-x86 >/dev/null
+          bash iso-clean/boot-test.sh /mnt/work/out
+      - name: Upload boot screenshots (small)
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-screenshots
+          path: /tmp/iso_t*.png
+          retention-days: 3
+      - name: Checksums and size handling
+        run: |
+          cd /mnt/work/out
+          ISO=$(ls *.iso | head -1)
+          SIZE=$(stat -c %s "$ISO"); echo "iso size: $SIZE bytes"
+          sha256sum "$ISO" > SHA256SUMS
+          ls -la; cat SHA256SUMS
+      - name: Upload ISO as a 1-day artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-iso-clean
+          path: |
+            /mnt/work/out/*.iso
+            /mnt/work/out/SHA256SUMS
+          retention-days: 1
+          compression-level: 0
