@@ -85,6 +85,54 @@ grep -q networkmanager $P/packages.x86_64 && ln -sf /usr/lib/systemd/system/Netw
 mkdir -p $P/airootfs/etc/systemd/system/multi-user.target.wants
 ln -sf /usr/lib/systemd/system/NetworkManager.service $P/airootfs/etc/systemd/system/multi-user.target.wants/NetworkManager.service
 
+# 2b. ElTo boot menu (BIOS syslinux + GRUB): own splash art, title "ElTo live", entries: live + safe graphics. No Arch logo.
+cp "$R/iso-clean/splash.png" $P/syslinux/splash.png
+cat > $P/syslinux/archiso_head.cfg <<'E'
+SERIAL 0 115200
+MENU TITLE ElTo live
+MENU BACKGROUND splash.png
+TIMEOUT 300
+MENU WIDTH 60
+MENU MARGIN 4
+MENU ROWS 4
+MENU VSHIFT 14
+MENU TABMSGROW 21
+MENU CMDLINEROW 21
+MENU HELPMSGROW 22
+MENU HELPMSGENDROW 29
+MENU COLOR border       30;44   #00000000    #00000000   none
+MENU COLOR title        1;36;44 #ff2b4a38    #00000000   std
+MENU COLOR sel          7;37;40 #ffffffff    #ff3e6b4f   all
+MENU COLOR unsel        37;44   #ff2b4a38    #00000000   std
+MENU COLOR help         37;40   #ff2b4a38    #00000000   none
+MENU COLOR timeout_msg  37;40   #ff3e6b4f    #00000000   none
+MENU COLOR timeout      1;37;40 #ff3e6b4f    #00000000   none
+MENU COLOR msg07        37;40   #ff3e6b4f    #00000000   std
+MENU COLOR tabmsg       31;40   #ff3e6b4f    #00000000   std
+E
+cat > $P/syslinux/archiso_sys-linux.cfg <<'E'
+LABEL elto
+MENU LABEL ElTo live
+LINUX /%INSTALL_DIR%/boot/x86_64/vmlinuz-linux
+INITRD /%INSTALL_DIR%/boot/x86_64/initramfs-linux.img
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%
+
+LABEL elto-safe
+MENU LABEL ElTo live (safe graphics)
+LINUX /%INSTALL_DIR%/boot/x86_64/vmlinuz-linux
+INITRD /%INSTALL_DIR%/boot/x86_64/initramfs-linux.img
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% nomodeset
+E
+printf 'INCLUDE archiso_sys-linux.cfg\n' > $P/syslinux/archiso_sys.cfg
+sed -i 's/^DEFAULT .*/DEFAULT elto/' $P/syslinux/syslinux.cfg
+# GRUB (UEFI/loopback menus): rename and add the safe-graphics entry as a copy of the first one
+for g in $P/grub/grub.cfg $P/grub/loopback.cfg; do
+  [ -f "$g" ] || continue
+  sed -i 's/Arch Linux install medium/ElTo live/g; s/Arch Linux/ElTo/g' "$g"
+  perl -0pi -e 's/(menuentry "ElTo live[^\n]*\{.*?\n\}\n)/my $a=$1; my $b=$a; $b =~ s{ElTo live}{ElTo live (safe graphics)}; $b =~ s{--id \x27[^\x27]*\x27}{--id \x27elto-safe\x27}; $b =~ s{(\n\s*linux [^\n]*)}{$1 nomodeset}; $a.$b/se' "$g"
+done
+sed -i 's/Arch Linux install medium/ElTo live/g' $P/efiboot/loader/entries/*.conf 2>/dev/null || true
+echo "== boot menu files"; grep -rn "Arch Linux\|ElTo\|nomodeset\|DEFAULT" $P/syslinux/*.cfg $P/grub/*.cfg $P/efiboot/loader/entries/*.conf $P/efiboot/loader/loader.conf 2>&1 | cut -c1-200
 # 3. build
 mkarchiso -v -w $WORK/mk -o "$OUT" $P
 ls -la "$OUT"; sha256sum "$OUT"/*.iso | tee "$OUT/SHA256SUMS"
