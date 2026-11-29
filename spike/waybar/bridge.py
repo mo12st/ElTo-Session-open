@@ -40,7 +40,9 @@ def write_slot(u):
         written[i] = s
 
 def write_config():
-    cfg = json.load(open(BASE))
+    with open(BASE) as f:
+        # the shipped config carries // comments, which json does not accept
+        cfg = json.loads("\n".join(l for l in f if not l.lstrip().startswith("//")))
     mods = [f"custom/w{slots[u]}" for u in order if u in slots]
     cfg["modules-left"] = mods
     for u in order:
