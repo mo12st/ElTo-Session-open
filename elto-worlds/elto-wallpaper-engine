@@ -1,0 +1,47 @@
+#!/bin/sh
+# Optional bridge to linux-wallpaperengine (GPL-3.0, user-installed, never shipped by ElTo).
+#   status                 JSON: is the tool installed, are Steam assets found
+#   run <folder> <output> [audio]  run a scene/web Wallpaper Engine project from
+#                          ~/.config/elto/wallpapers/<folder>/ on the named output, in the foreground
+# Started only by Wallpaper.qml when the user's chosen wallpaper is such a folder. Theme content never
+# starts it. Partial support: scene and web only partly work, and most need the user's own Steam assets.
+bin=$(command -v linux-wallpaperengine) || bin=""
+wdir=${XDG_CONFIG_HOME:-$HOME/.config}/elto/wallpapers
+
+assets_found() {
+    for d in "$HOME/.steam/steam/steamapps/common" "$HOME/.local/share/Steam/steamapps/common" \
+        "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common" \
+        "$HOME/snap/steam/common/.local/share/Steam/steamapps/common"; do
+        [ -d "$d/wallpaper_engine/assets" ] && return 0
+    done
+    [ -n "$ELTO_WE_ASSETS" ] && [ -d "$ELTO_WE_ASSETS" ] && return 0
+    return 1
+}
+
+case "$1" in
+status)
+    inst=false; [ -n "$bin" ] && inst=true
+    assets=false; assets_found && assets=true
+    printf '{"installed": %s, "assets": %s, "note": "partial support; scene and web need the Wallpaper Engine assets from your own Steam install"}\n' "$inst" "$assets"
+    ;;
+run)
+    name=$2
+    out=$3
+    audio=$4
+    [ -n "$bin" ] || { echo "linux-wallpaperengine is not installed" >&2; exit 127; }
+    case "$name" in "" | */* | .*) echo "bad project folder name" >&2; exit 2 ;; esac
+    case "$out" in "" | -* | */*) echo "bad output name" >&2; exit 2 ;; esac
+    dir=$wdir/$name
+    [ -f "$dir/project.json" ] || { echo "no project.json in $dir" >&2; exit 2; }
+    grep -Eiq '"type"[[:space:]]*:[[:space:]]*"(scene|web)"' "$dir/project.json" \
+        || { echo "project type is not scene or web" >&2; exit 2; }
+    set -- --screen-root "$out" --fps "${ELTO_WE_FPS:-30}"
+    [ -n "$ELTO_WE_ASSETS" ] && set -- "$@" --assets-dir "$ELTO_WE_ASSETS"
+    [ "$audio" = "audio" ] || set -- "$@" --silent
+    exec "$bin" "$@" "$dir"
+    ;;
+*)
+    echo "usage: elto-wallpaper-engine status | run <folder> <output> [audio]" >&2
+    exit 2
+    ;;
+esac

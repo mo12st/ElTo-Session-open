@@ -3,9 +3,14 @@
 // ELTO_WALLPAPER (full path) still overrides, for testing.
 // Animated: a .gif/.apng/.webp plays through AnimatedImage, a .mp4/.webm/.mkv/.mov through WallpaperVideo.qml
 // (QtMultimedia, loaded on demand). The static images stay underneath as the fallback. Both pause on battery.
+// Engine (optional, partial): a wallpaper name with no file extension is a Wallpaper Engine scene/web project
+// folder. It is handed to elto-worlds/elto-wallpaper-engine, which runs the user-installed linux-wallpaperengine
+// on this output. Layer order: both draw on the Background layer and Wayland leaves same-layer order undefined,
+// so this window hides itself while the engine runs and shows again if it exits (not installed, error, battery).
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.UPower
+import Quickshell.Io
 import QtQuick
 
 Variants {
@@ -25,6 +30,16 @@ Variants {
         readonly property bool paused: UPower.onBattery
         onPausedChanged: console.log("ELTOWALL paused=" + paused + " (onBattery)")
         Component.onCompleted: console.log("ELTOWALL start onBattery=" + UPower.onBattery + " file=" + userPath)
+        readonly property bool isEngine: !Quickshell.env("ELTO_WALLPAPER") && Theme.wallpaper !== ""
+            && !/\.[A-Za-z0-9]+$/.test(Theme.wallpaper) && !/[\/]/.test(Theme.wallpaper)
+        visible: !(isEngine && engine.running)
+        Process {
+            id: engine
+            running: isEngine && !paused
+            command: ["sh", Quickshell.shellPath("../elto-worlds/elto-wallpaper-engine"), "run", Theme.wallpaper, modelData.name].concat(Theme.wallpaperAudio ? ["audio"] : [])
+            stderr: SplitParser { onRead: data => console.log("ELTOWALL engine: " + data) }
+            onExited: code => console.log("ELTOWALL engine exited " + code + ", static wallpaper shown")
+        }
         Image {
             anchors.fill: parent
             source: Quickshell.env("ELTO_WALLPAPER") ? "file://" + Quickshell.env("ELTO_WALLPAPER")
@@ -59,7 +74,9 @@ Variants {
             active: isVideo
             source: Qt.resolvedUrl("WallpaperVideo.qml")
             onStatusChanged: if (status === Loader.Error) console.log("ELTOWALL QtMultimedia unavailable, video wallpaper off")
-            onLoaded: { item.path = "file://" + userPath; item.paused = Qt.binding(function() { return win.paused }) }
+            onLoaded: { item.path = "file://" + userPath; item.paused = Qt.binding(function() { return win.paused })
+                item.audio = Qt.binding(function() { return Theme.wallpaperAudio })
+                item.audioPath = "file://" + userPath.replace(/\.[^.\/]+$/, ".mp3") }
         }
     }
 }

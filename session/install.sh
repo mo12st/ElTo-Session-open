@@ -4,6 +4,9 @@ set -e
 R=$(cd "$(dirname "$0")/.." && pwd)
 install -d /opt/elto-session
 cp -r "$R/panel-widgets" "$R/wallpaper" "$R/wallpapers" "$R/palette" "$R/themes" "$R/icons" "$R/textures" /opt/elto-session/
+# worlds manager, world tools and the optional wallpaper-engine bridge (Wallpaper.qml runs elto-worlds/elto-wallpaper-engine)
+rm -rf /opt/elto-session/elto-worlds; cp -r "$R/elto-worlds" /opt/elto-session/elto-worlds; rm -rf /opt/elto-session/elto-worlds/tests
+chmod 755 /opt/elto-session/elto-worlds/elto-wallpaper-engine /opt/elto-session/elto-worlds/elto-world
 install -d /opt/elto-session/lock; cp -r "$R/lock/assets" /opt/elto-session/lock/
 install -m644 "$R/session/elto-customize.desktop" /usr/share/applications/elto-customize.desktop
 install -m755 "$R/session/elto-session" /usr/local/bin/elto-session
