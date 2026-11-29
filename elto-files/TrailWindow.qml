@@ -350,8 +350,138 @@ FloatingWindow {
     // fm.folder directly would destroy the binding, and flipping both ways in
     // one JS tick leaves the model stuck mid-swap.
     property string folderNudge: ""
-    function refreshFolder() { folderNudge = "/"; nudgeBack.restart() }
+    function refreshFolder() {
+        folderNudge = "/"; nudgeBack.restart()
+        // the folder's own listing may have changed; drop the sidebar tree's cache for it
+        if (win.treeKids[path] !== undefined && win.treeKids[path] !== "loading") {
+            var k = win.treeKids; delete k[path]; win.treeKids = k
+            if (win.treeOpen[path]) win.ensureKids(path)
+            win.rebuildTree()
+        }
+    }
     Timer { id: nudgeBack; interval: 1; onTriggered: win.folderNudge = "" }
+
+    // ---- sidebar folder tree (Explorer-style navigation pane) ----
+    // Roots are the places above and every mounted drive; each root expands into its
+    // subfolders, loaded lazily one folder per helper call. treeKids caches listings,
+    // treeOpen holds the expansion state; placeRows/compRows are the flattened visible rows.
+    property var treeKids: ({})
+    property var treeOpen: ({})
+    property var placeRows: []
+    property var compRows: []
+    property var treeQueue: []
+    property string treeLoading: ""
+    property var revealChain: []
+    property int revealSerial: 0
+    property string revealWait: ""
+    property string driveSig: ""
+    onShowHiddenChanged: win.rebuildTree()
+    function ensureKids(path) {
+        if (win.treeKids[path] !== undefined) return
+        var k = win.treeKids; k[path] = "loading"; win.treeKids = k
+        if (win.treeLoading === "") treeLoad(path)
+        else { var q = win.treeQueue; if (q.indexOf(path) < 0) { q.push(path); win.treeQueue = q } }
+    }
+    function treeLoad(path) {
+        win.treeLoading = path
+        treeProc.command = ["python3", app.helper, "ls-dirs", path]
+        treeProc.running = true
+    }
+    Process {
+        id: treeProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var p = win.treeLoading, rows = []
+                try { rows = JSON.parse(text) } catch (e) { console.log("TRAIL ls-dirs parse error " + e) }
+                var k = win.treeKids; k[p] = rows; win.treeKids = k
+                win.treeLoading = ""
+                if (win.treeQueue.length > 0) { var q = win.treeQueue.slice(); var nxt = q.shift(); win.treeQueue = q; win.treeLoad(nxt) }
+                if (win.revealWait === p) win.revealStep(win.revealSerial)
+                win.rebuildTree()
+            }
+        }
+    }
+    function treeToggle(path) {
+        win.revealSerial++; win.revealWait = ""   // a manual fold wins over an auto-reveal in flight
+        var o = win.treeOpen
+        if (o[path]) { delete o[path]; win.treeOpen = o; win.rebuildTree(); return }
+        o[path] = true; win.treeOpen = o
+        win.ensureKids(path)
+        win.rebuildTree()
+    }
+    function treeParentOf(p) { var i = p.lastIndexOf("/"); return i <= 0 ? "/" : p.slice(0, i) }
+    function treeRootFor(p) {   // the longest root path that is p or an ancestor of p
+        var best = "", i, r
+        for (i = 0; i < win.places.length; i++) { r = win.places[i].path; if ((p === r || p.indexOf(r + "/") === 0) && r.length > best.length) best = r }
+        for (i = 0; i < app.drives.length; i++) { r = app.drives[i].mount; if (r && r !== "" && (p === r || p.indexOf(r === "/" ? "/" : r + "/") === 0) && r.length > best.length) best = r }
+        return best
+    }
+    // Navigate anywhere and the tree follows, like Explorer's pane: expand the
+    // ancestor chain of the current folder so its row is visible and highlighted.
+    function treeReveal() {
+        var p = win.path
+        if (p === computerPath || p.indexOf("archive:") === 0) return
+        var root = treeRootFor(p)
+        if (root === "") return
+        var chain = [], cur = p
+        while (cur !== root && cur !== "/") { chain.unshift(cur); cur = treeParentOf(cur) }
+        if (cur === "/" && root !== "/") return
+        chain.pop()                     // the current folder itself needs no expansion
+        chain.unshift(root)
+        win.revealChain = chain
+        win.revealSerial++
+        win.revealStep(win.revealSerial)
+    }
+    function revealStep(serial) {
+        if (serial !== win.revealSerial || win.revealChain.length === 0) return
+        var next = win.revealChain[0]
+        var o = win.treeOpen
+        if (!o[next]) { o[next] = true; win.treeOpen = o }
+        var kids = win.treeKids[next]
+        if (kids === undefined || kids === "loading") {
+            win.revealWait = next
+            if (kids === undefined) win.ensureKids(next)
+            win.rebuildTree()
+            return
+        }
+        win.revealWait = ""
+        win.revealChain = win.revealChain.slice(1)
+        win.rebuildTree()
+        revealStep(serial)
+    }
+    function treeAddNode(out, path, label, icon, kidsKnown, depth) {
+        var loaded = win.treeKids[path]
+        var isArr = loaded !== undefined && loaded !== "loading"
+        var hasKids = kidsKnown !== undefined ? kidsKnown : (isArr ? loaded.length > 0 : true)
+        var isOpen = win.treeOpen[path] === true
+        out.push({ path: path, label: label, icon: icon, depth: depth, hasKids: hasKids, open: isOpen })
+        if (isOpen && isArr) {
+            for (var j = 0; j < loaded.length; j++) {
+                var k = loaded[j]
+                if (k.hidden && !win.showHidden) continue
+                treeAddNode(out, (path === "/" ? "" : path) + "/" + k.name, k.name, "folder", win.showHidden ? k.kidsAll : k.kids, depth + 1)
+            }
+        }
+    }
+    function rebuildTree() {
+        var pr = [], i, d
+        for (i = 0; i < win.places.length; i++) treeAddNode(pr, win.places[i].path, win.places[i].label, win.places[i].icon, undefined, 0)
+        win.placeRows = pr
+        var cr = []
+        for (i = 0; i < app.drives.length; i++) { d = app.drives[i]; if (d.mount && d.mount !== "") treeAddNode(cr, d.mount, d.name, "drive", undefined, 0) }
+        win.compRows = cr
+    }
+    function prefetchRoots() {
+        for (var i = 0; i < win.places.length; i++) win.ensureKids(win.places[i].path)
+        for (var j = 0; j < app.drives.length; j++) { var m = app.drives[j].mount; if (m && m !== "") win.ensureKids(m) }
+        win.rebuildTree()
+    }
+    function refreshDriveRows() {
+        var sig = []
+        for (var i = 0; i < app.drives.length; i++) { var d = app.drives[i]; sig.push(d.name + "@" + d.mount) }
+        var s = sig.join("|")
+        if (s !== win.driveSig) { win.driveSig = s; win.prefetchRoots(); win.treeReveal() }
+    }
     Process {
         id: undoProc
         stdout: StdioCollector {
@@ -600,10 +730,13 @@ FloatingWindow {
     Connections {
         target: app
         function onGotoSerialChanged() { win.go(app.trailGoto) }
+        function onDrivesChanged() { win.refreshDriveRows() }
     }
     Component.onCompleted: {
         if (app.start.indexOf("/") === 0) { hist = [app.trailGoto]; path = app.trailGoto }
         tabs = [{ path: path, hist: hist, hi: hi, viewMode: viewMode }]
+        win.prefetchRoots()
+        win.treeReveal()
     }
 
     readonly property var places: [
@@ -713,21 +846,39 @@ FloatingWindow {
                 visible: side.ca === "aero" || side.ca === "pearl"; width: parent.width; height: parent.height / 3; radius: win.contentRadius
                 gradient: Gradient { GradientStop { position: 0; color: Qt.alpha("white", 0.35) } GradientStop { position: 1; color: "transparent" } }
             }
+            Flickable {
+                anchors.fill: parent; contentWidth: width; contentHeight: sideCol.height + 16
+                clip: true; boundsBehavior: Flickable.StopAtBounds
             Column {
+                id: sideCol
                 x: side.ca === "w95" || side.ca === "term" ? 6 : 12; y: 16; width: parent.width - (side.ca === "w95" || side.ca === "term" ? 12 : 24)
                 spacing: side.ca === "w95" || side.ca === "term" || side.ca === "band" ? 0 : side.ca === "paper" ? 4 : 3
                 SideHead { label: "Computer"; open: win.compOpen; onToggled: win.compOpen = !win.compOpen }
                 SideRow { visible: th.cardArt !== "band" || win.compOpen; label: "This computer"; icon: "computer"; selected: win.computerMode; onClicked: win.go(win.computerPath) }
+                Repeater {   // drives: each mounted drive is an expandable tree root, like Explorer's This PC
+                    model: win.compRows
+                    SideRow {
+                        required property var modelData
+                        visible: th.cardArt !== "band" || win.compOpen
+                        label: modelData.label; icon: modelData.icon
+                        selected: win.path === modelData.path
+                        tree: true; depth: modelData.depth; hasKids: modelData.hasKids; open: modelData.open
+                        onClicked: win.go(modelData.path)
+                        onToggled: win.treeToggle(modelData.path)
+                    }
+                }
                 SideFoot { open: win.compOpen }
                 SideHead { label: th.cardArt === "band" ? "Other places" : "Places"; open: win.placesOpen; onToggled: win.placesOpen = !win.placesOpen }
                 Repeater {
-                    model: win.places
+                    model: win.placeRows
                     SideRow {
                         required property var modelData
                         visible: th.cardArt !== "band" || win.placesOpen
                         label: modelData.label; icon: modelData.icon
                         selected: win.path === modelData.path
+                        tree: true; depth: modelData.depth; hasKids: modelData.hasKids; open: modelData.open
                         onClicked: win.go(modelData.path)
+                        onToggled: win.treeToggle(modelData.path)
                     }
                 }
                 SideFoot { open: win.placesOpen }
@@ -745,6 +896,7 @@ FloatingWindow {
                         Text { text: win.computerMode ? app.drives.length + " drives" : fm.count + " objects"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                     }
                 }
+            }
             }
         }
 
@@ -1032,7 +1184,7 @@ FloatingWindow {
                 onModelChanged: { currentIndex = -1; win.selSet = [] }
                 onCurrentIndexChanged: if (!win.selLock && currentIndex >= 0) win.selSet = [currentIndex]
             }
-            Connections { target: win; function onPathChanged() { grid.currentIndex = -1; win.selSet = []; win.clearSearch() } }
+            Connections { target: win; function onPathChanged() { grid.currentIndex = -1; win.selSet = []; win.clearSearch(); win.treeReveal() } }
             Text {
                 visible: !win.computerMode && fm.count === 0 && fm.status === FolderListModel.Ready
                 anchors.centerIn: grid; text: "Nothing here"; color: th.textMuted
@@ -1133,7 +1285,14 @@ FloatingWindow {
         property string label
         property string icon
         property bool selected
+        property bool tree: false       // folder-tree row: reserve a chevron slot, indent by depth
+        property int depth: 0
+        property bool hasKids: false
+        property bool open: false
+        signal toggled()
         readonly property string ca: th.cardArt
+        readonly property int baseX: ca === "w95" || ca === "term" ? 6 : 12
+        readonly property int treeShift: tree ? 14 + depth * 12 : 0
         readonly property bool solidSel: ca === "paper" || ca === "w95" || ca === "vapor" || ca === "term"
         readonly property color fg: ca === "band" ? (selected ? th.text : th.bandBottom) : !selected ? th.text : ca === "term" ? th.surface : solidSel ? th.onSel() : ca === "pearl" ? page_accentText() : th.text
         signal clicked()
@@ -1151,9 +1310,10 @@ FloatingWindow {
             visible: row.selected && (row.ca === "chrome" || row.ca === "plain"); width: row.ca === "chrome" ? 4 : 2; height: parent.height
             color: row.ca === "chrome" ? th.accent : th.text
         }
-        LIcon { th: win.th; x: row.ca === "w95" || row.ca === "term" ? 6 : 12; anchors.verticalCenter: parent.verticalCenter; size: row.ca === "w95" ? 15 : 16; name: row.icon; tint: row.fg }
+        LIcon { th: win.th; x: row.baseX + row.treeShift; anchors.verticalCenter: parent.verticalCenter; size: row.ca === "w95" ? 15 : 16; name: row.icon; tint: row.fg }
         Text {
-            x: row.ca === "w95" ? 28 : row.ca === "term" ? 28 : 38; anchors.verticalCenter: parent.verticalCenter
+            x: (row.ca === "w95" ? 28 : row.ca === "term" ? 28 : 38) + row.treeShift; anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x - 4; elide: Text.ElideRight
             text: row.ca === "term" ? (row.selected ? "> " : "  ") + row.label : row.label
             color: row.fg
             font.underline: row.ca === "band" && ma.containsMouse
@@ -1165,6 +1325,16 @@ FloatingWindow {
             font.letterSpacing: row.ca === "chrome" ? 1.5 : 0
         }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: row.clicked() }
+        LIcon {   // folder tree: expand/collapse arrow, Explorer style
+            visible: row.tree && row.hasKids
+            th: win.th; x: row.baseX + row.depth * 12 + 2; anchors.verticalCenter: parent.verticalCenter
+            size: 9; name: "chev-left"; tint: row.fg; rotation: row.open ? 90 : -90
+        }
+        MouseArea {   // the arrow's own click target, so it does not also open the folder
+            visible: row.tree && row.hasKids
+            x: row.baseX + row.depth * 12 - 3; width: 16; height: parent.height
+            cursorShape: Qt.PointingHandCursor; onClicked: row.toggled()
+        }
     }
     component ToolBtn: Rectangle {
         id: tb

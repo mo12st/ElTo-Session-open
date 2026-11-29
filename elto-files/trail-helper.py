@@ -5,6 +5,9 @@
   trail-helper.py drives               -> JSON list of mounted drives with usage
   trail-helper.py counts P1 P2 ...     -> JSON {path: item_count}
   trail-helper.py userdirs             -> JSON list of XDG user folders [{name, path}]
+  trail-helper.py ls-dirs PATH         -> JSON list of subfolders of PATH, for the sidebar tree:
+                                          [{name, hidden, kids, kidsAll}] where kids counts
+                                          non-hidden subfolders and kidsAll counts all
   trail-helper.py eject /dev/sdX1      -> unmount and power off (udisksctl)
   trail-helper.py search ROOT QUERY    -> JSON list of {path, name, dir, size, mtime} matches
   trail-helper.py archive-list FILE    -> JSON {"ok": true, "entries": [{path, dir, size, mtime}],
@@ -117,6 +120,35 @@ def count(p):
         return sum(1 for e in os.scandir(p) if not e.name.startswith("."))
     except OSError:
         return 0
+
+
+def ls_dirs(path):
+    def has_subdir(p, want_hidden):
+        try:
+            for c in os.scandir(p):
+                try:
+                    if c.is_dir(follow_symlinks=True) and (want_hidden or not c.name.startswith(".")):
+                        return True
+                except OSError:
+                    continue
+        except OSError:
+            pass
+        return False
+    out = []
+    try:
+        entries = list(os.scandir(path))
+    except OSError:
+        return out
+    for e in entries:
+        try:
+            if not e.is_dir(follow_symlinks=True):
+                continue
+            out.append({"name": e.name, "hidden": e.name.startswith("."),
+                        "kids": has_subdir(e.path, False), "kidsAll": has_subdir(e.path, True)})
+        except OSError:
+            continue
+    out.sort(key=lambda d: d["name"].lower())
+    return out
 
 
 def gio(*args):
@@ -630,6 +662,8 @@ def main():
         print(json.dumps(userdirs()))
     elif cmd == "counts":
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
+    elif cmd == "ls-dirs" and len(sys.argv) == 3 and sys.argv[2].startswith("/"):
+        print(json.dumps(ls_dirs(sys.argv[2])))
     elif cmd == "archive-list" and len(sys.argv) >= 3:
         password = None
         rest = sys.argv[3:]
