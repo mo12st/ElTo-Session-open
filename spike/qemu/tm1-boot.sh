@@ -106,6 +106,6 @@ sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 QT_QPA_
 sleep 18
 EOS
 $SC /tmp/t0.sh dev@127.0.0.1:/tmp/
-$S 'pkill -f welcome.qml; sudo bash /tmp/t0.sh /home/dev/Documents; cat /tmp/trail.log | grep -a -v "Unable to assign" | head -30; pgrep -a quickshell | cut -c1-90'
+$S "pkill -f welcome.qml; sudo bash /tmp/t0.sh /home/dev/Documents; ls -la /tmp/trail.log; tail -15 /tmp/trail.log | cut -c1-200; pgrep -af quickshell | cut -c1-150"
 shot /tmp/tr1.ppm tr1_trail_documents
 echo done

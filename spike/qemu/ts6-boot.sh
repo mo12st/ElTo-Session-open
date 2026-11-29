@@ -105,7 +105,7 @@ sleep 3
 QP="$ENVU quickshell ipc -p /opt/elto-session/panel-widgets/elto-shell.qml call wallpaper toggle"
 $S "$QP 2>&1 | tail -2"; sleep 4; shot /tmp/d1.ppm s6_open
 click 531 130; sleep 3; shot /tmp/d2.ppm s6_applied
-$S "grep -a wallpaper /home/dev/.config/elto/theme.json | head -3; grep -a 'ELTOUSER' ~/.local/state/elto-session.log | tail -3"
+$S "grep -a wallpaper /home/dev/.config/elto/theme.json | head -3; grep -a 'ELTOPICK' ~/.local/state/elto-session.log | tail -3"
 $S "$QP 2>&1 | tail -2"; sleep 3; shot /tmp/d3.ppm s6_reopen
 click 640 760; sleep 2; shot /tmp/d4.ppm s6_outside
 $S "mkdir -p /tmp/wp-away; mv $WD/* /tmp/wp-away/ 2>&1 | tail -1"; sleep 2
