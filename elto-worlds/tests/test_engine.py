@@ -85,6 +85,13 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.run_script("run", "Ok", "--evil").returncode, 2)
         self.assertEqual(self.run_script("run", "Missing", "DP-1").returncode, 2)
 
+    def test_both_install_paths_ship_the_script(self):
+        root = os.path.normpath(os.path.join(HERE, "..", ".."))
+        for rel in ("session/install.sh", "packaging/arch/PKGBUILD"):
+            text = open(os.path.join(root, rel)).read()
+            self.assertRegex(text, r'cp -r "\$R/elto-worlds"', rel)
+        self.assertTrue(os.access(SCRIPT, os.X_OK))
+
 
 if __name__ == "__main__":
     unittest.main()
