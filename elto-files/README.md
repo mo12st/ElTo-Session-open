@@ -6,6 +6,8 @@ Run: `quickshell -p elto-files/trail.qml` (one Trail window; "This computer" is 
 
 Scope: browse folders, open files with gio open, sidebar (This computer, Home, Documents, Downloads, Pictures, Trash), breadcrumb, back/forward (also Backspace, Alt+Left/Right), "This computer" with folder shortcuts (item counts) and drive cards (usage bar, percent, Eject for USB drives).
 
+Toolbar: soft worlds get icon buttons in the nav row, band worlds a labelled operations strip (New Folder, Cut, Copy, Paste, Delete), enabled from the current selection and clipboard. Original line-art icons (cut, copy, paste, folder-new) in all three icon weights.
+
 File operations: right-click an entry (or select and use the keyboard) for Open, Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Rename (F2, base name preselected like Dolphin's inline rename) and Move to Trash (Delete, with a confirm; Trash only, no permanent delete). Right-click the background (or Ctrl+Shift+N) for New Folder and Paste. Operations run through gio (trash, copy, move, mkdir) in `trail-helper.py ops`; pasted or created names that collide get a unique "name (2)" suffix, and a cut entry is shown dimmed until the paste (a clipboard model adapted from KDE Dolphin, see NOTICE). Errors and results show as a toast.
 
 Tabs: Ctrl+T opens a tab on the current folder, Ctrl+W closes it (the last tab stays), Ctrl+Tab and Ctrl+Shift+Tab cycle. Middle-click a folder or use its menu's "Open in New Tab". Each tab keeps its own path, history, back/forward and view mode.
