@@ -1,0 +1,216 @@
+# Pre-2007 hardware removed (user rule: remove drivers for hardware older than 2007, keep everything from 2007 on).
+# Years come from my recall of each family's release dates and are UNVERIFIED against a datasheet. Revert a line if his PC needs it.
+# Borderline kept on purpose: forcedeth, sky2, via-rhine, sis900 and r8169 NICs, all other PATA/SATA, ath5k/ath9k/b43/iwl3945, USB 1.1/2.0, PS/2, CardBus.
+
+# Old NICs (chips from before 2007; not on 2007+ boards or cards)
+# CONFIG_3C59X is not set
+# CONFIG_TYPHOON is not set
+# CONFIG_TULIP is not set
+# CONFIG_DE2104X is not set
+# CONFIG_DL2K is not set
+# CONFIG_SUNDANCE is not set
+# CONFIG_NATSEMI is not set
+# CONFIG_FEALNX is not set
+# CONFIG_EPIC100 is not set
+# CONFIG_WINBOND_840 is not set
+# CONFIG_NE2K_PCI is not set
+# CONFIG_PCNET32 is not set
+# CONFIG_AMD8111_ETH is not set
+# CONFIG_B44 is not set
+# CONFIG_E100 is not set
+# CONFIG_8139CP is not set
+# CONFIG_8139TOO is not set
+# CONFIG_SKGE is not set
+# CONFIG_CASSINI is not set
+# CONFIG_SUNGEM is not set
+# CONFIG_SUNHME is not set
+# CONFIG_VIA_VELOCITY is not set
+# CONFIG_SIS190 is not set
+# CONFIG_ARCNET is not set
+# CONFIG_HIPPI is not set
+
+# 16-bit PC Card (PCMCIA) NICs and cards, 1990s to 2005. CardBus (32-bit, YENTA) stays
+# CONFIG_PCMCIA is not set
+# CONFIG_PCMCIA_3C574 is not set
+# CONFIG_PCMCIA_3C589 is not set
+# CONFIG_PCMCIA_FMVJ18X is not set
+# CONFIG_PCMCIA_NMCLAN is not set
+# CONFIG_PCMCIA_SMC91C92 is not set
+# CONFIG_PCMCIA_XIRC2PS is not set
+# CONFIG_PCMCIA_AXNET is not set
+# CONFIG_PCMCIA_PCNET is not set
+# CONFIG_PATA_PCMCIA is not set
+
+# Old SCSI host adapters (1990s to 2005)
+# CONFIG_SCSI_BUSLOGIC is not set
+# CONFIG_SCSI_DPT_I2O is not set
+# CONFIG_SCSI_ADVANSYS is not set
+# CONFIG_SCSI_INITIO is not set
+# CONFIG_SCSI_INIA100 is not set
+# CONFIG_SCSI_DC395x is not set
+# CONFIG_SCSI_AM53C974 is not set
+# CONFIG_SCSI_QLOGIC_1280 is not set
+# CONFIG_SCSI_ARCMSR is not set
+# CONFIG_SCSI_STEX is not set
+# CONFIG_SCSI_NSP32 is not set
+
+# Floppy controller
+# CONFIG_BLK_DEV_FD is not set
+
+# Old PATA chipsets (VLB/ISA/early PCI, 1990s to 2001); modern PATA (Intel, AMD, VIA, SiS, JMicron, ...) stays
+# CONFIG_PATA_CMD640_PCI is not set
+# CONFIG_PATA_ISAPNP is not set
+# CONFIG_PATA_OPTI is not set
+# CONFIG_PATA_OPTIDMA is not set
+# CONFIG_PATA_QDI is not set
+# CONFIG_PATA_WINBOND is not set
+# CONFIG_PATA_RZ1000 is not set
+# CONFIG_PATA_NS87410 is not set
+# CONFIG_PATA_NS87415 is not set
+# CONFIG_PATA_PDC_OLD is not set
+# CONFIG_PATA_TRIFLEX is not set
+# CONFIG_PATA_CS5520 is not set
+# CONFIG_PATA_CS5530 is not set
+# CONFIG_PATA_CS5535 is not set
+# CONFIG_PATA_CS5536 is not set
+# CONFIG_PATA_SC1200 is not set
+# CONFIG_PATA_RADISYS is not set
+# CONFIG_PATA_MPIIX is not set
+# CONFIG_PATA_SIL680 is not set
+# CONFIG_PATA_SERVERWORKS is not set
+# CONFIG_PATA_OLDPIIX is not set
+# CONFIG_PATA_EFAR is not set
+# CONFIG_PATA_HPT366 is not set
+# CONFIG_PATA_HPT37X is not set
+# CONFIG_PATA_HPT3X3 is not set
+# CONFIG_PATA_PDC2027X is not set
+# CONFIG_PATA_CMD64X is not set
+# CONFIG_PATA_ARTOP is not set
+# CONFIG_PATA_ATP867X is not set
+# CONFIG_PATA_IT8213 is not set
+# CONFIG_PATA_IT821X is not set
+# CONFIG_PATA_MARVELL is not set
+# CONFIG_PATA_NETCELL is not set
+# CONFIG_PATA_PLATFORM is not set
+
+# Old PCI sound (ISA-era and 1998 to 2005 PCI chips); Intel HDA, AC97 ICH, Realtek, C-Media, Creative emu10k1, VIA, ATI, Virtuoso stay
+# CONFIG_SND_CS46XX is not set
+# CONFIG_SND_CS4281 is not set
+# CONFIG_SND_ES1938 is not set
+# CONFIG_SND_ES1968 is not set
+# CONFIG_SND_MAESTRO3 is not set
+# CONFIG_SND_YMFPCI is not set
+# CONFIG_SND_FM801 is not set
+# CONFIG_SND_TRIDENT is not set
+# CONFIG_SND_SONICVIBES is not set
+# CONFIG_SND_ALI5451 is not set
+# CONFIG_SND_AZT3328 is not set
+# CONFIG_SND_ENS1370 is not set
+# CONFIG_SND_ENS1371 is not set
+# CONFIG_SND_ALS4000 is not set
+# CONFIG_SND_KORG1212 is not set
+# CONFIG_SND_MIXART is not set
+# CONFIG_SND_NM256 is not set
+# CONFIG_SND_RIPTIDE is not set
+# CONFIG_SND_PCXHR is not set
+# CONFIG_SND_ATIIXP_MODEM is not set
+# CONFIG_SND_INTEL8X0M is not set
+# CONFIG_SND_VIA82XX_MODEM is not set
+# CONFIG_SND_SIS7019 is not set
+# CONFIG_SND_ES18XX is not set
+# CONFIG_SND_SB16 is not set
+# CONFIG_SND_ISA is not set
+# CONFIG_GAMEPORT is not set
+
+# Old framebuffer drivers (1996 to 2005 video chips); VESA, EFI and simple framebuffers and DRM stay
+# CONFIG_FB_MATROX is not set
+# CONFIG_FB_ATY128 is not set
+# CONFIG_FB_ATY is not set
+# CONFIG_FB_RADEON is not set
+# CONFIG_FB_SAVAGE is not set
+# CONFIG_FB_SIS is not set
+# CONFIG_FB_NEOMAGIC is not set
+# CONFIG_FB_TRIDENT is not set
+# CONFIG_FB_I810 is not set
+# CONFIG_FB_INTEL is not set
+# CONFIG_FB_NVIDIA is not set
+# CONFIG_FB_RIVA is not set
+# CONFIG_FB_KYRO is not set
+# CONFIG_FB_3DFX is not set
+# CONFIG_FB_S3 is not set
+# CONFIG_FB_CIRRUS is not set
+# CONFIG_FB_VOODOO1 is not set
+# CONFIG_FB_VT8623 is not set
+# CONFIG_FB_ARK is not set
+# CONFIG_FB_TGA is not set
+# CONFIG_FB_HGA is not set
+# CONFIG_FB_IMSTT is not set
+# CONFIG_FB_PM2 is not set
+# CONFIG_FB_PM3 is not set
+# CONFIG_FB_CARMINE is not set
+# CONFIG_FB_SM501 is not set
+# CONFIG_FB_UVESA is not set
+# CONFIG_FB_OPENCORES is not set
+# CONFIG_FB_LE80578 is not set
+# CONFIG_FB_GEODE is not set
+
+# TV capture cards and old USB cameras (1998 to 2006)
+# CONFIG_VIDEO_BT848 is not set
+# CONFIG_VIDEO_SAA7134 is not set
+# CONFIG_VIDEO_CX88 is not set
+# CONFIG_VIDEO_IVTV is not set
+# CONFIG_VIDEO_ZORAN is not set
+# CONFIG_VIDEO_MEYE is not set
+# CONFIG_VIDEO_CPIA2 is not set
+# CONFIG_USB_PWC is not set
+# CONFIG_USB_ZR364XX is not set
+# CONFIG_USB_STKWEBCAM is not set
+# CONFIG_VIDEO_USBVISION is not set
+# CONFIG_VIDEO_TM6000 is not set
+# CONFIG_VIDEO_HDPVR is not set
+# CONFIG_VIDEO_PVRUSB2 is not set
+
+# Game port and gameport joysticks (1990s to 2005); USB joysticks and gamepads stay
+# CONFIG_JOYSTICK_ANALOG is not set
+# CONFIG_JOYSTICK_A3D is not set
+# CONFIG_JOYSTICK_ADI is not set
+# CONFIG_JOYSTICK_COBRA is not set
+# CONFIG_JOYSTICK_GF2K is not set
+# CONFIG_JOYSTICK_GRIP is not set
+# CONFIG_JOYSTICK_GRIP_MP is not set
+# CONFIG_JOYSTICK_GUILLEMOT is not set
+# CONFIG_JOYSTICK_INTERACT is not set
+# CONFIG_JOYSTICK_SIDEWINDER is not set
+# CONFIG_JOYSTICK_TMDC is not set
+# CONFIG_JOYSTICK_IFORCE_232 is not set
+# CONFIG_JOYSTICK_WARRIOR is not set
+# CONFIG_JOYSTICK_MAGELLAN is not set
+# CONFIG_JOYSTICK_SPACEORB is not set
+# CONFIG_JOYSTICK_SPACEBALL is not set
+# CONFIG_JOYSTICK_STINGER is not set
+# CONFIG_JOYSTICK_TWIDJOY is not set
+# CONFIG_JOYSTICK_ZHENHUA is not set
+# CONFIG_JOYSTICK_DB9 is not set
+# CONFIG_JOYSTICK_GAMECON is not set
+# CONFIG_JOYSTICK_TURBOGRAFX is not set
+
+# Old serial multiport and sync cards (ISA/PCI, 1990s to 2005)
+# CONFIG_SERIAL_NONSTANDARD is not set
+# CONFIG_CYCLADES is not set
+# CONFIG_ISI is not set
+# CONFIG_MOXA_INTELLIO is not set
+# CONFIG_MOXA_SMARTIO is not set
+# CONFIG_SYNCLINK_GT is not set
+# CONFIG_ROCKETPORT is not set
+
+# Old 802.11b/g Wi-Fi (1999 to 2005); Atheros ath5k/ath9k, Broadcom b43, Intel iwl3945 and up, Realtek, Ralink rt2800 and later stay
+# CONFIG_HERMES is not set
+# CONFIG_ORINOCO is not set
+# CONFIG_HOSTAP is not set
+# CONFIG_ATMEL is not set
+# CONFIG_AIRO is not set
+# CONFIG_WL3501 is not set
+# CONFIG_ADM8211 is not set
+# CONFIG_RT2400PCI is not set
+# CONFIG_RT2500PCI is not set
+# CONFIG_RT2500USB is not set
