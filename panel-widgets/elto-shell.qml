@@ -9,7 +9,10 @@ ShellRoot {
     NotificationPopups {}
     Notch { drawer: drawer }
 
-    TopBar { drawer: drawer }
+    // one stats source for the bar pills and the card; its helper runs only while one of them is shown
+    SysStats { id: stats; enabled: Theme.topBarOn || Theme.monitorCard }
+    MonitorCard { stats: stats }
+    TopBar { drawer: drawer; stats: stats }
     Dock { drawer: drawer }
     PolkitDialog {}
 

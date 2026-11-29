@@ -53,6 +53,7 @@
         "notchMode": { "type": "string", "description": "Known values: show (default), hidden, auto-hide (collapsed strip that reveals on hover after a short delay). Unknown values warn visibly and fall back to show, per the approved review; they are not hard errors." },
         "notchAutoHideMs": { "type": "integer", "minimum": 0, "maximum": 5000, "description": "Reveal delay for auto-hide, milliseconds." },
         "notchRespectFullscreen": { "type": "boolean", "description": "Stay hidden while a window is fullscreen." },
+        "monitorCard": { "type": "string", "enum": ["on", "off"], "description": "Desktop monitor card (CPU, memory, network, disk). Default off." },
         "sounds": { "type": "boolean", "description": "World sounds on by default. User can disable; never forced." }
       }
     },

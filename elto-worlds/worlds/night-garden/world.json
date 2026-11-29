@@ -22,7 +22,8 @@
     "notch": "clock",
     "notchMode": "hidden",
     "notchRespectFullscreen": true,
-    "sounds": false
+    "sounds": false,
+    "monitorCard": "on"
   },
   "assets": [
     {
@@ -88,7 +89,11 @@
     "windowMaximize": "#24bebc",
     "windowClose": "#c8641c",
     "taskbar": "#0b1c22",
-    "taskbarText": "#d9e8ea"
+    "taskbarText": "#d9e8ea",
+    "monitorCpu": "#67d3ff",
+    "monitorMem": "#3fe0b6",
+    "monitorNet": "#f2b632",
+    "monitorDisk": "#d9a2ec"
   },
   "roles": {
     "surface": "night",

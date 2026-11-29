@@ -75,6 +75,10 @@ Singleton {
     readonly property real barPillFill: (typeof barT.pillFill === "number" && barT.pillFill >= 0 && barT.pillFill <= 1) ? barT.pillFill : 0.84
     readonly property int barPillHeight: (typeof barT.pillHeight === "number" && barT.pillHeight >= 20 && barT.pillHeight <= 40) ? Math.round(barT.pillHeight) : 28
     readonly property bool barRespectFullscreen: optionsT.barRespectFullscreen !== false
+    // Step 4: desktop monitor card, off unless the world turns it on (options.monitorCard "on"). Graph colors are
+    // optional world colors monitorCpu / monitorMem / monitorNet / monitorDisk; absent ones use the accent.
+    readonly property bool monitorCard: optionsT.monitorCard === "on"
+    function monitorColor(name) { return colorsT[name] !== undefined ? colorsT[name] : accent }
     readonly property bool motion: optionsT.motion !== "off"
     function ms(v) { return motion ? v : 0 }
 
