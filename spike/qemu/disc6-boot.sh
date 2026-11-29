@@ -88,8 +88,10 @@ qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"right"}}]}}' >/dev/null; sleep 2; }
 
 ENVU='sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde XDG_CURRENT_DESKTOP=KDE HOME=/home/dev'
+echo "== D0 network manager + appstream"
+$S 'sudo pacman -S --noconfirm --needed networkmanager 2>&1 | tail -1; sudo systemctl start NetworkManager; sleep 5; nmcli general status; sudo flatpak update --appstream 2>&1 | tail -2; sudo flatpak remotes -d'
 echo "== D1 install state"
-$S 'pacman -Q discover flatpak; pacman -Q packagekit packagekit-qt6 plasma-desktop 2>&1 | head -3; pacman -Q plasma-workspace; cat /usr/share/applications/elto-discovery.desktop | head -3; flatpak remotes -d; flatpak remote-ls flathub --app --columns=application 2>/dev/null | grep -ciE 'steam|discord|spotify'; flatpak remote-ls flathub --app --columns=application 2>/dev/null | grep -iE 'vlc|krita' | head -3; flatpak remote-ls flathub --app 2>&1 | wc -l; systemctl is-enabled packagekit 2>&1; pgrep -a packagekit || echo no-packagekit-process'
+$S 'pacman -Q discover flatpak; pacman -Q packagekit packagekit-qt6 plasma-desktop 2>&1 | head -3; pacman -Q plasma-workspace; cat /usr/share/applications/elto-discovery.desktop | head -3; flatpak remotes -d; flatpak remote-ls flathub --app --columns=application 2>/dev/null | grep -ciE "steam|discord|spotify"; flatpak remote-ls flathub --app --columns=application 2>/dev/null | grep -iE "vlc|krita" | head -3; flatpak remote-ls flathub --app 2>&1 | wc -l; systemctl is-enabled packagekit 2>&1; pgrep -a packagekit || echo no-packagekit-process'
 $S 'pkill -f [w]elcome.qml; true'
 keyc() { qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"ctrl\"},{\"type\":\"qcode\",\"data\":\"$1\"}]}}" >/dev/null; sleep 0.6; }
 typ() { for ch in $(echo "$1" | sed 's/./& /g'); do key $ch; done; }
