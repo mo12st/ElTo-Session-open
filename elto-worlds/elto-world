@@ -55,7 +55,7 @@ ASSET_KEYS = {"background", "snail"}
 META_KEYS = ("name", "id", "label", "version", "schema_version", "description", "author",
              "license", "assetsLicense", "identity", "compatible", "defaults", "assets")
 V1_SECTIONS = ("colors", "roles", "shape", "fonts", "icons", "options", "notch", "dock", "drawer")
-LAYER_SECTIONS = ("layout", "kde", "kvantum", "cursor", "aurorae", "sddm", "lock",
+LAYER_SECTIONS = ("layout", "kde", "kvantum", "konsole", "cursor", "aurorae", "sddm", "lock",
                   "plymouth", "grub", "sounds")
 DEFAULT_KEYS = {"wallpaper", "dock", "notch", "notchMode", "notchAutoHideMs",
                 "notchRespectFullscreen", "sounds"}
@@ -303,6 +303,23 @@ def validate(w, wdir):
             warnings.append("aurorae.template: %s not present yet" % tmpl)
         elif not os.path.isfile(os.path.join(wdir, tmpl, "decoration.svg")):
             errors.append("aurorae.template: %s has no decoration.svg" % tmpl)
+
+    kon = w.get("konsole")
+    if kon is not None:
+        if not isinstance(kon, dict) or set(kon) - {"scheme"}:
+            errors.append("konsole must be an object with only a scheme key")
+        else:
+            sch = kon.get("scheme")
+            if not isinstance(sch, str) or not re.match(r"^assets/konsole/[A-Za-z0-9._-]+\.colorscheme$", sch):
+                errors.append("konsole.scheme must be assets/konsole/<name>.colorscheme")
+            elif not os.path.isfile(os.path.join(wdir, sch)):
+                warnings.append("konsole.scheme: %s not present yet" % sch)
+            else:
+                with open(os.path.join(wdir, sch), errors="replace") as f:
+                    for line in f:
+                        if re.match(r"\s*(Command|Exec|Arguments)\s*=", line, re.I):
+                            errors.append("konsole.scheme: a color scheme may not run a program (%s)" % line.split("=")[0].strip())
+                            break
 
     for sec in ("aurorae", "sddm", "lock", "plymouth", "grub"):
         s = w.get(sec)
@@ -729,6 +746,58 @@ def gen_aurorae(w, tmpl, outdir):
             shutil.copy2(src, dst)
     return "ElTo" + w["name"]
 
+
+def ini_set(text, section, key, value):
+    """Set key=value inside [section] of INI text, keeping everything else byte for byte."""
+    lines = text.split("\n") if text else []
+    head = "[%s]" % section
+    out, i, done = [], 0, False
+    while i < len(lines):
+        out.append(lines[i])
+        if lines[i].strip() == head and not done:
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith("["):
+                if lines[j].split("=")[0].strip() == key:
+                    lines[j] = "%s=%s" % (key, value)
+                    done = True
+                j += 1
+            if not done:
+                out.append("%s=%s" % (key, value))
+                done = True
+        i += 1
+    if not done:
+        if out and out[-1] != "":
+            out.append("")
+        out += [head, "%s=%s" % (key, value)]
+    res = "\n".join(out)
+    return res if res.endswith("\n") else res + "\n"
+
+
+def apply_konsole(w, wdir, run_obj):
+    """Data copy only: the world's .colorscheme goes to ~/.local/share/konsole, a profile we own
+    (ElTo.profile, appearance keys only) uses it, and konsolerc DefaultProfile points at it.
+    The previous konsolerc is backed up by the run. New Konsole windows pick it up."""
+    sch = (w.get("konsole") or {}).get("scheme")
+    if not sch:
+        return
+    src = os.path.join(wdir, sch)
+    if not os.path.isfile(src):
+        return
+    name = os.path.splitext(os.path.basename(sch))[0]
+    kdir = os.path.join(XDG_DATA, "konsole")
+    with open(src, errors="replace") as f:
+        run_obj.write(os.path.join(kdir, name + ".colorscheme"), f.read(), "konsole-scheme")
+    run_obj.write(os.path.join(kdir, "ElTo.profile"),
+                  "[Appearance]\nColorScheme=%s\n\n[General]\nName=ElTo\nParent=FALLBACK/\n" % name,
+                  "konsole-profile")
+    rc = os.path.join(XDG_CONFIG, "konsolerc")
+    cur = ""
+    if os.path.isfile(rc):
+        with open(rc, errors="replace") as f:
+            cur = f.read()
+    run_obj.write(rc, ini_set(cur, "Desktop Entry", "DefaultProfile", "ElTo.profile"), "konsole-default")
+
+
 # ---------------------------------------------------------------- commands
 
 def cmd_check(wdir):
@@ -754,6 +823,7 @@ def apply_world(w, wdir, dry_run, reset_mode=False):
         install_sounds(w, wdir, run_obj)
         cur = build_overlay(w, wdir, run_obj, read_overlay(), installed_wps, warnings)
         run_obj.write(overlay_path(), json.dumps(cur, indent=2, ensure_ascii=False), "shell-overlay")
+        apply_konsole(w, wdir, run_obj)
         if (w.get("kde") or {}).get("colorscheme", {}).get("generate", True):
             text, scheme = gen_colorscheme(w)
             path = os.path.join(XDG_DATA, "color-schemes", scheme.replace(" ", "") + ".colors")
