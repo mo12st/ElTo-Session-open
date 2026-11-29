@@ -20,36 +20,60 @@ Item {
     function accentText() { return th.lum(th.accent) < 0.5 ? th.surface : th.text }
 
     // The confirm dialog has no text field, so the keyboard has to be aimed at it:
-    // it takes the focus while open; Return accepts, Escape cancels.
-    focus: fx.confirmPath !== ""
+    // it takes the focus while open; Return accepts, Escape cancels. Same for the
+    // properties panel (read-only, so any of Return/Escape closes it).
+    focus: fx.confirmPath !== "" || fx.props !== null
     function acceptConfirm() {
         if (fx.confirmMode === "empty") { fx.closeAll(); fx.win.emptyTrash() }
-        else { var p = fx.confirmPath; fx.closeAll(); fx.win.runOp("trash", [p]) }
+        else { var l = fx.confirmPaths; fx.closeAll(); fx.win.runOp("trash", l) }
     }
-    Keys.onReturnPressed: if (fx.confirmPath !== "") fx.acceptConfirm()
-    Keys.onEnterPressed: if (fx.confirmPath !== "") fx.acceptConfirm()
+    Keys.onReturnPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
+    Keys.onEnterPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
     Keys.onEscapePressed: fx.closeAll()
 
     // ---- context menu ----
     property var menuItems: []
     property real menuX: 0
     property real menuY: 0
-    function openMenu(x, y, items) { confirmPath = ""; inputMode = ""; menuItems = items; menuX = x; menuY = y }
+    function openMenu(x, y, items) { confirmPath = ""; inputMode = ""; props = null; menuItems = items; menuX = x; menuY = y }
     function closeAll() {
-        menuItems = []; confirmPath = ""; inputMode = ""
+        menuItems = []; confirmPath = ""; inputMode = ""; props = null
         win.refocusKeys()
+    }
+
+    // ---- properties (item menu / Alt+Enter): read-only facts about one entry,
+    // like the General tab of Dolphin's Properties dialog ----
+    property var props: null
+    function showProps(s) { menuItems = []; confirmPath = ""; inputMode = ""; props = s; fx.forceActiveFocus() }
+    function propsKind() {
+        if (props === null) return ""
+        if (props.dir) return "Folder"
+        var n = props.name, i = n.lastIndexOf(".")
+        return i > 0 && i < n.length - 1 ? n.slice(i + 1).toUpperCase() + " file" : "File"
+    }
+    function propsWhere() {
+        if (props === null) return ""
+        var p = props.path, i = p.lastIndexOf("/")
+        return i <= 0 ? "/" : p.slice(0, i)
     }
 
     // ---- confirm (Move to Trash / Empty Trash) ----
     property string confirmPath: ""
+    property var confirmPaths: []
     property string confirmName: ""
     property string confirmMode: "trash"   // "trash" | "empty"
-    function askTrash(path, name) { menuItems = []; inputMode = ""; confirmMode = "trash"; confirmPath = path; confirmName = name }
+    // entries: [{path, name}, ...] - one or many, from the selection.
+    function askTrash(entries) {
+        menuItems = []; inputMode = ""; confirmMode = "trash"; confirmPath = "trash"
+        confirmPaths = entries.map(function (e) { return e.path })
+        confirmName = entries.length > 1 ? entries.length + " items" : "'" + entries[0].name + "'"
+    }
     function askEmptyTrash() { menuItems = []; inputMode = ""; confirmMode = "empty"; confirmPath = "empty"; confirmName = "" }
 
     // ---- name dialog (rename / new folder) ----
     property string inputMode: ""   // "rename" | "mkdir"
     property string inputPath: ""
+    property var inputPaths: []
     function askRename(path, name) {
         menuItems = []; confirmPath = ""; inputMode = "rename"; inputPath = path
         nameEdit.text = name
@@ -68,10 +92,13 @@ Item {
     // filename-based filter), optional password (zip/7z only).
     property int compressFmt: 0
     readonly property var compressExts: ["zip", "tar.gz", "tar.xz", "7z"]
-    function askCompress(path, name) {
-        menuItems = []; confirmPath = ""; inputMode = "compress"; inputPath = path
+    // entries: [{path, name}, ...] - one or many, from the selection.
+    function askCompress(entries) {
+        menuItems = []; confirmPath = ""; inputMode = "compress"
+        inputPaths = entries.map(function (e) { return e.path })
+        var name = entries.length > 1 ? "Archive" : entries[0].name
         var dot = name.lastIndexOf(".")
-        nameEdit.text = dot > 0 ? name.slice(0, dot) : name
+        nameEdit.text = entries.length > 1 ? name : (dot > 0 ? name.slice(0, dot) : name)
         nameEdit.selectAll()
         pwEdit.text = ""
         compressFmt = 0
@@ -89,7 +116,7 @@ Item {
             var ext = compressExts[compressFmt]
             var pw = pwEdit.text
             if (pw !== "" && ext !== "zip" && ext !== "7z") { win.statusMsg = "Passwords need the zip or 7z format"; return }
-            win.compress([inputPath], win.path + "/" + t + "." + ext, pw)
+            win.compress(inputPaths, win.path + "/" + t + "." + ext, pw)
         }
         inputMode = ""
         win.refocusKeys()
@@ -107,7 +134,7 @@ Item {
         visible: fx.menuItems.length > 0
         x: Math.max(4, Math.min(fx.menuX, fx.width - width - 8))
         y: Math.max(4, Math.min(fx.menuY, fx.height - height - 8))
-        width: 190; height: menuCol.height + 8
+        width: 240; height: menuCol.height + 8
         radius: th.cardArt === "paper" || th.cardArt === "aero" ? th.radiusCard : 2
         color: th.surface; border.width: 1; border.color: th.divider
         Bevel { th: fx.th }
@@ -124,9 +151,17 @@ Item {
                     opacity: mi.off ? 0.45 : 1
                     color: mma.containsMouse && !mi.off ? Qt.alpha(fx.th.accent, 0.18) : "transparent"
                     Text {
-                        x: 10; anchors.verticalCenter: parent.verticalCenter
+                        x: 10; width: parent.width - (miHint.visible ? miHint.implicitWidth + 30 : 20); anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
                         text: mi.modelData.label; color: fx.th.text
                         font.family: fx.th.sans; font.pixelSize: 12
+                    }
+                    Text {
+                        id: miHint
+                        visible: mi.modelData.hint !== undefined
+                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        text: visible ? mi.modelData.hint : ""
+                        color: Qt.alpha(fx.th.text, 0.65); font.family: fx.th.sans; font.pixelSize: 12
                     }
                     MouseArea {
                         id: mma
@@ -142,7 +177,7 @@ Item {
     // ---- modal dialogs ----
     Rectangle {   // dim; a click cancels (safe: cancel is the non-destructive side)
         anchors.fill: parent
-        visible: fx.confirmPath !== "" || fx.inputMode !== ""
+        visible: fx.confirmPath !== "" || fx.inputMode !== "" || fx.props !== null
         color: Qt.alpha(fx.th.text, 0.18)
         MouseArea { anchors.fill: parent; onClicked: fx.closeAll() }
     }
@@ -159,7 +194,7 @@ Item {
             x: 14; y: 14; width: parent.width - 28; spacing: 10
             Text {
                 width: parent.width; wrapMode: Text.Wrap
-                text: fx.confirmMode === "empty" ? "Empty the Trash?" : "Move '" + fx.confirmName + "' to Trash?"
+                text: fx.confirmMode === "empty" ? "Empty the Trash?" : "Move " + fx.confirmName + " to Trash?"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
             Text {
@@ -176,8 +211,45 @@ Item {
         }
     }
     Rectangle {
+        id: propsBox
+        visible: fx.props !== null
+        onVisibleChanged: if (visible) fx.forceActiveFocus()
+        anchors.centerIn: parent
+        width: 370; height: propsCol.height + 28
+        radius: fx.th.radiusCard; color: fx.th.surface
+        border.width: 1; border.color: fx.th.divider
+        Bevel { th: fx.th }
+        Column {
+            id: propsCol
+            x: 14; y: 14; width: parent.width - 28; spacing: 8
+            Text {
+                width: parent.width; elide: Text.ElideMiddle
+                text: fx.props !== null ? fx.props.name : ""
+                color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
+            }
+            PropRow { label: "Kind"; value: fx.propsKind() }
+            PropRow { label: "Size"; value: fx.props !== null && !fx.props.dir ? fx.win.fmtSize(fx.props.size) : "\u2014" }
+            PropRow { label: "Modified"; value: fx.props !== null ? Qt.formatDateTime(fx.props.modified, "d MMM yyyy, hh:mm") : "" }
+            PropRow { label: "Location"; value: fx.propsWhere() }
+            Row {
+                anchors.right: parent.right; spacing: 8
+                DialogButton { label: "OK"; primary: true; onPicked: { fx.props = null; fx.win.refocusKeys() } }
+            }
+        }
+    }
+    component PropRow: Item {
+        property string label
+        property string value
+        width: propsCol.width; height: Math.max(prl.implicitHeight, prv.implicitHeight)
+        Text { id: prl; width: 90; text: parent.label; color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12 }
+        Text { id: prv; x: 98; width: parent.width - 98; wrapMode: Text.Wrap; text: parent.value; color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 12 }
+    }
+    Rectangle {
         id: inputBox
         visible: fx.inputMode !== ""
+        // The focus binding alone can lose the race with the dialog appearing;
+        // aim the field again once it is visible, or the typing lands nowhere.
+        onVisibleChanged: if (visible) nameEdit.forceActiveFocus()
         anchors.centerIn: parent
         width: 370; height: inputCol.height + 28
         radius: fx.th.radiusCard; color: fx.th.surface

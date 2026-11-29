@@ -146,12 +146,29 @@ def ops(args):
     cmd = args[0] if args else ""
     try:
         if cmd == "trash" and len(args) >= 2:
+            # Record the trash entry names so undo can restore exactly these
+            # entries: gio uniquifies colliding payload names itself.
+            info = os.path.join(trash_dir(), "info")
+            before = set(os.listdir(info)) if os.path.isdir(info) else set()
             gio("trash", *args[1:])
+            after = set(os.listdir(info)) if os.path.isdir(info) else set()
+            names = sorted(n[:-10] for n in after - before if n.endswith(".trashinfo"))
+            undo_record({"op": "trash", "names": names})
             return {"ok": True}
-        if cmd in ("copy", "move") and len(args) == 3:
-            dst = unique_path(args[2], os.path.basename(args[1].rstrip("/")))
-            gio(cmd, args[1], dst)
-            return {"ok": True, "dest": dst}
+        if cmd in ("copy", "move") and len(args) >= 3:
+            # One or more sources; the last argument is the destination folder.
+            dst_dir = args[-1]
+            dests, pairs = [], []
+            for src in args[1:-1]:
+                dst = unique_path(dst_dir, os.path.basename(src.rstrip("/")))
+                gio(cmd, src, dst)
+                dests.append(dst)
+                pairs.append([src, dst])
+            if cmd == "copy":
+                undo_record({"op": "copy", "dests": dests})
+            else:
+                undo_record({"op": "move", "pairs": pairs})
+            return {"ok": True, "dest": dests[-1]}
         if cmd == "rename" and len(args) == 3:
             src = args[1].rstrip("/")
             new = clean_name(args[2])
@@ -160,10 +177,12 @@ def ops(args):
                 if os.path.lexists(dst):
                     return {"ok": False, "error": "'" + new + "' already exists here"}
                 gio("move", src, dst)
+                undo_record({"op": "rename", "pairs": [[src, dst]]})
             return {"ok": True, "dest": dst}
         if cmd == "mkdir" and len(args) == 3:
             dst = unique_path(args[1], clean_name(args[2]))
             gio("mkdir", "-p", dst)
+            undo_record({"op": "mkdir", "dests": [dst]})
             return {"ok": True, "dest": dst}
         if cmd == "mount" and len(args) == 2 and args[1].startswith("/dev/"):
             r = subprocess.run(["udisksctl", "mount", "-b", args[1]], capture_output=True, text=True)
@@ -180,10 +199,68 @@ def ops(args):
             dst = unique_path(args[1], clean_name(args[2]))
             fd = os.open(dst, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
             os.close(fd)
+            undo_record({"op": "mkfile", "dests": [dst]})
             return {"ok": True, "dest": dst}
     except (RuntimeError, ValueError, OSError) as e:
         return {"ok": False, "error": str(e)}
     return {"ok": False, "error": "unknown op"}
+
+
+# Undo (Dolphin's Ctrl+Z): every op that changes files records its inverse here.
+# Undoing a copy or a new file/folder moves the created thing to the Trash
+# (Trail never deletes permanently); undoing a move or rename moves it back;
+# undoing a trash restores the recorded trash entries to their original paths.
+def undo_file():
+    return os.path.expanduser("~/.cache/elto/trail-undo.json")
+
+def undo_record(entry):
+    try:
+        stack = json.load(open(undo_file()))
+    except Exception:
+        stack = []
+    stack.append(entry)
+    stack = stack[-20:]
+    os.makedirs(os.path.dirname(undo_file()), exist_ok=True)
+    tmp = undo_file() + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(stack, f)
+    os.replace(tmp, undo_file())
+
+def undo():
+    try:
+        stack = json.load(open(undo_file()))
+    except Exception:
+        stack = []
+    if not stack:
+        return {"ok": False, "error": "Nothing to undo"}
+    entry = stack.pop()
+    tmp = undo_file() + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(stack, f)
+    os.replace(tmp, undo_file())
+    try:
+        op = entry.get("op")
+        if op == "trash":
+            for n in entry.get("names", []):
+                r = trash_restore(n)
+                if not r.get("ok"):
+                    raise RuntimeError(r.get("error", "restore failed"))
+            what = "Restore from Trash"
+        elif op in ("copy", "mkdir", "mkfile"):
+            for d in entry.get("dests", []):
+                if os.path.lexists(d):
+                    gio("trash", d)
+            what = {"copy": "Copy", "mkdir": "New folder", "mkfile": "New file"}[op]
+        elif op in ("move", "rename"):
+            for src, dst in entry.get("pairs", []):
+                if os.path.lexists(dst) and not os.path.lexists(src):
+                    gio("move", dst, src)
+            what = "Move" if op == "move" else "Rename"
+        else:
+            return {"ok": False, "error": "Nothing to undo"}
+        return {"ok": True, "what": "Undone: " + what}
+    except (RuntimeError, ValueError, OSError) as e:
+        return {"ok": False, "error": str(e)}
 
 
 def search(root, query, limit=200):
@@ -458,6 +535,15 @@ def archive_compress(dest, sources, password=None):
 def trash_dir():
     return os.path.expanduser("~/.local/share/Trash")
 
+def trash_ensure():
+    # The Trash page must exist on disk before the folder model points at it:
+    # a folder model aimed at a missing directory keeps showing the previous
+    # folder, and the page then offers to "restore" files that were never
+    # trashed. Opening Trash creates the freedesktop layout first, like Dolphin.
+    for sub in ("files", "info"):
+        os.makedirs(os.path.join(trash_dir(), sub), exist_ok=True)
+    return {"ok": True}
+
 def trash_list():
     # freedesktop Trash: files/ holds the payload, info/<name>.trashinfo the
     # original path and deletion date.
@@ -580,6 +666,8 @@ def main():
         print(json.dumps(search(sys.argv[2], sys.argv[3])))
     elif cmd == "trash-list":
         print(json.dumps(trash_list()))
+    elif cmd == "trash-ensure":
+        print(json.dumps(trash_ensure()))
     elif cmd == "trash-restore" and len(sys.argv) == 3:
         print(json.dumps(trash_restore(sys.argv[2])))
     elif cmd == "trash-empty":
@@ -588,6 +676,8 @@ def main():
         print(json.dumps(terminal(sys.argv[2])))
     elif cmd == "ops":
         print(json.dumps(ops(sys.argv[2:])))
+    elif cmd == "undo":
+        print(json.dumps(undo()))
     elif cmd == "eject" and len(sys.argv) == 3 and sys.argv[2].startswith("/dev/"):
         dev = sys.argv[2]
         r = subprocess.run(["udisksctl", "unmount", "-b", dev], capture_output=True, text=True)
