@@ -199,6 +199,7 @@ ShellRoot {
         var list = pickList()
         if (installing || list.length === 0) return
         curBatch = list; installing = true; installError = ""; pendingNow = list
+        failedNow = failedNow.filter(x => !list.some(y => y === x))   // a retry clears an earlier failure for the same apps
         var p = {}
         for (var k in picks) if (!list.some(x => x === k)) p[k] = picks[k]
         picks = p
