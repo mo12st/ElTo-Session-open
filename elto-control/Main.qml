@@ -1,3 +1,5 @@
+//@ pragma AppId elto-control
+
 // ElTo Control: one window, one style, six pages. Deep link: `elto-control <page>`
 // (wrapper exports ELTO_CONTROL_PAGE; unknown pages fall back to appearance).
 // The themes page embeds the implementer's panel-widgets/ThemesPage.qml whole.

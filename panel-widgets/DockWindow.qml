@@ -218,10 +218,7 @@ PanelWindow {
                     required property string appid
                     required property bool isActive
                     readonly property bool flatTask: win.dock.look.taskStyle !== "pill"
-                    readonly property string appIcon: {
-                        var e = win.dock.entryFor(wp.appid)
-                        return Quickshell.iconPath(e && e.icon ? e.icon : wp.appid, "application-x-executable")
-                    }
+                    readonly property string appIcon: win.dock.iconFor(wp.appid, wp.title)
                     width: flatTask ? Math.min(win.dk.pillWidth, taskRow.implicitWidth + 22) : win.dk.pillWidth
                     height: win.dk.pillHeight
                     radius: win.dock.look.button === "circle" ? height / 2 : (win.dock.look.button === "rounded" ? 8 : 0)
@@ -234,8 +231,9 @@ PanelWindow {
                     Row {
                         id: taskRow
                         anchors.centerIn: parent; spacing: 8
-                        LIcon { visible: win.dock.look.taskStyle === "pill"; name: "panel-top"; size: 16; tint: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
-                        IconImage { visible: win.dock.look.taskStyle === "button"; implicitSize: 16; anchors.verticalCenter: parent.verticalCenter; source: wp.appIcon }
+                        // the app's own icon; the generic window glyph only when the icon theme has nothing for it
+                        LIcon { visible: wp.appIcon === "" && win.dock.look.taskStyle !== "label"; name: "panel-top"; size: 16; tint: Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
+                        IconImage { visible: wp.appIcon !== "" && win.dock.look.taskStyle !== "label"; implicitSize: 16; anchors.verticalCenter: parent.verticalCenter; source: wp.appIcon }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             width: Math.min(implicitWidth, win.dk.pillWidth - 46); elide: Text.ElideRight

@@ -1,3 +1,5 @@
+//@ pragma AppId elto-customize
+
 // ElTo Customize (CONCEPT until approved): standalone window, run with `quickshell -p customize.qml`.
 // Appearance page: theme, wallpaper, lock/login previews, dock, notch, soft motion. Changes write ~/.config/elto/theme.json,
 // which the shell watches, so they apply instantly. All look values come from Theme.

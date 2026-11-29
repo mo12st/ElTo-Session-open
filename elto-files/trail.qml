@@ -1,3 +1,4 @@
+//@ pragma AppId trail
 // SPDX-FileCopyrightText: 2026 mo12st
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Trail: ElTo file browser (v1) and the "This computer" page, as standalone Quickshell windows.
