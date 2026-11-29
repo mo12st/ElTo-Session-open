@@ -1,6 +1,6 @@
 # ElTo boot splash (Plymouth)
 
-Theme `plymouth/elto/`: the snail and "ELTO OS" on dark green with one gentle
+Theme `plymouth/elto/` (animation frames are throbber-NNNN.png; two-step plays those at boot): the snail and "ELTO OS" on dark green with one gentle
 pulse (two-step plugin). Installed to `/usr/share/plymouth/themes/elto/` by
 `session/install.sh`, only when the `plymouth` package is present.
 
