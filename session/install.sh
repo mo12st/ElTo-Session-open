@@ -52,5 +52,21 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /u
 # The stock Arch image ships it 0755 (VM-verified), so set it explicitly. Idempotent.
 H=/usr/lib/polkit-1/polkit-agent-helper-1
 if [ -e "$H" ]; then chown root:root "$H"; chmod 4755 "$H"; fi
+# Plymouth boot splash (ElTo). No-op unless the plymouth package is installed.
+# Idempotent; originals backed up once. Rollback: plymouth/README.md
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  install -d /usr/share/plymouth/themes/elto
+  cp -r "$R"/plymouth/elto/. /usr/share/plymouth/themes/elto/
+  for f in /etc/mkinitcpio.conf /etc/default/grub; do [ -e "$f" ] && [ ! -e "$f.elto-bak" ] && cp -p "$f" "$f.elto-bak"; done
+  if [ -f /etc/mkinitcpio.conf ] && ! grep -Eq '^HOOKS=.*[( ]plymouth[ )]' /etc/mkinitcpio.conf; then
+    sed -i -E '/^HOOKS=/ s/ udev / udev plymouth /' /etc/mkinitcpio.conf
+  fi
+  if [ -f /etc/default/grub ]; then
+    grep -Eq '^GRUB_CMDLINE_LINUX_DEFAULT=.*splash' /etc/default/grub || \
+      sed -i -E '/^GRUB_CMDLINE_LINUX_DEFAULT=/ s/"$/ quiet splash"/' /etc/default/grub
+  fi
+  plymouth-set-default-theme -R elto || echo "plymouth: theme set failed (boot unaffected)"
+  command -v grub-mkconfig >/dev/null 2>&1 && [ -d /boot/grub ] && grub-mkconfig -o /boot/grub/grub.cfg 2>&1 | tail -1 || true
+fi
 bash "$R/elto-core/install.sh"
 echo installed

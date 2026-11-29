@@ -16,6 +16,7 @@ sddm              # Display manager; Wayland greeter on kwin_wayland per
 qt6-wayland       # Qt6 Wayland platform plugin (WAYLAND session).
 qt6-declarative   # Qt6 QML runtime (Quickshell + all ElTo .qml files).
 qt6-svg           # SVG icons and artwork in the shell.
+plymouth  # extra, GPL-2.0-or-later, 2.2 MB installed: ElTo boot splash (plymouth/elto).
 qt6-multimedia    # Video wallpapers (wallpaper/WallpaperVideo.qml); a missing package only turns video off.
 mesa              # Free OpenGL drivers (Intel/AMD/virtio). Free-only rule:
                   # no proprietary NVIDIA driver in these lists.

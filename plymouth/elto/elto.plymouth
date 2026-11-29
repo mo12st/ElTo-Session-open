@@ -1,0 +1,25 @@
+[Plymouth Theme]
+Name=ElTo
+Description=ElTo OS boot splash: snail and wordmark on dark green, one gentle pulse.
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/elto
+HorizontalAlignment=.5
+VerticalAlignment=.5
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0d1f16
+BackgroundEndColor=0x0d1f16
+ProgressBarBackgroundColor=0x0d1f16
+ProgressBarForegroundColor=0x0d1f16
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
