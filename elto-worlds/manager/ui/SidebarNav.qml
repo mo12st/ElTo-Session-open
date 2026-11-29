@@ -34,7 +34,7 @@ Flickable {
             { id: "boot-menu", t: "GRUB menu", i: "boot-menu" },
             { id: "boot", t: "Boot and splash", i: "boot", tag: "link" },
             { id: "animations", t: "Animations", i: "animations", tag: "link" },
-            { id: "filemanager", t: "File manager (soon)", i: "filemanager" } ] },
+            { id: "filemanager", t: "File manager", i: "filemanager", soon: true, tag: "soon" } ] },
         { h: "YOURS", rows: [
             { id: "tab:installed", t: "Installed", i: "installed" },
             { id: "tab:updates", t: "Updates", i: "updates", badge: true },
