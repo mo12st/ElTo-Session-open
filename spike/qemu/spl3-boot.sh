@@ -150,14 +150,14 @@ EOS
 $SC /tmp/spl.py dev@127.0.0.1:/tmp/
 $S 'python3 /tmp/spl.py 2>&1 | tail -3; cat ~/.config/ksplashrc'
 echo "== relogin WITH splash"
-$S 'ELTO_SPLASH_SECS=5; sudo loginctl terminate-user dev; sleep 3; sudo systemctl restart sddm; sleep 25; systemctl is-active sddm'
+$S "sudo systemd-run --no-block bash -c 'loginctl terminate-user dev; sleep 3; systemctl restart sddm'"; sleep 40; $S 'systemctl is-active sddm'
 for k in d e v p a s s ret; do key $k; done
 for n in 1 2 3 4 5 6; do sleep 1; shot_n lg${n}; done
 for i in $(seq 1 40); do $S 'pgrep -u dev quickshell >/dev/null' && break; sleep 5; done; sleep 6
 shot_n lg7_after
 $S 'cat ~/.local/state/elto-session.log | grep -a -i "splash\|ksplash" | head -5; pgrep -a ksplashqml; pgrep -a quickshell | cut -c1-80'
 echo "== relogin WITHOUT splash (default)"
-$S '/opt/elto-session/elto-worlds/elto-world splashreset >/dev/null; cat ~/.config/ksplashrc; sudo loginctl terminate-user dev; sleep 3; sudo systemctl restart sddm; sleep 25'
+$S '/opt/elto-session/elto-worlds/elto-world splashreset >/dev/null; cat ~/.config/ksplashrc'; $S "sudo systemd-run --no-block bash -c 'loginctl terminate-user dev; sleep 3; systemctl restart sddm'"; sleep 40
 for k in d e v p a s s ret; do key $k; done
 for i in $(seq 1 40); do $S 'pgrep -u dev quickshell >/dev/null' && break; sleep 5; done; sleep 6
 shot_n lg8_default
