@@ -144,6 +144,24 @@ class ApplyWallpaperTest(unittest.TestCase):
         rc, out = self.cli("check", self.wdir)
         self.assertNotEqual(rc, 0)
 
+    def test_bar_tokens_validate_and_reach_overlay(self):
+        w = dict(WORLD)
+        w["bar"] = {"style": "pill", "pillBorder": "accent", "pillText": "ink", "pillFill": 0.8, "pillHeight": 30}
+        with open(os.path.join(self.wdir, "world.json"), "w") as f:
+            json.dump(w, f)
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read_overlay()["bar"]["pillHeight"], 30)
+
+    def test_bad_bar_tokens_are_rejected(self):
+        for bad in ({"style": "bubble"}, {"pillText": "nope"}, {"pillFill": 2}, {"pillHeight": 5}, {"colorful": 1}):
+            w = dict(WORLD)
+            w["bar"] = bad
+            with open(os.path.join(self.wdir, "world.json"), "w") as f:
+                json.dump(w, f)
+            rc, out = self.cli("check", self.wdir)
+            self.assertNotEqual(rc, 0, bad)
+
     def test_missing_asset_keeps_existing_wallpaper(self):
         self.write_overlay({"wallpaper": "my-old.jpg"})
         rc, out = self.cli("apply", self.wdir)

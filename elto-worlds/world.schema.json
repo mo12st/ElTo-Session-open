@@ -169,6 +169,18 @@
       }
     },
     "drawer": { "type": "object" },
+    "bar": {
+      "type": "object",
+      "description": "Pill top bar tokens (Step 3). The bar shows only when layout.bar is top-bar AND bar.style is pill; absent tokens use the shell defaults.",
+      "additionalProperties": false,
+      "properties": {
+        "style": { "type": "string", "enum": ["pill"] },
+        "pillBorder": { "type": "string", "description": "Name of a colors entry. Default: the accent role." },
+        "pillText": { "type": "string", "description": "Name of a colors entry. Default: the text role." },
+        "pillFill": { "type": "number", "minimum": 0, "maximum": 1, "description": "Fill alpha of the surface color. Default 0.84." },
+        "pillHeight": { "type": "integer", "minimum": 20, "maximum": 40, "description": "Pill height in px. Default 28." }
+      }
+    },
     "sounds": {
       "type": "object",
       "description": "Freedesktop-style sound theme: short wav files per event, played in-process by the shell (no process spawned per event), always disableable.",
