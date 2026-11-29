@@ -431,6 +431,34 @@ class KdePartsTest(unittest.TestCase):
             self.assertEqual(rc, 0, (cat, out))
             self.assertEqual(out["parts"], want, cat)
 
+    def _sys_font(self):
+        import glob
+        fs = glob.glob("/usr/share/fonts/**/*.ttf", recursive=True)
+        if not fs:
+            self.skipTest("no system ttf for the font apply test")
+        return fs[0]
+
+    def test_fonts_parts_and_apply_sets_overlay_role(self):
+        import shutil
+        src = self._sys_font()
+        d = os.path.join(self.tmp.name, "kde-fonts")
+        os.makedirs(os.path.join(d, "pack"))
+        name = os.path.basename(src)
+        shutil.copy(src, os.path.join(d, "pack", name))
+        shutil.copy(src, os.path.join(d, "pack", "._" + name))  # macOS junk
+        rc, out = self.cli("kdeparts", d, "fonts")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out["parts"]["font-sans"], [name])
+        self.assertEqual(set(out["parts"]), {"font-sans", "font-serif", "font-mono"})
+        rc, out = self.cli("applypart", d, "font-mono", name)
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(os.path.isfile(os.path.join(self.env["XDG_DATA_HOME"], "fonts", "elto", name)))
+        ov = json.load(open(os.path.join(self.env["XDG_CONFIG_HOME"], "elto", "theme.json")))
+        self.assertEqual(ov["fonts"]["mono"], out["family"])
+        self.assertNotIn("sans", ov["fonts"])
+        rc, out = self.cli("applypart", d, "font-sans", "../evil.ttf")
+        self.assertEqual(rc, 1, out)
+
     def test_kdeparts_boot_menu_is_empty(self):
         d = os.path.join(self.tmp.name, "kde-boot-menu")
         os.makedirs(os.path.join(d, "dnd"))

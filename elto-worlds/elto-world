@@ -1009,7 +1009,25 @@ KDE_PART_NOTES = {
     "icons": "Qt and KDE apps pick this up; the ElTo shell draws its own shell icons",
     "sounds": "installed into the XDG sounds dir; whether it plays depends on session sound support",
     "kvantum": "only apps running with the Kvantum Qt style pick this up",
+    "font-sans": "installed under ~/.local/share/fonts/elto; set as the ElTo shell sans font and the KDE UI font",
+    "font-serif": "installed under ~/.local/share/fonts/elto; set as the ElTo shell serif font",
+    "font-mono": "installed under ~/.local/share/fonts/elto; set as the ElTo shell mono font and the KDE fixed-width font",
 }
+
+FONT_EXTS = (".ttf", ".otf", ".ttc")
+FONT_ROLES = {"font-sans": "sans", "font-serif": "serif", "font-mono": "mono"}
+
+
+def _font_family(path):
+    """Family name via fc-scan (fontconfig); empty when unavailable."""
+    if not which("fc-scan"):
+        return ""
+    try:
+        r = subprocess.run(["fc-scan", "--format", "%{family[0]}", path],
+                           capture_output=True, timeout=20, text=True)
+        return r.stdout.strip()
+    except Exception:
+        return ""
 
 
 def _theme_dir(pdir, name, pred):
@@ -1094,6 +1112,13 @@ def kde_parts(pdir, category):
             if f.endswith(".kvconfig"):
                 out.add(f[:-9])
         parts["kvantum"] = sorted(out)
+    elif category == "fonts":
+        names = sorted({os.path.basename(f) for f in _walk_files(pdir)
+                        if f.lower().endswith(FONT_EXTS)
+                        and not os.path.basename(f).startswith(".")
+                        and "__MACOSX" not in f.split(os.sep)})
+        for fmt in FONT_ROLES:
+            parts[fmt] = names
     # boot-menu: nothing - GRUB themes live in /boot, a system path; the
     # polkit helper (pending user decision) owns that, this tool does not.
     return {k: v for k, v in parts.items() if v}
@@ -1316,6 +1341,27 @@ def cmd_applypart(pdir, fmt, name):
             else:
                 cur = cur.rstrip("\n") + "\ntheme=" + name + "\n"
             run_obj.write(kv, cur, "kvantum-config")
+        elif fmt in FONT_ROLES:
+            if not name.lower().endswith(FONT_EXTS):
+                raise ValueError("not a font file: %r" % name)
+            src = None
+            for full in _walk_files(pdir):
+                if os.path.basename(full) == name:
+                    src = full
+                    break
+            if not src:
+                raise ValueError("no font file %r in %s" % (name, pdir))
+            family = _font_family(src)
+            if not family:
+                raise ValueError("cannot read the font family of %r (fontconfig missing or bad font)" % name)
+            run_obj.copy(src, os.path.join(XDG_DATA, "fonts", "elto", name), "font")
+            cur = read_overlay()
+            fonts = dict(cur.get("fonts") or {})
+            fonts[FONT_ROLES[fmt]] = family
+            cur["fonts"] = fonts
+            run_obj.write(overlay_path(), json.dumps(cur, indent=2, ensure_ascii=False),
+                          "shell-overlay")
+            plan["family"] = family
         elif fmt == "desktoptheme":
             src = None
             for dt in _find_dirs(pdir, "plasma/desktoptheme"):
@@ -1401,6 +1447,22 @@ def cmd_applypart(pdir, fmt, name):
                           "detail": "kwriteconfig6 not available"})
         steps.append({"step": "icons-note", "status": "info",
                       "detail": KDE_PART_NOTES["icons"]})
+    elif fmt in FONT_ROLES:
+        if which("fc-cache"):
+            ok, err = run(["fc-cache", "-f", os.path.join(XDG_DATA, "fonts", "elto")], timeout=60)
+            steps.append({"step": "fc-cache", "status": "done" if ok else "failed",
+                          "detail": err or "font cache refreshed"})
+        else:
+            steps.append({"step": "fc-cache", "status": "skipped", "detail": "fc-cache not available"})
+        fam = plan.get("family", "")
+        if fmt in ("font-sans", "font-mono") and which("kwriteconfig6"):
+            key = "font" if fmt == "font-sans" else "fixed"
+            spec = "%s,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" % fam
+            ok, err = run(["kwriteconfig6", "--file", "kdeglobals", "--group", "General",
+                           "--key", key, spec])
+            steps.append({"step": "kdeglobals", "status": "done" if ok else "failed",
+                          "detail": err or ("General %s=%s" % (key, fam))})
+        steps.append({"step": "font-note", "status": "info", "detail": KDE_PART_NOTES[fmt]})
     elif fmt == "sounds":
         steps.append({"step": "sounds-note", "status": "info",
                       "detail": KDE_PART_NOTES["sounds"]})
