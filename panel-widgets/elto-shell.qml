@@ -9,6 +9,7 @@ ShellRoot {
     NotificationPopups {}
     Notch { drawer: drawer }
 
+    TopBar { drawer: drawer }
     Dock { drawer: drawer }
     PolkitDialog {}
 

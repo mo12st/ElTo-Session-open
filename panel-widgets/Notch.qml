@@ -88,7 +88,7 @@ Scope {
             readonly property bool baseShown: root.mode === "show" ? true
                 : root.mode === "hidden" ? false
                 : (revealed || root.open)
-            readonly property bool shown: root.kbReveal || (baseShown && !root.fsBlock)
+            readonly property bool shown: !Theme.topBarOn && (root.kbReveal || (baseShown && !root.fsBlock))
 
             Timer { id: closer; interval: 260; onTriggered: root.open = false }
             Timer { id: hideT; interval: Theme.notchAutoHideMs; onTriggered: win.revealed = false }

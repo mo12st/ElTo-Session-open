@@ -52,9 +52,10 @@ LAYOUT_KEYS = {"bar", "rail", "launcher", "windowControls", "motionProfile"}
 COLORREF_KEYS = {"frame", "frameInactive", "title", "backgroundColor", "accentColor",
                  "itemColor", "selectedColor", "selectedBackground"}
 ASSET_KEYS = {"background", "snail"}
+BAR_KEYS = {"style", "pillBorder", "pillFill", "pillText", "pillHeight"}
 META_KEYS = ("name", "id", "label", "version", "schema_version", "description", "author",
              "license", "assetsLicense", "identity", "compatible", "defaults", "assets")
-V1_SECTIONS = ("colors", "roles", "shape", "fonts", "icons", "options", "notch", "dock", "drawer")
+V1_SECTIONS = ("colors", "roles", "shape", "fonts", "icons", "options", "notch", "dock", "drawer", "bar")
 LAYER_SECTIONS = ("layout", "kde", "kvantum", "konsole", "cursor", "aurorae", "sddm", "lock",
                   "plymouth", "grub", "sounds")
 DEFAULT_KEYS = {"wallpaper", "dock", "notch", "notchMode", "notchAutoHideMs",
@@ -68,7 +69,7 @@ SOUND_EVENTS = {"session-start", "session-end", "notification", "drawer-open", "
                 "lock", "unlock", "error", "wallpaper-change"}
 MANAGED_OPTION_KEYS = {"wallpaper", "dock", "notch", "notchMode", "notchAutoHideMs",
                        "notchRespectFullscreen", "sounds"}
-MANAGED_SECTIONS = ("colors", "roles", "shape", "fonts", "layout")
+MANAGED_SECTIONS = ("colors", "roles", "shape", "fonts", "layout", "bar")
 
 # ---------------------------------------------------------------- validation
 
@@ -119,9 +120,22 @@ def validate(w, wdir):
     for key in w:
         if key not in META_KEYS + V1_SECTIONS + LAYER_SECTIONS:
             errors.append("unknown top-level key: " + key)
-    for sec in ("shape", "fonts", "icons", "options", "notch", "dock", "drawer"):
+    for sec in ("shape", "fonts", "icons", "options", "notch", "dock", "drawer", "bar"):
         if sec in w and not isinstance(w[sec], dict):
             errors.append(sec + " must be an object")
+    bar = w.get("bar")
+    if isinstance(bar, dict):
+        for k, v in bar.items():
+            if k not in BAR_KEYS:
+                errors.append("bar: unknown key " + k)
+            elif k == "style" and v != "pill":
+                errors.append("bar.style must be \"pill\"")
+            elif k in ("pillBorder", "pillText") and v not in (w.get("colors") or {}):
+                errors.append("bar.%s must name a color from colors" % k)
+            elif k == "pillFill" and not (isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1):
+                errors.append("bar.pillFill must be a number from 0 to 1")
+            elif k == "pillHeight" and not (isinstance(v, int) and not isinstance(v, bool) and 20 <= v <= 40):
+                errors.append("bar.pillHeight must be an integer from 20 to 40")
 
     ident = w.get("identity")
     if ident is not None:
