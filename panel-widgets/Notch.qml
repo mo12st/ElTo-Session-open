@@ -230,7 +230,7 @@ Scope {
                             ]
                             Rectangle {
                                 required property var modelData
-                                readonly property bool on: root.toggles[modelData.key]
+                                readonly property bool on: modelData.key === "quiet" ? DrawerState.dnd : root.toggles[modelData.key]
                                 width: (drawer.width - root.nt.gap) / 2
                                 height: root.nt.toggleHeight
                                 radius: height / 2
@@ -248,7 +248,10 @@ Scope {
                                 }
                                 MouseArea {
                                     anchors.fill: parent
-                                    onClicked: { var t = root.toggles; t[modelData.key] = !t[modelData.key]; root.toggles = Object.assign({}, t) }
+                                    onClicked: {
+                                        if (modelData.key === "quiet") { DrawerState.dnd = !DrawerState.dnd; return }
+                                        var t = root.toggles; t[modelData.key] = !t[modelData.key]; root.toggles = Object.assign({}, t)
+                                    }
                                 }
                             }
                         }

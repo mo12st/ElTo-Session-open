@@ -45,6 +45,8 @@ PanelWindow {
 
     ListView {
         id: stack
+        // Do Not Disturb (DrawerState.dnd): the popups are not drawn, the notifications stay tracked.
+        visible: !DrawerState.dnd
         anchors {
             left: parent.left
             right: parent.right
