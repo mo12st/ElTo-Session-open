@@ -177,7 +177,8 @@ ShellRoot {
                     for (var q in app.picks) pk[q] = app.picks[q]
                     for (var m = 0; m < app.curBatch.length; m++) pk[app.curBatch[m]] = true   // keep them selected so Retry is one click
                     app.picks = pk
-                    var msg = lines.slice(1).join("\n").trim()
+                    var errs = lines.slice(1).filter(l => /error/i.test(l)).map(l => l.replace(/^.*?(error:)/i, "$1").trim())
+                    var msg = errs.length > 0 ? errs.join(" ") : lines.slice(1).join(" ").trim()
                     app.installError = msg !== "" ? msg : ("pacman exited with code " + rc)
                 }
                 app.installing = false
@@ -466,13 +467,13 @@ ShellRoot {
                 }
                 // sidebar
                 Column {
-                    x: 40; y: 104; width: 160; spacing: 4
+                    x: 40; y: 104; width: 160; spacing: 2
                     Repeater {
                         model: app.cats
                         Rectangle {
                             required property var modelData
                             readonly property bool sel: app.query.trim() === "" && app.curCat === modelData.id
-                            width: 160; height: 38; radius: 19
+                            width: 160; height: 36; radius: 18
                             color: sel ? th.selection : (catArea.containsMouse ? th.surfaceAlt : "transparent")
                             Text {
                                 x: 16; anchors.verticalCenter: parent.verticalCenter
