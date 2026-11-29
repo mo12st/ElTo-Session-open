@@ -83,7 +83,11 @@ Scope {
     function isPinned(id) { return (root.dk.pinned || []).indexOf(id) >= 0 }
     function pin(id) { if (!isPinned(id)) UserTheme.set("dock", "pinned", (root.dk.pinned || []).concat([id])) }
     function unpin(id) { UserTheme.set("dock", "pinned", (root.dk.pinned || []).filter(x => x !== id)) }
-    function entryFor(appid) { return DesktopEntries.byId(appid) || DesktopEntries.heuristicLookup(appid) }
+    // one resolver for app ids, shared with the taskbar pills (AppIcons.qml): a window reports an id that is
+    // not always the desktop entry id, so an exact lookup misses Trail and friends
+    function entryFor(appid) { return AppIcons.entryFor(appid) || DesktopEntries.heuristicLookup(appid) }
+    // the icon a window button should draw for an app id; "" means the caller draws its generic glyph
+    function iconFor(appid, title) { return AppIcons.iconFor(appid, title) }
 
     WindowList { id: wl; Component.onCompleted: root.wl = wl }
     property var wl: null

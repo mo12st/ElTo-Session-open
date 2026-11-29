@@ -22,6 +22,8 @@ ListView {
         required property string appid
         required property bool isActive
         label: title !== "" ? title : appid
+        // the app's own icon from its desktop entry; the pill draws its label alone when nothing resolves
+        icon: AppIcons.iconFor(appid, title)
         active: isActive
         onClicked: wl.activate(uuid)
 

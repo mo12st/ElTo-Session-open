@@ -103,6 +103,30 @@ same idea under two names from the concept art; that naming call belongs to the 
   their concept-art bar arrangement lives in `layout.bar`. Flipping one world to `"bar"` is a
   one-word change in that world's `world.json` and belongs to the worlds track.
 
+## Task button icons
+
+A window button draws the app's own icon, and the generic window glyph only when nothing resolves.
+`AppIcons.qml` is the one place that decides:
+
+1. the desktop entry behind the window's app id: exact id, id + `.desktop`, the last id segment, then a
+   scan of every entry by id, `StartupWMClass` and display name;
+2. that entry's `Icon=`, then the app id itself, then the entry id as icon names;
+3. the first name the icon theme can resolve (`Quickshell.iconPath(name, true)`, which returns `""` for a
+   missing icon instead of a missing-texture square).
+
+Two things this works around, both worth fixing upstream when their lanes get to it:
+
+- **Our own apps all report the same app id.** Every ElTo app is a Quickshell config, and Quickshell
+  reports `org.quickshell` for all of them unless the config sets `//@ pragma AppId <id>` (or
+  `QS_APP_ID`). A window with that id, or with no id at all, is matched by its title against the desktop
+  entry names instead: exact, or the title starting with the name and then a separator, longest name
+  wins. That covers Trail, "This computer" (title "Trail"), Welcome, ElTo Control and Customize today.
+  The durable fix is one pragma line in each app's root QML, which is that app's file, not this one.
+- **Icon names arrive with PR #105.** Until it lands, the desktop files point `Icon=` at absolute paths
+  (`/opt/elto-session/icons/lucide/folder.svg`), which `iconPath` resolves like any other path; after it,
+  they name hicolor icons (`trail`, `elto-control`, ...). The resolver handles both because it only ever
+  asks the icon theme for a name and takes what comes back.
+
 ## Checked in CI (a container, not the VM)
 
 `.github/workflows/dock-variants-smoke.yml` runs `panel-widgets/dock-smoke.sh` in the same disposable
