@@ -18,7 +18,7 @@ Scope {
     property string query: ""
     property string hoverName: ""
     property int kbIndex: -1
-    onOpenChanged: { filter = 0; searching = false; query = ""; hoverName = ""; kbIndex = -1; if (open) rebuild() }
+    onOpenChanged: { filter = 0; searching = false; query = ""; hoverName = ""; kbIndex = -1; if (open) { rebuild(); late.restart() } }
 
     IpcHandler { target: "wallpaper"; function toggle(): void { root.toggle() } }
 
@@ -43,6 +43,7 @@ Scope {
     // filtered view of the folder model, rebuilt when the model, the filter or the search changes
     property var items: []
     function rebuild() {
+        console.log("ELTOPICK rebuild count=" + folder.count + " status=" + folder.status + " dir=" + root.dir)
         var out = [], q = root.query.toLowerCase()
         for (var i = 0; i < folder.count; i++) {
             var n = folder.get(i, "fileName")
@@ -56,6 +57,8 @@ Scope {
         root.items = out
     }
     Connections { target: folder; function onCountChanged() { root.rebuild() } function onStatusChanged() { root.rebuild() } }
+    // the folder model loads in a thread: look again a moment after opening
+    Timer { id: late; interval: 400; repeat: false; onTriggered: root.rebuild() }
     onFilterChanged: rebuild()
     onQueryChanged: rebuild()
 
