@@ -59,7 +59,7 @@ V1_SECTIONS = ("colors", "roles", "shape", "fonts", "icons", "options", "notch",
 LAYER_SECTIONS = ("layout", "kde", "kvantum", "konsole", "cursor", "aurorae", "sddm", "lock",
                   "plymouth", "grub", "sounds")
 DEFAULT_KEYS = {"wallpaper", "dock", "notch", "notchMode", "notchAutoHideMs",
-                "notchRespectFullscreen", "sounds"}
+                "notchRespectFullscreen", "sounds", "monitorCard"}
 NOTCH_MODES = ("show", "hidden", "auto-hide")
 NOTCH_KINDS = ("clock",)
 DOCK_VARIANTS = ("island", "bar", "paper-ribbon", "floating-islands", "bottom-dock", "side-rail")
@@ -176,6 +176,9 @@ def validate(w, wdir):
                     errors.append("defaults: unknown key " + k)
                 elif k == "wallpaper":
                     check_asset("defaults", k, v)
+                elif k == "monitorCard":
+                    if v not in ("on", "off"):
+                        errors.append("defaults.monitorCard must be \"on\" or \"off\"")
                 elif k == "notchMode":
                     if v not in NOTCH_MODES:
                         warnings.append("defaults.notchMode: unknown value %r; "
@@ -516,7 +519,7 @@ def build_overlay(w, wdir, run, cur, installed_wallpapers=(), warnings=None):
             if warnings is not None:
                 warnings.append("options.wallpaper: world default %s not installed "
                                 "(asset missing); no wallpaper set" % candidate)
-    for k in ("dock", "notch", "notchMode", "notchAutoHideMs", "notchRespectFullscreen"):
+    for k in ("dock", "notch", "notchMode", "notchAutoHideMs", "notchRespectFullscreen", "monitorCard"):
         if k in dfl:
             opts[k] = dfl[k]
     cur["options"] = opts
