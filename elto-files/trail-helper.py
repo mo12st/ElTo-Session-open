@@ -455,6 +455,21 @@ def archive_compress(dest, sources, password=None):
         return {"ok": False, "error": str(e)}
     return {"ok": True, "dest": dest}
 
+def terminal(path):
+    # Open Terminal Here: the session's terminal is foot; fall back to the
+    # xdg terminal launcher, then xterm. All start in the current folder.
+    import shutil as sh
+    for argv in (["foot", "--working-directory", path],
+                 ["xdg-terminal-exec"],
+                 ["xterm"]):
+        if sh.which(argv[0]):
+            try:
+                subprocess.Popen(argv, cwd=path)
+                return {"ok": True}
+            except OSError:
+                continue
+    return {"ok": False, "error": "no terminal emulator found"}
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "drives":
@@ -501,6 +516,8 @@ def main():
         print(json.dumps(archive_compress(sys.argv[2], rest, password)))
     elif cmd == "search" and len(sys.argv) == 4:
         print(json.dumps(search(sys.argv[2], sys.argv[3])))
+    elif cmd == "terminal" and len(sys.argv) == 3:
+        print(json.dumps(terminal(sys.argv[2])))
     elif cmd == "ops":
         print(json.dumps(ops(sys.argv[2:])))
     elif cmd == "eject" and len(sys.argv) == 3 and sys.argv[2].startswith("/dev/"):
