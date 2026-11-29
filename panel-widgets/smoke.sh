@@ -16,3 +16,6 @@ echo "== quickshell log"; cat /tmp/qs.log
 if ! kill -0 $QS 2>/dev/null; then echo "QUICKSHELL-EXITED"; exit 1; fi
 if grep -aE 'is not a type|is not installed|unavailable|ReferenceError|TypeError|Cannot assign|Unable to assign|module .* not found|Unexpected token|Expected token|SyntaxError' /tmp/qs.log; then echo "QML-LOAD-ERRORS"; exit 1; fi
 echo "QML-LOADED-OK"
+# taskbar backend: generator unit tests and Waybar present (see taskbar/README.md)
+echo "== waybar"; waybar --version || { echo WAYBAR-MISSING; exit 1; }
+python3 /src/taskbar/test_waybar_gen.py >/dev/null 2>&1 || { echo TASKBAR-TESTS-FAILED; exit 1; }

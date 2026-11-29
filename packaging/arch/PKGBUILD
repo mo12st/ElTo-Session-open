@@ -41,6 +41,7 @@ package_elto-session() {
   cp -r "$R/elto-worlds" "$O/elto-worlds"; rm -rf "$O/elto-worlds/tests"
   cp -r "$R/elto-discovery" "$O/elto-discovery"; rm -rf "$O/elto-discovery/tests"
   cp -r "$R/elto-files" "$O/elto-files"
+  cp -r "$R/taskbar" "$O/taskbar"; rm -f "$O/taskbar/test_waybar_gen.py"; chmod 755 "$O/taskbar/elto-taskbar-backend" "$O/taskbar/bridge.py"
   install -Dm644 "$R/elto-files/trail.desktop" "$pkgdir/usr/share/applications/trail.desktop"
   install -Dm644 "$R/elto-files/trail-computer.desktop" "$pkgdir/usr/share/applications/trail-computer.desktop"
   # executables in /usr/bin (never /usr/local)

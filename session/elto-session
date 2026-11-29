@@ -17,6 +17,8 @@ export WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland
 # optional login splash from the Themes store (no-op unless one is set)
 [ -x "$ROOT/session/elto-splash" ] && "$ROOT/session/elto-splash" &
 quickshell -p "$ROOT/panel-widgets/elto-shell.qml" &
+# taskbar backend (Waybar default, falls back to the ElTo dock taskbar if Waybar is missing or fails)
+[ -x "$ROOT/taskbar/elto-taskbar-backend" ] && ( sleep 2; ELTO_ROOT="$ROOT" "$ROOT/taskbar/elto-taskbar-backend" ) &
 # first-run Welcome tour (guard exits unless the version marker is missing)
 [ -x "$ROOT/welcome/elto-welcome-autostart.sh" ] && "$ROOT/welcome/elto-welcome-autostart.sh" &
 wait $KWIN

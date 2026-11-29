@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""elto-taskbar-backend waybar|elto|status|reload   (L2 VM verified only)
+Picks which taskbar runs: Waybar (default) or the ElTo dock taskbar. Idempotent. If Waybar is missing or does not stay up
+for 5 s, it falls back to the ElTo taskbar and exits 1, so a broken Waybar never leaves the desktop without a taskbar.
+The shell hides its dock while $XDG_RUNTIME_DIR/elto-waybar/active says "waybar"; a missing file means the dock shows."""
+import os, signal, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import waybar_gen as G
+
+RT = G.runtime_dir()
+ACTIVE = os.path.join(RT, "active")
+WAYBAR = os.environ.get("ELTO_WAYBAR_BIN", "waybar")
+UID = str(os.getuid())
+
+
+def log(*a):
+    print("elto-taskbar-backend:", *a, file=sys.stderr, flush=True)
+
+
+def pidfile(n):
+    return os.path.join(RT, n + ".pid")
+
+
+def alive(n):
+    try:
+        pid = int(open(pidfile(n)).read())
+        os.kill(pid, 0)
+        return pid
+    except Exception:
+        return 0
+
+
+def stop(n):
+    pid = alive(n)
+    if pid:
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+    try:
+        os.unlink(pidfile(n))
+    except FileNotFoundError:
+        pass
+    if n == "waybar":
+        subprocess.run(["pkill", "-u", UID, "-x", "waybar"], check=False)
+
+
+def set_active(v):
+    tmp = ACTIVE + ".tmp"
+    open(tmp, "w").write(v + "\n")
+    os.replace(tmp, ACTIVE)
+
+
+def spawn(n, cmd, logname):
+    logdir = os.path.expanduser("~/.local/state")
+    os.makedirs(logdir, exist_ok=True)
+    lf = open(os.path.join(logdir, logname), "a")
+    p = subprocess.Popen(cmd, stdout=lf, stderr=lf, stdin=subprocess.DEVNULL, start_new_session=True)
+    open(pidfile(n), "w").write(str(p.pid))
+    return p
+
+
+def start_waybar(cfg, css):
+    if alive("waybar"):
+        return True
+    p = spawn("waybar", [WAYBAR, "-c", cfg, "-s", css], "elto-waybar.log")
+    t0 = time.time()
+    while time.time() - t0 < 5:
+        if p.poll() is not None:
+            return False
+        time.sleep(0.25)
+        if time.time() - t0 > 2.5 and p.poll() is None:
+            return True  # stayed up long enough
+    return p.poll() is None
+
+
+def go_waybar():
+    theme = G.load_theme()
+    opt = G.options(theme)
+    cfg, css = G.write_files(theme)
+    if not start_waybar(cfg, css):
+        log("waybar missing or did not stay up, falling back to the ElTo taskbar (see ~/.local/state/elto-waybar.log)")
+        stop("bridge"); stop("waybar")
+        set_active("elto")
+        return 1
+    if (opt["windowButtons"] or opt["hideFullscreen"]) and not alive("bridge"):
+        spawn("bridge", [sys.executable, os.path.join(HERE, "bridge.py")], "elto-waybar-bridge.log")
+    elif not (opt["windowButtons"] or opt["hideFullscreen"]):
+        stop("bridge")
+    set_active("waybar")
+    return 0
+
+
+def go_elto():
+    stop("bridge"); stop("waybar")
+    set_active("elto")
+    return 0
+
+
+def main():
+    a = sys.argv[1] if len(sys.argv) > 1 else ""
+    if a == "status":
+        print("active=%s waybar=%s bridge=%s" % (open(ACTIVE).read().strip() if os.path.exists(ACTIVE) else "none", bool(alive("waybar")), bool(alive("bridge"))))
+        return 0
+    if a == "reload":
+        G.write_files()
+        subprocess.run(["pkill", "-USR2", "-u", UID, "-x", "waybar"], check=False)
+        return 0
+    target = a if a in ("waybar", "elto") else G.options(G.load_theme())["backend"]
+    return go_waybar() if target == "waybar" else go_elto()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
