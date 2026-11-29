@@ -16,9 +16,9 @@ Search: Ctrl+F or the "Search this folder" field (in the toolbar on band worlds)
 
 Archives: double-click a zip, tar.*, 7z or rar file to browse it inside Trail like a folder (path `archive:FILE!/inner/dir`). Inner folders are synthesised from entry paths like Ark's folder view; zip/tar.* are read with python's zipfile/tarfile, 7z/rar with libarchive's bsdtar (names only). Extraction and opening files from inside an archive come next.
 
-Archive extraction: an archive's menu has Extract Here and Extract To...; a file inside an open archive opens with a double click (extracted to the cache dir, then gio open). Ark's single-folder rule is ported from kerfuffle/jobs.cpp (BSD-2-Clause, see NOTICE): a multi-top-level archive extracts into a fresh folder named after it; names never silently overwrite. Compression with format choice and password-protected archives come next.
+Archive extraction: an archive's menu has Extract Here and Extract To...; a file inside an open archive opens with a double click (extracted to the cache dir, then gio open). Ark's single-folder rule is ported from kerfuffle/jobs.cpp (BSD-2-Clause, see NOTICE): a multi-top-level archive extracts into a fresh folder named after it; names never silently overwrite. Compression: an entry's menu has Compress... — pick the format (zip, tar.gz, tar.xz, 7z) and, for zip and 7z, an optional password (7z archives get header encryption, Ark's default). zip/tar.* are written by python, zip-with-password and 7z by the 7z tool, matching Ark's own backend choices. Password-protected archives ask for their password when Trail needs it: a header-encrypted 7z asks before it even lists, an encrypted zip asks on first extract, and a wrong password asks again. Passwords pass to 7z/bsdtar as command-line arguments (visible in the process list while the command runs, same as Ark's own plugins).
 
-Not yet: network; archive compression.
+Not yet: network.
 
 `trail-helper.py` reads drives (lsblk + disk usage) and folder item counts as JSON and ejects with udisksctl. Windows are decorated by KWin (Aurorae theme), like the Welcome app. Theme: `themes/soft-paper` plus the user overlay.
 
