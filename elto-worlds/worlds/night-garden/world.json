@@ -199,5 +199,12 @@
   },
   "konsole": {
     "scheme": "assets/konsole/NightGarden.colorscheme"
+  },
+  "bar": {
+    "style": "pill",
+    "pillBorder": "teal",
+    "pillText": "cyan",
+    "pillFill": 0.84,
+    "pillHeight": 28
   }
 }

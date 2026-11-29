@@ -27,6 +27,8 @@ Singleton {
     readonly property var notchT: section("notch")
     readonly property var dockT: section("dock")
     readonly property var drawerT: section("drawer")
+    readonly property var layoutT: section("layout")
+    readonly property var barT: section("bar")
 
     function role(r) { var n = rolesT[r]; return colorsT[n] !== undefined ? colorsT[n] : (colorsT[r] !== undefined ? colorsT[r] : "transparent") }
     function color(name) { return colorsT[name] !== undefined ? colorsT[name] : "transparent" }
@@ -65,6 +67,14 @@ Singleton {
     readonly property string notchMode: ["show", "hidden", "auto-hide"].indexOf(optionsT.notchMode) >= 0 ? optionsT.notchMode : "show"
     readonly property int notchAutoHideMs: (typeof optionsT.notchAutoHideMs === "number" && optionsT.notchAutoHideMs >= 0 && optionsT.notchAutoHideMs <= 10000) ? Math.round(optionsT.notchAutoHideMs) : 400
     readonly property bool notchRespectFullscreen: optionsT.notchRespectFullscreen === true
+    // Pill top bar (Step 3): on only when the world asks for layout.bar "top-bar" AND bar.style "pill".
+    // Anything else keeps the bar the session already has. Colors are names from the world's colors table.
+    readonly property bool topBarOn: layoutT.bar === "top-bar" && barT.style === "pill"
+    readonly property color barPillBorder: barT.pillBorder !== undefined && colorsT[barT.pillBorder] !== undefined ? colorsT[barT.pillBorder] : accent
+    readonly property color barPillText: barT.pillText !== undefined && colorsT[barT.pillText] !== undefined ? colorsT[barT.pillText] : text
+    readonly property real barPillFill: (typeof barT.pillFill === "number" && barT.pillFill >= 0 && barT.pillFill <= 1) ? barT.pillFill : 0.84
+    readonly property int barPillHeight: (typeof barT.pillHeight === "number" && barT.pillHeight >= 20 && barT.pillHeight <= 40) ? Math.round(barT.pillHeight) : 28
+    readonly property bool barRespectFullscreen: optionsT.barRespectFullscreen !== false
     readonly property bool motion: optionsT.motion !== "off"
     function ms(v) { return motion ? v : 0 }
 
