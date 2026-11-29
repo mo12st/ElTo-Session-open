@@ -1,0 +1,20 @@
+#!/bin/bash
+# elto-splash: show the Plasma splash chosen in the Themes store (ksplashrc)
+# while the ElTo session starts. User-level only, no root, no Plymouth.
+# Safe by design: does nothing unless a splash is set AND installed in
+# ~/.local/share/plasma/look-and-feel AND ksplashqml exists; runs for at most
+# ELTO_SPLASH_SECS (default 5) seconds; always exits 0. The session starts it
+# in the background, so it can never hold up login.
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}/ksplashrc"
+[ -r "$cfg" ] || exit 0
+theme=$(awk '/^\[/{g=$0} g=="[KSplash]" && /^Theme=/{sub(/^Theme=/,""); print; exit}' "$cfg")
+case "$theme" in ""|None|none) exit 0;; esac
+case "$theme" in *[!A-Za-z0-9._-]*) exit 0;; esac
+dir="${XDG_DATA_HOME:-$HOME/.local/share}/plasma/look-and-feel/$theme"
+[ -f "$dir/contents/splash/Splash.qml" ] || exit 0
+command -v ksplashqml >/dev/null 2>&1 || exit 0
+secs=${ELTO_SPLASH_SECS:-5}
+case "$secs" in *[!0-9]*|"") secs=5;; esac
+echo "elto-splash: $theme for ${secs}s"
+timeout -k 1 "$secs" ksplashqml "$theme" >/dev/null 2>&1
+exit 0

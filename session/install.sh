@@ -27,6 +27,8 @@ cp -r "$R/spike/sddm/elto-classic" /usr/share/sddm/themes/
 D=/usr/share/plasma/shells/org.elto.shell; install -d $D/contents/lockscreen
 cp "$R/lock/metadata.json" $D/; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/assets" $D/contents/lockscreen/
 # identity + system defaults (kdeglobals, kwinrc, plasmashellrc, mimeapps, sddm conf) live in elto-core/
+# optional login splash launcher (Themes store splash, ksplashrc); no-op unless set
+install -d /opt/elto-session/session; install -m755 "$R/session/elto-splash" /opt/elto-session/session/elto-splash
 # welcome (first-run tour)
 install -d /opt/elto-session/welcome
 cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/elto-welcome-autostart.sh" /opt/elto-session/welcome/
