@@ -61,19 +61,19 @@ sudo systemctl enable sddm 2>&1 | tail -1
 
 SSHW() { for n in $(seq 1 60); do $S 'echo up' 2>/dev/null && return 0; sleep 5; done; return 1; }
 echo "== A: install results"
-$S 'pacman -Q plymouth; grep -E "^HOOKS|^MODULES" /etc/mkinitcpio.conf; grep CMDLINE_LINUX_DEFAULT /etc/default/grub; plymouth-set-default-theme; ls /usr/share/plymouth/themes/elto | head -3; ls /usr/share/plymouth/themes/elto | wc -l; ls /etc/mkinitcpio.conf.elto-bak /etc/default/grub.elto-bak; lsinitcpio /boot/initramfs-linux.img | grep -ci plymouth; lsinitcpio /boot/initramfs-linux.img | grep "themes/elto" | head -3; grep -c "quiet splash" /boot/grub/grub.cfg; sudo md5sum /etc/mkinitcpio.conf /etc/default/grub'
+$S 'pacman -Q plymouth; grep -E "^HOOKS|^MODULES" /etc/mkinitcpio.conf; grep CMDLINE_LINUX_DEFAULT /etc/default/grub; plymouth-set-default-theme; ls /usr/share/plymouth/themes/elto | head -3; ls /usr/share/plymouth/themes/elto | wc -l; ls /etc/mkinitcpio.conf.elto-bak /etc/default/grub.elto-bak; sudo lsinitcpio /boot/initramfs-linux.img | grep -ci plymouth; sudo lsinitcpio /boot/initramfs-linux.img | grep "themes/elto" | head -3; sudo grep -c "quiet splash" /boot/grub/grub.cfg; sudo md5sum /etc/mkinitcpio.conf /etc/default/grub'
 echo "== A2: idempotent rerun"
 $S 'sudo bash /tmp/repo/session/install.sh 2>&1 | tail -3; grep -E "^HOOKS" /etc/mkinitcpio.conf; grep CMDLINE_LINUX_DEFAULT /etc/default/grub; sudo md5sum /etc/mkinitcpio.conf /etc/default/grub'
 shot_boot() { shot /tmp/b_$1.ppm $1 >/dev/null 2>&1; echo "bshot $1"; }
 bootcap() { # name
   $S 'sudo systemd-run --no-block bash -c "sleep 2; reboot"' ; sleep 4
   for n in $(seq 1 16); do shot /tmp/b.ppm $1_$n; sleep 3; done
-  SSHW; $S 'systemctl is-system-running; cat /proc/cmdline; journalctl -b -u plymouth-start --no-pager 2>&1 | tail -4; ls /run/plymouth 2>&1 | head -2'
+  SSHW; $S 'systemctl is-system-running; cat /proc/cmdline; sudo journalctl -b -u plymouth-start --no-pager 2>&1 | tail -4; sudo lsinitcpio /boot/initramfs-linux.img | grep -ci plymouth; ls /run/plymouth 2>&1 | head -2'
 }
 echo "== B: normal boot with splash"; bootcap normal
 echo "== C: one-time bypass (params added to grub.cfg linux lines)"
-$S 'sudo sed -i -E "s|^(\s*linux\s.*)$|\1 plymouth.enable=0 disablehooks=plymouth|" /boot/grub/grub.cfg; grep -c "plymouth.enable=0" /boot/grub/grub.cfg'
+$S 'sudo sed -i -E "s|^(\s*linux\s.*)$|\1 plymouth.enable=0 disablehooks=plymouth|" /boot/grub/grub.cfg; sudo grep -c "plymouth.enable=0" /boot/grub/grub.cfg'
 bootcap bypass
 echo "== D: permanent rollback"
-$S 'sudo bash /usr/share/plymouth/themes/elto/rollback.sh 2>&1 | tail -4; grep -E "^HOOKS" /etc/mkinitcpio.conf; grep CMDLINE_LINUX_DEFAULT /etc/default/grub; plymouth-set-default-theme; lsinitcpio /boot/initramfs-linux.img | grep -ci plymouth; grep -c "quiet splash" /boot/grub/grub.cfg'
+$S 'sudo bash /usr/share/plymouth/themes/elto/rollback.sh 2>&1 | tail -4; grep -E "^HOOKS" /etc/mkinitcpio.conf; grep CMDLINE_LINUX_DEFAULT /etc/default/grub; plymouth-set-default-theme; sudo lsinitcpio /boot/initramfs-linux.img | grep -ci plymouth; sudo grep -c "quiet splash" /boot/grub/grub.cfg'
 bootcap rolledback
