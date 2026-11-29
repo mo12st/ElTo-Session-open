@@ -125,7 +125,14 @@ echo "== #86 default file manager (v2)"
 $S 'sudo pacman -S --noconfirm --needed desktop-file-utils >/dev/null 2>&1; cd /tmp/repo/elto-files && sudo install -m644 trail.desktop trail-computer.desktop /usr/share/applications/ && sudo update-desktop-database /usr/share/applications; ls -l /usr/share/applications | grep -i trail; grep -n "inode/directory" ~/.config/mimeapps.list /etc/xdg/mimeapps.list /usr/share/applications/mimeinfo.cache 2>&1 | cut -c1-200; gio mime inode/directory 2>&1 | head -4; xdg-mime query default inode/directory'
 $S 'pkill -u dev -f [t]rail.qml; sleep 2'
 shot_n s0_before
-$S "$U sh -c 'cd ~; gio open ~/Downloads 2>&1 | head -3'"; sleep 30; shot_n s1_gioopen; $S '/usr/local/bin/elto-windowlist 2>&1 | head -8' ; $S 'timeout 4 /usr/local/bin/elto-windowlist | head -8'
+cat > /tmp/g0.sh <<'EOS'
+for s in $(loginctl list-sessions --no-legend | awk '$3=="dev"{print $1}'); do [ "$(loginctl show-session $s -p Type --value)" = wayland ] && S=$s; done
+SCOPE=$(loginctl show-session $S -p Scope --value); echo $$ > /sys/fs/cgroup/user.slice/user-1000.slice/$SCOPE/cgroup.procs
+sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus HOME=/home/dev sh -c 'cd ~; gio open ~/Downloads' >/tmp/gio.log 2>&1 &
+sleep 20
+EOS
+$SC /tmp/g0.sh dev@127.0.0.1:/tmp/
+$S 'sudo bash /tmp/g0.sh; cat /tmp/gio.log | head -5'; shot_n s1_gioopen; $S 'timeout 4 /usr/local/bin/elto-windowlist | head -8; true'; $S 'pgrep -a quickshell | cut -c1-140'; true
 $S 'pgrep -a quickshell | cut -c1-140; grep -a -v "Unable to assign" /tmp/trail.log | tail -6; ls ~/.local/share/Trash 2>&1'
 echo "== textMuted warning"
 $S 'grep -a -c textMuted /tmp/trail.log'
