@@ -1,0 +1,11 @@
+/* ElTo tokens: porcelain #f7f8fa, lapis #3a5ba9, amber #c07a2e, ink #2a2f38 */
+* { font-family: "Noto Sans", sans-serif; font-size: 13px; }
+window#waybar { background: rgba(247, 248, 250, 0.94); color: #2a2f38; border-bottom: 1px solid #d8dde6; }
+.module { padding: 0 10px; margin: 4px 2px; border-radius: 13px; }
+#clock { background: #3a5ba9; color: #ffffff; font-weight: bold; }
+#cpu, #memory, #network, #tray { background: #eef1f6; }
+#pulseaudio { background: #c07a2e; color: #ffffff; }
+#battery.warning { background: #c07a2e; color: #ffffff; }
+#battery.critical { background: #b03a2e; color: #ffffff; }
+#custom-w0, #custom-w1, #custom-w2, #custom-w3 { background: #eef1f6; min-width: 96px; }
+#custom-w0.active, #custom-w1.active, #custom-w2.active, #custom-w3.active { background: #3a5ba9; color: #ffffff; }

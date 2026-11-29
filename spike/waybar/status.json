@@ -1,0 +1,17 @@
+// Waybar status-only config for the ElTo session (VM spike). No compositor-specific modules.
+{
+  "layer": "top",
+  "position": "top",
+  "height": 32,
+  "spacing": 6,
+  "modules-left": ["clock"],
+  "modules-center": [],
+  "modules-right": ["cpu", "memory", "pulseaudio", "network", "battery", "tray"],
+  "clock": { "format": "{:%a %d %b  %H:%M}", "tooltip-format": "{:%Y-%m-%d %H:%M:%S}" },
+  "cpu": { "format": "cpu {usage}%", "interval": 5 },
+  "memory": { "format": "mem {percentage}%", "interval": 5 },
+  "pulseaudio": { "format": "vol {volume}%", "format-muted": "muted", "tooltip": false },
+  "network": { "format-wifi": "{essid} {signalStrength}%", "format-ethernet": "wired", "format-disconnected": "offline", "tooltip": false },
+  "battery": { "format": "{capacity}%", "states": { "warning": 25, "critical": 10 }, "tooltip": false },
+  "tray": { "spacing": 8, "icon-size": 16 }
+}
