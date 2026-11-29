@@ -5,7 +5,6 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Qt.labs.folderlistmodel
 import QtQuick
 
 Scope {
@@ -18,7 +17,7 @@ Scope {
     property string query: ""
     property string hoverName: ""
     property int kbIndex: -1
-    onOpenChanged: { filter = 0; searching = false; query = ""; hoverName = ""; kbIndex = -1; if (open) { rebuild(); late.restart() } }
+    onOpenChanged: { filter = 0; searching = false; query = ""; hoverName = ""; kbIndex = -1; if (open) refresh() }
 
     IpcHandler { target: "wallpaper"; function toggle(): void { root.toggle() } }
 
@@ -32,21 +31,31 @@ Scope {
     Process { id: opener }
     function openFolder() { opener.command = ["xdg-open", root.dir]; opener.running = false; opener.running = true }
 
-    FolderListModel {
-        id: folder
-        folder: "file://" + root.dir
-        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.mp4", "*.webm"]
-        showDirs: false
-        sortField: FolderListModel.Name
+    // the folder is listed with find (names only, never run); the Qt.labs folder model showed 0 files in the VM
+    property var names: []
+    Process {
+        id: lister
+        command: ["find", root.dir, "-maxdepth", "1", "-type", "f", "-printf", "%f\\n"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var out = [], ls = text.split("\n")
+                for (var i = 0; i < ls.length; i++)
+                    if (/\.(jpe?g|png|webp|gif|mp4|webm)$/i.test(ls[i]) && ls[i].charAt(0) !== ".") out.push(ls[i])
+                out.sort()
+                root.names = out
+                root.rebuild()
+            }
+        }
     }
+    function refresh() { lister.running = false; lister.running = true }
 
     // filtered view of the folder model, rebuilt when the model, the filter or the search changes
     property var items: []
     function rebuild() {
-        console.log("ELTOPICK rebuild count=" + folder.count + " status=" + folder.status + " dir=" + root.dir)
+        console.log("ELTOPICK rebuild names=" + root.names.length)
         var out = [], q = root.query.toLowerCase()
-        for (var i = 0; i < folder.count; i++) {
-            var n = folder.get(i, "fileName")
+        for (var i = 0; i < root.names.length; i++) {
+            var n = root.names[i]
             if (!okName(n)) continue
             var a = isAnim(n)
             if (root.filter === 1 && a) continue
@@ -56,9 +65,6 @@ Scope {
         }
         root.items = out
     }
-    Connections { target: folder; function onCountChanged() { root.rebuild() } function onStatusChanged() { root.rebuild() } }
-    // the folder model loads in a thread: look again a moment after opening
-    Timer { id: late; interval: 400; repeat: false; onTriggered: root.rebuild() }
     onFilterChanged: rebuild()
     onQueryChanged: rebuild()
 
@@ -158,7 +164,7 @@ Scope {
                             visible: root.items.length === 0
                             anchors.centerIn: parent
                             spacing: 6
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: folder.count === 0 ? "Put images in ~/.config/elto/wallpapers" : "Nothing matches"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.names.length === 0 ? "Put images in ~/.config/elto/wallpapers" : "Nothing matches"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
                         }
                     }
 
