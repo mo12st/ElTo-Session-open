@@ -40,3 +40,10 @@
 7. Confirm `XDG_SESSION_DESKTOP` value inside the session (adjust the guard if it
    is not `ElTo`).
 8. With `"motion": "off"` in the user theme overlay: no animations.
+
+## Welcome apps step: icon extraction results (2026-11-29)
+
+Extracted 68 of 71 icons. Fallback (the category glyph from icons/lucide/ is shown on the card) for:
+- libreoffice-fresh: no desktop file with Icon
+- syncthing: no desktop file with Icon
+- marble: icon marble not in package

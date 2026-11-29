@@ -34,7 +34,8 @@ package_elto-session() {
   cp -r "$R/panel-widgets" "$R/wallpaper" "$R/wallpapers" "$R/palette" "$R/themes" "$R/icons" "$R/textures" "$O/"
   cp -r "$R/lock/assets" "$O/lock/"
   install -d "$O/welcome" "$O/elto-control"
-  cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/elto-welcome-autostart.sh" "$O/welcome/"
+  cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/apps.json" "$R/welcome/elto-welcome-autostart.sh" "$O/welcome/"
+  cp -r "$R/welcome/app-icons" "$O/welcome/app-icons"
   chmod 755 "$O/welcome/elto-welcome-autostart.sh"
   cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/icons" "$O/elto-control/"
   # store (worlds manager) and package discovery helper, launched by `elto-worlds`
