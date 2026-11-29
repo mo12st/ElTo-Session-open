@@ -40,6 +40,8 @@ FloatingWindow {
     property string path: app.start === "computer" ? computerPath : app.home
     property var hist: [path]
     property int hi: 0
+    // Keep the current tab's saved state (and so its label) in sync with navigation.
+    onPathChanged: saveTab()
 
     // ---- archives: browse an archive like a folder at archive:FILE!/inner/path ----
     readonly property bool archiveMode: path.indexOf("archive:") === 0
@@ -720,9 +722,25 @@ FloatingWindow {
     }
     function goTyped(t) {
         t = t.trim()
-        if (t === "" || t === "This computer" || t === computerPath) go(computerPath)
-        else if (t.charAt(0) === "~") go(app.home + t.slice(1))
-        else if (t.charAt(0) === "/") go(t)
+        if (t === "" || t === "This computer" || t === computerPath) { go(computerPath); return }
+        var p = t
+        if (p.charAt(0) === "~") p = app.home + p.slice(1)
+        if (p.charAt(0) !== "/") return
+        pendingTyped = p
+        typedProc.command = ["python3", app.helper, "isdir", p]
+        typedProc.running = true
+    }
+    property string pendingTyped: ""
+    Process {
+        id: typedProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var ok = false
+                try { ok = JSON.parse(text) === true } catch (e) { console.log("TRAIL isdir parse error " + e) }
+                if (ok) win.go(win.pendingTyped)
+                else win.statusMsg = "Can't find " + win.pendingTyped + " - check the path and try again"
+            }
+        }
     }
     function back() { if (hi > 0) { hi--; path = hist[hi] } }
     function forward() { if (hi < hist.length - 1) { hi++; path = hist[hi] } }
