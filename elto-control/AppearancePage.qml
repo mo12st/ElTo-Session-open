@@ -4,6 +4,7 @@
 // Manual x/y layout kept as-is (do not rewrite working code); it renders LTR inside an RTL
 // window for now - full RTL mirroring of this grid is a known follow-up.
 import Quickshell
+import Quickshell.Io
 import QtQuick
 
 Item {
@@ -71,6 +72,14 @@ Item {
             }
         }
 
+        Rectangle {
+            id: pickBtn
+            x: 130; y: 148; width: 150; height: 30; radius: 15; color: Theme.surfaceAlt
+            border.width: 1; border.color: Theme.accent
+            Text { anchors.centerIn: parent; text: "Choose wallpaper"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
+            Process { id: pickRun; command: ["quickshell", "ipc", "-p", Quickshell.shellPath("../panel-widgets/elto-shell.qml"), "call", "wallpaper", "toggle"] }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { pickRun.running = false; pickRun.running = true } }
+        }
         Text { y: 150; text: I18n.t("wallpaper"); color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 22; renderType: Text.NativeRendering }
         Flickable {
             y: 186; width: parent.width + 10; height: leftCol.height - 190
