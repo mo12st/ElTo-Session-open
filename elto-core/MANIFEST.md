@@ -7,7 +7,7 @@ Phase A: identity + defaults. Behavior (systemd presets, environment.d) is Phase
 | identity/os-release | /usr/lib/os-release, with /etc/os-release as a relative symlink (freedesktop spec) | System identity. KDE About page, hostnamectl, boot menu and every "what OS is this" answer ElTo. ID_LIKE=arch keeps pacman, AUR helpers, distrobox and flatpak treating the system as Arch-family. |
 | identity/hostname | /etc/hostname | Source of truth for the machine name. The kernel's CONFIG_DEFAULT_HOSTNAME="elto" (kernel track) stays as a fallback only. |
 | identity/issue, issue.net | /etc/issue, /etc/issue.net | Console login banner says ElTo 2026.11 instead of Arch. |
-| identity/elto-logo.png | /usr/share/icons/hicolor/256x256/apps/elto-logo.png and /usr/share/pixmaps/elto-logo.png | The icon os-release LOGO=elto-logo resolves. Copy of lock/assets/snail.png: his snail artwork, all rights reserved per the repo LICENSE. |
+| identity/elto-logo.png | /usr/share/icons/hicolor/256x256/apps/elto-logo.png and /usr/share/pixmaps/elto-logo.png | The icon os-release LOGO=elto-logo resolves. Copy of lock/assets/snail.png: his snail artwork, GPL-3.0-or-later per the repo LICENSE. |
 | defaults/kdeglobals | /etc/xdg/kdeglobals | ElTo colors + breeze icons for every KDE app. Generated from palette/elto-palette.json via theme/gen_colors.py (single color source), plus the [Icons] line. Regenerate when the palette changes. |
 | defaults/kwinrc | /etc/xdg/kwinrc | ElToClassic aurorae window decoration, same as session/install.sh today. |
 | defaults/plasmashellrc | /etc/xdg/plasmashellrc | org.elto.shell lock screen package, same as session/install.sh today. |

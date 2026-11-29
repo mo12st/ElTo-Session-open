@@ -25,8 +25,8 @@ WORLD = {
     "roles": {"surface": "paper", "surfaceAlt": "alt", "text": "ink",
               "textMuted": "muted", "accent": "accent", "selection": "sel",
               "divider": "line", "disabled": "dis"},
-    "license": "Proprietary (all rights reserved, mo12st)",
-    "assetsLicense": "Proprietary (all rights reserved, mo12st)",
+    "license": "GPL-3.0-or-later",
+    "assetsLicense": "GPL-3.0-or-later",
     "defaults": {"wallpaper": "assets/wallpapers/main.jpg", "sounds": False},
 }
 
