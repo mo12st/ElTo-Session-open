@@ -224,7 +224,7 @@ Item {
             anchors { top: wh.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
             clip: true; model: vWide.visible ? fm : null; boundsBehavior: Flickable.StopAtBounds
             delegate: Rectangle {
-                id: d5
+                id: w5
                 required property int index
                 required property string fileName
                 required property bool fileIsDir
@@ -235,20 +235,20 @@ Item {
                 opacity: fv.win.isCut(filePath) ? 0.55 : 1
                 readonly property bool sel: fv.win.isSel(index)
                 readonly property string gh: fv.groupLabel(index)
-                readonly property real rowY: d5.gh !== "" ? 22 : 0
+                readonly property real rowY: w5.gh !== "" ? 22 : 0
                 width: ListView.view.width; height: 26 + rowY
-                color: sel ? th.selection : (hit5.hov ? Qt.alpha(th.accent, 0.1) : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent"))
-                GroupHead { g: d5.gh }
-                Ico { x: 10; y: 4 + d5.rowY; s: 18; dir: d5.fileIsDir; nm: d5.fileName; sel: d5.sel }
-                Text { x: 36; y: d5.rowY; width: vWide.typeX - 44; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
-                    text: fv.win.displayName(d5.fileName, d5.fileIsDir); color: d5.sel ? th.onSel() : th.text; font.family: th.sans; font.pixelSize: 12 }
-                Text { x: vWide.typeX + 8; y: d5.rowY; width: 138; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
-                    text: fv.kind(d5.fileIsDir, d5.fileSuffix); color: d5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
-                Text { x: vWide.sizeX; y: d5.rowY; width: 94; height: 26; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
-                    text: fv.size(d5.fileSize, d5.fileIsDir); color: d5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
-                Text { x: vWide.dateX + 8; y: d5.rowY; width: parent.width - vWide.dateX - 12; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
-                    text: fv.when(d5.fileModified); color: d5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
-                Hit { id: hit5; idx: d5.index }
+                color: sel ? th.selection : (whit.hov ? Qt.alpha(th.accent, 0.1) : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent"))
+                GroupHead { g: w5.gh }
+                Ico { x: 10; y: 4 + w5.rowY; s: 18; dir: w5.fileIsDir; nm: w5.fileName; sel: w5.sel }
+                Text { x: 36; y: w5.rowY; width: vWide.typeX - 44; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                    text: fv.win.displayName(w5.fileName, w5.fileIsDir); color: w5.sel ? th.onSel() : th.text; font.family: th.sans; font.pixelSize: 12 }
+                Text { x: vWide.typeX + 8; y: w5.rowY; width: 138; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                    text: fv.kind(w5.fileIsDir, w5.fileSuffix); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Text { x: vWide.sizeX; y: w5.rowY; width: 94; height: 26; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
+                    text: fv.size(w5.fileSize, w5.fileIsDir); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Text { x: vWide.dateX + 8; y: w5.rowY; width: parent.width - vWide.dateX - 12; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                    text: fv.when(w5.fileModified); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Hit { id: whit; idx: w5.index }
             }
         }
     }
