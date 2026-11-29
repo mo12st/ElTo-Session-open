@@ -58,28 +58,17 @@ cat >> $P/airootfs/etc/gshadow <<'E'
 elto:!::
 E
 install -d $P/airootfs/etc/sudoers.d $P/airootfs/home/elto $P/airootfs/etc/sddm.conf.d $P/airootfs/etc/systemd/system
-echo 'elto ALL=(ALL) NOPASSWD: ALL' > $P/airootfs/etc/sudoers.d/elto-live
+# no passwordless sudo in this variant (live user has no sudo rights)
 chmod 750 $P/airootfs/etc/sudoers.d
 printf '[Autologin]\nUser=elto\nSession=elto.desktop\nRelogin=false\n' > $P/airootfs/etc/sddm.conf.d/zz-live.conf
 ln -sf /usr/lib/systemd/system/sddm.service $P/airootfs/etc/systemd/system/display-manager.service
 ln -sf /usr/lib/systemd/system/graphical.target $P/airootfs/etc/systemd/system/default.target
 rm -f $P/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf 2>/dev/null || true
 cat > $P/airootfs/etc/motd <<'E'
-ElTo live test image. You are the live user "elto" (no password; sudo works without one).
+ElTo live test image. You are the live user "elto" (no password, no sudo).
 Nothing is installed to disk. Changes are lost on reboot. Concept build, not a finished system.
 E
-# TEST BUILD ONLY: dump session diagnostics to the serial console 100 s after boot
 install -d $P/airootfs/etc/systemd/system/multi-user.target.wants
-cat > $P/airootfs/etc/systemd/system/elto-debug.service <<'UNIT'
-[Unit]
-Description=ElTo live test diagnostics to serial
-[Service]
-Type=simple
-ExecStart=/bin/bash -c 'sleep 100; { echo ELTODBG-BEGIN; namei -l /usr/local/bin/elto-session; head -c 200 /usr/local/bin/elto-session | head -3; sudo -u elto test -x /usr/local/bin/elto-session && echo X-OK || echo X-FAIL; ls -l /usr/share/sddm/scripts/wayland-session; findmnt -no OPTIONS /; id elto; ls -ld /home/elto; cat /etc/sddm.conf.d/*.conf; ls /usr/share/wayland-sessions; loginctl list-sessions --no-pager; journalctl -u sddm -b --no-pager | tail -40; echo ELTODBG-END; } > /dev/ttyS0 2>&1'
-[Install]
-WantedBy=multi-user.target
-UNIT
-ln -sf /etc/systemd/system/elto-debug.service $P/airootfs/etc/systemd/system/multi-user.target.wants/elto-debug.service
 install -d $P/airootfs/etc/tmpfiles.d; echo 'z /usr/lib/polkit-1/polkit-agent-helper-1 4755 root root -' > $P/airootfs/etc/tmpfiles.d/elto-polkit.conf
 printf 'elto-live\n' > $P/airootfs/etc/hostname
 sed -i 's|^\(file_permissions=(\)|\1\n  ["/home/elto"]="1000:1000:750"\n  ["/etc/sudoers.d"]="0:0:750"|' $P/profiledef.sh
