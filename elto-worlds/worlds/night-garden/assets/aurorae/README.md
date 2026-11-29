@@ -1,0 +1,1 @@
+Night Garden Aurorae template: original art by Mostafa Helal, GPL-3.0-or-later. 2px outline + inset dark fill per 9-slice piece. Same geometry as ElToClassic (10px border, 32px title). Button hexes are recolored by elto-world.

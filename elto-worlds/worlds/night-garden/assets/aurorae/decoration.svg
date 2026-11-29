@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="62" viewBox="0 0 40 62">
+<g id="decoration">
+<g id="decoration-topleft"><path d="M0 10A10 10 0 0 1 10 0H12V32H0Z" fill="#24bebc"/><path d="M2 10A8 8 0 0 1 10 2H12V32H2Z" fill="#0b1c22"/></g>
+<g id="decoration-top"><path d="M12 0H28V32H12Z" fill="#24bebc"/><path d="M12 2H28V32H12Z" fill="#0b1c22"/></g>
+<g id="decoration-topright"><path d="M28 0H30A10 10 0 0 1 40 10V32H28Z" fill="#24bebc"/><path d="M28 2H30A8 8 0 0 1 38 10V32H28Z" fill="#0b1c22"/></g>
+<g id="decoration-left"><path d="M0 32H10V52H0Z" fill="#24bebc"/><path d="M2 32H10V52H2Z" fill="#0b1c22"/></g>
+<rect id="decoration-center" x="10" y="32" width="20" height="20" fill="#0b1c22"/>
+<g id="decoration-right"><path d="M30 32H40V52H30Z" fill="#24bebc"/><path d="M30 32H38V52H30Z" fill="#0b1c22"/></g>
+<g id="decoration-bottomleft"><path d="M0 52H10V62H10A10 10 0 0 1 0 52Z" fill="#24bebc"/><path d="M2 52H10V60A8 8 0 0 1 2 52Z" fill="#0b1c22"/></g>
+<g id="decoration-bottom"><path d="M10 52H30V62H10Z" fill="#24bebc"/><path d="M10 52H30V60H10Z" fill="#0b1c22"/></g>
+<g id="decoration-bottomright"><path d="M30 52H40A10 10 0 0 1 30 62Z" fill="#24bebc"/><path d="M30 52H38A8 8 0 0 1 30 60Z" fill="#0b1c22"/></g>
+</g>
+<g id="decoration-inactive">
+<g id="decoration-inactive-topleft"><path d="M0 10A10 10 0 0 1 10 0H12V32H0Z" fill="#3e5c70"/><path d="M2 10A8 8 0 0 1 10 2H12V32H2Z" fill="#0b1c22"/></g>
+<g id="decoration-inactive-top"><path d="M12 0H28V32H12Z" fill="#3e5c70"/><path d="M12 2H28V32H12Z" fill="#0b1c22"/></g>
+<g id="decoration-inactive-topright"><path d="M28 0H30A10 10 0 0 1 40 10V32H28Z" fill="#3e5c70"/><path d="M28 2H30A8 8 0 0 1 38 10V32H28Z" fill="#0b1c22"/></g>
+<g id="decoration-inactive-left"><path d="M0 32H10V52H0Z" fill="#3e5c70"/><path d="M2 32H10V52H2Z" fill="#0b1c22"/></g>
+<rect id="decoration-inactive-center" x="10" y="32" width="20" height="20" fill="#0b1c22"/>
+<g id="decoration-inactive-right"><path d="M30 32H40V52H30Z" fill="#3e5c70"/><path d="M30 32H38V52H30Z" fill="#0b1c22"/></g>
+<g id="decoration-inactive-bottomleft"><path d="M0 52H10V62H10A10 10 0 0 1 0 52Z" fill="#3e5c70"/><path d="M2 52H10V60A8 8 0 0 1 2 52Z" fill="#0b1c22"/></g>
+<g id="decoration-inactive-bottom"><path d="M10 52H30V62H10Z" fill="#3e5c70"/><path d="M10 52H30V60H10Z" fill="#0b1c22"/></g>
+<g id="decoration-inactive-bottomright"><path d="M30 52H40A10 10 0 0 1 30 62Z" fill="#3e5c70"/><path d="M30 52H38A8 8 0 0 1 30 60Z" fill="#0b1c22"/></g>
+</g>
+</svg>

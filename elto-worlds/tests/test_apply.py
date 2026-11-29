@@ -91,6 +91,59 @@ class ApplyWallpaperTest(unittest.TestCase):
         with open(os.path.join(asset_dir, "main.jpg"), "wb") as f:
             f.write(b"\xff\xd8\xff\xd9")
 
+    def add_konsole(self, text="[Background]\nColor=1,2,3\n"):
+        d = os.path.join(self.wdir, "assets", "konsole")
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "Test.colorscheme"), "w") as f:
+            f.write(text)
+        w = dict(WORLD)
+        w["konsole"] = {"scheme": "assets/konsole/Test.colorscheme"}
+        with open(os.path.join(self.wdir, "world.json"), "w") as f:
+            json.dump(w, f)
+
+    def test_konsole_part_copies_scheme_and_sets_default_profile(self):
+        self.add_konsole()
+        krc = os.path.join(self.env["XDG_CONFIG_HOME"], "konsolerc")
+        os.makedirs(os.path.dirname(krc), exist_ok=True)
+        with open(krc, "w") as f:
+            f.write("[Desktop Entry]\nDefaultProfile=Mine.profile\n\n[KonsoleWindow]\nShowMenuBarByDefault=false\n")
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        kd = os.path.join(self.env["XDG_DATA_HOME"], "konsole")
+        self.assertTrue(os.path.isfile(os.path.join(kd, "Test.colorscheme")))
+        with open(os.path.join(kd, "ElTo.profile")) as f:
+            prof = f.read()
+        self.assertIn("ColorScheme=Test", prof)
+        for bad in ("Command", "Exec", "Arguments"):
+            self.assertNotIn(bad, prof)
+        with open(krc) as f:
+            txt = f.read()
+        self.assertIn("DefaultProfile=ElTo.profile", txt)
+        self.assertNotIn("Mine.profile", txt)
+        self.assertIn("ShowMenuBarByDefault=false", txt)
+        self.assertTrue(any(st["step"] == "konsole-scheme" for st in out["steps"]))
+
+    def test_konsole_dry_run_writes_nothing(self):
+        self.add_konsole()
+        rc, out = self.cli("apply", self.wdir, "--dry-run")
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.exists(os.path.join(self.env["XDG_DATA_HOME"], "konsole")))
+        self.assertTrue(any(st["step"] == "konsole-scheme" and st["status"] == "dry-run" for st in out["steps"]))
+
+    def test_konsole_scheme_that_runs_a_program_is_rejected(self):
+        self.add_konsole("[General]\nCommand=/bin/sh\n")
+        rc, out = self.cli("check", self.wdir)
+        self.assertNotEqual(rc, 0)
+        self.assertTrue(any("run a program" in e for e in out["errors"]), out)
+
+    def test_konsole_scheme_path_must_be_under_assets_konsole(self):
+        w = dict(WORLD)
+        w["konsole"] = {"scheme": "../x.colorscheme"}
+        with open(os.path.join(self.wdir, "world.json"), "w") as f:
+            json.dump(w, f)
+        rc, out = self.cli("check", self.wdir)
+        self.assertNotEqual(rc, 0)
+
     def test_missing_asset_keeps_existing_wallpaper(self):
         self.write_overlay({"wallpaper": "my-old.jpg"})
         rc, out = self.cli("apply", self.wdir)
