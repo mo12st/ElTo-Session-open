@@ -157,8 +157,11 @@ Item {
                     onInstallRequested: function (it) {
                         if (it.kind === "code") { Qt.openUrlExternally(it.detailPage || it.url || ""); return }
                         if (page.category === "worlds") page.bridge.installWorld(it.id)
-                        else page.bridge.installKde(it, function (o) {
-                            page.notice = o.ok ? "" : ("Install failed safely: " + (o.error || "unknown error"))
+                        else page.bridge.installAndApply(it, function (o) {
+                            if (!o.ok) page.notice = "Install failed safely: " + (o.error || "unknown error")
+                            else if (o.failed && o.failed.length > 0) page.notice = "Installed; apply failed safely: " + o.failed.join("; ")
+                            else if (o.applied && o.applied.length > 0) page.notice = "Installed and applied: " + o.applied.join(", ")
+                            else page.notice = o.note || ""
                         })
                     }
                 }
