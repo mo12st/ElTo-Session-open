@@ -31,7 +31,10 @@ Column {
         cursor: "Mouse cursor",
         icons: "Icon theme",
         sounds: "Sound theme",
-        kvantum: "Kvantum (app style)"
+        kvantum: "Kvantum (app style)",
+        "font-sans": "Font as Sans (UI)",
+        "font-serif": "Font as Serif",
+        "font-mono": "Font as Mono"
     })
 
     function loadParts() {
@@ -65,7 +68,7 @@ Column {
             const p = o.parts || {}
             const queue = []
             for (const fmt in p)
-                if ((p[fmt] || []).length > 0)
+                if ((p[fmt] || []).length > 0 && (fmt.indexOf("font-") !== 0 || fmt === "font-sans"))
                     queue.push({ fmt: fmt, name: p[fmt][0] })
             if (queue.length === 0) {
                 kde.feedback = kde.item.category === "boot-menu"

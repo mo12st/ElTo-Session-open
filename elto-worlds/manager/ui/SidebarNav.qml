@@ -23,7 +23,7 @@ Flickable {
             { id: "color-scheme", t: "Color schemes", i: "color-scheme" },
             { id: "icons", t: "Icons", i: "icons" },
             { id: "cursor", t: "Cursors", i: "cursor" },
-            { id: "fonts", t: "Fonts", i: "fonts", soon: true },
+            { id: "fonts", t: "Fonts", i: "fonts" },
             { id: "wallpapers", t: "Wallpapers", i: "wallpapers" },
             { id: "sounds", t: "Sounds", i: "sounds" },
             { id: "widgets", t: "Kvantum", i: "widgets" },

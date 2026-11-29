@@ -84,6 +84,7 @@ KDE_CATEGORIES = {
     "wallpapers":   [(158, "Art (Images)", "data")],
     "sounds":       [(316, "System Sounds", "data")],
     "widgets":      [(123, "Kvantum", "data")],
+    "fonts":        [(103, "Fonts", "data")],
     "boot-menu":    [(109, "GRUB Themes", "data")],
     # Code-shipping below: shown greyed, source link only, never imported.
     "greeter":      [(101, "SDDM Login Themes", "code")],
@@ -882,6 +883,10 @@ _MAGICS = [
     ("png", b"\x89PNG\r\n\x1a\n"),
     ("jpeg", b"\xff\xd8\xff"),
     ("bmp", b"BM"),
+    ("font", b"\x00\x01\x00\x00"),
+    ("font", b"OTTO"),
+    ("font", b"true"),
+    ("font", b"ttcf"),
     ("audio", b"ID3"),
     ("audio", b"OggS"),
     ("audio", b"fLaC"),
@@ -1055,6 +1060,9 @@ def _install_raw(data, staging, entry, fname):
             return [base]
         if low.endswith(".desktop"):
             raise StoreError("a bare .desktop wallpaper stub (%s) has no image with it; this entry ships no usable wallpaper file" % base)
+    if cat == "fonts" and fmt == "font" and low.endswith((".ttf", ".otf", ".ttc")):
+        _write_bytes(staging, base, data)
+        return [base]
     if fmt == "audio" or low.endswith(AUDIO_EXTS):
         raise StoreError("a single audio file (%s) is a preview, not a sound theme; nothing installable in this entry" % base)
     if fmt == "text" or low.endswith(NOTE_EXTS):
