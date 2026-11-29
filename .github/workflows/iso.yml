@@ -31,7 +31,7 @@ jobs:
       - name: Boot the ISO in QEMU (BIOS) and take screenshots
         run: |
           sudo chmod 666 /dev/kvm || true
-          sudo apt-get install -y -qq imagemagick qemu-system-x86 >/dev/null
+          sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick qemu-system-x86 >/dev/null
           bash iso-clean/boot-test.sh /mnt/work/out
       - name: Upload boot screenshots (small)
         continue-on-error: true
