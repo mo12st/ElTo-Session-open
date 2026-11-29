@@ -83,6 +83,7 @@ package_elto-session() {
   install -Dm644 "$C/behavior/90-elto.conf" "$pkgdir/usr/lib/environment.d/90-elto.conf"
   install -Dm644 "$R/LICENSE" "$pkgdir/usr/share/licenses/elto-session/LICENSE"
   [ -f "$R/THIRD-PARTY-LICENSES.md" ] && install -Dm644 "$R/THIRD-PARTY-LICENSES.md" "$pkgdir/usr/share/licenses/elto-session/THIRD-PARTY-LICENSES.md"
+  [ -f "$R/NOTICE" ] && install -Dm644 "$R/NOTICE" "$pkgdir/usr/share/licenses/elto-session/NOTICE"
   [ -f "$R/CREDITS.md" ] && install -Dm644 "$R/CREDITS.md" "$pkgdir/usr/share/licenses/elto-session/CREDITS.md"
   true
 }

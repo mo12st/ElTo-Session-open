@@ -3,11 +3,11 @@ Trail, the ElTo file manager - upstream reuse notice
 
 Trail (this directory, elto-files/) is free software under the GNU General
 Public License; see LICENSE. The rest of the ElTo-Session-open repository
-keeps its own all-rights-reserved notice (see the repository root LICENSE);
-only this directory is GPL.
+is also GPL-3.0-or-later for ElTo's own original work (see the repository root
+LICENSE and NOTICE).
 
 Trail's own code and art (QML, trail-helper.py, icons/, icons-bold/,
-icons-thin/) are original work by mo12st, relicensed GPL-3.0-or-later by
+icons-thin/) are original work by Mostafa Helal (mo12st), relicensed GPL-3.0-or-later by
 the copyright holder's decision (2026-11-28).
 
 Upstream source reused

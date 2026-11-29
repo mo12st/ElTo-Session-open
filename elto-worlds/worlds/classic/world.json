@@ -6,8 +6,8 @@
   "id": "classic",
   "description": "The original paper-and-ink ElTo: cream, deep green, rust. Close to soft-paper; keep or merge, see report. Palette estimated from the user concept art; artist refines.",
   "author": "mo12st",
-  "license": "Proprietary (all rights reserved, mo12st)",
-  "assetsLicense": "Proprietary (all rights reserved, mo12st)",
+  "license": "GPL-3.0-or-later",
+  "assetsLicense": "GPL-3.0-or-later",
   "identity": {
     "story": "The original paper desk: cream sheets, green ink, a rust seal.",
     "signature": "Paper grain and the snail"
@@ -143,47 +143,47 @@
     {
       "path": "assets/wallpapers/main.jpg",
       "kind": "wallpaper",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/greeter-background.jpg",
       "kind": "greeter",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/boot-background.jpg",
       "kind": "boot",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/snail.png",
       "kind": "boot",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/session-start.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/notification.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/drawer-open.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/lock.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/unlock.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     }
   ]
 }

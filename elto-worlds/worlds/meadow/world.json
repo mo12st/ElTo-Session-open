@@ -6,8 +6,8 @@
   "id": "meadow",
   "description": "Early-2000s consumer-desktop spirit: glossy rounded sky-blue titlebars, grass-green accents, bright friendly surfaces over a sunny hill. Original palette and art, no assets or names from any existing OS. Stub render only; the artist refines.",
   "author": "mo12st",
-  "license": "Proprietary (all rights reserved, mo12st)",
-  "assetsLicense": "Proprietary (all rights reserved, mo12st)",
+  "license": "GPL-3.0-or-later",
+  "assetsLicense": "GPL-3.0-or-later",
   "identity": {
     "story": "A wide blue sky over a green hill; the desk sits out on the grass in the sun.",
     "signature": "Glossy sky-blue titlebars and the green hill"
@@ -127,52 +127,52 @@
     {
       "path": "assets/wallpapers/main.jpg",
       "kind": "wallpaper",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/greeter-background.jpg",
       "kind": "greeter",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/boot-background.jpg",
       "kind": "boot",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/folder.svg",
       "kind": "folder",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/snail.png",
       "kind": "snail",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/session-start.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/notification.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/drawer-open.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/lock.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/unlock.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     }
   ],
   "icons": {

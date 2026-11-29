@@ -6,8 +6,8 @@
   "id": "y2k",
   "description": "Chrome and deep navy: signal-green accents, command index, fast linear motion. Palette estimated from the user concept art; artist refines.",
   "author": "mo12st",
-  "license": "Proprietary (all rights reserved, mo12st)",
-  "assetsLicense": "Proprietary (all rights reserved, mo12st)",
+  "license": "GPL-3.0-or-later",
+  "assetsLicense": "GPL-3.0-or-later",
   "identity": {
     "story": "Chrome signals in deep navy; the keyboard is the remote control.",
     "signature": "The command index and the lime close light"
@@ -151,47 +151,47 @@
     {
       "path": "assets/wallpapers/main.jpg",
       "kind": "wallpaper",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/greeter-background.jpg",
       "kind": "greeter",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/boot-background.jpg",
       "kind": "boot",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/snail.png",
       "kind": "boot",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/session-start.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/notification.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/drawer-open.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/lock.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     },
     {
       "path": "assets/sounds/unlock.wav",
       "kind": "sound",
-      "license": "Proprietary (all rights reserved, mo12st)"
+      "license": "GPL-3.0-or-later"
     }
   ]
 }

@@ -2,7 +2,7 @@
 Name=ElTo Classic
 Description=ElTo OS login screen, classic edition: aquarelle paper, editorial serif clock, snail logo, left-aligned sign-in card, session switch
 Author=ElTo project
-License=All rights reserved, copyright (c) 2026 mo12st
+License=GPL-3.0-or-later, copyright (c) 2026 Mostafa Helal (mo12st)
 Type=sddm-theme
 Version=0.1
 Website=https://localhost

@@ -1,6 +1,6 @@
 # ElTo-Session
 
-Public for reading only. Copyright (c) 2026 mo12st, all rights reserved. Not open source: no permission to copy, modify, reuse or redistribute without written permission. This includes the art, images, wallpaper and the ElTo name and logo. See LICENSE.
+Free software, GPL-3.0-or-later. Copyright (c) 2026 Mostafa Helal (mo12st), the original author of ElTo. See LICENSE and NOTICE.
 
 Third-party assets are not covered by that notice and keep their own licenses, for example the GNOME app
 icons under `icons/dock/gnome/`, whose licenses and texts are listed in THIRD-PARTY-LICENSES.md.

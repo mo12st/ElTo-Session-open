@@ -78,3 +78,7 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
 fi
 bash "$R/elto-core/install.sh"
 echo installed
+# license notices (ElTo is GPL-3.0-or-later; copyright Mostafa Helal; third-party licenses kept)
+install -d /usr/share/licenses/elto-session
+for f in LICENSE NOTICE THIRD-PARTY-LICENSES.md CREDITS.md; do [ -f "$R/$f" ] && install -m644 "$R/$f" /usr/share/licenses/elto-session/$f; done
+cp -r "$R/icons/dock/gnome/LICENSES" /usr/share/licenses/elto-session/gnome-icons-LICENSES 2>/dev/null || true
