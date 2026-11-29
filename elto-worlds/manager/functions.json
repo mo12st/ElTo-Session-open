@@ -56,5 +56,25 @@
     "notice": "External project, not installed by ElTo. Its sounds, fonts and artwork follow the project's own terms and may include third-party material. Check before you use them.",
     "noticeAr": "مشروع خارجي، ElTo مش بتركّبه. الأصوات والخطوط والصور بتاعته ليها شروطه هو، وممكن تحتوي على مواد تخص ناس تانية. اتأكد قبل ما تستخدمها.",
     "buttonAr": "افتح على GitHub"
+  },
+  {
+    "id": "external-loaf",
+    "external": true,
+    "category": "links",
+    "title": "Loaf",
+    "label": "Loaf",
+    "author": "Musa Murad and Loaf contributors",
+    "url": "https://github.com/m-uvex/loaf-fm",
+    "mainSource": "https://github.com/m-uvex/loaf-fm",
+    "website": "https://loaf.muvex.dev/",
+    "license": "MIT",
+    "licenseTip": "MIT",
+    "summary": "An independent file manager project for Linux, outside ElTo.",
+    "summaryAr": "مشروع خارجي لمدير ملفات على لينكس، مش جزء من ElTo.",
+    "detail": "Loaf is an independent file manager project, not made or checked by ElTo. It is compiled software and is still in an early alpha stage. ElTo never installs it. Open it on GitHub to read its license, credits and install steps first. License: MIT.",
+    "detailAr": "Loaf مشروع مستقل لمدير ملفات، مش من ElTo ومش متراجع عندنا. هو برنامج بيتبني ولسه في مرحلة alpha مبكرة. ElTo عمره ما بيركّبه. افتحه على GitHub واقرأ الترخيص والـ credits وطريقة التثبيت الأول. الترخيص: MIT.",
+    "notice": "External project, not installed by ElTo. Its icons, fonts and artwork follow the project's own terms and may include third-party material. Check before you use them.",
+    "noticeAr": "مشروع خارجي، ElTo مش بتركّبه. الأيقونات والخطوط والصور بتاعته ليها شروطه هو، وممكن تحتوي على مواد تخص ناس تانية. اتأكد قبل ما تستخدمها.",
+    "buttonAr": "افتح على GitHub"
   }
 ]

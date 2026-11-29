@@ -599,6 +599,15 @@ class FunctionsTest(unittest.TestCase):
             self.assertEqual(it["kind"], "code")
             self.assertTrue(it["url"].startswith("http"))
 
+    def test_loaf_card_is_link_only(self):
+        it = [i for i in store.list_functions() if i.get("id") == "external-loaf"][0]
+        self.assertTrue(it["external"])
+        self.assertEqual(it["license"], "MIT")
+        self.assertEqual(it["url"], "https://github.com/m-uvex/loaf-fm")
+        self.assertTrue(it["listingOnly"])
+        self.assertEqual(it["kind"], "code")
+        self.assertNotIn("installcmd", it)
+
 
 # ---------------------------------------------------------------- rices
 
