@@ -131,14 +131,14 @@ for st in paper-ribbon floating-islands bottom-dock side-rail; do
   $S "grep -a -E 'ELTODOCK|ELTOTHEME|rror|Cannot' ~/.local/state/elto-session.log | tail -4 | cut -c1-200"
 done
 echo "== clicks on side-rail: dot 2, then window tile"
-click 41 595; sleep 2; shot_n c_rail_dot2
+click 27 397; sleep 2; shot_n c_rail_dot2
 $S "$U busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager current 2>&1"
-click 28 595; sleep 2; shot_n c_rail_dot1
+click 19 397; sleep 2; shot_n c_rail_dot1
 echo "== ribbon clicks"
 setdock paper-ribbon; sleep 2
-click 259 104; sleep 2; shot_n c_ribbon_dot2
+click 267 14; sleep 2; shot_n c_ribbon_dot2
 $S "$U busctl --user get-property org.kde.KWin /VirtualDesktopManager org.kde.KWin.VirtualDesktopManager current 2>&1"
-click 259 104; sleep 1
+click 267 14; sleep 1
 setdock bottom-dock
 setdock island; shot_n s_back_island
 $S "grep -a ELTODOCK ~/.local/state/elto-session.log | tail -8 | cut -c1-200"
