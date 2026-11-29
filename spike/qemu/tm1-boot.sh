@@ -91,7 +91,7 @@ echo "== relogin"
 $S 'sudo loginctl terminate-user dev; sleep 3; sudo systemctl restart sddm; sleep 25; systemctl is-active sddm'
 shot /tmp/pk0.ppm pk0_greeter
 for k in d e v p a s s ret; do key $k; done; for i in $(seq 1 40); do $S 'pgrep -u dev quickshell >/dev/null' && break; sleep 5; done; sleep 5
-$S 'pkill -f welcome.qml; sleep 2; pgrep -a quickshell | cut -c1-80'
+$S 'pkill -f [w]elcome.qml; sleep 2; pgrep -a quickshell | cut -c1-80'
 echo "== TRAIL v1"
 SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
 $S 'sudo pacman -S --noconfirm --needed udisks2 xdg-utils 2>&1 | tail -1; sudo systemctl start udisks2; sudo install -d /opt/elto-session; sudo rm -rf /opt/elto-session/elto-files; sudo cp -r /tmp/repo/elto-files /opt/elto-session/elto-files; ls /opt/elto-session/elto-files | head -20; lsblk -o NAME,SIZE,RM,TRAN,LABEL,FSTYPE,MOUNTPOINT; pacman -Q quickshell'
@@ -106,6 +106,6 @@ sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 QT_QPA_
 sleep 18
 EOS
 $SC /tmp/t0.sh dev@127.0.0.1:/tmp/
-$S "pkill -f welcome.qml; sudo bash /tmp/t0.sh /home/dev/Documents; ls -la /tmp/trail.log; tail -15 /tmp/trail.log | cut -c1-200; pgrep -af quickshell | cut -c1-150"
+$S "pkill -f [w]elcome.qml; sudo bash /tmp/t0.sh /home/dev/Documents; ls -la /tmp/trail.log; tail -15 /tmp/trail.log | cut -c1-200; pgrep -af quickshell | cut -c1-150"
 shot /tmp/tr1.ppm tr1_trail_documents
 echo done
