@@ -1,0 +1,543 @@
+{
+ "categories": [
+  {
+   "id": "browser",
+   "label": "Browser"
+  },
+  {
+   "id": "communication",
+   "label": "Communication"
+  },
+  {
+   "id": "office",
+   "label": "Office"
+  },
+  {
+   "id": "media",
+   "label": "Media"
+  },
+  {
+   "id": "graphics",
+   "label": "Graphics"
+  },
+  {
+   "id": "dev",
+   "label": "Dev"
+  },
+  {
+   "id": "utilities",
+   "label": "Utilities"
+  },
+  {
+   "id": "games",
+   "label": "Games"
+  },
+  {
+   "id": "education",
+   "label": "Education"
+  }
+ ],
+ "apps": [
+  {
+   "pkg": "firefox",
+   "name": "Firefox",
+   "cat": "browser",
+   "desc": "Fast, private web browser",
+   "license": "MPL-2.0",
+   "preselect": true,
+   "preselectReason": "Pinned in your dock"
+  },
+  {
+   "pkg": "chromium",
+   "name": "Chromium",
+   "cat": "browser",
+   "desc": "The open-source Chrome base",
+   "license": "BSD-3-Clause"
+  },
+  {
+   "pkg": "falkon",
+   "name": "Falkon",
+   "cat": "browser",
+   "desc": "Lightweight KDE web browser",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "qutebrowser",
+   "name": "qutebrowser",
+   "cat": "browser",
+   "desc": "Keyboard-driven, vim-like browser",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "epiphany",
+   "name": "GNOME Web",
+   "cat": "browser",
+   "desc": "Simple WebKit browser",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "thunderbird",
+   "name": "Thunderbird",
+   "cat": "communication",
+   "desc": "Mail, calendar and chat",
+   "license": "MPL-2.0",
+   "preselect": true,
+   "preselectReason": "Pinned in your dock"
+  },
+  {
+   "pkg": "signal-desktop",
+   "name": "Signal",
+   "cat": "communication",
+   "desc": "Private messenger",
+   "license": "AGPL-3.0"
+  },
+  {
+   "pkg": "element-desktop",
+   "name": "Element",
+   "cat": "communication",
+   "desc": "Matrix chat client",
+   "license": "Apache-2.0"
+  },
+  {
+   "pkg": "telegram-desktop",
+   "name": "Telegram",
+   "cat": "communication",
+   "desc": "Telegram desktop client",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "evolution",
+   "name": "Evolution",
+   "cat": "communication",
+   "desc": "Mail, contacts and calendar",
+   "license": "LGPL-2.1+"
+  },
+  {
+   "pkg": "fractal",
+   "name": "Fractal",
+   "cat": "communication",
+   "desc": "Matrix group messaging",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "dino",
+   "name": "Dino",
+   "cat": "communication",
+   "desc": "Modern XMPP chat",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "konversation",
+   "name": "Konversation",
+   "cat": "communication",
+   "desc": "Friendly IRC client",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "libreoffice-fresh",
+   "name": "LibreOffice",
+   "cat": "office",
+   "desc": "Documents, sheets, slides",
+   "license": "LGPL-3.0 / MPL-2.0"
+  },
+  {
+   "pkg": "calligra",
+   "name": "Calligra",
+   "cat": "office",
+   "desc": "KDE office and creativity suite",
+   "license": "GPL-2.0"
+  },
+  {
+   "pkg": "xournalpp",
+   "name": "Xournal++",
+   "cat": "office",
+   "desc": "Handwritten notes, PDF markup",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "focuswriter",
+   "name": "FocusWriter",
+   "cat": "office",
+   "desc": "Distraction-free writing",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "ghostwriter",
+   "name": "ghostwriter",
+   "cat": "office",
+   "desc": "Clean Markdown editor",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "vlc",
+   "name": "VLC",
+   "cat": "media",
+   "desc": "Plays anything you throw at it",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "mpv",
+   "name": "mpv",
+   "cat": "media",
+   "desc": "Minimal, powerful media player",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "haruna",
+   "name": "Haruna",
+   "cat": "media",
+   "desc": "Fast, modern Qt video player",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "elisa",
+   "name": "Elisa",
+   "cat": "media",
+   "desc": "A simple, calm music player",
+   "license": "LGPL-2.0+"
+  },
+  {
+   "pkg": "audacity",
+   "name": "Audacity",
+   "cat": "media",
+   "desc": "Record and edit audio",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "kdenlive",
+   "name": "Kdenlive",
+   "cat": "media",
+   "desc": "Full video editor",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "obs-studio",
+   "name": "OBS Studio",
+   "cat": "media",
+   "desc": "Record and stream your screen",
+   "license": "GPL-2.0"
+  },
+  {
+   "pkg": "strawberry",
+   "name": "Strawberry",
+   "cat": "media",
+   "desc": "Music player for collectors",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "celluloid",
+   "name": "Celluloid",
+   "cat": "media",
+   "desc": "Simple GTK front-end for mpv",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "rhythmbox",
+   "name": "Rhythmbox",
+   "cat": "media",
+   "desc": "Music library and player",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "shotcut",
+   "name": "Shotcut",
+   "cat": "media",
+   "desc": "Cross-platform video editor",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "handbrake",
+   "name": "HandBrake",
+   "cat": "media",
+   "desc": "Video converter",
+   "license": "GPL-2.0"
+  },
+  {
+   "pkg": "easyeffects",
+   "name": "Easy Effects",
+   "cat": "media",
+   "desc": "Audio effects for PipeWire",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "gimp",
+   "name": "GIMP",
+   "cat": "graphics",
+   "desc": "Image editor and painting",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "krita",
+   "name": "Krita",
+   "cat": "graphics",
+   "desc": "Digital painting studio",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "inkscape",
+   "name": "Inkscape",
+   "cat": "graphics",
+   "desc": "Vector graphics editor",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "blender",
+   "name": "Blender",
+   "cat": "graphics",
+   "desc": "Full 3D creation suite",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "darktable",
+   "name": "darktable",
+   "cat": "graphics",
+   "desc": "RAW photo developer",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "rawtherapee",
+   "name": "RawTherapee",
+   "cat": "graphics",
+   "desc": "RAW photo processor",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "pinta",
+   "name": "Pinta",
+   "cat": "graphics",
+   "desc": "Simple drawing and editing",
+   "license": "MIT"
+  },
+  {
+   "pkg": "digikam",
+   "name": "digiKam",
+   "cat": "graphics",
+   "desc": "Photo library manager",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "code",
+   "name": "Code (OSS build)",
+   "cat": "dev",
+   "desc": "The open-source VS Code build",
+   "license": "MIT"
+  },
+  {
+   "pkg": "kdevelop",
+   "name": "KDevelop",
+   "cat": "dev",
+   "desc": "Full KDE IDE",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "neovim",
+   "name": "Neovim",
+   "cat": "dev",
+   "desc": "Terminal editor, modern Vim",
+   "license": "Apache-2.0"
+  },
+  {
+   "pkg": "geany",
+   "name": "Geany",
+   "cat": "dev",
+   "desc": "Fast, lightweight IDE",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "godot",
+   "name": "Godot",
+   "cat": "dev",
+   "desc": "2D/3D game engine",
+   "license": "MIT"
+  },
+  {
+   "pkg": "gnome-builder",
+   "name": "GNOME Builder",
+   "cat": "dev",
+   "desc": "GNOME app IDE",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "emacs",
+   "name": "Emacs",
+   "cat": "dev",
+   "desc": "The extensible editor",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "micro",
+   "name": "micro",
+   "cat": "dev",
+   "desc": "Friendly terminal editor",
+   "license": "MIT"
+  },
+  {
+   "pkg": "zed",
+   "name": "Zed",
+   "cat": "dev",
+   "desc": "Fast multiplayer code editor",
+   "license": "AGPL-3.0+"
+  },
+  {
+   "pkg": "keepassxc",
+   "name": "KeePassXC",
+   "cat": "utilities",
+   "desc": "Offline password manager",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "flameshot",
+   "name": "Flameshot",
+   "cat": "utilities",
+   "desc": "Screenshots with markup",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "ark",
+   "name": "Ark",
+   "cat": "utilities",
+   "desc": "Archive manager",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "gnome-boxes",
+   "name": "Boxes",
+   "cat": "utilities",
+   "desc": "Run virtual machines",
+   "license": "LGPL-2.0+"
+  },
+  {
+   "pkg": "gparted",
+   "name": "GParted",
+   "cat": "utilities",
+   "desc": "Partition editor",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "timeshift",
+   "name": "Timeshift",
+   "cat": "utilities",
+   "desc": "System restore points",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "baobab",
+   "name": "Disk Usage Analyzer",
+   "cat": "utilities",
+   "desc": "See what fills your disk",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "syncthing",
+   "name": "Syncthing",
+   "cat": "utilities",
+   "desc": "Sync files between devices",
+   "license": "MPL-2.0"
+  },
+  {
+   "pkg": "simple-scan",
+   "name": "Document Scanner",
+   "cat": "utilities",
+   "desc": "Scan documents",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "pdfarranger",
+   "name": "PDF Arranger",
+   "cat": "utilities",
+   "desc": "Merge, split, rotate PDFs",
+   "license": "GPL-3.0+"
+  },
+  {
+   "pkg": "supertuxkart",
+   "name": "SuperTuxKart",
+   "cat": "games",
+   "desc": "Kart racing with Tux",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "0ad",
+   "name": "0 A.D.",
+   "cat": "games",
+   "desc": "Historical strategy",
+   "license": "GPL-2.0"
+  },
+  {
+   "pkg": "luanti",
+   "name": "Luanti",
+   "cat": "games",
+   "desc": "Block sandbox (was Minetest)",
+   "license": "LGPL-2.1+"
+  },
+  {
+   "pkg": "lutris",
+   "name": "Lutris",
+   "cat": "games",
+   "desc": "Game launcher and runner",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "wesnoth",
+   "name": "Battle for Wesnoth",
+   "cat": "games",
+   "desc": "Fantasy turn-based strategy",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "supertux",
+   "name": "SuperTux",
+   "cat": "games",
+   "desc": "Classic 2D jump and run",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "retroarch",
+   "name": "RetroArch",
+   "cat": "games",
+   "desc": "All-in-one emulator frontend",
+   "license": "GPL-3.0"
+  },
+  {
+   "pkg": "ppsspp",
+   "name": "PPSSPP",
+   "cat": "games",
+   "desc": "PSP emulator",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "dolphin-emu",
+   "name": "Dolphin",
+   "cat": "games",
+   "desc": "GameCube and Wii emulator",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "kpat",
+   "name": "KPatience",
+   "cat": "games",
+   "desc": "Solitaire card games",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "gcompris-qt",
+   "name": "GCompris",
+   "cat": "education",
+   "desc": "Kids' learning activities",
+   "license": "AGPL-3.0"
+  },
+  {
+   "pkg": "stellarium",
+   "name": "Stellarium",
+   "cat": "education",
+   "desc": "Realistic night-sky planetarium",
+   "license": "GPL-2.0+"
+  },
+  {
+   "pkg": "marble",
+   "name": "Marble",
+   "cat": "education",
+   "desc": "Desktop globe and maps",
+   "license": "GPL-2.0+"
+  }
+ ]
+}
