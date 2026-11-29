@@ -973,6 +973,46 @@ class SplashExtractTests(unittest.TestCase):
         self.assertEqual(store.KDE_CATEGORIES["boot"][2][2], "code")
 
 
+class AnimatedWallpaperTests(unittest.TestCase):
+    GIF = b"GIF89a" + b"\x01\x00\x01\x00" + b"\x00" * 20
+    MP4 = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 40
+    WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 40
+    WEBP_ANIM = b"RIFF\x00\x00\x00\x00WEBPVP8X\x0a\x00\x00\x00\x12" + b"\x00" * 9 + b"ANIM" + b"\x00" * 20
+    WEBP_STILL = b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"\x00" * 30
+
+    def test_sniff(self):
+        self.assertEqual(store._sniff(self.GIF), "gif")
+        self.assertEqual(store._sniff(self.MP4), "video")
+        self.assertEqual(store._sniff(self.WEBM), "video")
+
+    def test_is_animated(self):
+        self.assertTrue(store.is_animated("a.gif"))
+        self.assertTrue(store.is_animated("a.mp4"))
+        self.assertTrue(store.is_animated("a.webp", self.WEBP_ANIM))
+        self.assertFalse(store.is_animated("a.webp", self.WEBP_STILL))
+        self.assertFalse(store.is_animated("a.png"))
+
+    def test_raw_install_accepts_gif_and_video(self):
+        for data, name in ((self.GIF, "loop.gif"), (self.MP4, "loop.mp4"), (self.WEBM, "loop.webm")):
+            d = tempfile.mkdtemp()
+            try:
+                self.assertEqual(store._install_raw(data, d, {"category": "wallpapers"}, name), [name])
+                self.assertTrue(os.path.exists(os.path.join(d, name)))
+            finally:
+                shutil.rmtree(d)
+
+    def test_raw_video_named_as_other_type_refused(self):
+        d = tempfile.mkdtemp()
+        try:
+            with self.assertRaises(store.StoreError):
+                store._install_raw(self.MP4, d, {"category": "wallpapers"}, "x.txt")
+        finally:
+            shutil.rmtree(d)
+
+    def test_category_635_is_license_unverified_and_listed(self):
+        self.assertIn(635, store.LICENSE_UNVERIFIED_OCS)
+        self.assertTrue(any(c[0] == 635 for c in store.KDE_CATEGORIES["wallpapers"]))
+
 
 if __name__ == "__main__":
     unittest.main()

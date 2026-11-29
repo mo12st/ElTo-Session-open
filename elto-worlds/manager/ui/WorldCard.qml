@@ -89,7 +89,8 @@ Rectangle {
             Text {
                 visible: text !== ""
                 text: card.isCode ? ((card.item.license ? card.item.license + "  -  " : "") + "link only, opens " + card.host)
-                    : (card.item.author ? "by " + card.item.author : "") + (card.item.license ? "  -  " + card.item.license : "")
+                    : (card.item.author ? "by " + card.item.author : "") + (card.item.licenseUnverified ? "  -  license unverified: " + (card.item.license || "unknown") : (card.item.license ? "  -  " + card.item.license : ""))
+                    + (card.item.animated ? "  -  animated" : "")
                 color: card.st.gold; font.pixelSize: 10; width: parent.width; elide: Text.ElideRight
             }
         }
