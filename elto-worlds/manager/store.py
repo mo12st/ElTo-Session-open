@@ -185,6 +185,36 @@ def _text(elem, tag, default=""):
     return (child.text or default).strip() if child is not None and child.text else default
 
 
+# The OCS API has no license element for the new store: the license a maker
+# picks is exposed as a tag (gplv3, mit-license, sil-ofl, cc-by-sa, ...).
+# Only these map to a free license; every other tag (cc-by-nc, cc-by-nd,
+# proprietary, other, none at all) leaves the item without a clear free
+# license, and such items are never listed or installed.
+FREE_LICENSES = {
+    "gplv2": "GPL-2.0", "gplv2-only": "GPL-2.0-only", "gplv2-later": "GPL-2.0-or-later",
+    "gplv3": "GPL-3.0", "gplv3-later": "GPL-3.0-or-later", "gpl": "GPL",
+    "lgplv2": "LGPL-2.0", "lgplv2-later": "LGPL-2.1-or-later", "lgplv2.1": "LGPL-2.1",
+    "lgplv3": "LGPL-3.0", "lgplv3-later": "LGPL-3.0-or-later", "lgpl": "LGPL",
+    "agplv3": "AGPL-3.0", "mit-license": "MIT", "mit": "MIT",
+    "bsd-license": "BSD", "bsd": "BSD", "apache-2.0": "Apache-2.0", "apache": "Apache-2.0",
+    "mpl-2.0": "MPL-2.0", "isc": "ISC",
+    "cc-by": "CC-BY", "cc-by-sa": "CC-BY-SA", "cc0": "CC0", "cc-0": "CC0",
+    "public-domain": "Public domain", "publicdomain": "Public domain",
+    "sil-ofl": "OFL", "ofl": "OFL", "ofl-1.1": "OFL",
+}
+
+
+def free_license(license_text="", tags=""):
+    """Canonical free-license label from the license field or the store's
+    license tag, else "" (not clearly free)."""
+    cands = [license_text or ""] + [t for t in (tags or "").split(",")]
+    for c in cands:
+        k = c.strip().lower().replace(" ", "-").replace("_", "-")
+        if k in FREE_LICENSES:
+            return FREE_LICENSES[k]
+    return ""
+
+
 def parse_content_list(xml_bytes):
     if len(xml_bytes) > MAX_LIST_XML:
         raise StoreError("OCS listing too large")
@@ -200,7 +230,8 @@ def parse_content_list(xml_bytes):
             "summary": _text(c, "summary"),
             "version": _text(c, "version"),
             "author": _text(c, "personid"),
-            "license": _text(c, "license"),
+            "tags": _text(c, "tags"),
+            "license": free_license(_text(c, "license"), _text(c, "tags")),
             "score": _text(c, "score"),
             "downloads": _text(c, "downloads"),
             # smallpreviewpic1 is the card-sized image on images.pling.com;
@@ -384,6 +415,8 @@ class Store:
                           category=category, stale=stale,
                           kind="data" if hint == "data" else "code")
             out.extend(items)
+        # data-only AND free-only: no clear free license, no listing at all
+        out = [it for it in out if it.get("license")]
         return _annotate_junk(out)
 
     # -- KDE import --
@@ -394,6 +427,8 @@ class Store:
         cached listing must still install."""
         if entry.get("kind") != "data":
             raise StoreError("item ships code; data-only rule keeps it listing-only")
+        if not entry.get("license"):
+            raise StoreError("no clear free license; not installed")
         files = entry.get("files") or []
         if not files:
             raise StoreError("item has no downloadable files")

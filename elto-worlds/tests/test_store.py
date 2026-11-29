@@ -97,6 +97,26 @@ class ParseTest(unittest.TestCase):
         self.assertRaises(store.StoreError, store.parse_content_list, b"<ocs><data>")
 
 
+class LicenseTest(unittest.TestCase):
+    def test_tag_license_mapping(self):
+        self.assertEqual(store.free_license("", "kde,gplv3,x"), "GPL-3.0")
+        self.assertEqual(store.free_license("", "sil-ofl"), "OFL")
+        self.assertEqual(store.free_license("", "cc-by-nc,kde"), "")
+        self.assertEqual(store.free_license("", "cc-by-nd"), "")
+        self.assertEqual(store.free_license("", ""), "")
+        self.assertEqual(store.free_license("Other", "plasma"), "")
+
+    def test_unlicensed_hidden_and_refused(self):
+        xml = b"<ocs><data><content><id>7</id><name>NoLic</name><summary>x</summary>" \
+              b"<tags>kde,cc-by-nc</tags><downloadlink1>http://x/a.zip</downloadlink1></content></data></ocs>"
+        tmp = tempfile.TemporaryDirectory()
+        st = store.Store(root=tmp.name, fetcher=lambda url, **kw: xml)
+        self.assertEqual(st.kde_listing("window-frame"), [])
+        with self.assertRaises(store.StoreError):
+            st.install_kde(kde_entry(license=""))
+        tmp.cleanup()
+
+
 class ListingTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -448,36 +468,36 @@ class KdeDetailAndDirTest(unittest.TestCase):
 
 JUNK_XML = b"""<?xml version="1.0"?>
 <ocs><data>
- <content><details>full</details>
+ <content><details>full</details><license>CC0</license>
   <id>2001</id><name>Calm Paper</name><summary>A soft papery wallpaper in warm tones</summary>
   <description>A hand-painted wallpaper that keeps the desktop quiet.</description>
   <personid>ana</personid><score>50</score><downloads>120</downloads>
   <downloadlink1>http://x/calm.zip</downloadlink1>
  </content>
- <content><details>full</details>
+ <content><details>full</details><license>CC0</license>
   <id>2002</id><name>My logo</name><summary>Kpc os</summary>
   <description>my logo v2</description>
   <personid>spammy</personid><score>50</score>
   <downloadlink1>http://x/logo.png</downloadlink1>
  </content>
- <content><details>full</details>
+ <content><details>full</details><license>CC0</license>
   <id>2003</id><name>Superheroes avatars</name><summary>Awesome pics to be use as user pictures</summary>
   <description>Avatar pack for profiles.</description>
   <personid>spammy</personid><score>50</score>
   <downloadlink1>http://x/av.zip</downloadlink1>
  </content>
- <content><details>full</details>
+ <content><details>full</details><license>CC0</license>
   <id>2004</id><name>Broken thing</name><summary>A perfectly fine description of a wallpaper pack here</summary>
   <description>Long enough description to pass the text check easily.</description>
   <personid>ana</personid><score>50</score>
  </content>
- <content><details>full</details>
+ <content><details>full</details><license>CC0</license>
   <id>2005</id><name>garden</name><summary>A garden painting is a masterpiece that always calm</summary>
   <description>Same garden upload, first copy.</description>
   <personid>buddy</personid><score>50</score><downloads>10</downloads>
   <downloadlink1>http://x/g1.zip</downloadlink1>
  </content>
- <content><details>full</details>
+ <content><details>full</details><license>CC0</license>
   <id>2006</id><name>Garden</name><summary>A garden painting is a masterpiece that always calm</summary>
   <description>Same garden upload, better copy.</description>
   <personid>buddy</personid><score>50</score><downloads>55</downloads>
