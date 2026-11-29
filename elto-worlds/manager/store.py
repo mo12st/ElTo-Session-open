@@ -85,6 +85,9 @@ KDE_CATEGORIES = {
     "sounds":       [(316, "System Sounds", "data")],
     "widgets":      [(123, "Kvantum", "data")],
     "fonts":        [(103, "Fonts", "data")],
+    # Lock screen has no KDE category: listing-only links to gnome-look GDM
+    # themes (OCS 131 on api.gnome-look.org) plus GitHub hyprlock repos.
+    "lockscreen":   [(131, "GDM Themes (gnome-look)", "code", "https://api.gnome-look.org/ocs/v1")],
     "boot-menu":    [(109, "GRUB Themes", "data")],
     # Code-shipping below: shown greyed, source link only, never imported.
     "greeter":      [(101, "SDDM Login Themes", "code")],
@@ -203,6 +206,12 @@ FREE_LICENSES = {
     "public-domain": "Public domain", "publicdomain": "Public domain",
     "sil-ofl": "OFL", "ofl": "OFL", "ofl-1.1": "OFL",
 }
+
+
+GITHUB_FREE = {k: k for k in (
+    "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1", "LGPL-3.0", "AGPL-3.0",
+    "BSD-2-Clause", "BSD-3-Clause", "ISC", "MPL-2.0", "Unlicense", "CC0-1.0",
+    "CC-BY-4.0", "CC-BY-SA-4.0", "GPL-2.0-or-later", "GPL-3.0-or-later")}
 
 
 def free_license(license_text="", tags=""):
@@ -390,10 +399,12 @@ class Store:
         if category not in KDE_CATEGORIES:
             raise StoreError("unknown KDE category %r" % category)
         out = []
-        for ocs_id, label, hint in KDE_CATEGORIES[category]:
+        for spec in KDE_CATEGORIES[category]:
+            ocs_id, label, hint = spec[:3]
+            base = spec[3] if len(spec) > 3 else OCS_BASE
             cache = self._ocs_cache(ocs_id)
             items, stale = None, False
-            url = "%s/content/data?categories=%d&pagesize=40" % (OCS_BASE, ocs_id)
+            url = "%s/content/data?categories=%d&pagesize=40" % (base, ocs_id)
             if search:
                 url += "&search=" + urllib.parse.quote(search)
             try:
@@ -418,7 +429,35 @@ class Store:
             out.extend(items)
         # data-only AND free-only: no clear free license, no listing at all
         out = [it for it in out if it.get("license")]
-        return _annotate_junk(out)
+        _annotate_junk(out)
+        if category == "lockscreen":
+            out.extend(self._github_lock_items(search))
+        return out
+
+    def _github_lock_items(self, search=""):
+        """hyprlock repos on GitHub, listing-only, with the license GitHub
+        reports. Anything without a clear free SPDX id is dropped; any
+        failure (rate limit, offline) just yields no GitHub rows."""
+        q = "topic:hyprlock" + ((" " + search) if search else "")
+        url = "https://api.github.com/search/repositories?per_page=30&sort=stars&q=" + urllib.parse.quote(q)
+        try:
+            data = json.loads(self.fetcher(url))
+        except Exception:
+            return []
+        out = []
+        for r in data.get("items", []):
+            lic = GITHUB_FREE.get(((r.get("license") or {}).get("spdx_id")) or "")
+            if not lic or r.get("fork") or r.get("archived"):
+                continue
+            out.append({"id": "gh-%s" % r.get("id"), "title": r.get("name") or "",
+                        "summary": r.get("description") or "", "description": r.get("description") or "",
+                        "author": (r.get("owner") or {}).get("login", ""), "license": lic,
+                        "version": "", "downloads": str(r.get("stargazers_count", 0)),
+                        "detailPage": r.get("html_url", ""), "preview": "", "previews": [],
+                        "files": [], "source": "github", "ocsCategory": "hyprlock (GitHub)",
+                        "category": "lockscreen", "kind": "code", "stale": False,
+                        "filtered": False, "filter_reason": ""})
+        return out
 
     # -- KDE import --
     def install_kde(self, entry, file_index=None):
