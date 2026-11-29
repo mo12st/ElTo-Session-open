@@ -32,7 +32,7 @@ Flickable {
             { id: "greeter", t: "Greeter", i: "greeter", tag: "link" },
             { id: "lockscreen", t: "Lock screen", i: "lock", tag: "link" },
             { id: "boot-menu", t: "GRUB menu", i: "boot-menu" },
-            { id: "boot", t: "Boot and splash", i: "boot", tag: "link" },
+            { id: "boot", t: "Boot and splash", i: "boot" },
             { id: "animations", t: "Animations", i: "animations", tag: "link" },
             { id: "filemanager", t: "File manager", i: "filemanager", soon: true, tag: "soon" } ] },
         { h: "YOURS", rows: [

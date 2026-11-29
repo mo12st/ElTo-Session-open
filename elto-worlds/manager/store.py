@@ -91,8 +91,10 @@ KDE_CATEGORIES = {
     "boot-menu":    [(109, "GRUB Themes", "data")],
     # Code-shipping below: shown greyed, source link only, never imported.
     "greeter":      [(101, "SDDM Login Themes", "code")],
-    "boot":         [(488, "Plasma Splashscreens", "code"),
-                     (716, "Plasma 6 Splashscreens", "code"),
+    # Plasma splash screens: user-level look-and-feel packages, installed by
+    # the strict _extract_splash scan (kind "splash"). Plymouth stays code.
+    "boot":         [(488, "Plasma Splashscreens", "splash"),
+                     (716, "Plasma 6 Splashscreens", "splash"),
                      (108, "Plymouth Themes", "code")],
     "animations":   [(209, "KWin Effects", "code"),
                      (210, "KWin Scripts", "code"),
@@ -425,7 +427,7 @@ class Store:
             for it in items:
                 it.update(source="kde", ocsId=ocs_id, ocsCategory=label,
                           category=category, stale=stale,
-                          kind="data" if hint == "data" else "code")
+                          kind=hint if hint in ("data", "splash") else "code")
             out.extend(items)
         # data-only AND free-only: no clear free license, no listing at all
         out = [it for it in out if it.get("license")]
@@ -465,8 +467,9 @@ class Store:
         library. kind=code entries are refused before any download. The
         download link is re-resolved first: OCS signed links expire, and a
         cached listing must still install."""
-        if entry.get("kind") != "data":
+        if entry.get("kind") not in ("data", "splash"):
             raise StoreError("item ships code; data-only rule keeps it listing-only")
+        is_splash = entry.get("kind") == "splash"
         if not entry.get("license"):
             raise StoreError("no clear free license; not installed")
         files = entry.get("files") or []
@@ -497,7 +500,10 @@ class Store:
         dest = os.path.join(self.root, "imports", "%s-%s" % (key, version))
         staging = tempfile.mkdtemp(dir=os.path.join(self.root, "tmp"))
         try:
-            if zipfile.is_zipfile(io.BytesIO(data)) or tarfile.is_tarfile(io.BytesIO(data)):
+            if is_splash:
+                names = _extract_splash(data, staging)
+                skipped, skipped_links = [], []
+            elif zipfile.is_zipfile(io.BytesIO(data)) or tarfile.is_tarfile(io.BytesIO(data)):
                 names, skipped, skipped_links = _extract_archive(data, staging, max_files=KDE_MAX_FILES)
             else:
                 names = _install_raw(data, staging, entry, files[file_index].get("name") or url)
@@ -505,7 +511,7 @@ class Store:
             part = {
                 "format": "eltopart/1",
                 "source": "kde",
-                "kind": "data",
+                "kind": "splash" if is_splash else "data",
                 "category": entry.get("category"),
                 "title": entry.get("title"),
                 "version": version,
@@ -532,7 +538,8 @@ class Store:
             raise
 
         items = [i for i in self.list_installed() if i["key"] != key]
-        items.append({"key": key, "kind": "data", "category": entry.get("category"),
+        items.append({"key": key, "kind": "splash" if is_splash else "data",
+                      "category": entry.get("category"),
                       "title": entry.get("title"), "version": version, "path": dest,
                       "source": "kde", "sourceSha256": digest, "enabled": True})
         self._save_registry(items)
@@ -876,6 +883,130 @@ def cli(argv):
     except (StoreError, ValueError, OSError) as e:
         _jprint({"ok": False, "error": str(e)})
         return 1
+
+
+SPLASH_IMG = (".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif")
+SPLASH_TEXT = (".txt", ".md", ".license", ".json", ".desktop")
+SPLASH_CODE = re.compile(r"\.(sh|bash|zsh|py|pl|rb|js|mjs|exe|dll|so|bin|service|timer|jar|run|"
+                         r"appimage|o|a|dylib|ko|conf|cmake|cpp|c|h)$", re.I)
+SPLASH_QML_IMPORTS = {"QtQuick", "QtQuick.Window", "QtQuick.Layouts", "QtQuick.Controls",
+                      "QtQuick.Shapes", "QtQuick.Particles", "QtQml", "QtQml.Models",
+                      "QtGraphicalEffects", "Qt5Compat.GraphicalEffects",
+                      "org.kde.kirigami", "QtMultimedia"}
+SPLASH_QML_BAD = re.compile(
+    r"\b(Process|XMLHttpRequest|WebSocket|Qt\.openUrlExternally|Qt\.createQmlObject|"
+    r"Qt\.include|Qt\.quit|Qt\.callLater|executable|DataSource|FileDialog|Settings|"
+    r"Loader\s*\{[^}]*source\s*:\s*[\"'](?:file|http|ftp)|\.\./)", re.I)
+SPLASH_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+MAX_SPLASH_BYTES = 40 * 1024 * 1024
+
+
+def _check_splash_qml(name, text):
+    for m in re.finditer(r"^\s*import\s+([A-Za-z0-9_.]+)", text, re.M):
+        if m.group(1) not in SPLASH_QML_IMPORTS:
+            raise StoreError("splash QML %s imports %s, not on the allow-list" % (name, m.group(1)))
+    if re.search(r"^\s*import\s+[\"']", text, re.M):
+        raise StoreError("splash QML %s imports a file or directory; refused" % name)
+    bad = SPLASH_QML_BAD.search(text)
+    if bad:
+        raise StoreError("splash QML %s uses %r, which a splash has no need for; refused" % (name, bad.group(0)[:20]))
+
+
+def _extract_splash(data, staging):
+    """Strict install of a Plasma splash package (look-and-feel with a
+    contents/splash/Splash.qml). Nothing is executed. Refused outright:
+    symlinks, device members, scripts or binaries anywhere, QML outside
+    contents/splash, QML that imports anything off the allow-list or uses
+    process/network/file/eval features. Allowed: QML under contents/splash,
+    images, metadata.json/.desktop (no Exec) and license/readme text."""
+    members = []  # (name, bytes)
+    if zipfile.is_zipfile(io.BytesIO(data)):
+        zf = zipfile.ZipFile(io.BytesIO(data))
+        infos = zf.infolist()
+        if len(infos) > KDE_MAX_FILES:
+            raise StoreError("archive has %d files (cap %d)" % (len(infos), KDE_MAX_FILES))
+        for info in infos:
+            if info.is_dir():
+                continue
+            if stat.S_IFMT(info.external_attr >> 16) == stat.S_IFLNK:
+                raise StoreError("splash archive contains a symlink (%s); refused" % info.filename)
+            if info.file_size > bundle.MAX_ASSET:
+                raise StoreError("file too large: %s" % info.filename)
+            members.append((info.filename, zf.read(info)))
+    elif tarfile.is_tarfile(io.BytesIO(data)):
+        tf = tarfile.open(fileobj=io.BytesIO(data))
+        ms = tf.getmembers()
+        if len(ms) > KDE_MAX_FILES:
+            raise StoreError("archive has %d files (cap %d)" % (len(ms), KDE_MAX_FILES))
+        for m in ms:
+            if m.isdir():
+                continue
+            if not m.isfile():
+                raise StoreError("splash archive contains a link or special member (%s); refused" % m.name)
+            if m.size > bundle.MAX_ASSET:
+                raise StoreError("file too large: %s" % m.name)
+            members.append((m.name, tf.extractfile(m).read()))
+    else:
+        raise StoreError(_unsupported_reason(data, ""))
+    total = 0
+    keep = []
+    for n, b in members:
+        if not bundle.safe_name(n):
+            raise StoreError("unsafe path in archive: %r" % n)
+        total += len(b)
+        if total > MAX_SPLASH_BYTES:
+            raise StoreError("splash archive too large")
+        low = n.lower()
+        base = os.path.basename(low)
+        if "__macosx" in low.split("/") or base.startswith("._") or base == ".ds_store":
+            continue
+        if SPLASH_CODE.search(low) or b[:4] == b"\x7fELF" or b[:2] == b"#!":
+            raise StoreError("splash package ships a script or binary (%s); refused" % n)
+        if low.endswith(".qml"):
+            if "contents/splash/" not in low:
+                raise StoreError("QML outside contents/splash (%s); refused" % n)
+            _check_splash_qml(n, b.decode("utf-8", "replace"))
+        elif low.endswith(SPLASH_IMG) or low.endswith(SPLASH_TEXT) or base in ("license", "copying", "readme"):
+            pass
+        else:
+            continue  # unknown data types are simply not installed
+        keep.append((n, b))
+    names = [n for n, _ in keep]
+    roots = [n[:-len("contents/splash/Splash.qml")] for n in names
+             if n.endswith("contents/splash/Splash.qml")]
+    if not roots:
+        raise StoreError("not a Plasma splash package (no contents/splash/Splash.qml)")
+    root = roots[0]
+    meta = None
+    for n, b in keep:
+        if n == root + "metadata.json":
+            try:
+                meta = json.loads(b.decode("utf-8"))
+            except ValueError:
+                raise StoreError("metadata.json is not valid JSON")
+    if not meta:
+        raise StoreError("splash package has no metadata.json; refused")
+    pid = (meta.get("KPlugin") or {}).get("Id") or ""
+    if not SPLASH_ID.match(pid):
+        raise StoreError("splash package has no usable KPlugin Id")
+    out = []
+    for n, b in keep:
+        if not n.startswith(root):
+            continue
+        rel = n[len(root):]
+        if rel.lower().endswith(".svg"):
+            tmp = os.path.join(staging, ".svgcheck")
+            with open(tmp, "wb") as f:
+                f.write(b)
+            try:
+                _check_svg(tmp)
+            finally:
+                os.remove(tmp)
+        if rel.lower().endswith(".desktop") and EXEC_LINE.search(b[:65536]):
+            raise StoreError(".desktop file with Exec line is not inert data: %s" % n)
+        _write_bytes(os.path.join(staging, "splash", pid), rel, b)
+        out.append("splash/%s/%s" % (pid, rel))
+    return out
 
 
 def _classify_names(names):
