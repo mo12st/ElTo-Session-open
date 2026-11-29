@@ -459,6 +459,18 @@ class KdePartsTest(unittest.TestCase):
         rc, out = self.cli("applypart", d, "font-sans", "../evil.ttf")
         self.assertEqual(rc, 1, out)
 
+    def test_setoption_whitelist(self):
+        rc, out = self.cli("setoption", "dock", "side-rail")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.cli("setoption", "notchAutoHideMs", "800")
+        self.assertEqual(rc, 0, out)
+        rc, out = self.cli("status")
+        self.assertEqual(out["options"], {"dock": "side-rail", "notchAutoHideMs": 800})
+        for k, v in (("dock", "evil"), ("notchMode", "nope"), ("notchAutoHideMs", "99999"),
+                     ("notchRespectFullscreen", "1"), ("wallpaper", "x")):
+            rc, out = self.cli("setoption", k, v)
+            self.assertEqual(rc, 1, (k, out))
+
     def test_kdeparts_boot_menu_is_empty(self):
         d = os.path.join(self.tmp.name, "kde-boot-menu")
         os.makedirs(os.path.join(d, "dnd"))
