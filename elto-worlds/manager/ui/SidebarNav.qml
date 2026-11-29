@@ -27,7 +27,7 @@ Flickable {
             { id: "wallpapers", t: "Wallpapers", i: "wallpapers" },
             { id: "sounds", t: "Sounds", i: "sounds" },
             { id: "widgets", t: "Kvantum", i: "widgets" },
-            { id: "taskbar", t: "Taskbar and notch", i: "taskbar", soon: true, tag: "soon" } ] },
+            { id: "taskbar", t: "Taskbar and notch", i: "taskbar" } ] },
         { h: "SYSTEM", rows: [
             { id: "greeter", t: "Greeter", i: "greeter", tag: "link" },
             { id: "lockscreen", t: "Lock screen", i: "lock", tag: "link" },

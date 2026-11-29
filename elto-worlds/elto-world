@@ -61,7 +61,7 @@ DEFAULT_KEYS = {"wallpaper", "dock", "notch", "notchMode", "notchAutoHideMs",
                 "notchRespectFullscreen", "sounds"}
 NOTCH_MODES = ("show", "hidden", "auto-hide")
 NOTCH_KINDS = ("clock",)
-DOCK_VARIANTS = ("island", "bar")
+DOCK_VARIANTS = ("island", "bar", "paper-ribbon", "floating-islands", "bottom-dock", "side-rail")
 # Declared as concepts but not implemented anywhere yet: warn as unsupported, not unknown.
 DOCK_KNOWN_UNIMPLEMENTED = ("ridge-shelf", "hidden-thread")
 SOUND_EVENTS = {"session-start", "session-end", "notification", "drawer-open", "drawer-close",
@@ -1583,6 +1583,41 @@ def cmd_install(path, replace):
     print(json.dumps(rep, indent=2))
     return 0
 
+SETTABLE_OPTIONS = {
+    "dock": lambda v: v in DOCK_VARIANTS,
+    "taskbarMode": lambda v: v in ("show", "hidden"),
+    "notchMode": lambda v: v in NOTCH_MODES,
+    "notchAutoHideMs": lambda v: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 10000,
+    "notchRespectFullscreen": lambda v: isinstance(v, bool),
+}
+
+
+def cmd_setoption(key, raw):
+    """Set one taskbar/notch option in the user overlay (options.<key>).
+    Whitelisted keys and values only; the shell watches the overlay live."""
+    if key not in SETTABLE_OPTIONS:
+        raise ValueError("option %r is not settable here (allowed: %s)" % (key, ", ".join(sorted(SETTABLE_OPTIONS))))
+    try:
+        value = json.loads(raw)
+    except ValueError:
+        value = raw
+    if not SETTABLE_OPTIONS[key](value):
+        raise ValueError("bad value %r for %s" % (value, key))
+    run_obj = Run(False)
+    try:
+        cur = read_overlay()
+        opts = dict(cur.get("options") or {})
+        opts[key] = value
+        cur["options"] = opts
+        run_obj.write(overlay_path(), json.dumps(cur, indent=2, ensure_ascii=False), "shell-overlay")
+    except Exception as e:
+        run_obj.rollback()
+        print(json.dumps({"ok": False, "error": str(e)}))
+        return 1
+    print(json.dumps({"ok": True, "key": key, "value": value}))
+    return 0
+
+
 def cmd_status():
     cur = read_overlay()
     w = cur.get("_world") or {}
@@ -1621,10 +1656,12 @@ def main():
             return cmd_applypart(os.path.abspath(a[1]), a[2], a[3])
         if len(a) == 4 and a[0] == "applyrice":
             return cmd_applyrice(os.path.abspath(a[1]), os.path.abspath(a[2]), a[3])
+        if len(a) == 3 and a[0] == "setoption":
+            return cmd_setoption(a[1], a[2])
         if len(a) == 2 and a[0] == "install-system":
             print(json.dumps({"ok": False, "error": "install-system is Phase 2/3 (SDDM, lock, Plymouth, GRUB): not implemented"}))
             return 2
-        raise ValueError("usage: status | check <dir> | apply <dir> [--dry-run] | reset [<dir>] | pack <dir> <out.elworld> | inspect <file.elworld> | unpack <file.elworld> <destdir> | install <file.elworld> [--replace] | parts <dir> | kdeparts <dir> <category> | applypart <dir> <fmt> <name> | applyrice <dir> <profile.json> <variant> | install-system <dir>")
+        raise ValueError("usage: status | check <dir> | apply <dir> [--dry-run] | reset [<dir>] | pack <dir> <out.elworld> | inspect <file.elworld> | unpack <file.elworld> <destdir> | install <file.elworld> [--replace] | parts <dir> | kdeparts <dir> <category> | applypart <dir> <fmt> <name> | applyrice <dir> <profile.json> <variant> | setoption <key> <json-value> | install-system <dir>")
     except Exception as e:
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1

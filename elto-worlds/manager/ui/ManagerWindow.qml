@@ -113,9 +113,10 @@ ShellRoot {
                     SidebarNav {
                         x: 8; y: 4; width: parent.width - 16; height: parent.height - 8
                         st: style
-                        selected: app.tab === "discover" ? app.category : "tab:" + app.tab
+                        selected: app.tab === "discover" ? app.category : (app.tab === "taskbar" ? "taskbar" : "tab:" + app.tab)
                         onPicked: function (id) {
                             if (id.indexOf("tab:") === 0) { app.tab = id.slice(4) }
+                            else if (id === "taskbar") { app.tab = "taskbar" }
                             else { searchIn.text = ""; app.category = id; app.tab = "discover" }
                         }
                     }
@@ -131,7 +132,8 @@ ShellRoot {
                     sourceComponent: app.tab === "discover" ? discoverC
                         : app.tab === "installed" ? installedC
                         : app.tab === "updates" ? updatesC
-                        : app.tab === "downloads" ? downloadsC : customizeC
+                        : app.tab === "downloads" ? downloadsC
+                        : app.tab === "taskbar" ? taskbarC : customizeC
                 }
             }
         }
@@ -141,5 +143,6 @@ ShellRoot {
     Component { id: installedC; InstalledPage { st: style; bridge: storeBridge } }
     Component { id: updatesC; UpdatesPage { st: style; bridge: storeBridge } }
     Component { id: downloadsC; DownloadsPage { st: style; bridge: storeBridge } }
+    Component { id: taskbarC; TaskbarPage { st: style; bridge: storeBridge } }
     Component { id: customizeC; CustomizePage { st: style; bridge: storeBridge } }
 }
