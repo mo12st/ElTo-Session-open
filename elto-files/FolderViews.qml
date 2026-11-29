@@ -3,6 +3,7 @@
 // The cut-entry dimming follows the cut-clipboard model adapted from KDE Dolphin's
 // src/kitemviews/private/kfileitemclipboard.cpp, GPL-2.0-or-later; see NOTICE.
 // Folder contents in the arrangement of the world's era (shape.folderView): list, details, content, tiles, cards, ls, names.
+// wdetails is the user-picked Windows Explorer Details view: full-width rows under a sortable column header.
 // The default look (icons) stays in TrailWindow. Same model, same open and select behaviour in every mode.
 import QtQuick
 import Qt.labs.folderlistmodel
@@ -175,6 +176,79 @@ Item {
                 Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.size(d2.fileSize, d2.fileIsDir); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
                 Text { x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.when(d2.fileModified); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
                 Hit { idx: d2.index }
+            }
+        }
+    }
+
+    // ---- wdetails: Windows Explorer Details. Full-width rows; columns Name, Type, Size,
+    // Date modified; the header row sorts (click toggles direction, like Explorer). ----
+    Item {
+        id: vWide
+        visible: fv.mode === "wdetails"; anchors.fill: parent
+        readonly property real typeX: Math.max(200, width - 410)
+        readonly property real sizeX: typeX + 150
+        readonly property real dateX: sizeX + 110
+        function colSort(k) { if (fv.win.sortKey === k) fv.win.sortDesc = !fv.win.sortDesc; else { fv.win.sortKey = k; fv.win.sortDesc = false } }
+        component WCol: Item {   // one header cell; click sorts by its column
+            property string label
+            property string k
+            property bool alignRight: false
+            height: parent.height
+            Rectangle { x: 0; y: 4; width: 1; height: parent.height - 8; color: fv.th.divider }
+            Text {
+                id: hlab
+                x: 8; width: parent.width - (alignRight ? 30 : 12); anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: alignRight ? Text.AlignRight : Text.AlignLeft
+                elide: Text.ElideRight
+                text: label; color: fv.th.text; font.family: fv.th.sans; font.pixelSize: 11; font.bold: true
+            }
+            LIcon {   // sort arrow: after the label text, or at the cell edge for right-aligned columns
+                visible: fv.win.sortKey === k
+                th: fv.th; size: 8; name: "chev-left"; tint: fv.th.textMuted
+                rotation: fv.win.sortDesc ? -90 : 90
+                anchors.verticalCenter: parent.verticalCenter
+                x: alignRight ? parent.width - 16 : Math.min(hlab.x + hlab.contentWidth + 6, parent.width - 12)
+            }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: vWide.colSort(k) }
+        }
+        Rectangle {   // header row
+            id: wh
+            width: parent.width; height: 26; color: fv.th.surfaceAlt
+            Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: fv.th.divider }
+            WCol { x: 0; width: vWide.typeX; label: "Name"; k: "name" }
+            WCol { x: vWide.typeX; width: 150; label: "Type"; k: "type" }
+            WCol { x: vWide.sizeX; width: 102; label: "Size"; k: "size"; alignRight: true }
+            WCol { x: vWide.dateX; width: parent.width - vWide.dateX; label: "Date modified"; k: "time" }
+        }
+        ListView {
+            anchors { top: wh.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
+            clip: true; model: vWide.visible ? fm : null; boundsBehavior: Flickable.StopAtBounds
+            delegate: Rectangle {
+                id: w5
+                required property int index
+                required property string fileName
+                required property bool fileIsDir
+                required property double fileSize
+                required property string fileSuffix
+                required property date fileModified
+                required property string filePath
+                opacity: fv.win.isCut(filePath) ? 0.55 : 1
+                readonly property bool sel: fv.win.isSel(index)
+                readonly property string gh: fv.groupLabel(index)
+                readonly property real rowY: w5.gh !== "" ? 22 : 0
+                width: ListView.view.width; height: 26 + rowY
+                color: sel ? th.selection : (whit.hov ? Qt.alpha(th.accent, 0.1) : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent"))
+                GroupHead { g: w5.gh }
+                Ico { x: 10; y: 4 + w5.rowY; s: 18; dir: w5.fileIsDir; nm: w5.fileName; sel: w5.sel }
+                Text { x: 36; y: w5.rowY; width: vWide.typeX - 44; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                    text: fv.win.displayName(w5.fileName, w5.fileIsDir); color: w5.sel ? th.onSel() : th.text; font.family: th.sans; font.pixelSize: 12 }
+                Text { x: vWide.typeX + 8; y: w5.rowY; width: 138; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                    text: fv.kind(w5.fileIsDir, w5.fileSuffix); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Text { x: vWide.sizeX; y: w5.rowY; width: 94; height: 26; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
+                    text: fv.size(w5.fileSize, w5.fileIsDir); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Text { x: vWide.dateX + 8; y: w5.rowY; width: parent.width - vWide.dateX - 12; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                    text: fv.when(w5.fileModified); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Hit { id: whit; idx: w5.index }
             }
         }
     }

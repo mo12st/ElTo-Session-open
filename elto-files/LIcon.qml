@@ -17,7 +17,7 @@ Item {
     implicitHeight: size
     readonly property var glyphs: ({
         "computer": "[=]", "home": "[~]", "docs": "[d]", "downloads": "[v]", "pictures": "[*]", "trash": "[x]",
-        "chev-left": "<", "chev-right": ">", "close": "x", "folder": "[f]", "drive": "[o]", "file-pdf": "pdf", "file-text": "txt",
+        "chev-left": "<", "chev-right": ">", "close": "x", "folder": "[f]", "drive": "[o]", "music": "[m]", "videos": "[>]", "file-pdf": "pdf", "file-text": "txt",
         "file-zip": "zip", "file-image": "img", "file-generic": "..." })
     readonly property string dir: style === "thin" ? "icons-thin" : (style === "bold" || style === "pixel" ? "icons-bold" : "icons")
 

@@ -223,6 +223,7 @@ FloatingWindow {
         fileMenu.openMenu(g.x, g.y, [
             { label: m("tiles") + "Tiles", act: function () { win.viewMode = "tiles" } },
             { label: m("details") + "Details", act: function () { win.viewMode = "details" } },
+            { label: m("wdetails") + "Wide details", act: function () { win.viewMode = "wdetails" } },
             { label: m("icons") + "Icons", act: function () { win.viewMode = "icons" } },
             { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", hint: "Ctrl+H", act: function () { win.showHidden = !win.showHidden } },
             { label: (win.showExtensions ? "\u25CF " : "   ") + "File name extensions", act: function () { win.showExtensions = !win.showExtensions } }
@@ -681,9 +682,9 @@ FloatingWindow {
     // View override from the band toolbar: cycles tiles, details, icons. Empty means the world's folderView.
     property string viewMode: ""
     readonly property string fview: viewMode !== "" ? viewMode : th.folderView
-    function cycleView() { var o = ["tiles", "details", "icons"]; viewMode = o[(o.indexOf(fview) + 1) % o.length] }
-    // Ctrl+L focuses the address (band worlds) or asks for a path (soft worlds),
-    // like Explorer's address bar shortcut.
+    function cycleView() { var o = ["tiles", "details", "wdetails", "icons"]; viewMode = o[(o.indexOf(fview) + 1) % o.length] }
+    // Ctrl+L focuses the address bar, like Explorer's shortcut: the band worlds'
+    // address field, or the soft worlds' breadcrumb bar turned editable.
     Shortcut { sequences: ["Ctrl+L"]; onActivated: win.focusAddress() }
     // Dialogs and menus take the keyboard focus with them when they close; hand it
     // back to the pane that owns the key handling, or Delete/F2/typeahead go dead.
@@ -708,7 +709,7 @@ FloatingWindow {
     function refocusKeys() { keyPane.forceActiveFocus() }
     function focusAddress() {
         if (statusH > 0) { addr.forceActiveFocus(); addr.selectAll() }
-        else fileMenu.askGoto()
+        else { addrPill.editing = true; addrSoft.forceActiveFocus(); addrSoft.selectAll() }
     }
     // Open Terminal Here: foot in the current folder (session terminal), with
     // fallbacks in the helper.
@@ -744,6 +745,8 @@ FloatingWindow {
         { label: "Documents", icon: "docs", path: app.home + "/Documents" },
         { label: "Downloads", icon: "downloads", path: app.home + "/Downloads" },
         { label: "Pictures", icon: "pictures", path: app.home + "/Pictures" },
+        { label: "Music", icon: "music", path: app.home + "/Music" },
+        { label: "Videos", icon: "videos", path: app.home + "/Videos" },
         { label: "Trash", icon: "trash", path: app.home + "/.local/share/Trash/files" }
     ]
     readonly property var crumbs: {
@@ -983,14 +986,28 @@ FloatingWindow {
                 NavBtn { visible: win.statusH === 0; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                 NavBtn { id: sortBtn; visible: win.statusH === 0; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(sortBtn) }
                 NavBtn { id: viewBtn; visible: win.statusH === 0; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(viewBtn) }
+            }
+
+            // ---- address bar (soft worlds): full width of the main area, like Explorer's.
+            // Every breadcrumb segment shows in full and stays clickable; clicking the bar
+            // (or Ctrl+L) turns it into an editable path field. Search sits beside it. ----
+            Item {
+                id: addrRow
+                visible: win.statusH === 0
+                anchors { top: bar.bottom; topMargin: 6; left: parent.left; right: parent.right }
+                height: 32
                 Rectangle {
-                    visible: win.statusH === 0
-                    // Whatever the row leaves after the buttons and the search field;
-                    // the search field narrows first on small windows.
-                    width: Math.max(80, parent.width - 404 - searchField.width - 16); height: 32; radius: th.radiusPill; color: th.surfaceAlt
+                    id: addrPill
+                    property bool editing: false
+                    width: parent.width - searchField.width - 8; height: 32; radius: th.radiusPill; color: th.surfaceAlt
                     clip: true
                     Bevel { th: win.th; raised: false }
+                    MouseArea {   // the bar itself: click anywhere off a segment to edit the path
+                        anchors.fill: parent; enabled: !win.archiveMode; cursorShape: Qt.IBeamCursor
+                        onClicked: { addrPill.editing = true; addrSoft.forceActiveFocus(); addrSoft.selectAll() }
+                    }
                     Row {
+                        visible: !addrPill.editing
                         anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
                         spacing: 6
                         Repeater {
@@ -1011,8 +1028,23 @@ FloatingWindow {
                             }
                         }
                     }
+                    TextInput {
+                        id: addrSoft
+                        visible: addrPill.editing
+                        anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
+                        verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true
+                        color: th.text; font.family: th.sans; font.pixelSize: 12
+                        text: win.computerMode ? "This computer" : win.path
+                        onActiveFocusChanged: if (!activeFocus) addrPill.editing = false
+                        onAccepted: { addrPill.editing = false; win.goTyped(text); win.refocusKeys() }
+                        Keys.onEscapePressed: { addrPill.editing = false; win.refocusKeys() }
+                    }
                 }
-                SearchField { id: searchField; visible: win.statusH === 0; width: parent.width > 1050 ? 188 : 140; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
+                SearchField {
+                    id: searchField
+                    anchors { right: parent.right }
+                    width: parent.width > 1050 ? 188 : 140; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1
+                }
             }
 
             // Band worlds: explorer toolbar with labelled buttons, address field with a Go button.
@@ -1082,13 +1114,13 @@ FloatingWindow {
             }
             ComputerPage {
                 visible: win.computerMode
-                anchors { top: bar.bottom; topMargin: 6; left: parent.left; right: parent.right; bottom: parent.bottom }
+                anchors { top: addrRow.visible ? addrRow.bottom : bar.bottom; topMargin: 6; left: parent.left; right: parent.right; bottom: parent.bottom }
                 app: win.app
             }
             Text {
                 id: heading
                 visible: !win.computerMode
-                anchors { top: bar.bottom; topMargin: 14; left: parent.left }
+                anchors { top: addrRow.visible ? addrRow.bottom : bar.bottom; topMargin: 14; left: parent.left }
                 text: win.folderTitle; color: th.text
                 font.family: th.cardArt === "paper" ? th.serif : th.cardArt === "term" || th.cardArt === "vapor" ? th.mono : th.sans
                 font.bold: th.cardArt === "w95" || th.cardArt === "pearl" || th.cardArt === "chrome" || th.cardArt === "band"; font.weight: th.cardArt === "plain" || th.cardArt === "aero" ? Font.Light : font.weight
