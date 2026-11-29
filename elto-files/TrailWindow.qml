@@ -345,6 +345,10 @@ FloatingWindow {
     property var clipList: []
     property bool clipCut: false
     property string statusMsg: ""
+    // Soft worlds have no status bar: a missing-folder error from the address field shows
+    // as short red text under the address pill instead, clearing itself after a few seconds.
+    property string pathError: ""
+    Timer { id: pathErrorTimer; interval: 4000; onTriggered: win.pathError = "" }
     function isCut(p) { return clipCut && clipList.indexOf(p) >= 0 }
     function runOp(op, args) { opsProc.op = op; opsProc.command = ["python3", app.helper, "ops", op].concat(args); opsProc.running = true }
     // Reloads the folder model without breaking its folder binding: aim it at
@@ -738,7 +742,8 @@ FloatingWindow {
                 var ok = false
                 try { ok = JSON.parse(text) === true } catch (e) { console.log("TRAIL isdir parse error " + e) }
                 if (ok) win.go(win.pendingTyped)
-                else win.statusMsg = "Can't find " + win.pendingTyped + " - check the path and try again"
+                else if (win.statusH > 0) win.statusMsg = "Can't find " + win.pendingTyped + " - check the path and try again"
+                else { win.pathError = "Can't find " + win.pendingTyped + " - check the path and try again"; pathErrorTimer.restart() }
             }
         }
     }
@@ -1113,6 +1118,17 @@ FloatingWindow {
                 font.capitalization: th.cardArt === "chrome" ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 28; renderType: Text.NativeRendering
             }
             Rectangle { id: rule; visible: !win.computerMode; anchors { top: heading.bottom; topMargin: 4; left: parent.left; right: parent.right } height: 1; color: th.divider }
+
+            // Missing-folder error for soft worlds (band worlds use the status bar): short red
+            // text floating under the address pill, clearing itself after a few seconds.
+            Rectangle {
+                visible: win.statusH === 0 && win.pathError !== ""
+                z: 150; anchors { top: bar.bottom; topMargin: 6; horizontalCenter: parent.horizontalCenter }
+                width: Math.min(parent.width - 32, pathToastText.implicitWidth + 32); height: 26; radius: th.radiusPill
+                color: th.surface; border.width: 1; border.color: th.divider
+                Text { id: pathToastText; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 24); elide: Text.ElideRight
+                    text: win.pathError; color: th.danger; font.family: th.sans; font.pixelSize: 12 }
+            }
 
             FolderListModel {
                 id: fm

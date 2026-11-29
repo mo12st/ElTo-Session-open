@@ -49,6 +49,8 @@ ShellRoot {
         readonly property color accent: role("accent")
         readonly property color selection: role("selection")
         readonly property color divider: role("divider")
+        // Error/danger text (soft-paper's rust); falls back to accent so it is always visible.
+        readonly property color danger: colors.rust !== undefined ? colors.rust : accent
         readonly property int radiusWindow: shapeT.radiusWindow !== undefined ? shapeT.radiusWindow : 22
         // Readable colour on top of `selection`, derived from the selection luminance (no schema token for it yet).
         function lum(c) { return c.r * 0.299 + c.g * 0.587 + c.b * 0.114 }
