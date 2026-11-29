@@ -123,8 +123,9 @@ LINUX /%INSTALL_DIR%/boot/x86_64/vmlinuz-linux
 INITRD /%INSTALL_DIR%/boot/x86_64/initramfs-linux.img
 APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% nomodeset
 E
-printf 'INCLUDE archiso_sys-linux.cfg\n' > $P/syslinux/archiso_sys.cfg
-sed -i 's/^DEFAULT .*/DEFAULT elto/' $P/syslinux/syslinux.cfg
+printf 'DEFAULT elto\nINCLUDE archiso_sys-linux.cfg\n' > $P/syslinux/archiso_sys.cfg
+# keep releng syslinux.cfg and its whichsys step untouched
+echo "== syslinux.cfg"; cat $P/syslinux/syslinux.cfg; ls $P/syslinux
 # GRUB (UEFI/loopback menus): rename and add the safe-graphics entry as a copy of the first one
 for g in $P/grub/grub.cfg $P/grub/loopback.cfg; do
   [ -f "$g" ] || continue
