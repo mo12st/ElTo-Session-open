@@ -1649,6 +1649,11 @@ SETTABLE_OPTIONS = {
     "notchMode": lambda v: v in NOTCH_MODES,
     "notchAutoHideMs": lambda v: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 10000,
     "notchRespectFullscreen": lambda v: isinstance(v, bool),
+    # taskbar backend (taskbar/README.md): Waybar is the default, the Quickshell dock is the alternative
+    "taskbarBackend": lambda v: v in ("waybar", "elto"),
+    "waybarPosition": lambda v: v in ("top", "bottom", "left", "right"),
+    "waybarHideOnFullscreen": lambda v: isinstance(v, bool),
+    "waybarWindowButtons": lambda v: isinstance(v, bool),
 }
 
 
@@ -1674,8 +1679,26 @@ def cmd_setoption(key, raw):
         run_obj.rollback()
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1
+    if key in TASKBAR_KEYS:
+        apply_taskbar_live()
     print(json.dumps({"ok": True, "key": key, "value": value}))
     return 0
+
+
+TASKBAR_KEYS = ("taskbarBackend", "waybarPosition", "waybarHideOnFullscreen", "waybarWindowButtons")
+
+
+def apply_taskbar_live():
+    """Best effort: when a taskbar backend is already running in this session (its state file exists),
+    tell the backend to pick the new option up now. Never blocks or fails the setoption."""
+    try:
+        rt = os.environ.get("XDG_RUNTIME_DIR") or ""
+        back = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "taskbar", "elto-taskbar-backend")
+        if rt and os.path.exists(os.path.join(rt, "elto-waybar", "active")) and os.access(back, os.X_OK):
+            subprocess.Popen([back], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             stdin=subprocess.DEVNULL, start_new_session=True)
+    except Exception:
+        pass
 
 
 def cmd_status():

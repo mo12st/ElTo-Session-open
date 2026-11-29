@@ -77,6 +77,7 @@ def start_waybar(cfg, css):
 
 
 def go_waybar():
+    was_up = bool(alive("waybar"))
     theme = G.load_theme()
     opt = G.options(theme)
     cfg, css = G.write_files(theme)
@@ -90,6 +91,8 @@ def go_waybar():
     elif not (opt["windowButtons"] or opt["hideFullscreen"]):
         stop("bridge")
     set_active("waybar")
+    if was_up:  # already running: make it re-read the regenerated config (position, buttons)
+        subprocess.run(["pkill", "-USR2", "-u", UID, "-x", "waybar"], check=False)
     return 0
 
 

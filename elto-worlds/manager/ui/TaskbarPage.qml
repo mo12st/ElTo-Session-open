@@ -30,6 +30,11 @@ Flickable {
     readonly property string curMode: (opts.notchMode || "show")
     readonly property int curDelay: (typeof opts.notchAutoHideMs === "number" ? opts.notchAutoHideMs : 400)
     readonly property bool curFs: opts.notchRespectFullscreen === true
+    // taskbar backend: Waybar unless the overlay says "elto" (same rule as taskbar/elto-taskbar-backend)
+    readonly property bool waybarOn: opts.taskbarBackend !== "elto"
+    readonly property string curPos: (typeof opts.waybarPosition === "string" ? opts.waybarPosition : "")
+    readonly property bool wbFs: opts.waybarHideOnFullscreen !== false
+    readonly property bool wbButtons: opts.waybarWindowButtons !== false
 
     function reload() {
         if (!bridge) return
@@ -78,6 +83,46 @@ Flickable {
         id: col
         x: 24; y: 20; width: page.width - 48; spacing: 14
         Text { text: "Taskbar and notch"; color: page.st.ink; font.pixelSize: 20; font.bold: true }
+        Text { text: "TASKBAR BACKEND"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
+        Flow {
+            width: parent.width; spacing: 10
+            Chip { label: "Waybar"; sub: "default bar with window buttons"; on: page.waybarOn; onClicked: page.set("taskbarBackend", "waybar") }
+            Chip { label: "ElTo dock"; sub: "the Quickshell dock styles"; on: !page.waybarOn; onClicked: page.set("taskbarBackend", "elto") }
+        }
+        Text { visible: page.waybarOn; text: "WAYBAR POSITION"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
+        Flow {
+            visible: page.waybarOn
+            width: parent.width; spacing: 10
+            Repeater {
+                model: [ { id: "top", t: "Top" }, { id: "bottom", t: "Bottom" }, { id: "left", t: "Left" }, { id: "right", t: "Right" } ]
+                Chip {
+                    required property var modelData
+                    label: modelData.t; on: page.curPos === modelData.id
+                    onClicked: page.set("waybarPosition", modelData.id)
+                }
+            }
+        }
+        Text { visible: page.waybarOn && page.curPos === ""; text: "Position not set: bottom while the notch is shown, otherwise top."; color: page.st.muted; font.pixelSize: 11 }
+        Rectangle {
+            visible: page.waybarOn
+            width: parent.width; height: 96; radius: 12; color: "#ffffff"; border.width: 1; border.color: page.st.line
+            Column {
+                x: 16; y: 12; spacing: 12
+                Row {
+                    spacing: 14
+                    Switch { on: page.wbFs; onToggled: page.set("waybarHideOnFullscreen", !page.wbFs) }
+                    Column { Text { text: "Hide the bar on fullscreen windows"; color: page.st.ink; font.pixelSize: 13; font.bold: true }
+                             Text { text: page.wbFs ? "on" : "off"; color: page.st.muted; font.pixelSize: 11 } }
+                }
+                Row {
+                    spacing: 14
+                    Switch { on: page.wbButtons; onToggled: page.set("waybarWindowButtons", !page.wbButtons) }
+                    Column { Text { text: "Window buttons"; color: page.st.ink; font.pixelSize: 13; font.bold: true }
+                             Text { text: page.wbButtons ? "shown" : "hidden"; color: page.st.muted; font.pixelSize: 11 } }
+                }
+            }
+        }
+        Text { visible: page.waybarOn; text: "The dock settings below are not in use while Waybar is the taskbar."; color: page.st.gold; font.pixelSize: 12 }
         Text { text: "VISIBILITY"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Rectangle {
             width: parent.width; height: 96; radius: 12; color: "#ffffff"; border.width: 1; border.color: page.st.line
@@ -85,9 +130,10 @@ Flickable {
                 x: 16; y: 12; spacing: 12
                 Row {
                     spacing: 14
+                    opacity: page.waybarOn ? 0.45 : 1
                     Switch { on: page.taskbarOn; onToggled: page.set("taskbarMode", page.taskbarOn ? "hidden" : "show") }
                     Column { Text { text: "Taskbar"; color: page.st.ink; font.pixelSize: 13; font.bold: true }
-                             Text { text: page.taskbarOn ? "shown (the style below is kept while hidden)" : "hidden"; color: page.st.muted; font.pixelSize: 11 } }
+                             Text { text: page.waybarOn ? "dock: not in use while Waybar is the taskbar" : (page.taskbarOn ? "shown (the style below is kept while hidden)" : "hidden"); color: page.st.muted; font.pixelSize: 11 } }
                 }
                 Row {
                     spacing: 14
@@ -97,8 +143,9 @@ Flickable {
                 }
             }
         }
-        Text { text: "TASKBAR STYLE"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
+        Text { text: page.waybarOn ? "TASKBAR STYLE (dock, not in use with Waybar)" : "TASKBAR STYLE"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Flow {
+            opacity: page.waybarOn ? 0.45 : 1
             width: parent.width; spacing: 10
             Repeater {
                 model: page.styles
