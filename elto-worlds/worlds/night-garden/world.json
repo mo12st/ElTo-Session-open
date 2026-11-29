@@ -59,6 +59,11 @@
       "path": "assets/kvantum/NightGarden/NightGarden.kvconfig",
       "kind": "kvantum",
       "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "assets/aurorae/decoration.svg",
+      "kind": "aurorae",
+      "license": "GPL-3.0-or-later"
     }
   ],
   "colors": {
@@ -155,9 +160,10 @@
     "size": 24
   },
   "aurorae": {
+    "template": "assets/aurorae",
     "frame": "night",
     "frameInactive": "nightAlt",
-    "title": "ink"
+    "title": "cyan"
   },
   "icons": {
     "set": "lucide",
@@ -190,5 +196,8 @@
     "itemColor": "text",
     "selectedColor": "selection",
     "selectedBackground": "surfaceAlt"
+  },
+  "konsole": {
+    "scheme": "assets/konsole/NightGarden.colorscheme"
   }
 }

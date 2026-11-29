@@ -209,6 +209,13 @@
         }
       }
     },
+    "konsole": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scheme": { "type": "string", "pattern": "^assets/konsole/[A-Za-z0-9._-]+\\.colorscheme$" }
+      }
+    },
     "kvantum": {
       "type": "object",
       "additionalProperties": false,
