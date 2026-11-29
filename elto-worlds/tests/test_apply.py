@@ -541,5 +541,58 @@ class KdePartsTest(unittest.TestCase):
         self.assertIn("kvantum", out["error"])
 
 
+class AuroraeFollowRadiusTest(ApplyWallpaperTest):
+    """The Aurorae frame's outer corner radius follows the world's shape.radiusWindow
+    (app radius + the 10 px border; 0 stays square)."""
+
+    def decoration(self, radius):
+        w = json.loads(json.dumps(WORLD))
+        w["shape"] = {"radiusWindow": radius}
+        with open(os.path.join(self.wdir, "world.json"), "w") as f:
+            json.dump(w, f)
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        p = os.path.join(self.env["XDG_DATA_HOME"], "aurorae", "themes", "ElTotestworld", "decoration.svg")
+        with open(p) as f:
+            return f.read()
+
+    def test_classic_22_gives_outer_32(self):
+        svg = self.decoration(22)
+        self.assertIn('viewBox="0 0 84 84"', svg)
+        self.assertIn("A32 32 0 0 1", svg)
+        self.assertIn('id="decoration-inactive-bottomleft"', svg)
+
+    def test_square_world_has_no_arcs(self):
+        svg = self.decoration(0)
+        self.assertNotIn(" A", svg)
+        self.assertIn('viewBox="0 0 40 62"', svg)
+
+    def test_small_and_huge_radius(self):
+        self.assertIn("A12 12 0 0 1", self.decoration(2))
+        self.assertIn("A40 40 0 0 1", self.decoration(60))   # clamped
+
+    def test_rc_file_is_named_after_the_theme_folder(self):
+        # Aurorae reads <X-KDE-PluginInfo-Name>rc from the theme folder. A copy named after the
+        # template (ElToClassicrc) is ignored and KWin falls back to 5 px default borders.
+        self.decoration(22)
+        d = os.path.join(self.env["XDG_DATA_HOME"], "aurorae", "themes", "ElTotestworld")
+        names = sorted(os.listdir(d))
+        self.assertIn("ElTotestworldrc", names)
+        self.assertNotIn("ElToClassicrc", names)
+        rc = open(os.path.join(d, "ElTotestworldrc")).read()
+        self.assertIn("BorderLeft=10", rc)
+        self.assertIn("X-KDE-PluginInfo-Name=ElTotestworld", open(os.path.join(d, "metadata.desktop")).read())
+
+    def test_helper_values(self):
+        import importlib.machinery, importlib.util
+        l = importlib.machinery.SourceFileLoader("ew", ELTO_WORLD)
+        spec = importlib.util.spec_from_loader("ew", l)
+        m = importlib.util.module_from_spec(spec)
+        l.exec_module(m)
+        self.assertEqual([m.aurorae_outer_radius(x) for x in (0, 10, 14, 22, 24, 99)], [0, 20, 24, 32, 34, 40])
+        self.assertIsNone(m.aurorae_outer_radius(None))
+        self.assertIsNone(m.aurorae_outer_radius(-3))
+
+
 if __name__ == "__main__":
     unittest.main()

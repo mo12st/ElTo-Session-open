@@ -614,8 +614,76 @@ def find_aurorae_template(w=None, wdir=None):
     d = os.path.normpath(os.path.join(HERE, "..", "aurorae", tmpl))
     return d if os.path.isdir(d) else None
 
+AURORAE_BORDER = 10      # BorderLeft/Right/Bottom in the shared ElToClassic rc
+AURORAE_MAX_RADIUS = 40
+
+
+def aurorae_outer_radius(radius_window):
+    """Outer corner radius of the frame that sits concentric with an app whose corners
+    are radius_window: the app is inset by the border, so outer = radius + border.
+    A square app (0) gets square frame corners."""
+    try:
+        r = int(radius_window)
+    except (TypeError, ValueError):
+        return None
+    if r < 0:
+        return None
+    return 0 if r == 0 else min(r + AURORAE_BORDER, AURORAE_MAX_RADIUS)
+
+
+def aurorae_follow_svg(svg_text, outer):
+    """Rebuild the 9-slice decoration.svg of the shared ElToClassic template with outer
+    corner radius `outer`. Fills are kept per element id. Returns None if the template does
+    not have the expected ids (a per-world template owns its geometry)."""
+    fills = {}
+    for pre in ("decoration", "decoration-inactive"):
+        for part in ("topleft", "top", "topright", "left", "center", "right",
+                     "bottomleft", "bottom", "bottomright"):
+            m = re.search(r'id="%s-%s"[^>]*fill="([^"]+)"' % (pre, part), svg_text)
+            if not m:
+                return None
+            fills[(pre, part)] = m.group(1)
+    cw = max(outer, AURORAE_BORDER)
+    th = max(32, outer)
+    bh = max(AURORAE_BORDER, outer)
+    mid_w, mid_h = 20, 20
+    width = 2 * cw + mid_w
+    height = th + mid_h + bh
+    x1, x2 = cw, cw + mid_w
+    y1, y2 = th, th + mid_h
+    r = outer
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
+           % (width, height, width, height)]
+    for pre in ("decoration", "decoration-inactive"):
+        f = lambda part: fills[(pre, part)]
+        out.append('<g id="%s">' % pre)
+        if r:
+            tl = "M0 %dA%d %d 0 0 1 %d 0H%dV%dH0Z" % (r, r, r, r, cw, th)
+            tr = "M%d 0A%d %d 0 0 1 %d %dV%dH%dZ" % (x2, r, r, width, r, th, x2)
+            bl = "M0 %dH%dV%dH%dA%d %d 0 0 1 0 %dZ" % (y2, cw, height, r, r, r, height - r)
+            br = "M%d %dH%dV%dA%d %d 0 0 1 %d %dZ" % (x2, y2, width, height - r, r, r, width - r, height)
+        else:
+            tl = "M0 0H%dV%dH0Z" % (cw, th)
+            tr = "M%d 0H%dV%dH%dZ" % (x2, width, th, x2)
+            bl = "M0 %dH%dV%dH0Z" % (y2, cw, height)
+            br = "M%d %dH%dV%dH%dZ" % (x2, y2, width, height, x2)
+        out.append('<path id="%s-topleft" d="%s" fill="%s"/>' % (pre, tl, f("topleft")))
+        out.append('<rect id="%s-top" x="%d" y="0" width="%d" height="%d" fill="%s"/>' % (pre, x1, mid_w, th, f("top")))
+        out.append('<path id="%s-topright" d="%s" fill="%s"/>' % (pre, tr, f("topright")))
+        out.append('<rect id="%s-left" x="0" y="%d" width="%d" height="%d" fill="%s"/>' % (pre, y1, cw, mid_h, f("left")))
+        out.append('<rect id="%s-center" x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (pre, x1, y1, mid_w, mid_h, f("center")))
+        out.append('<rect id="%s-right" x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (pre, x2, y1, cw, mid_h, f("right")))
+        out.append('<path id="%s-bottomleft" d="%s" fill="%s"/>' % (pre, bl, f("bottomleft")))
+        out.append('<rect id="%s-bottom" x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (pre, x1, y2, mid_w, bh, f("bottom")))
+        out.append('<path id="%s-bottomright" d="%s" fill="%s"/>' % (pre, br, f("bottomright")))
+        out.append("</g>")
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def gen_aurorae(w, tmpl, outdir):
     os.makedirs(outdir, exist_ok=True)
+    plugin = "ElTo" + w["name"]   # folder name = X-KDE-PluginInfo-Name; Aurorae reads <plugin>rc
     subs = {old: resolve(w, role) for old, role in AURORAE_MAP.items()}
     btn = {"#e0b84a": "windowMinimize", "#5fae7a": "windowMaximize", "#4f86c6": "windowClose"}
     for old, token in btn.items():
@@ -629,6 +697,13 @@ def gen_aurorae(w, tmpl, outdir):
                 s = f.read()
             for old, new in subs.items():
                 s = s.replace(old, new)
+            if fn == "decoration.svg" and "/" not in (((w.get("aurorae") or {}).get("template")) or ""):
+                outer = aurorae_outer_radius((w.get("shape") or {}).get("radiusWindow"))
+                if outer is not None:
+                    # fills are already the world's colors here, so rebuild from the substituted text
+                    follow = aurorae_follow_svg(s, outer)
+                    if follow:
+                        s = follow
             with open(dst, "w") as f:
                 f.write(s)
         elif fn.endswith("rc"):
@@ -641,7 +716,7 @@ def gen_aurorae(w, tmpl, outdir):
             left, right = BUTTON_LAYOUTS.get(wc, ("M", "IAX"))
             s = re.sub(r"LeftButtons=.*", "LeftButtons=" + left, s)
             s = re.sub(r"RightButtons=.*", "RightButtons=" + right, s)
-            with open(dst, "w") as f:
+            with open(os.path.join(outdir, plugin + "rc"), "w") as f:
                 f.write(s)
         elif fn == "metadata.desktop":
             with open(src) as f:
