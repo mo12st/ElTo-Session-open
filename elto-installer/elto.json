@@ -1,0 +1,20 @@
+{
+  "_comment": "ElTo installer preseed for archinstall (guided TUI). Verified key names and enum values against archinstall 4.5 docs and source (Bootloader enum: 'Grub' works on BIOS and UEFI; Systemd-boot/Efistub/Refind are UEFI-only). Missing keys are asked by the TUI: disk layout and user accounts are ALWAYS the user's own choice. Run from the ElTo live session: archinstall --config /usr/share/elto/installer/elto.json",
+  "audio_config": { "audio": "pipewire" },
+  "bootloader_config": { "bootloader": "Grub", "uki": false, "removable": false },
+  "hostname": "elto",
+  "kernels": ["linux"],
+  "locale_config": { "kb_layout": "us", "sys_lang": "en_US", "sys_enc": "UTF-8" },
+  "ntp": true,
+  "swap": true,
+  "timezone": "Africa/Cairo",
+  "packages": ["git", "gcc", "make"],
+  "custom_commands": [
+    "git clone --depth 1 https://github.com/mo12st/ElTo-Session-open /tmp/elto",
+    "bash /tmp/elto/elto-packages/install.sh",
+    "bash /tmp/elto/elto-core/install.sh",
+    "bash /tmp/elto/session/install.sh",
+    "systemctl preset sddm.service NetworkManager.service bluetooth.service",
+    "rm -rf /tmp/elto"
+  ]
+}
