@@ -91,6 +91,9 @@ Scope {
 
     WindowList { id: wl; Component.onCompleted: root.wl = wl }
     property var wl: null
+    // virtual desktops, for the workspace dots the taskbar styles draw
+    DockSpaces { id: spacesModel; Component.onCompleted: root.spaces = spacesModel }
+    property var spaces: null
     function refresh() {
         var o = {}, act = ""
         for (var i = 0; i < wl.model.count; i++) {
