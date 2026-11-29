@@ -1056,7 +1056,7 @@ FloatingWindow {
         property alias edit: sfEdit
         width: 188; height: 32; radius: th.radiusPill; color: th.surfaceAlt
         Bevel { th: win.th; raised: false }
-        LIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: 13; name: "search"; tint: th.textMuted }
+        LIcon { th: win.th; x: 10; anchors.verticalCenter: parent.verticalCenter; size: 13; name: "search"; tint: th.textMuted }
         Text {
             visible: sfEdit.text === "" && !sfEdit.activeFocus
             x: 30; anchors.verticalCenter: parent.verticalCenter
