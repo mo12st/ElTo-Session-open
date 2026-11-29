@@ -35,9 +35,23 @@ Item {
     property var menuItems: []
     property real menuX: 0
     property real menuY: 0
-    function openMenu(x, y, items) { confirmPath = ""; inputMode = ""; props = null; menuItems = items; menuX = x; menuY = y }
+    // One level of submenus, for the toolbar's menu button (Sort, View, Settings).
+    // A row whose item carries `sub` opens that list beside the parent menu.
+    property var subItems: []
+    property real subX: 0
+    property real subY: 0
+    function openMenu(x, y, items) { confirmPath = ""; inputMode = ""; props = null; menuItems = items; menuX = x; menuY = y; subItems = [] }
+    function openSub(row) {
+        var items = row.modelData.sub
+        var p = row.mapToItem(fx, 0, 0)
+        var x = menuBox.x + menuBox.width + 2
+        if (x + 240 > fx.width - 4) x = menuBox.x - 242
+        subX = Math.max(4, x)
+        subY = Math.max(4, Math.min(p.y, fx.height - (items.length * 29 + 8) - 8))
+        subItems = items
+    }
     function closeAll() {
-        menuItems = []; confirmPath = ""; inputMode = ""; props = null
+        menuItems = []; subItems = []; confirmPath = ""; inputMode = ""; props = null
         win.refocusKeys()
     }
 
@@ -127,7 +141,7 @@ Item {
         anchors.fill: parent
         visible: fx.menuItems.length > 0
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onPressed: fx.menuItems = []
+        onPressed: { fx.menuItems = []; fx.subItems = [] }
     }
     Rectangle {
         id: menuBox
@@ -147,14 +161,21 @@ Item {
                     id: mi
                     required property var modelData
                     readonly property bool off: modelData.off === true
+                    readonly property bool hasSub: modelData.sub !== undefined
                     width: menuCol.width; height: 28; radius: 4
                     opacity: mi.off ? 0.45 : 1
                     color: mma.containsMouse && !mi.off ? Qt.alpha(fx.th.accent, 0.18) : "transparent"
                     Text {
-                        x: 10; width: parent.width - (miHint.visible ? miHint.implicitWidth + 30 : 20); anchors.verticalCenter: parent.verticalCenter
+                        x: 10; width: parent.width - (miHint.visible || miSub.visible ? miHint.implicitWidth + 30 : 20); anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: mi.modelData.label; color: fx.th.text
                         font.family: fx.th.sans; font.pixelSize: 12
+                    }
+                    Text {
+                        id: miSub
+                        visible: mi.hasSub
+                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        text: "\u203A"; color: Qt.alpha(fx.th.text, 0.65); font.family: fx.th.sans; font.pixelSize: 12
                     }
                     Text {
                         id: miHint
@@ -167,7 +188,57 @@ Item {
                         id: mma
                         anchors.fill: parent; hoverEnabled: true; enabled: !mi.off
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: { var a = mi.modelData.act; fx.menuItems = []; a() }
+                        onClicked: {
+                            if (mi.hasSub) { fx.openSub(mi); return }
+                            var a = mi.modelData.act; fx.menuItems = []; fx.subItems = []; a()
+                        }
+                        onEntered: if (!mi.hasSub) fx.subItems = []
+                    }
+                }
+            }
+        }
+    }
+
+    // The submenu list, drawn beside the parent menu (same row look).
+    Rectangle {
+        id: subBox
+        visible: fx.subItems.length > 0
+        x: fx.subX
+        y: fx.subY
+        width: 240; height: subCol.height + 8
+        radius: th.cardArt === "paper" || th.cardArt === "aero" ? th.radiusCard : 2
+        color: th.surface; border.width: 1; border.color: th.divider
+        Bevel { th: fx.th }
+        Column {
+            id: subCol
+            x: 4; y: 4; width: parent.width - 8; spacing: 1
+            Repeater {
+                model: fx.subItems
+                delegate: Rectangle {
+                    id: si
+                    required property var modelData
+                    readonly property bool off: modelData.off === true
+                    width: subCol.width; height: 28; radius: 4
+                    opacity: si.off ? 0.45 : 1
+                    color: sma.containsMouse && !si.off ? Qt.alpha(fx.th.accent, 0.18) : "transparent"
+                    Text {
+                        x: 10; width: parent.width - (siHint.visible ? siHint.implicitWidth + 30 : 20); anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: si.modelData.label; color: fx.th.text
+                        font.family: fx.th.sans; font.pixelSize: 12
+                    }
+                    Text {
+                        id: siHint
+                        visible: si.modelData.hint !== undefined
+                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                        text: visible ? si.modelData.hint : ""
+                        color: Qt.alpha(fx.th.text, 0.65); font.family: fx.th.sans; font.pixelSize: 12
+                    }
+                    MouseArea {
+                        id: sma
+                        anchors.fill: parent; hoverEnabled: true; enabled: !si.off
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { var a = si.modelData.act; fx.menuItems = []; fx.subItems = []; a() }
                     }
                 }
             }

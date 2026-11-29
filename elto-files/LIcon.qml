@@ -18,7 +18,7 @@ Item {
     readonly property var glyphs: ({
         "computer": "[=]", "home": "[~]", "docs": "[d]", "downloads": "[v]", "pictures": "[*]", "trash": "[x]",
         "chev-left": "<", "chev-right": ">", "close": "x", "folder": "[f]", "drive": "[o]", "music": "[m]", "videos": "[>]", "file-pdf": "pdf", "file-text": "txt",
-        "file-zip": "zip", "file-image": "img", "file-generic": "..." })
+        "file-zip": "zip", "file-image": "img", "file-generic": "...", "menu": "\u2261" })
     readonly property string dir: style === "thin" ? "icons-thin" : (style === "bold" || style === "pixel" ? "icons-bold" : "icons")
 
     Rectangle {   // gloss: soft capsule behind the icon, a few px larger than the icon, does not change layout

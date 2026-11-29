@@ -193,11 +193,11 @@ FloatingWindow {
         if (d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()) return "Last month"
         return "A long time ago"
     }
-    function sortMenu(item) {
-        var g = item.mapToItem(fileMenu, 0, item.height + 4)
+    // Menu contents, shared by the toolbar buttons and the menu button.
+    function sortItems() {
         function m(k) { return win.sortKey === k ? "\u25CF " : "   " }
         function gm(k) { return win.groupBy === k ? "\u25CF " : "   " }
-        fileMenu.openMenu(g.x, g.y, [
+        return [
             { label: m("name") + "Name", act: function () { win.sortKey = "name" } },
             { label: m("time") + "Date modified", act: function () { win.sortKey = "time" } },
             { label: m("type") + "Type", act: function () { win.sortKey = "type" } },
@@ -210,7 +210,26 @@ FloatingWindow {
             { label: gm("time") + "Date modified", act: function () { win.groupBy = "time"; win.sortKey = "time" } },
             { label: gm("type") + "Type", act: function () { win.groupBy = "type"; win.sortKey = "type" } },
             { label: gm("size") + "Size", act: function () { win.groupBy = "size"; win.sortKey = "size" } }
-        ])
+        ]
+    }
+    function viewModeItems() {
+        function m(k) { return win.fview === k ? "\u25CF " : "   " }
+        return [
+            { label: m("tiles") + "Tiles", act: function () { win.viewMode = "tiles" } },
+            { label: m("details") + "Details", act: function () { win.viewMode = "details" } },
+            { label: m("wdetails") + "Wide details", act: function () { win.viewMode = "wdetails" } },
+            { label: m("icons") + "Icons", act: function () { win.viewMode = "icons" } }
+        ]
+    }
+    function settingItems() {
+        return [
+            { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", hint: "Ctrl+H", act: function () { win.showHidden = !win.showHidden } },
+            { label: (win.showExtensions ? "\u25CF " : "   ") + "File name extensions", act: function () { win.showExtensions = !win.showExtensions } }
+        ]
+    }
+    function sortMenu(item) {
+        var g = item.mapToItem(fileMenu, 0, item.height + 4)
+        fileMenu.openMenu(g.x, g.y, sortItems())
     }
     function newMenu(item) {
         var g = item.mapToItem(fileMenu, 0, item.height + 4)
@@ -221,14 +240,16 @@ FloatingWindow {
     }
     function viewMenu(item) {
         var g = item.mapToItem(fileMenu, 0, item.height + 4)
-        function m(k) { return win.fview === k ? "\u25CF " : "   " }
+        fileMenu.openMenu(g.x, g.y, viewModeItems().concat(settingItems()))
+    }
+    // The toolbar menu button: the sort and view options plus the two settings
+    // toggles in one place, the way Dolphin's own menu button holds them.
+    function hamburgerMenu(item) {
+        var g = item.mapToItem(fileMenu, 0, item.height + 4)
         fileMenu.openMenu(g.x, g.y, [
-            { label: m("tiles") + "Tiles", act: function () { win.viewMode = "tiles" } },
-            { label: m("details") + "Details", act: function () { win.viewMode = "details" } },
-            { label: m("wdetails") + "Wide details", act: function () { win.viewMode = "wdetails" } },
-            { label: m("icons") + "Icons", act: function () { win.viewMode = "icons" } },
-            { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", hint: "Ctrl+H", act: function () { win.showHidden = !win.showHidden } },
-            { label: (win.showExtensions ? "\u25CF " : "   ") + "File name extensions", act: function () { win.showExtensions = !win.showExtensions } }
+            { label: "Sort by", sub: sortItems() },
+            { label: "View", sub: viewModeItems() },
+            { label: "Settings", sub: settingItems() }
         ])
     }
 
@@ -995,6 +1016,17 @@ FloatingWindow {
                         onClicked: win.newTab(); onEntered: win.showTip(plusBtn, "New tab (Ctrl+T)"); onExited: win.hideTip() }
                 }
             }
+            // Menu button: the tab row's right end in soft worlds (the toolbar row
+            // there has no room left), the toolbar strip in band worlds.
+            NavBtn {
+                id: menuBtn
+                visible: win.statusH === 0
+                width: 26; height: 26
+                icon: "menu"; tip: "Menu"
+                anchors { right: tabBar.right; verticalCenter: tabBar.verticalCenter }
+                enabled: !win.computerMode && !win.archiveMode && !win.searchMode
+                onClicked: win.hamburgerMenu(menuBtn)
+            }
             Row {
                 id: bar
                 anchors { top: tabBar.bottom; topMargin: 6 }
@@ -1088,6 +1120,7 @@ FloatingWindow {
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { id: bandSortBtn; label: "Sort"; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(bandSortBtn) }
                         ToolBtn { id: bandViewBtn; label: "View"; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(bandViewBtn) }
+                        ToolBtn { id: bandMenuBtn; label: "Menu"; icon: "menu"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.hamburgerMenu(bandMenuBtn) }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         SearchField { id: bandSearchField; width: 170; height: 26; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
                     }
