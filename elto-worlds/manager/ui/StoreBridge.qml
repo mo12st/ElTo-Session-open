@@ -50,6 +50,7 @@ QtObject {
     function worldUpdates(cb) { _store(["updates"], cb) }
     function setEnabled(key, on, cb) { _store([on ? "enable" : "disable", key], cb) }
     function remove(key, cb) { _store(["remove", key], function (o) { cb(o); statusChanged() }) }
+    function setOption(key, value, cb) { run([eltoWorld, "setoption", key, JSON.stringify(value)], function (o) { if (cb) cb(o); statusChanged() }) }
     function status(cb) { run([eltoWorld, "status"], cb) }
     function reset(cb) { run([eltoWorld, "reset"], function (o) { cb(o); statusChanged() }) }
 
