@@ -929,5 +929,50 @@ class StoreWorldTest(unittest.TestCase):
         self.assertEqual(self.store.world_updates(catalog=same), [])
 
 
+class SplashExtractTests(unittest.TestCase):
+    def _zip(self, files):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            for n, c in files.items():
+                z.writestr(n, c)
+        return b.getvalue()
+
+    GOOD = {
+        "pkg/metadata.json": json.dumps({"KPlugin": {"Id": "org.test.splash"}}),
+        "pkg/contents/splash/Splash.qml": "import QtQuick\nRectangle { color: 'teal' }\n",
+        "pkg/contents/splash/images/a.png": "x",
+    }
+
+    def run_one(self, files):
+        d = tempfile.mkdtemp()
+        try:
+            return store._extract_splash(self._zip(files), d)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_good_package(self):
+        names = self.run_one(self.GOOD)
+        self.assertIn("splash/org.test.splash/contents/splash/Splash.qml", names)
+
+    def test_refused(self):
+        bad = [
+            dict(self.GOOD, **{"pkg/run.sh": "echo"}),
+            dict(self.GOOD, **{"pkg/contents/other/X.qml": "import QtQuick\nItem{}"}),
+            dict(self.GOOD, **{"pkg/contents/splash/Splash.qml": "import QtQuick\nimport Foo.Bar\nItem{}"}),
+            dict(self.GOOD, **{"pkg/contents/splash/Splash.qml": "import QtQuick\nProcess { }"}),
+            dict(self.GOOD, **{"pkg/contents/splash/Splash.qml": "import QtQuick\nItem { Component.onCompleted: Qt.openUrlExternally('x') }"}),
+            {"pkg/contents/splash/Splash.qml": "import QtQuick\nItem{}"},
+            {k: v for k, v in self.GOOD.items() if not k.endswith("metadata.json")},
+        ]
+        for files in bad:
+            with self.assertRaises(store.StoreError):
+                self.run_one(files)
+
+    def test_splash_kind_installs_and_code_does_not(self):
+        self.assertEqual(store.KDE_CATEGORIES["boot"][0][2], "splash")
+        self.assertEqual(store.KDE_CATEGORIES["boot"][2][2], "code")
+
+
+
 if __name__ == "__main__":
     unittest.main()

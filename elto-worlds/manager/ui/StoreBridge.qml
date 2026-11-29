@@ -110,6 +110,17 @@ QtObject {
             run([eltoWorld, "applypart", o.path, fmt, name], function (ao) { _applyPartDone(ao); cb(ao) })
         })
     }
+    function splashReset(key, cb) {
+        history.append({ title: key + " default splash", state: "running", detail: "clearing ksplashrc, removing the installed splash" })
+        _store(["kdedir", key], function (o) {
+            if (!o.ok) { _applyPartDone(o); cb(o); return }
+            run([eltoWorld, "kdeparts", o.path, "boot"], function (po) {
+                const ids = (po.parts && po.parts.splash) || []
+                run(ids.length ? [eltoWorld, "splashreset", ids[0]] : [eltoWorld, "splashreset"],
+                    function (ao) { _applyPartDone(ao); cb(ao) })
+            })
+        })
+    }
     function kdeDetail(id, cb) { _store(["kdedetail", id], cb) }
     function _applyPartDone(o) {
         const i = history.count - 1

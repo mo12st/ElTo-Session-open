@@ -999,6 +999,9 @@ def _wallpaper_image_any(pdir, name):
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".svg")
 
 KDE_PART_NOTES = {
+    "splash": "installed under ~/.local/share/plasma/look-and-feel and written to ksplashrc. "
+              "It shows only if the session starts KDE's splash (ksplashqml); the ElTo session "
+              "may not, so the setting can have no visible effect. Use Default splash to undo.",
     "colorscheme": "",
     "aurorae": "",
     "wallpaper": "",
@@ -1119,6 +1122,14 @@ def kde_parts(pdir, category):
                         and "__MACOSX" not in f.split(os.sep)})
         for fmt in FONT_ROLES:
             parts[fmt] = names
+    elif category == "boot":
+        ids = []
+        sroot = os.path.join(pdir, "splash")
+        if os.path.isdir(sroot):
+            for d in sorted(os.listdir(sroot)):
+                if os.path.isfile(os.path.join(sroot, d, "contents", "splash", "Splash.qml")):
+                    ids.append(d)
+        parts["splash"] = ids
     # boot-menu: nothing - GRUB themes live in /boot, a system path; the
     # polkit helper (pending user decision) owns that, this tool does not.
     return {k: v for k, v in parts.items() if v}
@@ -1192,6 +1203,42 @@ def _write_config_value(run_obj, path, group, key, value, step):
         run_obj.write(path, _ini_set(path, group, key, value), step)
         run_obj.steps[-1]["detail"] = "%s [%s] %s=%s (direct ini write)" % (
             os.path.basename(path), group, key, value)
+
+
+def cmd_splashreset(name=""):
+    """Back to the default splash: drop Theme/Engine from ksplashrc and
+    delete the installed look-and-feel folder (only one this tool
+    installed, marked .elto-splash). Nothing else is touched."""
+    ksr = os.path.join(XDG_CONFIG, "ksplashrc")
+    steps = []
+    try:
+        text = open(ksr).read()
+    except OSError:
+        text = ""
+    if not name:
+        m = re.search(r"(?ms)^\[KSplash\]\s*$.*?^Theme=(.+?)\s*$", text)
+        name = m.group(1) if m else ""
+    out, grp = [], ""
+    for line in text.splitlines():
+        m = re.match(r"^\s*\[(.+)\]\s*$", line)
+        if m:
+            grp = m.group(1).strip()
+        elif grp == "KSplash" and re.match(r"^\s*(Theme|Engine)\s*=", line):
+            continue
+        out.append(line)
+    if text:
+        with open(ksr, "w") as f:
+            f.write("\n".join(out) + "\n")
+    steps.append({"step": "ksplashrc", "status": "done", "detail": "KSplash Theme/Engine removed (default splash)"})
+    if name and PART_NAME.match(name):
+        d = os.path.join(XDG_DATA, "plasma", "look-and-feel", name)
+        if os.path.isfile(os.path.join(d, ".elto-splash")):
+            shutil.rmtree(d)
+            steps.append({"step": "folder", "status": "done", "detail": "removed " + d})
+        else:
+            steps.append({"step": "folder", "status": "skipped", "detail": "not installed by ElTo; left alone"})
+    print(json.dumps({"ok": True, "steps": steps}, indent=2))
+    return 0
 
 
 def cmd_applyrice(pdir, profile_path, variant):
@@ -1362,6 +1409,19 @@ def cmd_applypart(pdir, fmt, name):
             run_obj.write(overlay_path(), json.dumps(cur, indent=2, ensure_ascii=False),
                           "shell-overlay")
             plan["family"] = family
+        elif fmt == "splash":
+            sdir = os.path.join(pdir, "splash", name)
+            if not os.path.isfile(os.path.join(sdir, "contents", "splash", "Splash.qml")):
+                raise ValueError("no splash package %r in %s" % (name, pdir))
+            dest = os.path.join(XDG_DATA, "plasma", "look-and-feel", name)
+            for root, _dirs, files in os.walk(sdir):
+                for f in files:
+                    full = os.path.join(root, f)
+                    run_obj.copy(full, os.path.join(dest, os.path.relpath(full, sdir)), "splash")
+            run_obj.write(os.path.join(dest, ".elto-splash"), "installed by ElTo store\n", "splash-marker")
+            ksr = os.path.join(XDG_CONFIG, "ksplashrc")
+            _write_config_value(run_obj, ksr, "KSplash", "Theme", name, "ksplashrc")
+            _write_config_value(run_obj, ksr, "KSplash", "Engine", "KSplashQML", "ksplashrc")
         elif fmt == "desktoptheme":
             src = None
             for dt in _find_dirs(pdir, "plasma/desktoptheme"):
@@ -1378,7 +1438,7 @@ def cmd_applypart(pdir, fmt, name):
                     run_obj.copy(full, os.path.join(XDG_DATA, "plasma", "desktoptheme",
                                                     name, rel), "desktoptheme")
         else:
-            raise ValueError("unknown part format %r (colorscheme | aurorae | wallpaper | cursor | icons | sounds | kvantum | desktoptheme)" % fmt)
+            raise ValueError("unknown part format %r (colorscheme | aurorae | wallpaper | cursor | icons | sounds | kvantum | splash | desktoptheme)" % fmt)
     except Exception as e:
         rolled = run_obj.rollback()
         print(json.dumps({"ok": False, "error": str(e), "rolled_back": rolled,
@@ -1654,6 +1714,8 @@ def main():
             return cmd_kdeparts(os.path.abspath(a[1]), a[2])
         if len(a) == 4 and a[0] == "applypart":
             return cmd_applypart(os.path.abspath(a[1]), a[2], a[3])
+        if a and a[0] == "splashreset" and len(a) in (1, 2):
+            return cmd_splashreset(a[1] if len(a) == 2 else "")
         if len(a) == 4 and a[0] == "applyrice":
             return cmd_applyrice(os.path.abspath(a[1]), os.path.abspath(a[2]), a[3])
         if len(a) == 3 and a[0] == "setoption":
@@ -1661,7 +1723,7 @@ def main():
         if len(a) == 2 and a[0] == "install-system":
             print(json.dumps({"ok": False, "error": "install-system is Phase 2/3 (SDDM, lock, Plymouth, GRUB): not implemented"}))
             return 2
-        raise ValueError("usage: status | check <dir> | apply <dir> [--dry-run] | reset [<dir>] | pack <dir> <out.elworld> | inspect <file.elworld> | unpack <file.elworld> <destdir> | install <file.elworld> [--replace] | parts <dir> | kdeparts <dir> <category> | applypart <dir> <fmt> <name> | applyrice <dir> <profile.json> <variant> | setoption <key> <json-value> | install-system <dir>")
+        raise ValueError("usage: status | check <dir> | apply <dir> [--dry-run] | reset [<dir>] | pack <dir> <out.elworld> | inspect <file.elworld> | unpack <file.elworld> <destdir> | install <file.elworld> [--replace] | parts <dir> | kdeparts <dir> <category> | applypart <dir> <fmt> <name> | applyrice <dir> <profile.json> <variant> | splashreset [<name>] | setoption <key> <json-value> | install-system <dir>")
     except Exception as e:
         print(json.dumps({"ok": False, "error": str(e)}))
         return 1
