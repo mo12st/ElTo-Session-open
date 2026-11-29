@@ -8,6 +8,7 @@
 // at user level.
 import Quickshell
 import QtQuick
+import QtQuick.Effects
 
 ShellRoot {
     id: app
@@ -24,6 +25,7 @@ ShellRoot {
     ]
     property string tab: "discover"
     property string category: "worlds"
+    property string query: ""
 
     FloatingWindow {
         id: win
@@ -38,34 +40,66 @@ ShellRoot {
             border.width: 1; border.color: style.line; clip: true
 
             // ---------- header
-            Item {
+            Rectangle {
                 id: header
-                width: parent.width; height: 100
-                Text {
-                    x: 24; y: 18
-                    text: "ElTo Worlds"; color: style.ink; font.pixelSize: 22; font.bold: true
+                width: parent.width; height: 64; color: style.bar
+                Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: style.line }
+                Item {
+                    id: brand
+                    x: 22; anchors.verticalCenter: parent.verticalCenter; width: 130; height: 40
+                    Image {
+                        id: logoImg; visible: false
+                        width: 40; height: 30; anchors.verticalCenter: parent.verticalCenter
+                        source: "file://" + Quickshell.shellPath("assets/elto-logo.png")
+                        sourceSize.width: 80; sourceSize.height: 60; fillMode: Image.PreserveAspectFit
+                    }
+                    MultiEffect {
+                        anchors.fill: logoImg; source: logoImg
+                        colorization: 1.0; colorizationColor: style.accent
+                    }
+                    Text {
+                        x: 56; anchors.verticalCenter: parent.verticalCenter
+                        text: "Themes"; color: style.ink; font.pixelSize: 18; font.bold: true
+                    }
                 }
-                Row {
-                    x: 24; y: 62; spacing: 22
-                    Repeater {
-                        model: app.tabs
-                        Item {
-                            required property var modelData
-                            width: ttxt.implicitWidth + 4; height: 28
-                            Text {
-                                id: ttxt; text: modelData.t
-                                color: app.tab === modelData.id ? style.ink : style.muted
-                                font.pixelSize: 14; font.bold: app.tab === modelData.id
-                            }
-                            Rectangle {
-                                y: 24; width: parent.width; height: 2.5; color: style.accent
-                                visible: app.tab === modelData.id
-                            }
-                            MouseArea { anchors.fill: parent; onClicked: app.tab = modelData.id }
+                Rectangle {
+                    id: searchPill
+                    x: 168; anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 168 - tabsRow.width - 48; height: 38; radius: 19
+                    color: style.tint
+                    border.width: searchIn.activeFocus ? 1 : 0; border.color: style.accent
+                    MIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; size: 16; name: "search"; tint: style.muted }
+                    TextInput {
+                        id: searchIn
+                        x: 40; width: parent.width - 56; anchors.verticalCenter: parent.verticalCenter
+                        color: style.ink; font.pixelSize: 14; clip: true
+                        onTextChanged: app.query = text
+                        Text {
+                            anchors.fill: parent; visible: searchIn.text === ""
+                            text: app.tab === "discover" ? "Search themes, rices, wallpapers" : "Search is on the Discover tab"
+                            color: style.muted; font.pixelSize: 14; verticalAlignment: Text.AlignVCenter
                         }
                     }
                 }
-                Rectangle { y: 99; width: parent.width; height: 1; color: style.line }
+                Row {
+                    id: tabsRow
+                    anchors { right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
+                    spacing: 6
+                    Repeater {
+                        model: app.tabs
+                        Rectangle {
+                            required property var modelData
+                            width: ttxt.implicitWidth + 28; height: 34; radius: 17
+                            color: app.tab === modelData.id ? style.accent : "transparent"
+                            Text {
+                                id: ttxt; anchors.centerIn: parent; text: modelData.t
+                                color: app.tab === modelData.id ? "#ffffff" : style.ink
+                                font.pixelSize: 14; font.bold: app.tab === modelData.id
+                            }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.tab = modelData.id }
+                        }
+                    }
+                }
             }
 
             // ---------- body
@@ -74,13 +108,16 @@ ShellRoot {
 
                 Rectangle {
                     id: side
-                    width: 190; height: parent.height; color: "transparent"
-                    visible: app.tab === "discover"
+                    width: 214; height: parent.height; color: style.side
+                    visible: true
                     SidebarNav {
-                        x: 14; y: 14; width: parent.width - 24
+                        x: 8; y: 4; width: parent.width - 16; height: parent.height - 8
                         st: style
-                        selected: app.category
-                        onPicked: function (id) { app.category = id }
+                        selected: app.tab === "discover" ? app.category : "tab:" + app.tab
+                        onPicked: function (id) {
+                            if (id.indexOf("tab:") === 0) { app.tab = id.slice(4) }
+                            else { searchIn.text = ""; app.category = id; app.tab = "discover" }
+                        }
                     }
                 }
                 Rectangle {
@@ -100,7 +137,7 @@ ShellRoot {
         }
     }
 
-    Component { id: discoverC; DiscoverPage { st: style; bridge: storeBridge; category: app.category } }
+    Component { id: discoverC; DiscoverPage { st: style; bridge: storeBridge; category: app.category; query: app.query } }
     Component { id: installedC; InstalledPage { st: style; bridge: storeBridge } }
     Component { id: updatesC; UpdatesPage { st: style; bridge: storeBridge } }
     Component { id: downloadsC; DownloadsPage { st: style; bridge: storeBridge } }
