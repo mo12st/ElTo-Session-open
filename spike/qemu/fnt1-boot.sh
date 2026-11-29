@@ -138,18 +138,16 @@ import json,subprocess,sys,os
 W="/opt/elto-session/elto-worlds"
 def sh(*a):
     p=subprocess.run(list(a),capture_output=True,text=True,timeout=300); return p.stdout,p.stderr
-o,e=sh("python3",W+"/manager/store.py","kde","fonts"); items=json.loads(o)
-items=items if isinstance(items,list) else items.get("items",[])
+o,e=sh("python3",W+"/manager/store.py","--cli","kde","fonts"); items=json.loads(o)["items"]
 print("listed",len(items),"licenses",sorted({i.get("license") for i in items}))
 for it in items:
     if it.get("filtered"): continue
-    o,e=sh("python3",W+"/manager/store.py","installarg",json.dumps(it))
+    o,e=sh("python3",W+"/manager/store.py","--cli","installarg",json.dumps(it))
     try: r=json.loads(o)
     except Exception: print("bad",o[:200],e[:200]); continue
     print("install",it["title"],it.get("license"),r.get("ok"),(r.get("error") or "")[:120])
     if not r.get("ok"): continue
-    key=r.get("key") or r.get("item",{}).get("key")
-    d=json.loads(sh("python3",W+"/manager/store.py","kdedir",key)[0])["path"]
+    d=r["path"]
     kp=json.loads(sh(W+"/elto-world","kdeparts",d,"fonts")[0]); names=kp.get("parts",{}).get("font-sans") or []; print("parts",names[:3])
     if not names: continue
     for fmt in ("font-sans","font-mono"):
