@@ -1,15 +1,18 @@
 // CONCEPT / SPIKE taskbar pill with light animations, UNVERIFIED until a VM run.
 // All durations and easing come from ElToPalette (palette/elto-palette.json, section motion).
+import Quickshell.Widgets
 import QtQuick
 
 Rectangle {
     id: root
 
     property string label: ""
+    // an Image.source for the app's icon; empty draws the label alone, as every existing caller does
+    property string icon: ""
     property bool active: false
     signal clicked
 
-    implicitWidth: text.implicitWidth + 28
+    implicitWidth: (root.icon !== "" ? contentIcon.implicitSize + 6 : 0) + text.implicitWidth + 28
     implicitHeight: 32
     radius: height / 2
     color: active ? ElToPalette.lightGreen : (area.containsMouse ? ElToPalette.creamDark : ElToPalette.cream)
@@ -36,12 +39,23 @@ Rectangle {
         }
     }
 
-    Text {
-        id: text
+    Row {
         anchors.centerIn: parent
-        text: root.label
-        color: ElToPalette.text
-        font.pixelSize: 16
+        spacing: 6
+        IconImage {
+            id: contentIcon
+            visible: root.icon !== ""
+            implicitSize: 16
+            anchors.verticalCenter: parent.verticalCenter
+            source: root.icon
+        }
+        Text {
+            id: text
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.label
+            color: ElToPalette.text
+            font.pixelSize: 16
+        }
     }
 
     MouseArea {
