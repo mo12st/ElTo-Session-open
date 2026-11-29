@@ -5,6 +5,7 @@
   trail-helper.py drives               -> JSON list of mounted drives with usage
   trail-helper.py counts P1 P2 ...     -> JSON {path: item_count}
   trail-helper.py eject /dev/sdX1      -> unmount and power off (udisksctl)
+  trail-helper.py search ROOT QUERY    -> JSON list of {path, name, dir, size, mtime} matches
   trail-helper.py ops trash P ...      -> move to Trash (gio trash); never deletes permanently
   trail-helper.py ops copy SRC DSTDIR  -> copy into DSTDIR, unique name (gio copy)
   trail-helper.py ops move SRC DSTDIR  -> move into DSTDIR, unique name (gio move)
@@ -130,6 +131,38 @@ def ops(args):
         return {"ok": False, "error": str(e)}
     return {"ok": False, "error": "unknown op"}
 
+
+def search(root, query, limit=200):
+    q = query.lower()
+    out = []
+    def walk():
+        for dirpath, dirnames, filenames in os.walk(root, onerror=lambda e: None):
+            dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
+            for d in dirnames:
+                if q in d.lower():
+                    p = os.path.join(dirpath, d)
+                    try:
+                        st = os.lstat(p)
+                        out.append({"path": p, "name": d, "dir": True, "size": 0, "mtime": int(st.st_mtime)})
+                    except OSError:
+                        pass
+                    if len(out) >= limit:
+                        return
+            for f in sorted(filenames):
+                if f.startswith(".") or q not in f.lower():
+                    continue
+                p = os.path.join(dirpath, f)
+                try:
+                    st = os.lstat(p)
+                except OSError:
+                    continue
+                out.append({"path": p, "name": f, "dir": False, "size": st.st_size, "mtime": int(st.st_mtime)})
+                if len(out) >= limit:
+                    return
+    walk()
+    out.sort(key=lambda r: (not r["name"].lower().startswith(q), r["name"].lower()))
+    return out[:limit]
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "drives":
@@ -140,6 +173,8 @@ def main():
             print(json.dumps(drives()))
     elif cmd == "counts":
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
+    elif cmd == "search" and len(sys.argv) == 4:
+        print(json.dumps(search(sys.argv[2], sys.argv[3])))
     elif cmd == "ops":
         print(json.dumps(ops(sys.argv[2:])))
     elif cmd == "eject" and len(sys.argv) == 3 and sys.argv[2].startswith("/dev/"):

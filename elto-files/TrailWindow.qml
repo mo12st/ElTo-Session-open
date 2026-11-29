@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2026 mo12st
-// SPDX-FileCopyrightText: 2011 Peter Penz <peter.penz19@gmail.com> (cut-clipboard adaptation only, see NOTICE)
+// SPDX-FileCopyrightText: 2011 Peter Penz <peter.penz19@gmail.com> (cut-clipboard and typeahead adaptations, see NOTICE)
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Trail window: sidebar, back/forward, breadcrumb pill, folder and file grid,
 // and file operations (copy, cut/paste, rename, new folder, move to Trash).
 // The cut-clipboard model (a cut entry is remembered and shown dimmed until pasted;
 // cutting again replaces it, copying clears it) is adapted from KDE Dolphin's
-// src/kitemviews/private/kfileitemclipboard.cpp, GPL-2.0-or-later; see NOTICE.
+// src/kitemviews/private/kfileitemclipboard.cpp, GPL-2.0-or-later. The in-folder
+// typeahead (typed keys accumulate, matching starts after the current item and wraps,
+// a timeout resets the string) is adapted from KDE Dolphin's
+// src/kitemviews/kitemlistkeyboardsearchmanager.cpp, GPL-2.0-or-later. See NOTICE.
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -83,6 +86,54 @@ FloatingWindow {
             if (i < cur) cur--
         }
     }
+
+    // ---- search (recursive name search in the current folder) + typeahead ----
+    property string searchText: ""
+    property var searchResults: []
+    property bool searching: false
+    readonly property bool searchMode: searchText.trim() !== "" && !computerMode
+    function runSearch() {
+        var q = searchText.trim()
+        if (q === "" || computerMode) { searchResults = []; searching = false; return }
+        searching = true
+        searchProc.command = ["python3", app.helper, "search", path, q]
+        searchProc.running = true
+    }
+    function clearSearch() {
+        searchText = ""; searchResults = []; searching = false
+        searchField.edit.text = ""; bandSearchField.edit.text = ""
+    }
+    Process {
+        id: searchProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { win.searchResults = JSON.parse(text) } catch (e) { win.searchResults = []; console.log("TRAIL search parse error " + e) }
+                win.searching = false
+            }
+        }
+    }
+    Timer { id: searchDebounce; interval: 350; onTriggered: win.runSearch() }
+    // Typeahead adapted from KDE Dolphin's KItemListKeyboardSearchManager (see NOTICE).
+    property string typeBuf: ""
+    function typeahead(ch) {
+        if (computerMode || searchMode) return
+        typeBuf += ch
+        typeTimer.restart()
+        statusMsg = "Find: " + typeBuf
+        var n = fm.count
+        if (n === 0) return
+        var start = selIndex()
+        var q = typeBuf.toLowerCase()
+        for (var k = 1; k <= n; k++) {
+            var i = (start + k) % n
+            var nm = fm.get(i, "fileName")
+            if (nm && nm.toLowerCase().indexOf(q) === 0) {
+                if (fview === "icons") grid.currentIndex = i; else views.current = i
+                break
+            }
+        }
+    }
+    Timer { id: typeTimer; interval: 1000; onTriggered: win.typeBuf = "" }
 
     // ---- file operations (copy, cut/paste, rename, new folder, move to Trash) ----
     property string clipPath: ""
@@ -229,6 +280,8 @@ FloatingWindow {
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_X) { win.clipSelection(true); ev.accepted = true }
             else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_V) { win.paste(); ev.accepted = true }
             else if ((ev.modifiers & (Qt.ControlModifier | Qt.ShiftModifier)) === (Qt.ControlModifier | Qt.ShiftModifier) && ev.key === Qt.Key_N) { fileMenu.askMkdir(); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_F) { (win.statusH > 0 ? bandSearchField.edit : searchField.edit).forceActiveFocus(); ev.accepted = true }
+            else if (ev.text.length > 0 && ev.text !== "\u0000" && !(ev.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) { win.typeahead(ev.text); ev.accepted = true }
         }
 
         // ---- sidebar: look and arrangement follow the world's card art (shape.cardArt) ----
@@ -372,7 +425,7 @@ FloatingWindow {
                 NavBtn { visible: win.statusH === 0; icon: "chev-right"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
                 Rectangle {
                     visible: win.statusH === 0
-                    width: parent.width - 80; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+                    width: parent.width - 80 - 200; height: 32; radius: th.radiusPill; color: th.surfaceAlt
                     clip: true
                     Bevel { th: win.th; raised: false }
                     Row {
@@ -397,6 +450,7 @@ FloatingWindow {
                         }
                     }
                 }
+                SearchField { id: searchField; visible: win.statusH === 0; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
             }
 
             // Band worlds: explorer toolbar with labelled buttons, address field with a Go button.
@@ -416,6 +470,8 @@ FloatingWindow {
                         ToolBtn { label: "Up"; icon: "chev-left"; iconRotation: 90; enabled: !win.computerMode; onClicked: win.up() }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { label: "Views"; icon: "docs"; onClicked: win.cycleView() }
+                        Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
+                        SearchField { id: bandSearchField; width: 190; height: 26; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
                     }
                 }
                 Text { x: 4; y: 41; text: "Address"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
@@ -443,7 +499,7 @@ FloatingWindow {
                 id: bgArea
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
                 acceptedButtons: Qt.RightButton
-                enabled: !win.computerMode
+                enabled: !win.computerMode && !win.searchMode
                 onClicked: function (mouse) { win.bgMenu(bgArea, mouse.x, mouse.y) }
             }
             ComputerPage {
@@ -468,15 +524,20 @@ FloatingWindow {
                 showDirsFirst: true; showDotAndDotDot: false; showHidden: false
                 sortField: FolderListModel.Name; caseSensitive: false
             }
+            SearchPane {
+                visible: win.searchMode
+                win: win
+                anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
+            }
             FolderViews {
                 id: views
-                visible: !win.computerMode && win.fview !== "icons"
+                visible: !win.computerMode && !win.searchMode && win.fview !== "icons"
                 win: win; fm: fm
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
             }
             GridView {
                 id: grid
-                visible: !win.computerMode && win.fview === "icons"
+                visible: !win.computerMode && !win.searchMode && win.fview === "icons"
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
                 clip: true; model: fm; cellWidth: 120; cellHeight: 112
                 currentIndex: -1; boundsBehavior: Flickable.StopAtBounds
@@ -527,7 +588,7 @@ FloatingWindow {
                 }
                 onModelChanged: currentIndex = -1
             }
-            Connections { target: win; function onPathChanged() { grid.currentIndex = -1 } }
+            Connections { target: win; function onPathChanged() { grid.currentIndex = -1; win.clearSearch() } }
             Text {
                 visible: !win.computerMode && fm.count === 0 && fm.status === FolderListModel.Ready
                 anchors.centerIn: grid; text: "Nothing here"; color: th.textMuted
@@ -537,6 +598,27 @@ FloatingWindow {
         FileMenu { id: fileMenu; win: win }
     }
 
+    component SearchField: Rectangle {
+        id: sfield
+        property alias edit: sfEdit
+        width: 188; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+        Bevel { th: win.th; raised: false }
+        LIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: 13; name: "search"; tint: th.textMuted }
+        Text {
+            visible: sfEdit.text === "" && !sfEdit.activeFocus
+            x: 30; anchors.verticalCenter: parent.verticalCenter
+            text: "Search this folder"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12
+        }
+        TextInput {
+            id: sfEdit
+            anchors { fill: parent; leftMargin: 30; rightMargin: 8 }
+            verticalAlignment: TextInput.AlignVCenter; clip: true
+            enabled: sfield.enabled
+            color: th.text; font.family: th.sans; font.pixelSize: 12; selectByMouse: true
+            onTextChanged: { win.searchText = text; searchDebounce.restart() }
+            Keys.onEscapePressed: { win.clearSearch(); win.forceActiveFocus() }
+        }
+    }
     component SideHead: Item {
         property string label
         property bool open: true
