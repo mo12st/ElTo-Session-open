@@ -64,6 +64,37 @@ QtObject {
             if (cb) cb(o)
         })
     }
+    // Install, then apply the item's default data part of every format it
+    // ships (first variant; fonts: the Sans role only). cb gets {ok, applied,
+    // failed, note}. A failed apply never undoes the install.
+    function installAndApply(entry, cb) {
+        installKde(entry, function (o) {
+            if (!o.ok) { cb(o); return }
+            run([eltoWorld, "kdeparts", o.path, entry.category || ""], function (po) {
+                const p = (po && po.parts) || {}
+                const queue = []
+                for (const fmt in p)
+                    if ((p[fmt] || []).length > 0 && (fmt.indexOf("font-") !== 0 || fmt === "font-sans"))
+                        queue.push({ fmt: fmt, name: p[fmt][0] })
+                const applied = [], failed = []
+                const step = function () {
+                    if (queue.length === 0) {
+                        cb({ ok: true, applied: applied, failed: failed,
+                             note: applied.length === 0 && failed.length === 0 ? "installed, nothing to apply automatically" : "" })
+                        return
+                    }
+                    const q = queue.shift()
+                    history.append({ title: (entry.title || "item") + " " + q.fmt + " " + q.name, state: "running", detail: "applying data part" })
+                    run([eltoWorld, "applypart", o.path, q.fmt, q.name], function (ao) {
+                        _applyPartDone(ao)
+                        if (ao.ok) applied.push(q.name); else failed.push(q.name + ": " + (ao.error || "failed"))
+                        step()
+                    })
+                }
+                step()
+            })
+        })
+    }
     function installRice(id) {
         history.append({ title: "Rice " + id, state: "running", detail: "fetching pinned commit, verifying byte-exact subset" })
         _store(["installrice", id], function (o) {
