@@ -6,7 +6,9 @@ Run: `quickshell -p elto-files/trail.qml` (one Trail window; "This computer" is 
 
 Scope: browse folders, open files with gio open, sidebar (This computer, Home, Documents, Downloads, Pictures, Trash), breadcrumb, back/forward (also Backspace, Alt+Left/Right), "This computer" with folder shortcuts (item counts) and drive cards (usage bar, percent, Eject for USB drives).
 
-Toolbar: soft worlds get icon buttons in the nav row, band worlds a labelled operations strip (New, Cut, Copy, Paste, Delete, Rename), enabled from the current selection and clipboard. New is a dropdown (Folder or Text File), like Explorer's New menu. Original line-art icons (cut, copy, paste, folder-new) in all three icon weights.
+Toolbar: soft worlds get icon buttons in the nav row, band worlds a labelled operations strip (New, Cut, Copy, Paste, Delete, Rename), enabled from the current selection and clipboard. New is a dropdown (Folder or Text File), like Explorer's New menu. Original line-art icons (cut, copy, paste, folder-new, menu) in all three icon weights.
+
+Menu button: the three-line glyph at the right end of the tab row in soft worlds, and a labelled Menu button in the band toolbar. It holds Sort by, View and Settings (hidden files, file name extensions) in submenus, the way Dolphin's own menu button does; the separate Sort and View buttons stay where they are.
 
 Sort and view options (Windows Folder Options style): a Sort menu (name, date modified, type, size, ascending/descending, plus Group by name/date/type/size with Windows' date buckets like Today and Last week) and a View menu (Tiles/Details/Icons, hidden files, file name extensions) on the toolbar of every world. Options are kept per tab, like Dolphin's per-view properties; choosing a group also sorts by that key, as Windows does. Group headers draw in the row-based views (details, content, ls, names); grid-style views stay ungrouped. Hidden files and sort use the folder model; the extensions toggle only changes how names display.
 
