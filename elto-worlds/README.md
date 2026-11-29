@@ -164,3 +164,10 @@ L0 design, L1 sandbox, L2 VM, L3 hardware. Current state:
 - Safe uninstall of a world (restore what apply changed, not just reset).
 - Upgrade/rollback tests for worlds across schema versions.
 - Accessibility: reduced motion and mute honored world-wide.
+
+## Animated wallpapers (L2 VM verified, not hardware)
+
+- Accepted: gif, animated webp, mp4, webm (video needs qt6-multimedia, already in the lists; without it the desktop keeps a static wallpaper and logs "video wallpaper off"). The "Video-Wallpapers" category (OCS 635) is listed as license unverified; install still needs a clear free license.
+- Recommended for video: 720p, 30 fps, H.264. In a 2-vCPU software-rendered VM a 720p30 mp4 used about 77% (quickshell) + 109% (kwin) of one core each; a static wallpaper used about 0%. Expect heavy use on old CPUs; turn it off with a static wallpaper.
+- Playback pauses while an app is fullscreen (VM-verified) and on battery (code only, not VM-verified: no fake UPower).
+- The 25 MB bundle asset limit still applies to bundled videos.

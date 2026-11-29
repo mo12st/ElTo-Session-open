@@ -17,7 +17,7 @@ MAX_RATIO = 200          # uncompressed/compressed per file, zip-bomb guard
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 SCRIPT_EXT = re.compile(r"\.(sh|bash|zsh|py|pl|rb|js|exe|dll|so|bin|desktop|qml|service|timer|jar|run|appimage)$", re.I)
-ASSET_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg", ".wav", ".ogg", ".flac", ".json", ".txt", ".md", ".theme", ".ttf", ".otf", ".desktop", ".rc"}
+ASSET_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".svg", ".wav", ".ogg", ".flac", ".json", ".txt", ".md", ".theme", ".ttf", ".otf", ".desktop", ".rc"}
 EXEC_LINE = re.compile(rb"^\s*(?:Try)?Exec\s*=", re.M)
 TOP_FILES = ("world.json", "manifest.json", "CREDITS")
 PREVIEW = re.compile(r"^preview\.(png|jpe?g|webp)$")
