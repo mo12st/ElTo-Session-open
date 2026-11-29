@@ -1,0 +1,194 @@
+{
+  "name": "night-garden",
+  "label": "Night Garden",
+  "version": 2,
+  "schema_version": 3,
+  "id": "night-garden",
+  "description": "A dark teal night garden: marigolds and lilies painted in layers under a warm lamp glow, an outlined pill top bar, a floating dock and teal-edged windows. Original art and palette. Inspired by the structure of a popular rice, no art or code copied from it.",
+  "author": "Mostafa Helal",
+  "license": "GPL-3.0-or-later",
+  "assetsLicense": "GPL-3.0-or-later",
+  "identity": {
+    "story": "A garden at night, lit by one warm lamp; the desk is the path through it.",
+    "signature": "Outlined teal pills over painted marigolds"
+  },
+  "compatible": {
+    "shell": "1",
+    "tool": "3"
+  },
+  "defaults": {
+    "wallpaper": "assets/wallpapers/main.jpg",
+    "dock": "island",
+    "notch": "clock",
+    "notchMode": "hidden",
+    "notchRespectFullscreen": true,
+    "sounds": false
+  },
+  "assets": [
+    {
+      "path": "assets/wallpapers/main.jpg",
+      "kind": "wallpaper",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "assets/greeter-background.jpg",
+      "kind": "greeter",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "assets/boot-background.jpg",
+      "kind": "boot",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "assets/launcher.png",
+      "kind": "launcher",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "assets/snail.png",
+      "kind": "snail",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "assets/konsole/NightGarden.colorscheme",
+      "kind": "konsole",
+      "license": "GPL-3.0-or-later"
+    },
+    {
+      "path": "assets/kvantum/NightGarden/NightGarden.kvconfig",
+      "kind": "kvantum",
+      "license": "GPL-3.0-or-later"
+    }
+  ],
+  "colors": {
+    "abyss": "#00121e",
+    "night": "#0b1c22",
+    "nightAlt": "#12303a",
+    "nightLift": "#1d4650",
+    "teal": "#24bebc",
+    "tealDeep": "#1c5f6a",
+    "cyan": "#67d3ff",
+    "slate": "#3e5c70",
+    "ink": "#d9e8ea",
+    "inkMuted": "#8fb0b8",
+    "inkDim": "#4c6a72",
+    "marigold": "#f2b632",
+    "marigoldDeep": "#c8641c",
+    "lily": "#9b55c4",
+    "lilyLight": "#d9a2ec",
+    "mint": "#3fe0b6",
+    "leaf": "#14625a",
+    "windowMinimize": "#3e5c70",
+    "windowMaximize": "#24bebc",
+    "windowClose": "#c8641c",
+    "taskbar": "#0b1c22",
+    "taskbarText": "#d9e8ea"
+  },
+  "roles": {
+    "surface": "night",
+    "surfaceAlt": "nightAlt",
+    "text": "ink",
+    "textMuted": "inkMuted",
+    "accent": "teal",
+    "selection": "tealDeep",
+    "divider": "nightLift",
+    "disabled": "inkDim"
+  },
+  "shape": {
+    "radiusWindow": 14,
+    "radiusCard": 12,
+    "radiusPill": 999,
+    "shadowAlpha": 0.5,
+    "shadowBlur": 30,
+    "shadowOffsetY": 12,
+    "paperGrain": 0.0,
+    "glass": 0.55,
+    "folderArt": "outline",
+    "cardArt": "plain",
+    "pageLayout": "grid",
+    "snail": "outline",
+    "iconArt": "thin",
+    "folderView": "cards"
+  },
+  "fonts": {
+    "serif": "Fraunces",
+    "serifItalic": "Fraunces",
+    "sans": "Noto Sans",
+    "mono": "JetBrains Mono"
+  },
+  "options": {
+    "wallpapers": [
+      {
+        "path": "assets/wallpapers/main.jpg",
+        "label": "Night garden"
+      }
+    ]
+  },
+  "dock": {
+    "launcherMark": "logo",
+    "launcherLogo": "assets/launcher.png"
+  },
+  "sounds": {
+    "enabled": false,
+    "events": {}
+  },
+  "layout": {
+    "bar": "top-bar",
+    "rail": "none",
+    "launcher": "drawer",
+    "windowControls": "right",
+    "motionProfile": "soft"
+  },
+  "kde": {
+    "colorscheme": {
+      "generate": true,
+      "schemeName": "ElTo Night Garden"
+    }
+  },
+  "kvantum": {
+    "enabled": false,
+    "template": "elto-default"
+  },
+  "cursor": {
+    "theme": "breeze_cursors",
+    "size": 24
+  },
+  "aurorae": {
+    "frame": "night",
+    "frameInactive": "nightAlt",
+    "title": "ink"
+  },
+  "icons": {
+    "set": "lucide",
+    "strokeWidth": 2,
+    "size": 24,
+    "systemTheme": "breeze"
+  },
+  "sddm": {
+    "theme": "elto-classic",
+    "layout": "pill-center",
+    "background": "assets/greeter-background.jpg",
+    "backgroundColor": "surface",
+    "accentColor": "accent"
+  },
+  "lock": {
+    "background": "assets/greeter-background.jpg",
+    "backgroundColor": "surfaceAlt",
+    "accentColor": "accent"
+  },
+  "plymouth": {
+    "enabled": false,
+    "background": "assets/boot-background.jpg",
+    "backgroundColor": "surface",
+    "snail": "assets/snail.png"
+  },
+  "grub": {
+    "enabled": false,
+    "background": "assets/boot-background.jpg",
+    "font": "Noto Sans",
+    "itemColor": "text",
+    "selectedColor": "selection",
+    "selectedBackground": "surfaceAlt"
+  }
+}

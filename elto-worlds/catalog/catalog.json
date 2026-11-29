@@ -413,6 +413,77 @@
     },
     {
       "assetsLicense": "GPL-3.0-or-later",
+      "author": "Mostafa Helal",
+      "category": "worlds",
+      "colors": {
+        "abyss": "#00121e",
+        "cyan": "#67d3ff",
+        "ink": "#d9e8ea",
+        "inkDim": "#4c6a72",
+        "inkMuted": "#8fb0b8",
+        "leaf": "#14625a",
+        "lily": "#9b55c4",
+        "lilyLight": "#d9a2ec",
+        "marigold": "#f2b632",
+        "marigoldDeep": "#c8641c",
+        "mint": "#3fe0b6",
+        "night": "#0b1c22",
+        "nightAlt": "#12303a",
+        "nightLift": "#1d4650",
+        "slate": "#3e5c70",
+        "taskbar": "#0b1c22",
+        "taskbarText": "#d9e8ea",
+        "teal": "#24bebc",
+        "tealDeep": "#1c5f6a",
+        "windowClose": "#c8641c",
+        "windowMaximize": "#24bebc",
+        "windowMinimize": "#3e5c70"
+      },
+      "defaults": {
+        "dock": "island",
+        "sounds": false,
+        "wallpaper": "assets/wallpapers/main.jpg"
+      },
+      "description": "A dark teal night garden: marigolds and lilies painted in layers under a warm lamp glow, an outlined pill top bar, a floating dock and teal-edged windows. Original art and palette. Inspired by the structure of a popular rice, no art or code copied from it.",
+      "dockLook": {
+        "launcherLogo": "assets/launcher.png",
+        "launcherMark": "logo"
+      },
+      "id": "night-garden",
+      "kind": "data",
+      "label": "Night Garden",
+      "license": "GPL-3.0-or-later",
+      "parts": [
+        "boot",
+        "boot-menu",
+        "color-scheme",
+        "cursor",
+        "greeter",
+        "icons",
+        "lock",
+        "sounds",
+        "wallpapers",
+        "widgets",
+        "window-frame"
+      ],
+      "roles": {
+        "accent": "teal",
+        "disabled": "inkDim",
+        "divider": "nightLift",
+        "selection": "tealDeep",
+        "surface": "night",
+        "surfaceAlt": "nightAlt",
+        "text": "ink",
+        "textMuted": "inkMuted"
+      },
+      "schema_version": 3,
+      "signature": "Outlined teal pills over painted marigolds",
+      "source": "worlds/night-garden/world.json",
+      "story": "A garden at night, lit by one warm lamp; the desk is the path through it.",
+      "version": 2
+    },
+    {
+      "assetsLicense": "GPL-3.0-or-later",
       "author": "mo12st",
       "category": "worlds",
       "colors": {
