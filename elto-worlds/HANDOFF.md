@@ -107,7 +107,11 @@ Until the row exists, the tool's default pick applies and nothing breaks.
     "notch": "clock",
     "notchMode": "show | hidden | auto-hide",
     "notchAutoHideMs": 400,
-    "notchRespectFullscreen": true
+    "notchRespectFullscreen": true,
+    "taskbarBackend": "waybar | elto",
+    "waybarPosition": "top | bottom | left | right",
+    "waybarHideOnFullscreen": true,
+    "waybarWindowButtons": true
   },
   "sounds": {"enabled": true}
 }
@@ -116,3 +120,19 @@ Until the row exists, the tool's default pick applies and nothing breaks.
 `elto-world reset` re-applies the world's defaults over these keys, so the
 shell must treat them as user-editable at any time (it already live-watches
 the overlay).
+
+## Taskbar backend keys (Waybar path 1)
+
+Read by `taskbar/waybar_gen.py` and `taskbar/elto-taskbar-backend` from the merged theme `options`; set from the
+store page "Taskbar and notch" through `elto-world setoption` (validated, whitelisted). A missing key means its default.
+
+| Key | Values | Default |
+|---|---|---|
+| `taskbarBackend` | `waybar`, `elto` | `waybar` (unknown value = `waybar`) |
+| `waybarPosition` | `top`, `bottom`, `left`, `right` | bottom while the notch is shown, otherwise top |
+| `waybarHideOnFullscreen` | bool | `true` |
+| `waybarWindowButtons` | bool | `true` |
+
+Optional bar colors (theme `colors`, not options): `warn`, `danger`. The Waybar switches are visible on the store page only
+while the backend is `waybar`; the dock switches show as "not in use" then. These keys are not in `MANAGED_OPTION_KEYS`,
+so `elto-world reset` leaves the user's taskbar choice alone.

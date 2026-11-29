@@ -473,6 +473,19 @@ class KdePartsTest(unittest.TestCase):
             rc, out = self.cli("setoption", k, v)
             self.assertEqual(rc, 1, (k, out))
 
+    def test_setoption_waybar_keys(self):
+        for k, v in (("taskbarBackend", '"elto"'), ("waybarPosition", '"left"'),
+                     ("waybarHideOnFullscreen", "false"), ("waybarWindowButtons", "false")):
+            rc, out = self.cli("setoption", k, v)
+            self.assertEqual(rc, 0, (k, out))
+        rc, out = self.cli("status")
+        self.assertEqual(out["options"], {"taskbarBackend": "elto", "waybarPosition": "left",
+                                          "waybarHideOnFullscreen": False, "waybarWindowButtons": False})
+        for k, v in (("taskbarBackend", "gnome"), ("waybarPosition", "middle"),
+                     ("waybarHideOnFullscreen", "1"), ("waybarWindowButtons", '"yes"')):
+            rc, out = self.cli("setoption", k, v)
+            self.assertEqual(rc, 1, (k, out))
+
     def test_kdeparts_boot_menu_is_empty(self):
         d = os.path.join(self.tmp.name, "kde-boot-menu")
         os.makedirs(os.path.join(d, "dnd"))

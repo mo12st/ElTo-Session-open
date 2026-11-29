@@ -1649,6 +1649,11 @@ SETTABLE_OPTIONS = {
     "notchMode": lambda v: v in NOTCH_MODES,
     "notchAutoHideMs": lambda v: isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 10000,
     "notchRespectFullscreen": lambda v: isinstance(v, bool),
+    # taskbar backend (taskbar/README.md): Waybar is the default, the Quickshell dock is the alternative
+    "taskbarBackend": lambda v: v in ("waybar", "elto"),
+    "waybarPosition": lambda v: v in ("top", "bottom", "left", "right"),
+    "waybarHideOnFullscreen": lambda v: isinstance(v, bool),
+    "waybarWindowButtons": lambda v: isinstance(v, bool),
 }
 
 
