@@ -18,7 +18,7 @@ Scope {
     property string query: ""
     property string hoverName: ""
     property int kbIndex: -1
-    onOpenChanged: { filter = 0; searching = false; query = ""; hoverName = ""; kbIndex = -1 }
+    onOpenChanged: { filter = 0; searching = false; query = ""; hoverName = ""; kbIndex = -1; if (open) rebuild() }
 
     IpcHandler { target: "wallpaper"; function toggle(): void { root.toggle() } }
 
@@ -58,7 +58,6 @@ Scope {
     Connections { target: folder; function onCountChanged() { root.rebuild() } function onStatusChanged() { root.rebuild() } }
     onFilterChanged: rebuild()
     onQueryChanged: rebuild()
-    onOpenChanged: if (open) rebuild()
 
     Variants {
         model: root.open && Quickshell.screens.length > 0 ? [Quickshell.screens[0]] : []
