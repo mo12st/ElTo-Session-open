@@ -34,6 +34,56 @@ FloatingWindow {
     property var hist: [path]
     property int hi: 0
 
+    // ---- tabs: the window-level path/hist/hi/viewMode mirror the active tab ----
+    property var tabs: []
+    property int cur: 0
+    function titleFor(p) {
+        if (p === computerPath) return "This computer"
+        if (p === app.home) return "Home"
+        if (p === app.home + "/.local/share/Trash/files") return "Trash"
+        var i = p.lastIndexOf("/"); return p === "/" ? "/" : p.slice(i + 1)
+    }
+    function saveTab() {
+        if (cur < 0 || cur >= tabs.length) return
+        var t = tabs.slice()
+        t[cur] = { path: path, hist: hist, hi: hi, viewMode: viewMode }
+        tabs = t
+    }
+    function switchTab(i) {
+        if (i === cur || i < 0 || i >= tabs.length) return
+        saveTab()
+        var t = tabs[i]
+        cur = i
+        path = t.path; hist = t.hist; hi = t.hi; viewMode = t.viewMode
+    }
+    function newTab(p) {
+        var target = p !== undefined ? p : path
+        saveTab()
+        var t = tabs.slice()
+        t.push({ path: target, hist: [target], hi: 0, viewMode: "" })
+        tabs = t
+        cur = t.length - 1
+        path = target; hist = [target]; hi = 0; viewMode = ""
+    }
+    function closeTab(i) {
+        if (i < 0 || i >= tabs.length || tabs.length <= 1) return
+        if (i === cur) {
+            var t = tabs.slice()
+            t.splice(i, 1)
+            tabs = t
+            var n = Math.min(i, t.length - 1)
+            cur = n
+            var tt = tabs[n]
+            path = tt.path; hist = tt.hist; hi = tt.hi; viewMode = tt.viewMode
+        } else {
+            saveTab()
+            var t2 = tabs.slice()
+            t2.splice(i, 1)
+            tabs = t2
+            if (i < cur) cur--
+        }
+    }
+
     // ---- file operations (copy, cut/paste, rename, new folder, move to Trash) ----
     property string clipPath: ""
     property bool clipCut: false
@@ -59,13 +109,15 @@ FloatingWindow {
     }
     function entryMenu(item, x, y, path, name, isDir) {
         var g = item.mapToItem(fileMenu, x, y)
-        fileMenu.openMenu(g.x, g.y, [
-            { label: "Open", act: function () { openEntry(path, isDir) } },
+        var items = [
+            { label: "Open", act: function () { openEntry(path, isDir) } }]
+        if (isDir) items.push({ label: "Open in New Tab", act: function () { newTab(path) } })
+        items.push(
             { label: "Cut", act: function () { clipPath = path; clipCut = true; statusMsg = "Cut " + name } },
             { label: "Copy", act: function () { clipPath = path; clipCut = false; statusMsg = "Copied " + name } },
             { label: "Rename", act: function () { fileMenu.askRename(path, name) } },
-            { label: "Move to Trash", act: function () { fileMenu.askTrash(path, name) } }
-        ])
+            { label: "Move to Trash", act: function () { fileMenu.askTrash(path, name) } })
+        fileMenu.openMenu(g.x, g.y, items)
     }
     function bgMenu(item, x, y) {
         var g = item.mapToItem(fileMenu, x, y)
@@ -118,7 +170,10 @@ FloatingWindow {
         target: app
         function onGotoSerialChanged() { win.go(app.trailGoto) }
     }
-    Component.onCompleted: if (app.start.indexOf("/") === 0) { hist = [app.trailGoto]; path = app.trailGoto }
+    Component.onCompleted: {
+        if (app.start.indexOf("/") === 0) { hist = [app.trailGoto]; path = app.trailGoto }
+        tabs = [{ path: path, hist: hist, hi: hi, viewMode: viewMode }]
+    }
 
     readonly property var places: [
         { label: "Home", icon: "home", path: app.home },
@@ -138,11 +193,7 @@ FloatingWindow {
         for (var i = 0; i < parts.length; i++) { acc += "/" + parts[i]; out.push({ label: parts[i], path: acc }) }
         return out
     }
-    readonly property string folderTitle: {
-        if (path === app.home) return "Home"
-        if (path === app.home + "/.local/share/Trash/files") return "Trash"
-        var i = path.lastIndexOf("/"); return path === "/" ? "/" : path.slice(i + 1)
-    }
+    readonly property string folderTitle: titleFor(path)
     function fileIcon(name) {
         var e = name.lastIndexOf(".") >= 0 ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : ""
         if (e === "pdf") return "file-pdf"
@@ -167,6 +218,10 @@ FloatingWindow {
             if (ev.key === Qt.Key_Backspace || (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Left)) { win.back(); ev.accepted = true }
             else if (ev.modifiers & Qt.AltModifier && ev.key === Qt.Key_Right) { win.forward(); ev.accepted = true }
             else if (ev.key === Qt.Key_Escape) { fileMenu.closeAll(); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_T) { win.newTab(); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_W) { win.closeTab(win.cur); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_Tab) { win.switchTab((win.cur + 1) % win.tabs.length); ev.accepted = true }
+            else if (ev.modifiers & Qt.ControlModifier && ev.key === Qt.Key_Backtab) { win.switchTab((win.cur - 1 + win.tabs.length) % win.tabs.length); ev.accepted = true }
             else if (win.computerMode) { ev.accepted = false }
             else if (ev.key === Qt.Key_Delete) { win.trashSelection(); ev.accepted = true }
             else if (ev.key === Qt.Key_F2) { win.renameSelection(); ev.accepted = true }
@@ -260,7 +315,58 @@ FloatingWindow {
             anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 20; leftMargin: 20; topMargin: 16; bottomMargin: 20 + win.statusH }
 
             Row {
+                id: tabBar
+                width: parent.width; height: 30; spacing: 4
+                Repeater {
+                    model: win.tabs
+                    delegate: Rectangle {
+                        id: tabBtn
+                        required property int index
+                        required property var modelData
+                        readonly property bool active: index === win.cur
+                        width: Math.min(190, tabLab.implicitWidth + 58); height: 28
+                        radius: th.cardArt === "paper" || th.cardArt === "aero" ? th.radiusCard / 2 : 2
+                        color: tabBtn.active ? th.surfaceAlt : (tabMa.containsMouse ? Qt.alpha(th.accent, 0.1) : "transparent")
+                        border.width: 1; border.color: tabBtn.active ? th.divider : Qt.alpha(th.divider, 0.5)
+                        Rectangle { visible: tabBtn.active; anchors { bottom: parent.bottom; left: parent.left; right: parent.right } height: 2; color: th.accent }
+                        Text {
+                            id: tabLab
+                            anchors { left: parent.left; leftMargin: 10; right: tabX.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
+                            elide: Text.ElideRight
+                            text: win.titleFor(tabBtn.modelData.path); color: th.text
+                            font.family: th.sans; font.pixelSize: 12; font.bold: tabBtn.active
+                        }
+                        Rectangle {
+                            id: tabX
+                            anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                            width: 18; height: 18; radius: 9
+                            color: tabXMa.containsMouse ? Qt.alpha(th.accent, 0.25) : "transparent"
+                            LIcon { th: win.th; anchors.centerIn: parent; size: 10; name: "close"; tint: th.text }
+                            MouseArea { id: tabXMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.closeTab(tabBtn.index) }
+                        }
+                        MouseArea {
+                            id: tabMa
+                            anchors { left: parent.left; right: tabX.left; top: parent.top; bottom: parent.bottom }
+                            hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                            onClicked: function (mouse) {
+                                if (mouse.button === Qt.MiddleButton) win.closeTab(tabBtn.index)
+                                else win.switchTab(tabBtn.index)
+                            }
+                        }
+                    }
+                }
+                Rectangle {
+                    width: 30; height: 28; radius: th.radiusPill
+                    color: plusMa.containsMouse ? Qt.alpha(th.accent, 0.15) : "transparent"
+                    border.width: 1; border.color: th.divider
+                    Text { anchors.centerIn: parent; text: "+"; color: th.text; font.family: th.sans; font.pixelSize: 15 }
+                    MouseArea { id: plusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.newTab() }
+                }
+            }
+            Row {
                 id: bar
+                anchors { top: tabBar.bottom; topMargin: 6 }
                 width: parent.width; height: win.statusH > 0 ? 66 : 32; spacing: 8
                 NavBtn { visible: win.statusH === 0; icon: "chev-left"; enabled: win.hi > 0; onClicked: win.back() }
                 NavBtn { visible: win.statusH === 0; icon: "chev-right"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
@@ -403,11 +509,13 @@ FloatingWindow {
                     MouseArea {
                         id: cellMa
                         anchors.fill: parent
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                         onClicked: function (mouse) {
                             grid.currentIndex = cell.index
                             if (mouse.button === Qt.RightButton)
                                 win.entryMenu(cellMa, mouse.x, mouse.y, cell.filePath, cell.fileName, cell.fileIsDir)
+                            else if (mouse.button === Qt.MiddleButton && cell.fileIsDir)
+                                win.newTab(cell.filePath)
                         }
                         onDoubleClicked: function (mouse) {
                             if (mouse.button === Qt.LeftButton) win.openEntry(cell.filePath, cell.fileIsDir)

@@ -49,11 +49,13 @@ Item {
         property alias hov: self.containsMouse
         id: self
         anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         onClicked: function (mouse) {
             fv.current = idx; fv.forceActiveFocus()
             if (mouse.button === Qt.RightButton)
                 fv.win.entryMenu(self, mouse.x, mouse.y, fv.fm.get(idx, "filePath"), fv.fm.get(idx, "fileName"), fv.fm.get(idx, "fileIsDir"))
+            else if (mouse.button === Qt.MiddleButton && fv.fm.get(idx, "fileIsDir"))
+                fv.win.newTab(fv.fm.get(idx, "filePath"))
         }
         onDoubleClicked: function (mouse) { if (mouse.button === Qt.LeftButton) fv.open(idx) }
     }

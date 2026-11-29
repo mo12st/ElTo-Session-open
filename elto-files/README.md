@@ -8,7 +8,9 @@ Scope: browse folders, open files with gio open, sidebar (This computer, Home, D
 
 File operations: right-click an entry (or select and use the keyboard) for Open, Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Rename (F2, base name preselected like Dolphin's inline rename) and Move to Trash (Delete, with a confirm; Trash only, no permanent delete). Right-click the background (or Ctrl+Shift+N) for New Folder and Paste. Operations run through gio (trash, copy, move, mkdir) in `trail-helper.py ops`; pasted or created names that collide get a unique "name (2)" suffix, and a cut entry is shown dimmed until the paste (a clipboard model adapted from KDE Dolphin, see NOTICE). Errors and results show as a toast.
 
-Not yet: tabs, search, network.
+Tabs: Ctrl+T opens a tab on the current folder, Ctrl+W closes it (the last tab stays), Ctrl+Tab and Ctrl+Shift+Tab cycle. Middle-click a folder or use its menu's "Open in New Tab". Each tab keeps its own path, history, back/forward and view mode.
+
+Not yet: search, network.
 
 `trail-helper.py` reads drives (lsblk + disk usage) and folder item counts as JSON and ejects with udisksctl. Windows are decorated by KWin (Aurorae theme), like the Welcome app. Theme: `themes/soft-paper` plus the user overlay.
 
