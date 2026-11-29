@@ -6,6 +6,15 @@
   trail-helper.py counts P1 P2 ...     -> JSON {path: item_count}
   trail-helper.py eject /dev/sdX1      -> unmount and power off (udisksctl)
   trail-helper.py search ROOT QUERY    -> JSON list of {path, name, dir, size, mtime} matches
+  trail-helper.py archive-list FILE    -> JSON {"ok": true, "entries": [{path, dir, size, mtime}],
+                                          "singleFolder": bool, "subfolderName": str}
+                                          zip/tar.* via python, 7z/rar via bsdtar (names only)
+  trail-helper.py archive-extract ARCHIVE DESTDIR [--auto-subfolder] [INNER ...]
+                                       -> extract into DESTDIR (optionally into a unique
+                                          subfolder when the archive has many top-level
+                                          entries, Ark's rule); never silently overwrites
+  trail-helper.py archive-open ARCHIVE INNER
+                                       -> extract one entry into the cache dir, print its path
   trail-helper.py ops trash P ...      -> move to Trash (gio trash); never deletes permanently
   trail-helper.py ops copy SRC DSTDIR  -> copy into DSTDIR, unique name (gio copy)
   trail-helper.py ops move SRC DSTDIR  -> move into DSTDIR, unique name (gio move)
@@ -13,7 +22,7 @@
   trail-helper.py ops mkdir DIR NAME   -> create folder, unique name (gio mkdir)
   Every ops call prints one JSON line: {"ok": true, "dest": ...} or {"ok": false, "error": ...}.
 """
-import json, os, shutil, subprocess, sys
+import json, os, shutil, subprocess, sys, tempfile
 
 FSNAME = {"btrfs": "Btrfs", "ext4": "ext4", "ext3": "ext3", "xfs": "XFS", "vfat": "FAT32",
           "exfat": "exFAT", "ntfs": "NTFS", "ntfs3": "NTFS", "f2fs": "F2FS"}
@@ -163,6 +172,149 @@ def search(root, query, limit=200):
     out.sort(key=lambda r: (not r["name"].lower().startswith(q), r["name"].lower()))
     return out[:limit]
 
+
+ARCHIVE_EXTS = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz",
+                ".tar.bz2", ".tbz2", ".tar.zst", ".7z", ".rar")
+
+def is_archive(p):
+    return p.lower().endswith(ARCHIVE_EXTS)
+
+def archive_list(path):
+    lower = path.lower()
+    entries = []
+    if lower.endswith(".zip"):
+        import zipfile, datetime
+        with zipfile.ZipFile(path) as z:
+            for i in z.infolist():
+                d = i.is_dir()
+                entries.append({"path": i.filename.rstrip("/"), "dir": d, "size": 0 if d else i.file_size,
+                                "mtime": int(datetime.datetime(*i.date_time).timestamp())})
+    elif lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst")):
+        import tarfile
+        with tarfile.open(path) as t:
+            for m in t.getmembers():
+                entries.append({"path": m.name.rstrip("/"), "dir": m.isdir(),
+                                "size": 0 if m.isdir() else m.size, "mtime": int(m.mtime)})
+    else:
+        # 7z, rar and friends: names only through libarchive's bsdtar
+        r = subprocess.run(["bsdtar", "-tf", path], capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            return {"ok": False, "error": (r.stderr or r.stdout).strip() or "bsdtar failed"}
+        for name in r.stdout.splitlines():
+            name = name.rstrip("/")
+            if name:
+                entries.append({"path": name, "dir": False, "size": 0, "mtime": 0})
+    sub, single = subfolder_decision(entries, path)
+    return {"ok": True, "entries": entries, "singleFolder": single, "subfolderName": sub}
+
+
+def complete_base_name(p):
+    # Qt QFileInfo::completeBaseName: strip exactly one suffix.
+    base = os.path.basename(p.rstrip("/"))
+    stem, ext = os.path.splitext(base)
+    return stem if ext else base
+
+# Ported from KDE Ark's kerfuffle/jobs.cpp (LoadJob::onNewEntry,
+# isSingleFolderArchive, subfolderName; SPDX-FileCopyrightText: 2007 Henrique Pinto,
+# 2008-2009 Harald Hvaal, 2009-2012 Raphael Kubo da Costa, 2016 Vladyslav Batyrenko;
+# BSD-2-Clause; license text in NOTICE). An archive whose entries all share one
+# top-level base path is a "single folder archive" and extracts into that folder;
+# anything else (and a one-file archive) extracts into a folder named after the
+# archive's completeBaseName.
+def subfolder_decision(entries, archive_name):
+    files = dirs = 0
+    base = None
+    single = True
+    for e in entries:
+        if e["dir"]:
+            dirs += 1
+        else:
+            files += 1
+        p = e["path"]
+        # RPM filenames have the ./ prefix, and "." would be detected as the
+        # subfolder name, so we remove it.
+        if p.startswith("./"):
+            p = p[2:]
+        idx = p.find("/")
+        bp = p if idx < 0 else p[:idx]
+        if base is None:
+            base = bp
+        elif base != bp:
+            single = False
+    if files == 1 and dirs == 0:
+        single = False
+    return (single and base) and base or complete_base_name(archive_name), single
+
+def _extract_to_tmp(archive, tmp, inner):
+    lower = archive.lower()
+    if lower.endswith(".zip"):
+        import zipfile
+        with zipfile.ZipFile(archive) as z:
+            if inner:
+                prefixes = [p.rstrip("/") + "/" for p in inner]
+                for n in z.namelist():
+                    if n.rstrip("/") in inner or any(n.startswith(p) for p in prefixes):
+                        z.extract(n, tmp)
+            else:
+                z.extractall(tmp)
+    elif lower.endswith((".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2", ".tar.zst")):
+        import tarfile
+        with tarfile.open(archive) as t:
+            if inner:
+                prefixes = [p.rstrip("/") + "/" for p in inner]
+                members = [m for m in t.getmembers()
+                           if m.name.rstrip("/") in inner or any(m.name.startswith(p) for p in prefixes)]
+                t.extractall(tmp, members=members, filter="data")
+            else:
+                t.extractall(tmp, filter="data")
+    else:
+        r = subprocess.run(["bsdtar", "-xf", archive, "-C", tmp] + list(inner),
+                           capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or r.stdout).strip() or "bsdtar failed")
+
+def archive_extract(archive, dest, inner, auto_subfolder):
+    target = dest
+    if auto_subfolder and not inner:
+        listing = archive_list(archive)
+        if not listing.get("ok"):
+            return listing
+        sub, single = subfolder_decision(listing["entries"], archive)
+        if not single:
+            target = unique_path(dest, sub)
+            gio("mkdir", "-p", target)
+    tmp = tempfile.mkdtemp(prefix="trail-extract-")
+    try:
+        _extract_to_tmp(archive, tmp, inner)
+        moved = []
+        for name in os.listdir(tmp):
+            dst = unique_path(target, name)
+            gio("move", os.path.join(tmp, name), dst)
+            moved.append(dst)
+        return {"ok": True, "dest": target, "moved": moved}
+    except (RuntimeError, OSError, ValueError) as e:
+        return {"ok": False, "error": str(e)}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+def archive_open(archive, inner):
+    cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "elto-trail")
+    os.makedirs(cache, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="open-", dir=cache)
+    try:
+        _extract_to_tmp(archive, tmp, [inner])
+    except (RuntimeError, OSError, ValueError) as e:
+        shutil.rmtree(tmp, ignore_errors=True)
+        return {"ok": False, "error": str(e)}
+    dest = os.path.join(tmp, inner.rstrip("/"))
+    if not os.path.exists(dest):
+        # flat archives or odd layouts: fall back to the first extracted file
+        for dirpath, _dirnames, filenames in os.walk(tmp):
+            if filenames:
+                dest = os.path.join(dirpath, filenames[0])
+                break
+    return {"ok": True, "dest": dest}
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "drives":
@@ -173,6 +325,17 @@ def main():
             print(json.dumps(drives()))
     elif cmd == "counts":
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
+    elif cmd == "archive-list" and len(sys.argv) == 3:
+        try:
+            print(json.dumps(archive_list(sys.argv[2])))
+        except Exception as e:
+            print(json.dumps({"ok": False, "error": str(e)}))
+    elif cmd == "archive-extract" and len(sys.argv) >= 4:
+        auto = "--auto-subfolder" in sys.argv[4:]
+        inner = [a for a in sys.argv[4:] if a != "--auto-subfolder"]
+        print(json.dumps(archive_extract(sys.argv[2], sys.argv[3], inner, auto)))
+    elif cmd == "archive-open" and len(sys.argv) == 4:
+        print(json.dumps(archive_open(sys.argv[2], sys.argv[3])))
     elif cmd == "search" and len(sys.argv) == 4:
         print(json.dumps(search(sys.argv[2], sys.argv[3])))
     elif cmd == "ops":
