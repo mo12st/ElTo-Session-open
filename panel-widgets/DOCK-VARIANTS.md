@@ -119,15 +119,13 @@ its concept draws it, with his logo as the launcher mark. They are new rows in t
 
 Shared pieces, so the four styles stay one implementation:
 
-- `DockLogo.qml` draws the launcher mark from the user's own logo,
-  `panel-widgets/assets/elto-logo-mint.png` (the transparent mint PNG he chose, cropped to the artwork
-  and otherwise untouched). It sits inside `panel-widgets` on purpose: `session/install.sh` copies that
-  whole directory to `/opt/elto-session`, so a path outside it (`../elto-core/...`) resolves in the repo
-  and leaves a blank tile in the installed session, which is exactly what the VM showed. It is drawn untinted: recolouring the launcher mark per world is not a
-  mechanism the shell has. Mint measures 1.46:1 on the cream paper bar and 10.75:1 on the logo's own
-  dark tile, so on a light surface the snail sits on that tile (#151918) and on a dark surface it draws
-  alone; the bottom bar and the rail put it in the same circular app tile as their icons and show hover
-  as an accent ring instead of a fill.
+- `DockLogo.qml` draws the launcher mark: the user's own snail, `panel-widgets/assets/elto-logo-mint.png`
+  (the transparent PNG he sent, cropped to the shape). Only the shape is used. `MultiEffect` colorizes it
+  with `Theme.text`, the same token every other icon in the shell is tinted with, so the mark takes the
+  theme's colour and has no colour and no tile of its own: on the soft-paper bar that is `#283a32` on
+  `#f6f1e4`, 10.69:1. The file sits inside `panel-widgets` on purpose, because `session/install.sh` copies
+  that whole directory to `/opt/elto-session` and a path outside it (`../elto-core/...`) resolves in the
+  repo and leaves a blank mark in the installed session, which is what the first VM run showed.
 - `DockSpaces.qml` + `dock-desktops.py` read KWin's virtual desktops over D-Bus
   (`org.kde.KWin /VirtualDesktopManager`), and `DockDots.qml` draws one dot per desktop with the
   current one filled; a click switches desktop.
