@@ -59,7 +59,9 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   cp -r "$R"/plymouth/elto/. /usr/share/plymouth/themes/elto/
   for f in /etc/mkinitcpio.conf /etc/default/grub; do [ -e "$f" ] && [ ! -e "$f.elto-bak" ] && cp -p "$f" "$f.elto-bak"; done
   if [ -f /etc/mkinitcpio.conf ] && ! grep -Eq '^HOOKS=.*[( ]plymouth[ )]' /etc/mkinitcpio.conf; then
-    sed -i -E '/^HOOKS=/ s/ udev / udev plymouth /' /etc/mkinitcpio.conf
+    # after udev (Arch default); if the system already uses systemd hooks, after systemd. Hooks are never switched.
+    if grep -Eq '^HOOKS=.* udev ' /etc/mkinitcpio.conf; then sed -i -E '/^HOOKS=/ s/ udev / udev plymouth /' /etc/mkinitcpio.conf
+    else sed -i -E '/^HOOKS=/ s/ systemd / systemd plymouth /' /etc/mkinitcpio.conf; fi
   fi
   if [ -f /etc/default/grub ]; then
     grep -Eq '^GRUB_CMDLINE_LINUX_DEFAULT=.*splash' /etc/default/grub || \
