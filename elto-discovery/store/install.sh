@@ -15,6 +15,7 @@ fi
 
 if command -v flatpak >/dev/null 2>&1; then
   flatpak remote-add --if-not-exists --subset=verified_floss flathub https://flathub.org/repo/flathub.flatpakrepo \
+    && flatpak remote-modify --subset=verified_floss flathub \
     && echo "elto-discovery: flathub remote ready (subset verified_floss)" \
     || echo "elto-discovery: could not add flathub remote (offline?), rerun this script later"
 else
