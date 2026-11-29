@@ -24,6 +24,8 @@ Flickable {
         { id: "ridge-shelf", t: "Ridge shelf", d: "soon", soon: true },
         { id: "hidden-thread", t: "Hidden thread", d: "soon", soon: true }
     ]
+    readonly property bool taskbarOn: (opts.taskbarMode || "show") !== "hidden"
+    readonly property bool notchOn: (opts.notchMode || "show") !== "hidden"
     readonly property string curStyle: (opts.dock || "island")
     readonly property string curMode: (opts.notchMode || "show")
     readonly property int curDelay: (typeof opts.notchAutoHideMs === "number" ? opts.notchAutoHideMs : 400)
@@ -61,10 +63,40 @@ Flickable {
         MouseArea { anchors.fill: parent; enabled: !chip.soon; cursorShape: Qt.PointingHandCursor; onClicked: chip.clicked() }
     }
 
+    component Switch: Rectangle {
+        id: sw
+        property bool on: false
+        signal toggled()
+        width: 46; height: 26; radius: 13
+        color: on ? page.st.accent : page.st.line
+        Rectangle { width: 20; height: 20; radius: 10; y: 3; x: sw.on ? 23 : 3; color: "#ffffff"
+            Behavior on x { NumberAnimation { duration: 120 } } }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sw.toggled() }
+    }
+
     Column {
         id: col
         x: 24; y: 20; width: page.width - 48; spacing: 14
         Text { text: "Taskbar and notch"; color: page.st.ink; font.pixelSize: 20; font.bold: true }
+        Text { text: "VISIBILITY"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
+        Rectangle {
+            width: parent.width; height: 96; radius: 12; color: "#ffffff"; border.width: 1; border.color: page.st.line
+            Column {
+                x: 16; y: 12; spacing: 12
+                Row {
+                    spacing: 14
+                    Switch { on: page.taskbarOn; onToggled: page.set("taskbarMode", page.taskbarOn ? "hidden" : "show") }
+                    Column { Text { text: "Taskbar"; color: page.st.ink; font.pixelSize: 13; font.bold: true }
+                             Text { text: page.taskbarOn ? "shown (the style below is kept while hidden)" : "hidden"; color: page.st.muted; font.pixelSize: 11 } }
+                }
+                Row {
+                    spacing: 14
+                    Switch { on: page.notchOn; onToggled: page.set("notchMode", page.notchOn ? "hidden" : "show") }
+                    Column { Text { text: "Notch"; color: page.st.ink; font.pixelSize: 13; font.bold: true }
+                             Text { text: page.notchOn ? "shown" : "hidden"; color: page.st.muted; font.pixelSize: 11 } }
+                }
+            }
+        }
         Text { text: "TASKBAR STYLE"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Flow {
             width: parent.width; spacing: 10
@@ -78,7 +110,7 @@ Flickable {
                 }
             }
         }
-        Text { text: "NOTCH"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
+        Text { text: "NOTCH MODE"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Flow {
             width: parent.width; spacing: 10
             Repeater {

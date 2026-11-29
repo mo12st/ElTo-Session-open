@@ -21,21 +21,47 @@ PanelWindow {
     anchors { left: true; right: true; top: true }
     implicitHeight: win.ribbonHeight
     color: "transparent"
-    mask: Region { item: bar }
+    // with the notch always shown the ribbon is two paper segments around the notch band; never draws under it
+    readonly property int band: Theme.notchBand
+    mask: Region { item: paperL; regions: [ Region { item: paperR } ] }
     visible: win.dock.style === win.style
 
-    Rectangle {
+    Item {
         id: bar
         width: parent.width
         height: win.ribbonHeight
-        color: Theme.surface
 
         Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 1
-            color: Theme.divider
+            id: paperL
+            x: 0
+            width: win.band > 0 ? (bar.width - win.band) / 2 : bar.width
+            height: win.ribbonHeight
+            color: Theme.surface
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 1
+                color: Theme.divider
+            }
+        }
+        Rectangle {
+            id: paperR
+            x: (bar.width + win.band) / 2
+            width: win.band > 0 ? (bar.width - win.band) / 2 : 0
+            height: win.ribbonHeight
+            color: Theme.surface
+            visible: win.band > 0
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: 1
+                color: Theme.divider
+            }
         }
 
+        Item {
+            id: leftClip
+            width: paperL.width
+            height: parent.height
+            clip: true
         Row {
             id: leftRow
             x: 10
@@ -78,6 +104,7 @@ PanelWindow {
             }
 
             DockDots { dock: win.dock; anchors.verticalCenter: parent.verticalCenter }
+        }
         }
 
         DockSystemArea {

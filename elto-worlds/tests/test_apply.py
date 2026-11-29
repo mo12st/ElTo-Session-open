@@ -462,11 +462,13 @@ class KdePartsTest(unittest.TestCase):
     def test_setoption_whitelist(self):
         rc, out = self.cli("setoption", "dock", "side-rail")
         self.assertEqual(rc, 0, out)
+        rc, out = self.cli("setoption", "taskbarMode", "hidden")
+        self.assertEqual(rc, 0, out)
         rc, out = self.cli("setoption", "notchAutoHideMs", "800")
         self.assertEqual(rc, 0, out)
         rc, out = self.cli("status")
-        self.assertEqual(out["options"], {"dock": "side-rail", "notchAutoHideMs": 800})
-        for k, v in (("dock", "evil"), ("notchMode", "nope"), ("notchAutoHideMs", "99999"),
+        self.assertEqual(out["options"], {"dock": "side-rail", "taskbarMode": "hidden", "notchAutoHideMs": 800})
+        for k, v in (("dock", "evil"), ("notchMode", "nope"), ("taskbarMode", "off"), ("notchAutoHideMs", "99999"),
                      ("notchRespectFullscreen", "1"), ("wallpaper", "x")):
             rc, out = self.cli("setoption", k, v)
             self.assertEqual(rc, 1, (k, out))
