@@ -13,6 +13,10 @@ Rectangle {
     signal clicked(var item)
 
     readonly property bool isCode: item.kind === "code"
+    readonly property string host: {
+        const m = /^https?:\/\/([^\/]+)/.exec(item.detailPage || item.url || item.upstream || "")
+        return m ? m[1].replace(/^www\./, "") : "the store"
+    }
     readonly property var palette: {
         const c = item.colors
         if (!c) return []
@@ -84,7 +88,7 @@ Rectangle {
             }
             Text {
                 visible: text !== ""
-                text: card.isCode ? "contains code - data-only rule keeps it listing-only"
+                text: card.isCode ? ((card.item.license ? card.item.license + "  -  " : "") + "link only, opens " + card.host)
                     : (card.item.author ? "by " + card.item.author : "") + (card.item.license ? "  -  " + card.item.license : "")
                 color: card.st.gold; font.pixelSize: 10; width: parent.width; elide: Text.ElideRight
             }
@@ -111,7 +115,7 @@ Rectangle {
         border.width: card.isCode ? 1 : 0; border.color: card.st.line
         Text {
             anchors.centerIn: parent
-            text: card.isCode ? "Source" : "Install"
+            text: card.isCode ? "Open page" : "Install"
             color: card.isCode ? card.st.muted : "#ffffff"; font.pixelSize: 12; font.bold: true
         }
         MouseArea {

@@ -97,6 +97,30 @@ class ParseTest(unittest.TestCase):
         self.assertRaises(store.StoreError, store.parse_content_list, b"<ocs><data>")
 
 
+class LockScreenTest(unittest.TestCase):
+    def test_github_rows_free_only_listing_only(self):
+        gh = json.dumps({"items": [
+            {"id": 1, "name": "good", "description": "d", "owner": {"login": "a"},
+             "license": {"spdx_id": "MIT"}, "html_url": "https://github.com/a/good", "stargazers_count": 5},
+            {"id": 2, "name": "nolic", "owner": {"login": "b"}, "license": None, "html_url": "x"},
+            {"id": 3, "name": "other", "owner": {"login": "b"}, "license": {"spdx_id": "NOASSERTION"}, "html_url": "x"}]}).encode()
+        tmp = tempfile.TemporaryDirectory()
+        def fetcher(url, **kw):
+            if "api.github.com" in url:
+                return gh
+            if "api.gnome-look.org" in url:
+                return OCS_XML
+            raise OSError("x")
+        st = store.Store(root=tmp.name, fetcher=fetcher)
+        items = st.kde_listing("lockscreen")
+        self.assertTrue(all(i["kind"] == "code" for i in items))
+        gh_items = [i for i in items if i.get("source") == "github"]
+        self.assertEqual([i["title"] for i in gh_items], ["good"])
+        self.assertEqual(gh_items[0]["license"], "MIT")
+        self.assertTrue(any(i.get("ocsId") == 131 for i in items))
+        tmp.cleanup()
+
+
 class LicenseTest(unittest.TestCase):
     def test_tag_license_mapping(self):
         self.assertEqual(store.free_license("", "kde,gplv3,x"), "GPL-3.0")

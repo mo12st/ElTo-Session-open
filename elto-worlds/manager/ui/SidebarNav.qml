@@ -30,7 +30,7 @@ Flickable {
             { id: "taskbar", t: "Taskbar and notch", i: "taskbar", soon: true, tag: "soon" } ] },
         { h: "SYSTEM", rows: [
             { id: "greeter", t: "Greeter", i: "greeter", tag: "link" },
-            { id: "lockscreen", t: "Lock screen", i: "lock", soon: true, tag: "link" },
+            { id: "lockscreen", t: "Lock screen", i: "lock", tag: "link" },
             { id: "boot-menu", t: "GRUB menu", i: "boot-menu" },
             { id: "boot", t: "Boot and splash", i: "boot", tag: "link" },
             { id: "animations", t: "Animations", i: "animations", tag: "link" },
