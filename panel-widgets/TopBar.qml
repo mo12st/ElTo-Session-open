@@ -1,6 +1,6 @@
 // Pill top bar (Step 3). Shown only when the world asks for it (Theme.topBarOn). One bar per screen.
 // Left: app grid, workspaces, focused window. Center: search, clock. Right: battery, status icons.
-// CPU, memory, network speed arrive with Step 4; the notification bell and the quick-settings chevron are not built yet.
+// CPU, memory and network speed come from SysStats (Step 4); the notification bell and the quick-settings chevron are not built yet.
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.UPower
@@ -12,6 +12,7 @@ import QtQuick
 Scope {
     id: root
     property var drawer: null
+    property var stats: null
 
     // fullscreen info from the same helper the notch uses; only started while the bar is on and asked to hide
     WindowList { id: wl; enabled: Theme.topBarOn }
@@ -143,6 +144,14 @@ Scope {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 spacing: 8
                 BarPill {
+                    visible: root.stats !== null && root.stats.ready && !win.narrow
+                    BarText { text: "CPU " + (root.stats ? root.stats.pct(root.stats.d.cpu) : "") }
+                }
+                BarPill {
+                    visible: root.stats !== null && root.stats.ready && !win.narrow
+                    BarText { text: "MEM " + (root.stats ? root.stats.pct(root.stats.d.memPct) : "") }
+                }
+                BarPill {
                     visible: root.hasBattery
                     Row {
                         spacing: 5
@@ -150,6 +159,11 @@ Scope {
                         LIcon { dir: "bar"; name: root.charging ? "battery-charging" : "battery"; size: 15; tint: Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
                         BarText { text: root.hasBattery ? Math.round(root.battery.percentage * 100) + "%" : "" }
                     }
+                }
+                BarPill {
+                    visible: root.stats !== null && root.stats.ready && !win.narrow
+                    BarText { text: "↓ " + (root.stats ? root.stats.rate(root.stats.d.netDown) : "") }
+                    BarText { text: "↑ " + (root.stats ? root.stats.rate(root.stats.d.netUp) : ""); color: Theme.color("marigold") }
                 }
                 BarPill {
                     clickable: true

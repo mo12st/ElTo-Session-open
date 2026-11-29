@@ -162,6 +162,20 @@ class ApplyWallpaperTest(unittest.TestCase):
             rc, out = self.cli("check", self.wdir)
             self.assertNotEqual(rc, 0, bad)
 
+    def test_monitor_card_default_reaches_overlay_and_bad_value_is_rejected(self):
+        w = dict(WORLD)
+        w["defaults"] = dict(WORLD["defaults"], monitorCard="on")
+        with open(os.path.join(self.wdir, "world.json"), "w") as f:
+            json.dump(w, f)
+        rc, out = self.cli("apply", self.wdir)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read_overlay()["options"]["monitorCard"], "on")
+        w["defaults"] = dict(WORLD["defaults"], monitorCard="yes")
+        with open(os.path.join(self.wdir, "world.json"), "w") as f:
+            json.dump(w, f)
+        rc, out = self.cli("check", self.wdir)
+        self.assertNotEqual(rc, 0)
+
     def test_missing_asset_keeps_existing_wallpaper(self):
         self.write_overlay({"wallpaper": "my-old.jpg"})
         rc, out = self.cli("apply", self.wdir)
