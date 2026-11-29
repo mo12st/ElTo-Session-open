@@ -126,7 +126,7 @@ shot /tmp/p2.ppm wb_elto
 $S "$BE waybar; echo exit=\$?; sleep 3; $BE status; $LOGC | grep -a ELTODOCK | tail -2"
 shot /tmp/p2b.ppm wb_back
 echo "== P3 fallback"
-$S "pkill -x waybar; sleep 1; pgrep -c waybar; s=\$(date +%s); ELTO_WAYBAR_BIN=/bin/false $BE waybar; echo exit=\$? secs=\$((\$(date +%s)-s)); $BE status; $LOGC | grep -a ELTODOCK | tail -2"
+$S "pkill -x waybar; sleep 1; pgrep -c waybar; s=\$(date +%s); $ENVU ELTO_WAYBAR_BIN=/bin/false /opt/elto-session/taskbar/elto-taskbar-backend waybar; echo exit=\$? secs=\$((\$(date +%s)-s)); $BE status; $LOGC | grep -a ELTODOCK | tail -2"
 shot /tmp/p3.ppm wb_fallback
 $S "$BE waybar; echo exit=\$?; sleep 3; $BE status"
 echo "== P4 windows, title escaping"
