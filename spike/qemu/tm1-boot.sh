@@ -102,30 +102,10 @@ D=$(lsblk -nrpo NAME,LABEL | awk '$2=="Backup"{print $1}'); echo usbdev=$D
 sudo -u dev udisksctl mount -b $D 2>&1
 sudo -u dev mkdir -p /home/dev/Documents/"Garden plan" /home/dev/Documents/Letters /home/dev/Documents/Recipes /home/dev/Downloads /home/dev/Pictures /home/dev/Music /home/dev/Videos
 sudo -u dev sh -c 'cd /home/dev/Documents; echo hello > Notes.md; echo lease > Lease.txt; printf "%%PDF-1.4\n" > Lease.pdf; echo z > Backup.zip; echo a > /home/dev/Downloads/a.txt'
-sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus HOME=/home/dev TRAIL_START=$1 setsid quickshell -p /opt/elto-session/elto-files/trail.qml > /tmp/trail.log 2>&1 < /dev/null &
+sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus HOME=/home/dev TRAIL_START=$1 TRAIL_CSD=$2 setsid quickshell -p /opt/elto-session/elto-files/trail.qml > /tmp/trail.log 2>&1 < /dev/null &
 sleep 18
 EOS
 $SC /tmp/t0.sh dev@127.0.0.1:/tmp/
 $S 'pkill -f welcome.qml; sudo bash /tmp/t0.sh /home/dev/Documents; cat /tmp/trail.log | grep -a -v "Unable to assign" | head -30; pgrep -a quickshell | cut -c1-90'
 shot /tmp/tr1.ppm tr1_trail_documents
-$S 'pkill -u dev -f "[e]lto-files/trail.qml"; sleep 2'
-$S 'sudo bash /tmp/t0.sh computer; grep -a -v "Unable to assign" /tmp/trail.log | head -20'
-shot /tmp/tr2.ppm tr2_this_computer
-
-
-$S 'sudo pacman -S --noconfirm --needed kate inter-font ttf-ibm-plex 2>&1 | tail -2; fc-list | grep -i -E "VT323|Exo|Inter|Plex" | cut -d: -f2 | sort -u | head; xdg-mime query default text/markdown; xdg-mime query default text/plain'
-echo "== MEADOW"
-$S 'pkill -u dev -f "[e]lto-files/trail.qml"; sleep 2; sudo bash /tmp/t0.sh computer'
-cat > /tmp/wa.sh <<'EOS'
-W=$1
-sudo -u dev env HOME=/home/dev XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus python3 /tmp/repo/elto-worlds/elto-world apply /tmp/repo/elto-worlds/worlds/$W 2>&1 | tail -6 | cut -c1-200
-sleep 6
-EOS
-$SC /tmp/wa.sh dev@127.0.0.1:/tmp/
-$S "sudo bash /tmp/wa.sh meadow"
-shot /tmp/m1.ppm m1_meadow_trail_computer
-$S 'pkill -u dev -f "[e]lto-files/trail.qml"; sleep 2; pkill -u dev -f "[w]elcome.qml"; sudo bash /tmp/t0.sh /home/dev/Documents'
-shot /tmp/m2.ppm m2_meadow_trail_documents
-$S 'pkill -u dev -f "[e]lto-files/trail.qml"; sleep 2'
-shot /tmp/m3.ppm m3_meadow_shell
-$S 'grep -a -v -E "Unable to assign|locale|UTF-8|more information" /tmp/trail.log | tail -8 | cut -c1-200; pgrep -a quickshell | cut -c1-90; ls ~/.config/elto; cat ~/.config/elto/theme.json | head -c 600'
+echo done
