@@ -1,0 +1,4 @@
+# ElTo 60-store: ElTo Discovery (KDE Discover, Flatpak backend only). Opt-in: --with-store.
+# No packagekit, no packagekit-qt6, no fwupd (not approved). plasma-workspace stays optional.
+discover   # extra, LGPL-2.0-or-later, the store UI (pulls appstream-qt, archlinux-appstream-data).
+flatpak    # extra, LGPL-2.1-or-later, the backend; Flathub limited to verified_floss.

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Discovery
+GenericName=App Store
+Comment=Discover and install free and open-source apps
+Exec=plasma-discover
+Icon=elto-logo
+Terminal=false
+Categories=System;PackageManager;
+Keywords=store;apps;flatpak;install;
