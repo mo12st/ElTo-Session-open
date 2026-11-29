@@ -66,3 +66,7 @@ canvas holds four sizes stacked and would draw them all.
 ## KDE Dolphin (adapted in elto-files/Trail)
 
 Trail (elto-files/) adapts code from KDE Dolphin (https://invent.kde.org/system/dolphin, fetched commit d7dc02ad210c342402407bdb26955ce4ea4647dd), licensed GPL-2.0-or-later per its file headers. elto-files/ is distributed under GPL-3.0-or-later; see elto-files/LICENSE and elto-files/NOTICE for the adapted files and their copyright holders.
+
+## ElTo Discovery (app store)
+
+App store UI: KDE Discover (https://apps.kde.org/discover/), LGPL-2.0-or-later. Backend: Flatpak (LGPL-2.1-or-later). Catalog: Flathub, restricted to the verified_floss subset (verified free/open-source apps only). App names, icons and screenshots belong to their respective projects and are shown only to identify the apps.

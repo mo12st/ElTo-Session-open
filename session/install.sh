@@ -52,5 +52,7 @@ command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /u
 # The stock Arch image ships it 0755 (VM-verified), so set it explicitly. Idempotent.
 H=/usr/lib/polkit-1/polkit-agent-helper-1
 if [ -e "$H" ]; then chown root:root "$H"; chmod 4755 "$H"; fi
+# ElTo Discovery (store): launcher + Flathub verified_floss remote; skips cleanly if discover/flatpak are absent
+bash "$R/elto-discovery/store/install.sh" || echo "elto-discovery: skipped"
 bash "$R/elto-core/install.sh"
 echo installed
