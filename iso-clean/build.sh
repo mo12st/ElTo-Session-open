@@ -146,10 +146,10 @@ grep -q '^root:!' $P/airootfs/etc/shadow || { echo "FAIL: root is not locked"; e
 echo "clean-profile assertions passed"
 # 5. Trail as the folder opener (report only, never fails the build)
 echo "== trail check"
-ls -la $P/airootfs/usr/share/applications/trail.desktop $P/airootfs/etc/xdg/mimeapps.list 2>&1 | cut -c1-120
-grep -h "inode/directory" $P/airootfs/etc/xdg/*mimeapps*.list 2>&1 | cut -c1-80
-ls $P/airootfs/etc/xdg/ 2>&1 | grep -i mime
-grep -h "^Exec=" $P/airootfs/usr/share/applications/trail.desktop 2>&1 | cut -c1-120
-ls $P/airootfs/opt/elto-session/elto-files 2>&1 | tr '\n' ' '; echo
-arch-chroot $S sh -c 'for c in quickshell python3 xdg-mime; do printf "%s=" $c; command -v $c || echo MISSING; done; XDG_CURRENT_DESKTOP=KDE xdg-mime query default inode/directory; ls /usr/share/applications | grep -i mimeapps' 2>&1 | cut -c1-120
+ls -la $P/airootfs/usr/share/applications/trail.desktop $P/airootfs/etc/xdg/mimeapps.list 2>&1 | cut -c1-120 || true
+grep -h "inode/directory" $P/airootfs/etc/xdg/*mimeapps*.list 2>&1 | cut -c1-80 || true
+ls $P/airootfs/etc/xdg/ 2>&1 | grep -i mime || true
+grep -h "^Exec=" $P/airootfs/usr/share/applications/trail.desktop 2>&1 | cut -c1-120 || true
+ls $P/airootfs/opt/elto-session/elto-files 2>&1 | tr '\n' ' '; echo || true
+arch-chroot $S sh -c 'for c in quickshell python3 xdg-mime; do printf "%s=" $c; command -v $c || echo MISSING; done; XDG_CURRENT_DESKTOP=KDE xdg-mime query default inode/directory; ls /usr/share/applications | grep -i mimeapps' 2>&1 | cut -c1-120 || true
 true
