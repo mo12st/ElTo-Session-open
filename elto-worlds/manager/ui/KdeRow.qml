@@ -32,6 +32,7 @@ Column {
         icons: "Icon theme",
         sounds: "Sound theme",
         kvantum: "Kvantum (app style)",
+        splash: "Splash screen (Plasma)",
         "font-sans": "Font as Sans (UI)",
         "font-serif": "Font as Serif",
         "font-mono": "Font as Mono"
@@ -160,6 +161,18 @@ Column {
                 visible: kde.feedback !== ""
                 text: kde.feedback; color: st.gold; font.pixelSize: 11
                 width: parent.width; wrapMode: Text.WordWrap
+            }
+
+            Text {
+                visible: kde.item.category === "boot"
+                text: "Default splash (undo)"; color: st.gold; font.pixelSize: 12; font.bold: true
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: kde.bridge.splashReset(kde.item.key, function (o) {
+                        kde.feedback = o.ok ? "Back to the default splash: ksplashrc cleared, installed folder removed."
+                                            : ("Reset failed: " + (o.error || "unknown error"))
+                    })
+                }
             }
 
             Repeater {
