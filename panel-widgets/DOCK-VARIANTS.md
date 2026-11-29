@@ -118,9 +118,13 @@ rows in the registry, so a world or the overlay picks one with `options.dock`:
 
 Shared pieces, so the four styles stay one implementation:
 
-- `DockLogo.qml` draws the launcher mark from the repo's own artwork,
-  `elto-core/identity/elto-logo.png` (transparent, 360x272). It is drawn untinted: recolouring the
-  launcher mark per world is not a mechanism the shell has.
+- `DockLogo.qml` draws the launcher mark from the user's own logo,
+  `elto-core/identity/elto-logo-mint.png` (the transparent mint PNG he chose, cropped to the artwork
+  and otherwise untouched). It is drawn untinted: recolouring the launcher mark per world is not a
+  mechanism the shell has. Mint measures 1.46:1 on the cream paper bar and 10.75:1 on the logo's own
+  dark tile, so on a light surface the snail sits on that tile (#151918) and on a dark surface it draws
+  alone; the bottom bar and the rail put it in the same circular app tile as their icons and show hover
+  as an accent ring instead of a fill.
 - `DockSpaces.qml` + `dock-desktops.py` read KWin's virtual desktops over D-Bus
   (`org.kde.KWin /VirtualDesktopManager`), and `DockDots.qml` draws one dot per desktop with the
   current one filled; a click switches desktop.

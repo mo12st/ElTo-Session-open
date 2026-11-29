@@ -41,13 +41,16 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: 6
 
-            // launcher: the ElTo snail on its own tile
+            // launcher: the ElTo snail on its own tile. The mint mark needs the dark tile on a light bar,
+            // so the tile is the dark one and hover is a ring instead of a fill.
             Rectangle {
                 width: win.tileSize; height: win.tileSize
                 radius: win.tileSize / 2
-                color: logoHit.containsMouse ? Theme.selection : "transparent"
+                color: logo.needsTile ? logo.tileColor : (logoHit.containsMouse ? Theme.selection : "transparent")
+                border.width: logo.needsTile && logoHit.containsMouse ? 2 : 0
+                border.color: Theme.accent
                 anchors.verticalCenter: parent.verticalCenter
-                DockLogo { dock: win.dock; size: 20; anchors.centerIn: parent }
+                DockLogo { id: logo; dock: win.dock; size: 20; tile: false; anchors.centerIn: parent }
                 MouseArea {
                     id: logoHit
                     anchors.fill: parent
