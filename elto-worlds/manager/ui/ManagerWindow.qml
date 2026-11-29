@@ -1,3 +1,5 @@
+//@ pragma AppId elto-worlds
+
 // ElTo Worlds manager: the store front-end. Standalone:
 //   quickshell -p ManagerWindow.qml
 // Five tabs on the approved lapis/amber design; every action goes through
