@@ -42,9 +42,17 @@ run() { # label, expected resolved variant, options.dock value ("" = key absent)
 run island-absent island ""
 run bar bar bar
 run island-fallback island nonsense "unknown or unsupported dock style"
+run paper-ribbon paper-ribbon paper-ribbon
+run floating-islands floating-islands floating-islands
+run bottom-dock bottom-dock bottom-dock
+run side-rail side-rail side-rail
 
 echo "== island (absent key)"; cat /tmp/qs-dock-island-absent.log
 echo "== bar"; cat /tmp/qs-dock-bar.log
 echo "== island (unknown value)"; cat /tmp/qs-dock-island-fallback.log
+echo "== paper ribbon"; cat /tmp/qs-dock-paper-ribbon.log
+echo "== floating islands"; cat /tmp/qs-dock-floating-islands.log
+echo "== bottom dock-bar"; cat /tmp/qs-dock-bottom-dock.log
+echo "== side rail"; cat /tmp/qs-dock-side-rail.log
 if [ "$fail" -eq 0 ]; then echo DOCK-VARIANTS-OK; else echo DOCK-VARIANTS-FAILED; fi
 exit "$fail"
