@@ -1,16 +1,19 @@
-// ElTo Worlds manager style: the approved lapis/amber palette on cool porcelain.
+// ElTo Themes store style: the approved turquoise palette (concept store1/store3/store4).
 import QtQuick
 
 QtObject {
-    readonly property color paper: "#f1f3f6"
-    readonly property color paper2: "#e5e9ef"
-    readonly property color ink: "#232830"
-    readonly property color muted: "#7f8794"
-    readonly property color accent: "#3a5ba9"
-    readonly property color accentHi: "#4a6fc0"
-    readonly property color line: "#d9dde5"
+    readonly property color paper: "#edf6f5"
+    readonly property color paper2: "#dcf0ed"
+    readonly property color side: "#f0f8f7"
+    readonly property color bar: "#ffffff"
+    readonly property color ink: "#1e3b3a"
+    readonly property color muted: "#5b7f7b"
+    readonly property color accent: "#12857a"
+    readonly property color accentHi: "#1a9a8e"
+    readonly property color tint: "#dcf0ed"
+    readonly property color line: "#d5e8e5"
     readonly property color gold: "#c07a2e"
-    readonly property color cream: "#fafbfd"
+    readonly property color cream: "#ffffff"
     readonly property color star: "#e0a83c"
     readonly property int radius: 14
     readonly property int radiusSmall: 8

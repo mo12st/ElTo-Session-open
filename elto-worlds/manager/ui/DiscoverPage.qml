@@ -14,6 +14,8 @@ Item {
     property var items: []
     property string notice: ""
     property string search: ""
+    property string query: ""
+    onQueryChanged: searchBox.text = query
 
     // junk filter: store.py tags each KDE entry; hidden unless toggled on
     property bool showFiltered: false
@@ -84,8 +86,8 @@ Item {
         anchors.fill: parent; anchors.margins: 16; spacing: 12
 
         Rectangle {
-            visible: page.category !== "filemanager"
-            width: parent.width; height: 34; radius: 17
+            visible: false   // the search box lives in the window header now
+            width: parent.width; height: 0; radius: 17
             color: "#ffffff"; border.width: 1
             border.color: searchBox.activeFocus ? page.st.accent : page.st.line
             TextInput {
@@ -130,7 +132,7 @@ Item {
 
         GridView {
             width: parent.width
-            height: parent.height - (page.notice !== "" ? 52 : 0) - (page.category !== "filemanager" ? 46 : 0)
+            height: parent.height - (page.notice !== "" ? 52 : 0) - 0
                     - (page.isKde && page.filteredCount > 0 ? 38 : 0)
             cellWidth: page.category === "rices" ? 320 : 300
             cellHeight: page.category === "rices" ? 190 : 148; clip: true
