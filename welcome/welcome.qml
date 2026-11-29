@@ -599,7 +599,7 @@ ShellRoot {
                 }
             }
 
-            // ================= page 3: done =================
+            // ================= page 4: done =================
             Item {
                 anchors.fill: parent; visible: pager.page === 4
                 Image {
@@ -698,7 +698,6 @@ ShellRoot {
                     onClicked: pager.page -= 1
                 }
             }
-        }
         }
         }
     }
