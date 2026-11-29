@@ -223,6 +223,7 @@ FloatingWindow {
         fileMenu.openMenu(g.x, g.y, [
             { label: m("tiles") + "Tiles", act: function () { win.viewMode = "tiles" } },
             { label: m("details") + "Details", act: function () { win.viewMode = "details" } },
+            { label: m("wdetails") + "Wide details", act: function () { win.viewMode = "wdetails" } },
             { label: m("icons") + "Icons", act: function () { win.viewMode = "icons" } },
             { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", hint: "Ctrl+H", act: function () { win.showHidden = !win.showHidden } },
             { label: (win.showExtensions ? "\u25CF " : "   ") + "File name extensions", act: function () { win.showExtensions = !win.showExtensions } }
@@ -681,7 +682,7 @@ FloatingWindow {
     // View override from the band toolbar: cycles tiles, details, icons. Empty means the world's folderView.
     property string viewMode: ""
     readonly property string fview: viewMode !== "" ? viewMode : th.folderView
-    function cycleView() { var o = ["tiles", "details", "icons"]; viewMode = o[(o.indexOf(fview) + 1) % o.length] }
+    function cycleView() { var o = ["tiles", "details", "wdetails", "icons"]; viewMode = o[(o.indexOf(fview) + 1) % o.length] }
     // Ctrl+L focuses the address (band worlds) or asks for a path (soft worlds),
     // like Explorer's address bar shortcut.
     Shortcut { sequences: ["Ctrl+L"]; onActivated: win.focusAddress() }
@@ -744,6 +745,8 @@ FloatingWindow {
         { label: "Documents", icon: "docs", path: app.home + "/Documents" },
         { label: "Downloads", icon: "downloads", path: app.home + "/Downloads" },
         { label: "Pictures", icon: "pictures", path: app.home + "/Pictures" },
+        { label: "Music", icon: "music", path: app.home + "/Music" },
+        { label: "Videos", icon: "videos", path: app.home + "/Videos" },
         { label: "Trash", icon: "trash", path: app.home + "/.local/share/Trash/files" }
     ]
     readonly property var crumbs: {
