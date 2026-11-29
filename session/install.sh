@@ -9,6 +9,12 @@ rm -rf /opt/elto-session/elto-worlds; cp -r "$R/elto-worlds" /opt/elto-session/e
 chmod 755 /opt/elto-session/elto-worlds/elto-wallpaper-engine /opt/elto-session/elto-worlds/elto-world
 install -d /opt/elto-session/lock; cp -r "$R/lock/assets" /opt/elto-session/lock/
 install -m644 "$R/session/elto-customize.desktop" /usr/share/applications/elto-customize.desktop
+install -d /usr/share/icons/hicolor/scalable/apps
+install -m644 "$R"/icons/apps/*.svg /usr/share/icons/hicolor/scalable/apps/
+install -d /usr/share/pixmaps
+install -m644 "$R"/icons/apps/*.svg /usr/share/pixmaps/
+gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+install -m644 "$R/elto-worlds/elto-worlds.desktop" /usr/share/applications/elto-worlds.desktop
 install -m755 "$R/session/elto-session" /usr/local/bin/elto-session
 install -m644 "$R/session/elto.desktop" /usr/share/wayland-sessions/elto.desktop
 (cd "$R/plugin/windowlist" && make >/dev/null && install -m755 elto-windowlist /usr/local/bin/elto-windowlist)

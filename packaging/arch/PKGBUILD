@@ -52,6 +52,13 @@ package_elto-session() {
   install -Dm755 "$srcdir/elto-worlds" "$pkgdir/usr/bin/elto-worlds"
   install -Dm644 "$R/session/elto.desktop" "$pkgdir/usr/share/wayland-sessions/elto.desktop"
   sed -i 's|/usr/local/bin/elto-session|/usr/bin/elto-session|' "$pkgdir/usr/share/wayland-sessions/elto.desktop"
+  install -Dm644 "$R/elto-worlds/elto-worlds.desktop" "$pkgdir/usr/share/applications/elto-worlds.desktop"
+  # app icons by name, so the launcher, taskbar and file manager find them through hicolor
+  # also in /usr/share/pixmaps: Qt's QIcon::fromTheme falls back to it when the hicolor lookup fails
+  for i in "$R"/icons/apps/*.svg; do
+    install -Dm644 "$i" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$(basename "$i")"
+    install -Dm644 "$i" "$pkgdir/usr/share/pixmaps/$(basename "$i")"
+  done
   install -Dm644 "$R/session/elto-customize.desktop" "$pkgdir/usr/share/applications/elto-customize.desktop"
   install -Dm644 "$R/elto-control/elto-control.desktop" "$pkgdir/usr/share/applications/elto-control.desktop"
   install -Dm644 "$R/welcome/elto-welcome.desktop" "$pkgdir/usr/share/applications/elto-welcome.desktop"

@@ -20,6 +20,7 @@ qt6-multimedia    # Video wallpapers (wallpaper/WallpaperVideo.qml); a missing p
 mesa              # Free OpenGL drivers (Intel/AMD/virtio). Free-only rule:
                   # no proprietary NVIDIA driver in these lists.
 libglvnd          # GL vendor dispatch (VM-proven list).
+hicolor-icon-theme # index.theme for hicolor: without it Qt cannot find app icons in hicolor/scalable/apps (ElTo app icons).
 breeze-icons      # Default icon theme; /etc/xdg/kdeglobals sets Theme=breeze.
 breeze            # Qt6 widget style so KDE apps are not unthemed. Verified:
                   # no plasma-workspace dependency.
