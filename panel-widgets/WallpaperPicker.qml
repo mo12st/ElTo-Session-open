@@ -80,7 +80,6 @@ Scope {
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
-            mask: Region { item: card }
             property bool shown: false
             Component.onCompleted: shown = true
 
