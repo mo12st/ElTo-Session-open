@@ -103,6 +103,58 @@ same idea under two names from the concept art; that naming call belongs to the 
   their concept-art bar arrangement lives in `layout.bar`. Flipping one world to `"bar"` is a
   one-word change in that world's `world.json` and belongs to the worlds track.
 
+## The four taskbar styles (the user asked for them on Nov 29)
+
+In his own words on 29 Nov, 3:23 AM: "يب ضيف الاشكال دي وافتكر حط لوجو ايلتو الاصلي" (yes, add these
+shapes, and remember to put the original ElTo logo). So: all four styles from his concept sheet, each as
+its concept draws it, with his logo as the launcher mark. They are new rows in the registry, so a world or the overlay picks one with
+`options.dock`:
+
+| id | label | file | what it is |
+| --- | --- | --- | --- |
+| `paper-ribbon` | Paper Ribbon | `DockRibbon.qml` | thin full-width strip on the top edge: snail, one button per open window, workspace dots, then the readouts and clock at the right |
+| `floating-islands` | Floating Islands | `DockIslands.qml` | the same contents in three rounded panels floating along the top edge: snail and dots, windows and clock, readouts |
+| `bottom-dock` | Bottom Dock-Bar | `DockBottomBar.qml` | one floating rounded bar centred on the bottom edge: snail tile, one icon tile per pinned app and per open window, divider, clock and readouts |
+| `side-rail` | Side Rail | `DockSideRail.qml` | narrow vertical rail on the left edge: snail tile, icon tiles, workspace dots, clock and battery at the bottom |
+
+Shared pieces, so the four styles stay one implementation:
+
+- `DockLogo.qml` draws the launcher mark from the user's own logo,
+  `panel-widgets/assets/elto-logo-mint.png` (the transparent mint PNG he chose, cropped to the artwork
+  and otherwise untouched). It sits inside `panel-widgets` on purpose: `session/install.sh` copies that
+  whole directory to `/opt/elto-session`, so a path outside it (`../elto-core/...`) resolves in the repo
+  and leaves a blank tile in the installed session, which is exactly what the VM showed. It is drawn untinted: recolouring the launcher mark per world is not a
+  mechanism the shell has. Mint measures 1.46:1 on the cream paper bar and 10.75:1 on the logo's own
+  dark tile, so on a light surface the snail sits on that tile (#151918) and on a dark surface it draws
+  alone; the bottom bar and the rail put it in the same circular app tile as their icons and show hover
+  as an accent ring instead of a fill.
+- `DockSpaces.qml` + `dock-desktops.py` read KWin's virtual desktops over D-Bus
+  (`org.kde.KWin /VirtualDesktopManager`), and `DockDots.qml` draws one dot per desktop with the
+  current one filled; a click switches desktop.
+- `DockSystemArea.qml` supplies the readouts and the clock in every style.
+
+**Living with the Notch.** `paper-ribbon` is a full-width 30px strip on the top edge and the notch is a
+top-centre island, so the two overlap in the middle; on the VM the ribbon covers most of the notch. The
+notch is not touched here, because whether the notch keeps the top edge is the user's open decision
+(#72). The three ways it can go, for him to pick from: (a) the notch sits above the ribbon and the
+ribbon's middle keeps clear of the notch width, so the two share the edge; (b) in ribbon mode the notch
+collapses into the ribbon and the clock and quick settings move into it; (c) ribbon mode keeps the edge
+and the notch moves to the opposite edge or is turned off for that world. All three are layout work in
+the notch/ribbon pair, not in the dock model.
+
+**Living with the Notch.** `paper-ribbon` is a full-width 30px strip on the top edge and the notch is a
+top-centre island, so the two overlap in the middle: on the VM the ribbon covers most of the notch. The
+notch is not touched here, because whether it keeps the top edge is the user's open decision (#72). The
+three ways it can go, for him to pick from: (a) the notch sits above the ribbon and the ribbon's middle
+keeps clear of the notch width, so the two share the edge; (b) in ribbon mode the notch collapses into
+the ribbon and the clock and quick settings move into it; (c) ribbon mode keeps the edge and the notch
+moves to another edge or is off for that world. All three are layout work in the notch/ribbon pair, not
+in the dock model.
+
+Nothing here changes window tracking, pinning, launching or the two existing variants. The styles are
+selected by id, and the Customize and Control pickers still list their own hardcoded arrays: they are
+the Theme/Control tracks and read `DockStyle.labels()` when they get to it.
+
 ## Task button icons
 
 A window button draws the app's own icon, and the generic window glyph only when nothing resolves.
@@ -131,23 +183,26 @@ Two things this works around, both worth fixing upstream when their lanes get to
 
 ## Checked in CI (a container, not the VM)
 
-`.github/workflows/dock-variants-smoke.yml` runs `panel-widgets/dock-smoke.sh` in the same disposable
-Arch container as the panel smoke. It starts one nested KWin, then loads `dock-smoke.qml` (the dock and
-nothing else) three times with a different overlay:
+`.github/workflows/panel-smoke.yml` runs `panel-widgets/dock-smoke.sh` in the same disposable Arch
+container as the panel smoke. It starts one nested KWin, then loads `dock-smoke.qml` (the dock and
+nothing else) seven times with a different overlay:
 
 | case | overlay `options.dock` | expected `ELTODOCK variant` log |
 | --- | --- | --- |
 | absent key | key not set | `island` |
 | bar | `"bar"` | `bar` |
 | fallback | `"nonsense"` | `island` |
+| Paper Ribbon | `"paper-ribbon"` | `paper-ribbon` |
+| Floating Islands | `"floating-islands"` | `floating-islands` |
+| Bottom Dock-Bar | `"bottom-dock"` | `bottom-dock` |
+| Side Rail | `"side-rail"` | `side-rail` |
+
+The workspace dots are covered by the same run: the log carries `ELTODOCKSPACE <n> desktops, at <i>`
+from the desktop reader against the nested KWin.
 
 It also fails on a real QML load failure (`is not a type`, `Cannot load`, `module ... not found`,
 `ReferenceError`, `Cannot read property`) or if Quickshell dies. The real window-list helper is a C
 binary that is not in the container, so the script points `ELTO_WINDOWLIST` at a silent stand-in.
-
-Result on commit `f7047a0`: **DOCK-VARIANTS-OK** - all three cases resolved to the expected variant
-and no load failure appeared.
-https://github.com/mo12st/ElTo-Session-open/actions/runs/46023932079/job/140590336124
 
 What that does **not** prove: how either dock looks, that the bar's geometry and clipping are right on
 a real screen, window interactions, glass/blur, or anything about the live session. That is the VM plan

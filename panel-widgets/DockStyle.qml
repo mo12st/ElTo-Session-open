@@ -20,6 +20,10 @@ Singleton {
     readonly property var variants: [
         { id: "island",        label: "Island",        window: "DockWindow.qml",    blur: "DockWindowBlur.qml", real: true  },
         { id: "bar",           label: "Bar",           window: "DockBar.qml",       blur: "DockBarBlur.qml",    real: true  },
+        { id: "paper-ribbon",     label: "Paper Ribbon",     window: "DockRibbon.qml",    blur: "", real: true  },
+        { id: "floating-islands", label: "Floating Islands", window: "DockIslands.qml",   blur: "", real: true  },
+        { id: "bottom-dock",      label: "Bottom Dock-Bar",  window: "DockBottomBar.qml", blur: "", real: true  },
+        { id: "side-rail",        label: "Side Rail",        window: "DockSideRail.qml",  blur: "", real: true  },
         { id: "rail-dock",     label: "Rail dock",     window: "",                  blur: "",                   real: false },
         { id: "console",       label: "Console",       window: "",                  blur: "",                   real: false },
         { id: "hidden-thread", label: "Hidden thread", window: "",                  blur: "",                   real: false },
