@@ -36,7 +36,7 @@ Item {
                 }
                 Text {
                     anchors { top: parent.top; topMargin: 72; horizontalCenter: parent.horizontalCenter }
-                    text: cell.modelData.drive ? page.pct(cell.modelData.d) + "% used" : (app.counts[app.home + "/" + cell.modelData.name] || 0) + " items"
+                    text: cell.modelData.drive ? (cell.modelData.d.mount === "" ? "not mounted" : page.pct(cell.modelData.d) + "% used") : (app.counts[page.folderPath(cell.modelData.name)] || 0) + " items"
                     color: th.textMuted; font.family: th.sans; font.pixelSize: 9
                 }
                 Text {
@@ -47,7 +47,7 @@ Item {
                 }
                 MouseArea {
                     id: ma; anchors.fill: parent; z: -1; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: app.openPath(cell.modelData.drive ? cell.modelData.d.mount : app.home + "/" + cell.modelData.name)
+                    onClicked: cell.modelData.drive ? app.clickDrive(cell.modelData.d) : app.openPath(page.folderPath(cell.modelData.name))
                 }
             }
         }

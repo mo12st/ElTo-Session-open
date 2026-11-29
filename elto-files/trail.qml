@@ -104,10 +104,22 @@ ShellRoot {
     }
     function openFile(p) { Quickshell.execDetached(["gio", "open", p]) }
     function refreshDrives() { drivesProc.running = true; refreshCounts() }
+    // XDG user folders for the This computer page; falls back to the usual names
+    // until the helper answers (or when none exist, like a fresh home).
+    property var userDirs: []
+    readonly property var userDirsOrDefault: userDirs.length > 0 ? userDirs
+        : [{ name: "Documents", path: home + "/Documents" }, { name: "Downloads", path: home + "/Downloads" },
+           { name: "Pictures", path: home + "/Pictures" }, { name: "Music", path: home + "/Music" },
+           { name: "Videos", path: home + "/Videos" }]
     function refreshCounts() {
-        var names = ["Documents", "Downloads", "Pictures", "Music", "Videos"]
-        countsProc.command = ["python3", helper, "counts"].concat(names.map(function (n) { return home + "/" + n }))
+        countsProc.command = ["python3", helper, "counts"].concat(userDirsOrDefault.map(function (d) { return d.path }))
         countsProc.running = true
+    }
+    // Clicking a drive card: mount it first when it is not mounted, like Explorer
+    // spins up a removable drive; then open the mount point.
+    function clickDrive(d) {
+        if (d.mount && d.mount !== "") { openPath(d.mount); return }
+        if (d.dev) { mountProc.command = ["python3", helper, "ops", "mount", d.dev]; mountProc.running = true }
     }
     function eject(dev) { if (dev) { ejectProc.command = ["python3", helper, "eject", dev]; ejectProc.running = true } }
     onTrailVisibleChanged: if (!trailVisible) Qt.quit()
@@ -124,6 +136,30 @@ ShellRoot {
     Process {
         id: ejectProc
         stdout: StdioCollector { onStreamFinished: app.refreshDrives() }
+    }
+    Process {
+        id: mountProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var r
+                try { r = JSON.parse(text) } catch (e) { r = { ok: false } }
+                app.refreshDrives()
+                if (r.ok && r.dest) app.openPath(r.dest)
+            }
+        }
+    }
+    Process {
+        id: userDirsProc
+        command: ["python3", app.helper, "userdirs"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    var r = JSON.parse(text)
+                    if (r.length > 0) { app.userDirs = r; app.refreshCounts() }
+                } catch (e) { console.log("TRAIL userdirs parse error " + e) }
+            }
+        }
+        Component.onCompleted: running = true
     }
     Timer { interval: 5000; repeat: true; running: app.trailVisible; onTriggered: app.refreshDrives() }
     Component.onCompleted: refreshDrives()
