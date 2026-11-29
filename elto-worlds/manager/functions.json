@@ -26,5 +26,35 @@
     "url": "https://github.com/emersion/mako",
     "description": "Lightweight notification daemon for Wayland. Code, not data: listed for honesty, installed from the distro, never from the store.",
     "license": "MIT"
+  },
+  {
+    "id": "external-vistathemeplasma",
+    "external": true,
+    "category": "looks",
+    "title": "VistaThemePlasma",
+    "label": "VistaThemePlasma",
+    "author": "catpswin56 and contributors",
+    "url": "https://github.com/aeroshell-desktop/vistathemeplasma",
+    "mainSource": "https://gitgud.io/catpswin56/vistathemeplasma",
+    "license": "AGPL-3.0",
+    "licenseTip": "AGPL-3.0 (code only)",
+    "basedOn": "Based on AeroThemePlasma by WackyIdeas.",
+    "credits": [
+      "catpswin5 (top)",
+      "WackyIdeas",
+      "furkrn",
+      "bscout9956",
+      "AngelBruni",
+      "ThePhantom",
+      "aeoe",
+      "xodus2002"
+    ],
+    "summary": "An outside KDE Plasma project that recreates the look of an older operating system.",
+    "summaryAr": "مشروع خارجي لـ KDE Plasma بيعمل شكل نظام قديم.",
+    "detail": "VistaThemePlasma is an independent project, not made or checked by ElTo. It replaces parts of the Plasma desktop with compiled code and needs admin rights to install. ElTo never installs it. Open it on GitHub to read its license and credits first. License: AGPL-3.0.",
+    "detailAr": "VistaThemePlasma مشروع مستقل، مش من ElTo ومش متراجع عندنا. بيغيّر أجزاء من سطح مكتب Plasma بكود بيتبني على جهازك وبيحتاج صلاحيات الأدمن. ElTo عمره ما بيركّبه. افتحه على GitHub واقرأ الترخيص والـ credits الأول. الترخيص: AGPL-3.0.",
+    "notice": "External project, not installed by ElTo. Its sounds, fonts and artwork follow the project's own terms and may include third-party material. Check before you use them.",
+    "noticeAr": "مشروع خارجي، ElTo مش بتركّبه. الأصوات والخطوط والصور بتاعته ليها شروطه هو، وممكن تحتوي على مواد تخص ناس تانية. اتأكد قبل ما تستخدمها.",
+    "buttonAr": "افتح على GitHub"
   }
 ]

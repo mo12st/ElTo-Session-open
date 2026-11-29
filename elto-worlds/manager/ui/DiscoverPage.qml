@@ -44,9 +44,13 @@ Item {
 
     readonly property bool isKde: category !== "worlds" && category !== "filemanager" && category !== "functions" && category !== "rices"
 
+    // external listing-only project (functions.json external: true), shown in its own details overlay
+    property var extItem: null
+
     function matches(it) {
         if (page.search === "" || page.isKde) return true
         const q = page.search.toLowerCase()
+        if (it.external) return (it.title || "").toLowerCase().indexOf(q) >= 0   // by name only
         return ((it.label || it.title || "") + " " + (it.story || it.summary || "")).toLowerCase().indexOf(q) >= 0
     }
 
@@ -139,6 +143,12 @@ Item {
             model: page.items.filter(function (it) { return page.matches(it) && (page.showFiltered || !it.filtered) })
             delegate: Item {
                 width: GridView.view.cellWidth; height: GridView.view.cellHeight
+                ExternalCard {
+                    visible: page.category === "functions" && !!modelData.external
+                    st: page.st
+                    item: modelData
+                    onClicked: function (it) { page.extItem = it }
+                }
                 RiceCard {
                     visible: page.category === "rices"
                     st: page.st
@@ -149,7 +159,7 @@ Item {
                     }
                 }
                 WorldCard {
-                    visible: page.category !== "rices"
+                    visible: page.category !== "rices" && !(page.category === "functions" && !!modelData.external)
                     st: page.st
                     item: modelData
                     source: page.category === "worlds" ? "elto" : "kde"
@@ -310,6 +320,65 @@ Item {
                             Text { id: closeTxt; anchors.centerIn: parent; text: "Close"; color: page.st.muted; font.pixelSize: 12 }
                             MouseArea { anchors.fill: parent; onClicked: page.detailItem = null }
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // external project details: the project's own page is the only action
+    Rectangle {
+        anchors.fill: parent
+        visible: page.extItem !== null
+        color: "#402b2b26"
+        MouseArea { anchors.fill: parent; onClicked: page.extItem = null }
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 48, 580); height: Math.min(parent.height - 40, 520)
+            radius: page.st.radius; color: "#ffffff"; border.width: 1; border.color: page.st.line
+            MouseArea { anchors.fill: parent }
+            Flickable {
+                anchors.fill: parent; anchors.margins: 20
+                contentHeight: ecol.height; clip: true
+                Column {
+                    id: ecol
+                    width: parent.width - 20; spacing: 9
+                    Text { text: page.extItem ? page.extItem.title : ""; color: page.st.ink; font.pixelSize: 18; font.bold: true }
+                    Text { text: page.extItem ? "by " + page.extItem.author : ""; color: page.st.muted; font.pixelSize: 12; width: parent.width; wrapMode: Text.WordWrap }
+                    Text { text: page.extItem ? page.extItem.basedOn : ""; color: page.st.muted; font.pixelSize: 12; width: parent.width; wrapMode: Text.WordWrap }
+                    Text { text: page.extItem ? "Credits: " + page.extItem.credits.join(", ") : ""; color: page.st.muted; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
+                    Text { text: page.extItem ? page.extItem.detail : ""; color: page.st.ink; font.pixelSize: 12; width: parent.width; wrapMode: Text.WordWrap }
+                    Text {
+                        text: page.extItem ? page.extItem.detailAr : ""; color: page.st.ink; font.pixelSize: 12
+                        width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight
+                    }
+                    Rectangle {
+                        width: parent.width; height: ncol.height + 16; radius: 8; color: "#f8ead6"
+                        Column {
+                            id: ncol; x: 10; y: 8; width: parent.width - 20; spacing: 4
+                            Text { text: page.extItem ? page.extItem.notice : ""; color: page.st.gold; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
+                            Text { text: page.extItem ? page.extItem.noticeAr : ""; color: page.st.gold; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight }
+                        }
+                    }
+                    Row {
+                        spacing: 10
+                        Rectangle {
+                            width: gtxt.implicitWidth + 28; height: 30; radius: 15; color: gma.containsMouse ? page.st.accentHi : page.st.accent
+                            Text { id: gtxt; anchors.centerIn: parent; text: "Open on GitHub  ·  افتح على GitHub"; color: "#ffffff"; font.pixelSize: 12; font.bold: true }
+                            MouseArea { id: gma; anchors.fill: parent; hoverEnabled: true; onClicked: Qt.openUrlExternally(page.extItem.url) }
+                        }
+                        Rectangle {
+                            width: ctxt.implicitWidth + 24; height: 30; radius: 15; color: "transparent"; border.width: 1; border.color: page.st.line
+                            Text { id: ctxt; anchors.centerIn: parent; text: "Close"; color: page.st.muted; font.pixelSize: 12 }
+                            MouseArea { anchors.fill: parent; onClicked: page.extItem = null }
+                        }
+                    }
+                    Text {
+                        text: "main source"; color: page.st.muted; font.pixelSize: 10
+                    }
+                    Text {
+                        text: page.extItem ? page.extItem.mainSource : ""; color: page.st.accent; font.pixelSize: 11; font.underline: true; width: parent.width; wrapMode: Text.WrapAnywhere
+                        MouseArea { anchors.fill: parent; onClicked: Qt.openUrlExternally(page.extItem.mainSource) }
                     }
                 }
             }

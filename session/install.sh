@@ -33,7 +33,7 @@ cp "$R/lock/metadata.json" $D/; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml
 install -d /opt/elto-session/session; install -m755 "$R/session/elto-splash" /opt/elto-session/session/elto-splash
 # welcome (first-run tour)
 install -d /opt/elto-session/welcome
-cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/apps.json" "$R/welcome/elto-welcome-autostart.sh" /opt/elto-session/welcome/
+cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/apps.json" "$R/welcome/support.json" "$R/welcome/elto-welcome-autostart.sh" /opt/elto-session/welcome/
 rm -rf /opt/elto-session/welcome/app-icons; cp -r "$R/welcome/app-icons" /opt/elto-session/welcome/app-icons
 chmod 755 /opt/elto-session/welcome/elto-welcome-autostart.sh
 install -m644 "$R/welcome/elto-welcome.desktop" /usr/share/applications/elto-welcome.desktop

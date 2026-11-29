@@ -163,6 +163,7 @@ def list_functions(path=FUNCTIONS_JSON):
     for it in items:
         it["kind"] = "code"
         it["listingOnly"] = True
+        it.setdefault("title", it.get("name", ""))
     return items
 
 
