@@ -683,6 +683,7 @@ def aurorae_follow_svg(svg_text, outer):
 
 def gen_aurorae(w, tmpl, outdir):
     os.makedirs(outdir, exist_ok=True)
+    plugin = "ElTo" + w["name"]   # folder name = X-KDE-PluginInfo-Name; Aurorae reads <plugin>rc
     subs = {old: resolve(w, role) for old, role in AURORAE_MAP.items()}
     btn = {"#e0b84a": "windowMinimize", "#5fae7a": "windowMaximize", "#4f86c6": "windowClose"}
     for old, token in btn.items():
@@ -715,7 +716,7 @@ def gen_aurorae(w, tmpl, outdir):
             left, right = BUTTON_LAYOUTS.get(wc, ("M", "IAX"))
             s = re.sub(r"LeftButtons=.*", "LeftButtons=" + left, s)
             s = re.sub(r"RightButtons=.*", "RightButtons=" + right, s)
-            with open(dst, "w") as f:
+            with open(os.path.join(outdir, plugin + "rc"), "w") as f:
                 f.write(s)
         elif fn == "metadata.desktop":
             with open(src) as f:

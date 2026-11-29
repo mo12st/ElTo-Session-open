@@ -571,6 +571,18 @@ class AuroraeFollowRadiusTest(ApplyWallpaperTest):
         self.assertIn("A12 12 0 0 1", self.decoration(2))
         self.assertIn("A40 40 0 0 1", self.decoration(60))   # clamped
 
+    def test_rc_file_is_named_after_the_theme_folder(self):
+        # Aurorae reads <X-KDE-PluginInfo-Name>rc from the theme folder. A copy named after the
+        # template (ElToClassicrc) is ignored and KWin falls back to 5 px default borders.
+        self.decoration(22)
+        d = os.path.join(self.env["XDG_DATA_HOME"], "aurorae", "themes", "ElTotestworld")
+        names = sorted(os.listdir(d))
+        self.assertIn("ElTotestworldrc", names)
+        self.assertNotIn("ElToClassicrc", names)
+        rc = open(os.path.join(d, "ElTotestworldrc")).read()
+        self.assertIn("BorderLeft=10", rc)
+        self.assertIn("X-KDE-PluginInfo-Name=ElTotestworld", open(os.path.join(d, "metadata.desktop")).read())
+
     def test_helper_values(self):
         import importlib.machinery, importlib.util
         l = importlib.machinery.SourceFileLoader("ew", ELTO_WORLD)
