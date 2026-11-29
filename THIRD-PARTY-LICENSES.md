@@ -70,3 +70,7 @@ Trail (elto-files/) adapts code from KDE Dolphin (https://invent.kde.org/system/
 ## ElTo Discovery (app store)
 
 App store UI: KDE Discover (https://apps.kde.org/discover/), LGPL-2.0-or-later. Backend: Flatpak (LGPL-2.1-or-later). Catalog: Flathub, restricted to the verified_floss subset (verified free/open-source apps only). App names, icons and screenshots belong to their respective projects and are shown only to identify the apps.
+
+## Waybar
+
+Used unmodified as the default taskbar/status bar (distro package `waybar`, installed from the Arch repositories; not bundled). Project: https://github.com/Alexays/Waybar . License: MIT, Copyright (c) 2018 Alexis Rouillard.

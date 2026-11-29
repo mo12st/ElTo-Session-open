@@ -2,7 +2,7 @@ name: panel-widgets-smoke
 
 on:
   pull_request:
-    paths: ["panel-widgets/**", ".github/workflows/panel-smoke.yml"]
+    paths: ["panel-widgets/**", "taskbar/**", ".github/workflows/panel-smoke.yml"]
   push:
     branches: ["agent/**"]
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src:ro" archlinux:base-devel bash -c '
             pacman -Sy --noconfirm >/dev/null 2>&1
-            pacman -S --noconfirm --needed kwin quickshell kscreenlocker qt6-wayland qt6-declarative mesa dbus ttf-dejavu libcap >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
+            pacman -S --noconfirm --needed kwin quickshell kscreenlocker qt6-wayland qt6-declarative mesa dbus ttf-dejavu libcap waybar python >/tmp/pacman.log 2>&1 || { tail -30 /tmp/pacman.log; exit 1; }
             getcap $(readlink -f /usr/bin/kwin_wayland); setcap -r $(readlink -f /usr/bin/kwin_wayland) 2>&1
             pacman -Q quickshell qt6-declarative kwin
             useradd -m dev

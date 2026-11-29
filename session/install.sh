@@ -17,6 +17,8 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 install -m644 "$R/elto-worlds/elto-worlds.desktop" /usr/share/applications/elto-worlds.desktop
 install -m755 "$R/session/elto-session" /usr/local/bin/elto-session
 install -m644 "$R/session/elto.desktop" /usr/share/wayland-sessions/elto.desktop
+# taskbar backend: Waybar (default) or the ElTo dock taskbar; Waybar itself is the distro package (lists/10-session.packages)
+rm -rf /opt/elto-session/taskbar; cp -r "$R/taskbar" /opt/elto-session/taskbar; rm -f /opt/elto-session/taskbar/test_waybar_gen.py; chmod 755 /opt/elto-session/taskbar/elto-taskbar-backend /opt/elto-session/taskbar/bridge.py
 (cd "$R/plugin/windowlist" && make >/dev/null && install -m755 elto-windowlist /usr/local/bin/elto-windowlist)
 install -d /usr/share/aurorae/themes
 cp -r "$R/aurorae/ElToClassic" /usr/share/aurorae/themes/

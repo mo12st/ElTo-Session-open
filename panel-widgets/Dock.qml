@@ -113,7 +113,23 @@ Scope {
     onStyleChanged: console.log("ELTODOCK variant " + root.style)
     // taskbar switch: hidden means no window at all (no paper, no input region, no exclusion zone); the style is kept
     readonly property string taskbarMode: DockStyle.resolveMode(Theme.taskbarMode)
-    readonly property bool taskbarShown: root.taskbarMode === "show"
+    // The taskbar backend (taskbar/elto-taskbar-backend) writes "waybar" here while Waybar runs; then this dock stays hidden.
+    // A missing file or any other value shows the dock, so a failed Waybar never leaves the desktop without a taskbar.
+    property string backendState: ""
+    FileView {
+        id: backendFile
+        path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/elto-waybar/active"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.backendState = text().trim()
+        onLoadFailed: root.backendState = ""
+    }
+    // the file may not exist yet when the shell starts (a watch on a missing file never fires), so poll it every 2 s as well
+    Timer { interval: 2000; running: true; repeat: true; onTriggered: backendFile.reload() }
+    readonly property bool waybarActive: root.backendState === "waybar"
+    onWaybarActiveChanged: console.log("ELTODOCK backend waybar=" + root.waybarActive)
+    readonly property bool taskbarShown: root.taskbarMode === "show" && !root.waybarActive
     onTaskbarModeChanged: console.log("ELTODOCK taskbar " + root.taskbarMode)
 
     Variants {

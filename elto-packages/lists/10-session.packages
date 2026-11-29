@@ -18,6 +18,7 @@ qt6-declarative   # Qt6 QML runtime (Quickshell + all ElTo .qml files).
 qt6-svg           # SVG icons and artwork in the shell.
 qt6-imageformats # WebP/TIFF image plugins: store preview images are mostly .webp (WorldCard decode failed without it).
 plymouth  # extra, GPL-2.0-or-later, 2.2 MB installed: ElTo boot splash (plymouth/elto).
+waybar            # extra, MIT, ~79 MB installed: default taskbar/status bar (taskbar/). The ElTo dock taskbar stays as an option.
 qt6-multimedia    # Video wallpapers (wallpaper/WallpaperVideo.qml); a missing package only turns video off.
 mesa              # Free OpenGL drivers (Intel/AMD/virtio). Free-only rule:
                   # no proprietary NVIDIA driver in these lists.
