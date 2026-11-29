@@ -64,6 +64,12 @@ ShellRoot {
         blockLoading: true
         onLoaded: { try { var d = JSON.parse(text()); app.cats = d.categories; app.apps = d.apps } catch (e) { console.log("ELTOWELCOME apps.json parse error " + e) } }
     }
+    // support line config (welcome/support.json): the link shows only when a url is set
+    property string supportUrl: ""
+    FileView {
+        path: Quickshell.shellPath("support.json")
+        onLoaded: { try { var u = JSON.parse(text()).url; app.supportUrl = (typeof u === "string" && /^https:\/\//.test(u)) ? u : "" } catch (e) { app.supportUrl = "" } }
+    }
     FileView {
         path: Quickshell.shellPath("../themes/soft-paper/theme.json")
         blockLoading: true
@@ -645,6 +651,32 @@ ShellRoot {
                     text: app.installing ? (app.pendingNow.length + " app" + (app.pendingNow.length === 1 ? "" : "s") + " will finish installing in the background")
                           : app.installError !== "" ? ("Some apps were not installed: " + app.installError)
                           : app.installedNow.length > 0 ? (app.installedNow.length + " app" + (app.installedNow.length === 1 ? "" : "s") + " installed") : ""
+                }
+                Column {
+                    anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 150; spacing: 2
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "ElTo is free, and stays free. Supporting it is optional and unlocks nothing."
+                        color: th.textMuted; font.family: th.sans; font.pixelSize: 12
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: "إلتو مجاني، وهيفضل مجاني. دعمه اختياري ومش بيفتح أي حاجة."
+                        color: th.textMuted; font.family: th.sans; font.pixelSize: 12
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: app.supportUrl !== ""
+                        text: "Support ElTo  ·  دعم إلتو"
+                        color: supportArea.containsMouse ? th.text : th.textMuted
+                        font.family: th.sans; font.pixelSize: 12; font.underline: true
+                        MouseArea {
+                            id: supportArea
+                            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: Qt.openUrlExternally(app.supportUrl)
+                        }
+                    }
                 }
             }
 
