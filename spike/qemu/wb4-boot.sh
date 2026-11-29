@@ -137,11 +137,17 @@ shot /tmp/p4.ppm wb_windows
 echo "== P5 click focus"
 $S "$ENVU bash -c 'echo activate x > $RTD/cmd'; sleep 1; tail -2 ~/.local/state/elto-waybar-bridge.log"
 echo "== P6 fullscreen"
-$S "$ENVU setsid foot -F -T FS sleep 1000 >/dev/null 2>&1 </dev/null & sleep 5; tail -3 ~/.local/state/elto-waybar-bridge.log"
+printf '#!/bin/bash\nfoot -F -T "FS$1" sleep 1000 >/dev/null 2>&1 </dev/null &\necho $! > /tmp/fs$1.pid\nwait\n' > /tmp/fs.sh
+printf '#!/bin/bash\nkill $(cat /tmp/fs$1.pid); sleep 1; pkill -f "FS$1"\n' > /tmp/fskill.sh
+$SC /tmp/fs.sh /tmp/fskill.sh dev@127.0.0.1:/tmp/
+fsup() { $S "$ENVU setsid bash /tmp/fs.sh $1 >/dev/null 2>&1 </dev/null &"; sleep 5; }
+fsdown() { $S "bash /tmp/fskill.sh $1; sleep 4; pgrep -af 'foot -F' | cut -c1-80"; }
+fsup 1; $S "tail -2 ~/.local/state/elto-waybar-bridge.log"
 shot /tmp/p6a.ppm wb_fs_during
-$S "pkill -f '[f]oot -F'; sleep 4; tail -3 ~/.local/state/elto-waybar-bridge.log"
+fsdown 1; $S "tail -2 ~/.local/state/elto-waybar-bridge.log"
 shot /tmp/p6b.ppm wb_fs_after
-$S "$ENVU setsid foot -F -T FS2 sleep 1000 >/dev/null 2>&1 </dev/null & sleep 4; pkill -f '[f]oot -F'; sleep 3; $ENVU setsid foot -F -T FS3 sleep 1000 >/dev/null 2>&1 </dev/null & sleep 4; pkill -f '[f]oot -F'; sleep 4; grep -a fullscreen ~/.local/state/elto-waybar-bridge.log"
+fsup 2; fsdown 2; fsup 3; fsdown 3
+$S "grep -a fullscreen ~/.local/state/elto-waybar-bridge.log"
 shot /tmp/p6c.ppm wb_fs_twice
 echo "== P7 15 windows"
 for n in 4 5 6 7 8 9 10 11 12 13 14 15; do mk w$n; done; sleep 4
