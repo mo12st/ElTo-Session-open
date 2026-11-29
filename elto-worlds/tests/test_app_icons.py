@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 ICONS = os.path.join(ROOT, "icons", "apps")
-ALLOWED = {"#3a5ba9", "#c07a2e", "#f3f6fb", "#c9d4ea"}
+ALLOWED = {"#3a5ba9", "#c07a2e", "#f3f6fb", "#c9d4ea", "#1b2a55", "#ffffff"}
 
 
 def desktop_files():

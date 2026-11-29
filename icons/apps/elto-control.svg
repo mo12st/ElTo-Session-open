@@ -1,5 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-<rect x="6" y="6" width="116" height="116" rx="30" fill="#3a5ba9"/>
-<g stroke="#f3f6fb" stroke-width="7" stroke-linecap="round"><path d="M28 40H100M28 64H100M28 88H100"/></g>
-<g fill="#c07a2e" stroke="#3a5ba9" stroke-width="4"><circle cx="48" cy="40" r="10"/><circle cx="82" cy="64" r="10"/><circle cx="58" cy="88" r="10"/></g>
+<g transform="scale(1.28)">
+<rect x="5" y="6" width="92" height="92" rx="20" fill="#1b2a55" fill-opacity=".12"/>
+<rect x="2" y="2" width="94" height="94" rx="20" fill="#f3f6fb"/>
+<ellipse cx="28" cy="26" rx="24" ry="20" fill="#c9d4ea" fill-opacity=".75"/>
+<ellipse cx="74" cy="74" rx="22" ry="18" fill="#c07a2e" fill-opacity=".18"/>
+<ellipse cx="68" cy="20" rx="22" ry="14" fill="#3a5ba9" fill-opacity=".14"/>
+<g transform="translate(12 10) scale(.82)">
+<g transform="translate(2.2 3)" fill-opacity=".2" stroke-opacity=".2">
+<circle cx="50" cy="50" r="31" stroke-dasharray="9.7 9.7" fill="none" stroke="#1b2a55" stroke-width="11" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="24" fill="#1b2a55"/>
+<circle cx="50" cy="50" r="10" fill="#1b2a55"/>
+</g>
+<circle cx="50" cy="50" r="31" stroke-dasharray="9.7 9.7" fill="none" stroke="#3a5ba9" stroke-opacity=".85" stroke-width="11" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="24" fill="#3a5ba9" fill-opacity=".85"/>
+<circle cx="50" cy="50" r="10" fill="#c07a2e" fill-opacity=".88"/>
+</g>
+</g>
 </svg>
