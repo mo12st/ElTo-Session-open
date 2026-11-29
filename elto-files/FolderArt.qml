@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Folder drawn from theme colours. Style from the token shape.folderArt: manila (default), flat, outline, glass.
 import QtQuick
 

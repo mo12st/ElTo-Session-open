@@ -62,3 +62,7 @@ them. All seven dock slots are wired: `folder`, `terminal`, `globe` (Epiphany), 
 but the dock has no slot for them. `window.svg` is the 2008 Adwaita file: the artwork is untouched, the root `width`/`height` were set to
 128 and a `viewBox` around the largest of the four size variants it contains was added, because the original
 canvas holds four sizes stacked and would draw them all.
+
+## KDE Dolphin (adapted in elto-files/Trail)
+
+Trail (elto-files/) adapts code from KDE Dolphin (https://invent.kde.org/system/dolphin, fetched commit d7dc02ad210c342402407bdb26955ce4ea4647dd), licensed GPL-2.0-or-later per its file headers. elto-files/ is distributed under GPL-3.0-or-later; see elto-files/LICENSE and elto-files/NOTICE for the adapted files and their copyright holders.

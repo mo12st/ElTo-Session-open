@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Folder contents in the arrangement of the world's era (shape.folderView): list, details, content, tiles, cards, ls, names.
 // The default look (icons) stays in TrailWindow. Same model, same open and select behaviour in every mode.
 import QtQuick

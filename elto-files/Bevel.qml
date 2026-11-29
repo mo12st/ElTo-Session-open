@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Classic raised or inset bevel edge, drawn only when the theme token shape.bevel > 0 (Win95, Retro 95 worlds).
 import QtQuick
 

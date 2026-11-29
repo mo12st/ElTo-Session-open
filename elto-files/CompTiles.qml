@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Luna-style This computer: grouped rounded panels with accent headers, drive tiles with capsule bars.
 import QtQuick
 

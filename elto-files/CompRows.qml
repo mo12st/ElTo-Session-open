@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Win7-style This computer: grouped rows, icon left, name, thin glossy bar, "X GB free of Y GB".
 import QtQuick
 

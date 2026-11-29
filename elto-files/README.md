@@ -1,6 +1,6 @@
 # Trail (v1)
 
-ElTo file browser and the "This computer" page, built from the approved design image as a Quickshell window. Own code and own art; no Dolphin code.
+ElTo file browser and the "This computer" page, built from the approved design image as a Quickshell window. Trail is free software under the GNU GPL (see LICENSE and NOTICE); some parts are adapted from KDE Dolphin under its GPL terms.
 
 Run: `quickshell -p elto-files/trail.qml` (one Trail window; "This computer" is a page in its sidebar, like Explorer). `TRAIL_START=computer` opens on that page; `TRAIL_START=/some/folder` opens Trail there. Launchers: `trail.desktop`, `trail-computer.desktop`.
 
@@ -36,3 +36,7 @@ Limits: the schema has no spacing or icon-stroke tokens yet, so layout sizes and
 | `shape.snail` | solid, outline, pixel, glass | solid | Style of the snail only |
 
 Fonts come from `fonts.serif` and `fonts.sans`. Worlds use free OFL fonts (VT323, Exo 2, Inter, IBM Plex Mono, Noto). A font that is not installed falls back through fontconfig to the default sans; install the font package in the image to get the real face. No font scale token exists, so pixel fonts such as VT323 look small.
+
+## License
+
+Trail (this directory) is licensed under the GNU General Public License v3.0 or later; see LICENSE. Files adapted from KDE Dolphin keep their GPL-2.0-or-later SPDX headers and copyright; the combination is distributed under GPL-3.0-or-later, as GPL-2.0-or-later permits. NOTICE lists what was adapted and from which upstream commit. The rest of the ElTo repository is not GPL; see the repository root LICENSE.

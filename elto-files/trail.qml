@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Trail: ElTo file browser (v1) and the "This computer" page, as standalone Quickshell windows.
 // Run: quickshell -p elto-files/trail.qml
 // Start page: TRAIL_START=computer (This computer page) | an absolute folder path | (unset: home folder).

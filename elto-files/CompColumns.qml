@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Mono-style This computer: no boxes. Big free-space numerals in hairline columns, folders as one text line.
 import QtQuick
 

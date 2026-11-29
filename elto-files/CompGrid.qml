@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Win95-style This computer: plain icon grid, no cards, status bar at the bottom.
 import QtQuick
 

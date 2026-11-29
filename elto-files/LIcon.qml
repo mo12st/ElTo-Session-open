@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Icon from elto-files/icons*, tinted by a theme colour (same tint method as welcome/LIcon.qml). Source SVGs are white.
 // Style from the token shape.iconArt: line (default), thin, bold, pixel, gloss, ascii. Appearance only: same size and place.
 import QtQuick

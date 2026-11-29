@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Trail window: sidebar, back/forward, breadcrumb pill, folder and file grid.
 import Quickshell
 import QtQuick

@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 mo12st
+// SPDX-License-Identifier: GPL-3.0-or-later
 // "This computer" page, shown inside the Trail window: folder shortcuts and drive cards with usage bars and Eject.
 import QtQuick
 
