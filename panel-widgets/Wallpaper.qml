@@ -55,7 +55,7 @@ Variants {
         Image {
             anchors.fill: parent
             visible: status === Image.Ready
-            source: Quickshell.env("ELTO_WALLPAPER") ? "" : "file://" + Quickshell.env("HOME") + "/.config/elto/wallpapers/" + Theme.wallpaper
+            source: (Quickshell.env("ELTO_WALLPAPER") || isAnim || isVideo) ? "" : "file://" + Quickshell.env("HOME") + "/.config/elto/wallpapers/" + Theme.wallpaper   // animated/video files are not decoded as still images (no "Unsupported image format" spam)
             fillMode: Image.PreserveAspectCrop
             sourceSize.width: 1920
             sourceSize.height: 1200
