@@ -45,7 +45,7 @@ jobs:
           cd /mnt/work/out
           ISO=$(ls *.iso | head -1)
           SIZE=$(stat -c %s "$ISO"); echo "iso size: $SIZE bytes"
-          sha256sum "$ISO" > SHA256SUMS
+          test -s SHA256SUMS
           ls -la; cat SHA256SUMS
       - name: Upload ISO as a 1-day artifact
         uses: actions/upload-artifact@v4
