@@ -1,0 +1,12 @@
+Night Garden world - asset credits
+
+wallpaper (assets/wallpapers/main.jpg), greeter-background.jpg and
+boot-background.jpg: original artwork by Mostafa Helal, drawn in code
+(layered vector shapes, light and grain passes) for ElTo OS. 2026-11-29.
+launcher.png and snail.png: the official ElTo snail logo, unchanged.
+assets/konsole/NightGarden.colorscheme and assets/kvantum/NightGarden/: original
+color data written for this world.
+No wallpaper, icon, avatar or code from any other rice or project was used.
+License for all of the above: GPL-3.0-or-later. Copyright (c) 2026 Mostafa Helal.
+Fonts named in world.json (Noto Sans, Fraunces, JetBrains Mono) are not bundled
+(SIL OFL 1.1, installed by the user's system).
