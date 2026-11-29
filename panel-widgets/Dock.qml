@@ -115,14 +115,19 @@ Scope {
     readonly property string taskbarMode: DockStyle.resolveMode(Theme.taskbarMode)
     // The taskbar backend (taskbar/elto-taskbar-backend) writes "waybar" here while Waybar runs; then this dock stays hidden.
     // A missing file or any other value shows the dock, so a failed Waybar never leaves the desktop without a taskbar.
+    property string backendState: ""
     FileView {
         id: backendFile
         path: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/elto-waybar/active"
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
+        onLoaded: root.backendState = text().trim()
+        onLoadFailed: root.backendState = ""
     }
-    readonly property bool waybarActive: backendFile.text().trim() === "waybar"
+    // the file may not exist yet when the shell starts (a watch on a missing file never fires), so poll it every 2 s as well
+    Timer { interval: 2000; running: true; repeat: true; onTriggered: backendFile.reload() }
+    readonly property bool waybarActive: root.backendState === "waybar"
     onWaybarActiveChanged: console.log("ELTODOCK backend waybar=" + root.waybarActive)
     readonly property bool taskbarShown: root.taskbarMode === "show" && !root.waybarActive
     onTaskbarModeChanged: console.log("ELTODOCK taskbar " + root.taskbarMode)
