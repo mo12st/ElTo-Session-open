@@ -161,7 +161,7 @@ Item {
                         visible: mi.modelData.hint !== undefined
                         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         text: visible ? mi.modelData.hint : ""
-                        color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 11
+                        color: Qt.alpha(fx.th.text, 0.65); font.family: fx.th.sans; font.pixelSize: 12
                     }
                     MouseArea {
                         id: mma

@@ -213,7 +213,7 @@ FloatingWindow {
     function newMenu(item) {
         var g = item.mapToItem(fileMenu, 0, item.height + 4)
         fileMenu.openMenu(g.x, g.y, [
-            { label: "Folder", act: function () { fileMenu.askMkdir() } },
+            { label: "Folder", hint: "Ctrl+Shift+N", act: function () { fileMenu.askMkdir() } },
             { label: "Text File", act: function () { fileMenu.askMkfile() } }
         ])
     }
@@ -345,7 +345,13 @@ FloatingWindow {
     property string statusMsg: ""
     function isCut(p) { return clipCut && clipList.indexOf(p) >= 0 }
     function runOp(op, args) { opsProc.op = op; opsProc.command = ["python3", app.helper, "ops", op].concat(args); opsProc.running = true }
-    function refreshFolder() { var f = fm.folder; fm.folder = "file:///"; fm.folder = f }
+    // Reloads the folder model without breaking its folder binding: aim it at
+    // the filesystem root for a beat, then back on the next tick. Assigning
+    // fm.folder directly would destroy the binding, and flipping both ways in
+    // one JS tick leaves the model stuck mid-swap.
+    property string folderNudge: ""
+    function refreshFolder() { folderNudge = "/"; nudgeBack.restart() }
+    Timer { id: nudgeBack; interval: 1; onTriggered: win.folderNudge = "" }
     Process {
         id: undoProc
         stdout: StdioCollector {
@@ -940,7 +946,7 @@ FloatingWindow {
 
             FolderListModel {
                 id: fm
-                folder: "file://" + (win.computerMode ? app.home : win.path)
+                folder: "file://" + (win.folderNudge !== "" ? win.folderNudge : (win.computerMode ? app.home : win.path))
                 showDirsFirst: true; showDotAndDotDot: false
                 showHidden: win.showHidden
                 sortReversed: win.sortDesc
