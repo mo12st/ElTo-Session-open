@@ -28,4 +28,4 @@ for V in A; do
   cp .config /work/config.$V
 done
 EOP
-docker run --rm --privileged -v "$REPO/pr":/repo -v /mnt/work:/work -v /tmp/kp.sh:/kp.sh archlinux:latest bash /kp.sh 2>&1 | tail -n 60 | cut -c1-900
+docker run --rm --privileged -v "$REPO/pr":/repo -v /mnt/work:/work -v /tmp/kp.sh:/kp.sh archlinux:latest bash /kp.sh 2>&1 | tail -n 400 | cut -c1-900
