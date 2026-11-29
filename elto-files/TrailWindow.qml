@@ -158,6 +158,66 @@ FloatingWindow {
         compressProc.running = true
     }
 
+    // ---- view options (Windows Folder Options / Dolphin view properties): sort key and
+    // direction, hidden files, file extensions, grouping. Kept per tab, like Dolphin keeps
+    // view properties per view. Grouping forces the matching sort key, as Windows does.
+    property string sortKey: "name"     // "name" | "time" | "size" | "type"
+    property bool sortDesc: false
+    property bool showHidden: false
+    property bool showExtensions: true
+    property string groupBy: "none"     // "none" | "name" | "time" | "size" | "type"
+    function displayName(name, isDir) {
+        if (showExtensions || isDir) return name
+        var dot = name.lastIndexOf(".")
+        return dot > 0 ? name.slice(0, dot) : name
+    }
+    function timeBucket(d) {
+        // Windows Explorer's date groups.
+        var now = new Date()
+        var day = 86400000
+        var startOf = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime() }
+        var t0 = startOf(now), td = startOf(d)
+        if (td === t0) return "Today"
+        if (td === t0 - day) return "Yesterday"
+        var dow = (now.getDay() + 6) % 7   // Monday = 0
+        if (td > t0 - (dow + 1) * day) return "Earlier this week"
+        if (td > t0 - (dow + 8) * day) return "Last week"
+        if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) return "Earlier this month"
+        var lm = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        if (d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()) return "Last month"
+        return "A long time ago"
+    }
+    function sortMenu(item) {
+        var g = item.mapToItem(fileMenu, 0, item.height + 4)
+        function m(k) { return win.sortKey === k ? "\u25CF " : "   " }
+        function gm(k) { return win.groupBy === k ? "\u25CF " : "   " }
+        fileMenu.openMenu(g.x, g.y, [
+            { label: m("name") + "Name", act: function () { win.sortKey = "name" } },
+            { label: m("time") + "Date modified", act: function () { win.sortKey = "time" } },
+            { label: m("type") + "Type", act: function () { win.sortKey = "type" } },
+            { label: m("size") + "Size", act: function () { win.sortKey = "size" } },
+            { label: (win.sortDesc ? "   " : "\u25CF ") + "Ascending", act: function () { win.sortDesc = false } },
+            { label: (win.sortDesc ? "\u25CF " : "   ") + "Descending", act: function () { win.sortDesc = true } },
+            { label: "Group", off: true, act: function () {} },
+            { label: gm("none") + "(None)", act: function () { win.groupBy = "none" } },
+            { label: gm("name") + "Name", act: function () { win.groupBy = "name"; win.sortKey = "name" } },
+            { label: gm("time") + "Date modified", act: function () { win.groupBy = "time"; win.sortKey = "time" } },
+            { label: gm("type") + "Type", act: function () { win.groupBy = "type"; win.sortKey = "type" } },
+            { label: gm("size") + "Size", act: function () { win.groupBy = "size"; win.sortKey = "size" } }
+        ])
+    }
+    function viewMenu(item) {
+        var g = item.mapToItem(fileMenu, 0, item.height + 4)
+        function m(k) { return win.fview === k ? "\u25CF " : "   " }
+        fileMenu.openMenu(g.x, g.y, [
+            { label: m("tiles") + "Tiles", act: function () { win.viewMode = "tiles" } },
+            { label: m("details") + "Details", act: function () { win.viewMode = "details" } },
+            { label: m("icons") + "Icons", act: function () { win.viewMode = "icons" } },
+            { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", act: function () { win.showHidden = !win.showHidden } },
+            { label: (win.showExtensions ? "\u25CF " : "   ") + "File name extensions", act: function () { win.showExtensions = !win.showExtensions } }
+        ])
+    }
+
     // ---- tabs: the window-level path/hist/hi/viewMode mirror the active tab ----
     property var tabs: []
     property int cur: 0
@@ -177,7 +237,7 @@ FloatingWindow {
     function saveTab() {
         if (cur < 0 || cur >= tabs.length) return
         var t = tabs.slice()
-        t[cur] = { path: path, hist: hist, hi: hi, viewMode: viewMode }
+        t[cur] = { path: path, hist: hist, hi: hi, viewMode: viewMode, sortKey: sortKey, sortDesc: sortDesc, showHidden: showHidden, showExtensions: showExtensions, groupBy: groupBy }
         tabs = t
     }
     function switchTab(i) {
@@ -186,15 +246,18 @@ FloatingWindow {
         var t = tabs[i]
         cur = i
         path = t.path; hist = t.hist; hi = t.hi; viewMode = t.viewMode
+        sortKey = t.sortKey || "name"; sortDesc = t.sortDesc === true; showHidden = t.showHidden === true
+        showExtensions = t.showExtensions !== false; groupBy = t.groupBy || "none"
     }
     function newTab(p) {
         var target = p !== undefined ? p : path
         saveTab()
         var t = tabs.slice()
-        t.push({ path: target, hist: [target], hi: 0, viewMode: "" })
+        t.push({ path: target, hist: [target], hi: 0, viewMode: "", sortKey: "name", sortDesc: false, showHidden: false, showExtensions: true, groupBy: "none" })
         tabs = t
         cur = t.length - 1
         path = target; hist = [target]; hi = 0; viewMode = ""
+        sortKey = "name"; sortDesc = false; showHidden = false; showExtensions = true; groupBy = "none"
     }
     function closeTab(i) {
         if (i < 0 || i >= tabs.length || tabs.length <= 1) return
@@ -206,6 +269,8 @@ FloatingWindow {
             cur = n
             var tt = tabs[n]
             path = tt.path; hist = tt.hist; hi = tt.hi; viewMode = tt.viewMode
+            sortKey = tt.sortKey || "name"; sortDesc = tt.sortDesc === true; showHidden = tt.showHidden === true
+            showExtensions = tt.showExtensions !== false; groupBy = tt.groupBy || "none"
         } else {
             saveTab()
             var t2 = tabs.slice()
@@ -583,9 +648,11 @@ FloatingWindow {
                 NavBtn { visible: win.statusH === 0; icon: "copy"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
                 NavBtn { visible: win.statusH === 0; icon: "paste"; enabled: win.clipPath !== "" && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
                 NavBtn { visible: win.statusH === 0; icon: "trash"; enabled: win.opsSelection; onClicked: win.trashSelection() }
+                NavBtn { id: sortBtn; visible: win.statusH === 0; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(sortBtn) }
+                NavBtn { id: viewBtn; visible: win.statusH === 0; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(viewBtn) }
                 Rectangle {
                     visible: win.statusH === 0
-                    width: parent.width - 80 - 200 - 200; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+                    width: parent.width - 80 - 200 - 280; height: 32; radius: th.radiusPill; color: th.surfaceAlt
                     clip: true
                     Bevel { th: win.th; raised: false }
                     Row {
@@ -629,7 +696,8 @@ FloatingWindow {
                         ToolBtn { label: "Forward"; icon: "chev-right"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
                         ToolBtn { label: "Up"; icon: "chev-left"; iconRotation: 90; enabled: !win.computerMode; onClicked: win.up() }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
-                        ToolBtn { label: "Views"; icon: "docs"; onClicked: win.cycleView() }
+                        ToolBtn { id: bandSortBtn; label: "Sort"; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(bandSortBtn) }
+                        ToolBtn { id: bandViewBtn; label: "View"; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(bandViewBtn) }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         SearchField { id: bandSearchField; width: 170; height: 26; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
                     }
@@ -695,8 +763,13 @@ FloatingWindow {
             FolderListModel {
                 id: fm
                 folder: "file://" + (win.computerMode ? app.home : win.path)
-                showDirsFirst: true; showDotAndDotDot: false; showHidden: false
-                sortField: FolderListModel.Name; caseSensitive: false
+                showDirsFirst: true; showDotAndDotDot: false
+                showHidden: win.showHidden
+                sortReversed: win.sortDesc
+                sortField: win.sortKey === "time" ? FolderListModel.Time
+                         : win.sortKey === "size" ? FolderListModel.Size
+                         : win.sortKey === "type" ? FolderListModel.Type : FolderListModel.Name
+                caseSensitive: false
             }
             ArchivePane {
                 visible: win.archiveMode
@@ -744,7 +817,7 @@ FloatingWindow {
                     Text {
                         anchors { top: tile.bottom; topMargin: cell.fileIsDir ? 2 : 8; horizontalCenter: parent.horizontalCenter }
                         width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
-                        text: cell.fileName; color: th.text; font.family: th.sans; font.pixelSize: 12
+                        text: win.displayName(cell.fileName, cell.fileIsDir); color: th.text; font.family: th.sans; font.pixelSize: 12
                     }
                     MouseArea {
                         id: cellMa
