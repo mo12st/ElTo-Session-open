@@ -131,3 +131,12 @@ $SC /tmp/t1.sh dev@127.0.0.1:/tmp/
 $S 'sudo bash /tmp/t1.sh; grep -a -v "Unable to assign" /tmp/mgr.log | head -20; pgrep -a quickshell | cut -c1-110'
 sleep 8; shot_n s0_open
 $S 'curl -sI -m 8 https://store.kde.org 2>&1 | head -2'
+
+click 113 321; shot_n s1_icons
+click 400 65; for c in w a l l; do keyc $c; done; sleep 4; shot_n s2_search_wall
+click 960 65; shot_n s3_installed_tab
+click 130 292; shot_n s4_colorschemes
+click 114 379; shot_n s5_fonts_soon_noop
+click 140 612; shot_n s6_greeter
+click 1157 65; shot_n s7_customize
+$S 'grep -a -i "error\|TypeError\|ReferenceError" /tmp/mgr.log | head'
