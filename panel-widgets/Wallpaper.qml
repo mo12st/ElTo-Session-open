@@ -1,8 +1,8 @@
 // Desktop wallpaper: one background-layer window per screen. The file name comes from Theme (options.wallpaper).
 // ~/.config/elto/wallpapers/<name> wins when it exists, otherwise the shipped wallpapers/<name> shows.
 // ELTO_WALLPAPER (full path) still overrides, for testing.
-// Animated: a .gif/.apng/.webp plays through AnimatedImage, a .mp4/.webm/.mkv/.mov through WallpaperVideo.qml
-// (QtMultimedia, loaded on demand). The static images stay underneath as the fallback. Both pause on battery.
+// Animated: a .gif/.webp plays through AnimatedImage, a .mp4/.webm/.mkv/.mov through WallpaperVideo.qml
+// (QtMultimedia, loaded on demand). The static images stay underneath as the fallback. Both pause on battery and while a window is fullscreen.
 // Engine (optional, partial): a wallpaper name with no file extension is a Wallpaper Engine scene/web project
 // folder. It is handed to elto-worlds/elto-wallpaper-engine, which runs the user-installed linux-wallpaperengine
 // on this output. Layer order: both draw on the Background layer and Wayland leaves same-layer order undefined,
@@ -25,10 +25,13 @@ Variants {
         color: Theme.surface
         readonly property string userPath: Quickshell.env("ELTO_WALLPAPER") ? Quickshell.env("ELTO_WALLPAPER")
             : Quickshell.env("HOME") + "/.config/elto/wallpapers/" + Theme.wallpaper
-        readonly property bool isAnim: /\.(gif|apng|webp)$/i.test(userPath)
+        // APNG is not listed: Arch qt6-imageformats has no APNG plugin, so an .apng would only show its first frame.
+        readonly property bool isAnim: /\.(gif|webp)$/i.test(userPath)
         readonly property bool isVideo: /\.(mp4|webm|mkv|mov)$/i.test(userPath)
-        readonly property bool paused: UPower.onBattery
-        onPausedChanged: console.log("ELTOWALL paused=" + paused + " (onBattery)")
+        // Pause on battery, and while any window is fullscreen (fullscreen only, not maximized).
+        WindowList { id: wlw }
+        readonly property bool paused: UPower.onBattery || wlw.fullscreenActive
+        onPausedChanged: console.log("ELTOWALL paused=" + paused + " (onBattery=" + UPower.onBattery + " fullscreen=" + wlw.fullscreenActive + ")")
         Component.onCompleted: console.log("ELTOWALL start onBattery=" + UPower.onBattery + " file=" + userPath)
         readonly property bool isEngine: !Quickshell.env("ELTO_WALLPAPER") && Theme.wallpaper !== ""
             && !/\.[A-Za-z0-9]+$/.test(Theme.wallpaper) && !/[\/]/.test(Theme.wallpaper)

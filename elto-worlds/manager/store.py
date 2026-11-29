@@ -81,7 +81,11 @@ KDE_CATEGORIES = {
     "color-scheme": [(112, "Plasma Color Schemes", "data")],
     "icons":        [(132, "Full Icon Themes", "data")],
     "cursor":       [(107, "Cursors", "data")],
-    "wallpapers":   [(158, "Art (Images)", "data")],
+    "wallpapers":   [(158, "Art (Images)", "data"),
+                     # Video files as DATA. License-unverified category: items are
+                     # listed with their own license field (or "license unknown");
+                     # install still needs a clear free license.
+                     (635, "Video-Wallpapers", "data")],
     "sounds":       [(316, "System Sounds", "data")],
     "widgets":      [(123, "Kvantum", "data")],
     "fonts":        [(103, "Fonts", "data")],
@@ -423,14 +427,23 @@ class Store:
                         items = json.load(f)["items"]
                     stale = True
                 except (OSError, ValueError, KeyError):
+                    if len(KDE_CATEGORIES[category]) > 1 and ocs_id in LICENSE_UNVERIFIED_OCS:
+                        continue   # the optional unverified category must never break the main listing
                     raise StoreError("KDE Store unavailable and no cache for %s" % label)
             for it in items:
                 it.update(source="kde", ocsId=ocs_id, ocsCategory=label,
                           category=category, stale=stale,
                           kind=hint if hint in ("data", "splash") else "code")
             out.extend(items)
-        # data-only AND free-only: no clear free license, no listing at all
-        out = [it for it in out if it.get("license")]
+        # data-only AND free-only: no clear free license, no listing at all.
+        # Exception: license-unverified categories (OCS 635 video wallpapers) are listed with
+        # the item's own license text (or "license unknown"); install still needs a clear free license.
+        for it in out:
+            if it.get("ocsId") in LICENSE_UNVERIFIED_OCS:
+                it["licenseUnverified"] = True
+                if not it.get("license"):
+                    it["licenseNote"] = "license unknown"
+        out = [it for it in out if it.get("license") or it.get("licenseUnverified")]
         _annotate_junk(out)
         if category == "lockscreen":
             out.extend(self._github_lock_items(search))
@@ -508,6 +521,17 @@ class Store:
             else:
                 names = _install_raw(data, staging, entry, files[file_index].get("name") or url)
                 skipped, skipped_links = [], []
+            animated = False
+            if entry.get("category") == "wallpapers":
+                for n in names:
+                    try:
+                        with open(os.path.join(staging, n), "rb") as fh:
+                            head = fh.read(200)
+                    except OSError:
+                        continue
+                    if is_animated(n, head):
+                        animated = True
+                        break
             part = {
                 "format": "eltopart/1",
                 "source": "kde",
@@ -522,6 +546,7 @@ class Store:
                 "sourceSha256": digest,
                 "imported": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "files": sorted(names),
+                "animated": animated,
                 "note": "approximate conversion where the KDE format does not map 1:1",
             }
             if skipped:
@@ -1038,7 +1063,10 @@ def _check_svg(path):
 
 
 ARCHIVE_EXTS = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.xz", ".txz", ".tar.bz2", ".tbz2")
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".svg")
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg")
+VIDEO_EXTS = (".mp4", ".webm", ".mkv", ".mov")
+# OCS categories whose licenses the store does not vouch for (shown, never assumed free).
+LICENSE_UNVERIFIED_OCS = (635,)
 AUDIO_EXTS = (".mp3", ".ogg", ".oga", ".wav", ".flac")
 NOTE_EXTS = (".txt", ".md", ".pdf", ".html", ".htm")
 
@@ -1053,6 +1081,9 @@ _MAGICS = [
     ("png", b"\x89PNG\r\n\x1a\n"),
     ("jpeg", b"\xff\xd8\xff"),
     ("bmp", b"BM"),
+    ("gif", b"GIF87a"),
+    ("gif", b"GIF89a"),
+    ("video", b"\x1a\x45\xdf\xa3"),   # Matroska / WebM (EBML)
     ("font", b"\x00\x01\x00\x00"),
     ("font", b"OTTO"),
     ("font", b"true"),
@@ -1071,6 +1102,8 @@ def _sniff(data):
             return label
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "webp"
+    if data[4:8] == b"ftyp":
+        return "video"                    # MP4 / MOV
     if data[:4] == b"RIFF" and data[8:12] == b"WAVE":
         return "audio"
     head = data[:512].lstrip()
@@ -1085,6 +1118,16 @@ def _sniff(data):
     return "data"
 
 
+def is_animated(name, data=b""):
+    """True for a file the shell engine plays: gif, video, or WebP with an ANIM chunk (RIFF)."""
+    low = (name or "").lower()
+    if low.endswith(".gif") or low.endswith(VIDEO_EXTS):
+        return True
+    if low.endswith(".webp") and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return b"ANIM" in data[12:200]
+    return False
+
+
 def _pick_file_index(entry):
     """Choose the most installable file of an OCS entry: real archives and
     the category's raw data format first, store notes and previews last."""
@@ -1097,7 +1140,7 @@ def _pick_file_index(entry):
             return 0
         if cat == "color-scheme" and n.endswith(".colors"):
             return 0
-        if cat == "wallpapers" and any(n.endswith(e) for e in IMAGE_EXTS):
+        if cat == "wallpapers" and any(n.endswith(e) for e in IMAGE_EXTS + VIDEO_EXTS):
             return 0
         if any(n.endswith(e) for e in AUDIO_EXTS + NOTE_EXTS + (".desktop",)):
             return 2
@@ -1188,6 +1231,8 @@ def _unsupported_reason(data, name):
         "jpeg": "a JPEG image",
         "webp": "a WebP image",
         "bmp": "a BMP image",
+        "gif": "a GIF image",
+        "video": "a video file",
     }.get(fmt, "unrecognized data")
     return "unsupported download: got %s; installable formats are zip, tar, tar.gz, tar.xz and tar.bz2" % label
 
@@ -1221,7 +1266,10 @@ def _install_raw(data, staging, entry, fname):
         _write_bytes(staging, base, data)
         return [base]
     if cat == "wallpapers":
-        if fmt in ("png", "jpeg", "webp", "bmp"):
+        if fmt in ("png", "jpeg", "webp", "bmp", "gif"):
+            _write_bytes(staging, base, data)
+            return [base]
+        if fmt == "video" and low.endswith(VIDEO_EXTS):
             _write_bytes(staging, base, data)
             return [base]
         if low.endswith(".svg") and fmt == "text":
