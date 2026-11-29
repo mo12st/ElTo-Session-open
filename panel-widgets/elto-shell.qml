@@ -13,6 +13,7 @@ ShellRoot {
     SysStats { id: stats; enabled: Theme.topBarOn || Theme.monitorCard || quick.open }
     MonitorCard { stats: stats }
     QuickDrawer { id: quick; stats: stats }
+    WallpaperPicker {}
     TopBar { drawer: drawer; stats: stats; quick: quick }
     Dock { drawer: drawer }
     PolkitDialog {}
