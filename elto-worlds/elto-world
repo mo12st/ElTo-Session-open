@@ -1114,7 +1114,9 @@ def kde_parts(pdir, category):
         parts["kvantum"] = sorted(out)
     elif category == "fonts":
         names = sorted({os.path.basename(f) for f in _walk_files(pdir)
-                        if f.lower().endswith(FONT_EXTS)})
+                        if f.lower().endswith(FONT_EXTS)
+                        and not os.path.basename(f).startswith(".")
+                        and "__MACOSX" not in f.split(os.sep)})
         for fmt in FONT_ROLES:
             parts[fmt] = names
     # boot-menu: nothing - GRUB themes live in /boot, a system path; the

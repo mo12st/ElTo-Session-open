@@ -445,8 +445,10 @@ class KdePartsTest(unittest.TestCase):
         os.makedirs(os.path.join(d, "pack"))
         name = os.path.basename(src)
         shutil.copy(src, os.path.join(d, "pack", name))
+        shutil.copy(src, os.path.join(d, "pack", "._" + name))  # macOS junk
         rc, out = self.cli("kdeparts", d, "fonts")
         self.assertEqual(rc, 0, out)
+        self.assertEqual(out["parts"]["font-sans"], [name])
         self.assertEqual(set(out["parts"]), {"font-sans", "font-serif", "font-mono"})
         rc, out = self.cli("applypart", d, "font-mono", name)
         self.assertEqual(rc, 0, out)
