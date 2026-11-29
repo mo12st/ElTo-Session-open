@@ -116,12 +116,14 @@ A window button draws the app's own icon, and the generic window glyph only when
 
 Two things this works around, both worth fixing upstream when their lanes get to it:
 
-- **Our own apps all report the same app id.** Every ElTo app is a Quickshell config, and Quickshell
+- **Our own apps used to report the same app id.** Every ElTo app is a Quickshell config, and Quickshell
   reports `org.quickshell` for all of them unless the config sets `//@ pragma AppId <id>` (or
-  `QS_APP_ID`). A window with that id, or with no id at all, is matched by its title against the desktop
-  entry names instead: exact, or the title starting with the name and then a separator, longest name
-  wins. That covers Trail, "This computer" (title "Trail"), Welcome, ElTo Control and Customize today.
-  The durable fix is one pragma line in each app's root QML, which is that app's file, not this one.
+  `QS_APP_ID`). Each app's root QML now sets one, matching its desktop file name: `trail`,
+  `elto-welcome`, `elto-control`, `elto-customize`, `elto-worlds`. Until a window from one of those
+  configs has been seen on a real session, a window that still reports a default id (or none) is matched
+  by its title against the desktop entry names instead: exact, or the title starting with the name and
+  then a separator, longest name wins. That covers Trail, "This computer" (title "Trail"), Welcome,
+  ElTo Control and Customize.
 - **Icon names arrive with PR #105.** Until it lands, the desktop files point `Icon=` at absolute paths
   (`/opt/elto-session/icons/lucide/folder.svg`), which `iconPath` resolves like any other path; after it,
   they name hicolor icons (`trail`, `elto-control`, ...). The resolver handles both because it only ever

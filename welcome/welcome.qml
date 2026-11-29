@@ -1,3 +1,5 @@
+//@ pragma AppId elto-welcome
+
 // ElTo Welcome (Phase 2, approved design): first-run tour as a standalone Quickshell window.
 // Run: quickshell -p welcome/welcome.qml
 // Autostarted once per major version by welcome/elto-welcome-autostart.sh (checks the marker);
