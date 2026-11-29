@@ -122,5 +122,5 @@ $S 'pkill -f [w]elcome.qml; sudo bash /tmp/t0.sh /home/dev/Documents; grep -a -v
 fs 0_before
 echo "== main baseline: tab label + bad typed path (no #110)"
 typ2() { for c in $(echo "$1" | sed 's/./& /g'); do case $c in "/") keyc slash;; *) typ $c;; esac; done; }
-click 290 460; sleep 2; shot_n m1_downloads_via_sidebar
+click 300 479; sleep 2; shot_n m1_downloads_via_sidebar
 shot_n m2_again
