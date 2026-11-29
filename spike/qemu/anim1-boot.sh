@@ -51,7 +51,7 @@ PY
 echo "== provision full session"
 SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
 (cd $REPO/pr && tar --exclude=.git -czf /tmp/repo.tgz .) && $SC /tmp/repo.tgz dev@127.0.0.1:/tmp/ 2>&1 | tail -2
-$S 'sudo pacman -Syu --noconfirm --needed sddm kwin quickshell foot qt6-wayland qt6-svg qt6-declarative mesa libglvnd ttf-dejavu noto-fonts noto-fonts-extra ttf-nunito base-devel wayland plasma-wayland-protocols wayland-protocols libnotify kcalc dolphin kate gwenview okular konsole plasma-integration breeze kscreenlocker playerctl python ffmpeg qt6-multimedia >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log
+$S 'sudo pacman -Syu --noconfirm --needed sddm kwin quickshell foot qt6-wayland qt6-svg qt6-declarative mesa libglvnd ttf-dejavu noto-fonts noto-fonts-extra ttf-nunito base-devel wayland plasma-wayland-protocols wayland-protocols libnotify kcalc dolphin kate gwenview okular konsole plasma-integration breeze kscreenlocker playerctl python ffmpeg qt6-multimedia qt6-imageformats >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log
 sudo pacman -S --noconfirm --needed plasma5support 2>&1 | tail -4; pacman -Q plasma5support
 mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo && sudo bash /tmp/repo/session/install.sh 2>&1 | tail -5
 ls -la /usr/local/bin/elto-session /usr/local/bin/elto-windowlist /usr/share/wayland-sessions/elto.desktop /etc/xdg/kdeglobals /etc/xdg/kwinrc
@@ -66,6 +66,9 @@ echo "== wrong password"
 for k in x x x ret; do key $k; done; sleep 3
 shot /tmp/vm2.ppm full2_wrong
 echo "== right password"
+$S 'sudo faillock --user dev --reset; sudo faillock --user dev | tail -2'
+for k in backspace backspace backspace backspace backspace backspace backspace backspace; do key $k; done
+for k in d e v p a s s ret; do key $k; done
 sleep 20
 $S 'for s in $(loginctl list-sessions --no-legend | cut -d" " -f1); do loginctl show-session $s -p Name -p Type -p Class -p State -p Desktop; done; pgrep -a "kwin|quickshell|elto|foot" | cut -c1-110; echo --- log; tail -15 ~/.local/state/elto-session.log 2>&1; sudo cat /home/dev/.local/state/elto-session.log 2>&1 | tail -12'
 shot /tmp/vm3.ppm full3_session
@@ -84,17 +87,20 @@ rclick() { move $1 $2
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":true,"button":"right"}}]}}' >/dev/null; sleep 0.3
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"right"}}]}}' >/dev/null; sleep 2; }
 
+ENVU='sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde XDG_CURRENT_DESKTOP=KDE HOME=/home/dev'
+
 LOGC='sudo cat /home/dev/.local/state/elto-session.log 2>/dev/null'
 ENVU='sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
-setwp() { $S "python3 - '$1' <<'PY'
+cat > /tmp/setwp.py <<'PY'
 import json,sys,os
-p=os.path.expanduser('~/.config/elto/theme.json'); d={}
-d.setdefault('options',{})['wallpaper']=sys.argv[1]
-json.dump(d,open(p,'w'))
-PY"; sleep 8; }
+p=os.path.expanduser('~/.config/elto/theme.json')
+json.dump({'options':{'wallpaper':sys.argv[1]}},open(p,'w'))
+PY
+sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222 /tmp/setwp.py dev@127.0.0.1:/tmp/setwp.py
+setwp() { $S "python3 /tmp/setwp.py $1"; sleep 8; }
 echo "== W0 make media"
 $S 'pkill -f [w]elcome.qml; mkdir -p ~/.config/elto/wallpapers; cd ~/.config/elto/wallpapers
-ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=480x270:rate=10 -t 4 -vf "split[a][b];[a]palettegen[p];[b][p]paletteuse" loop.gif
+ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=480x270:rate=10 -t 4 loop.gif
 ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=15 -t 4 -c:v libwebp_anim -loop 0 -quality 40 loop.webp
 ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=1280x720:rate=30 -t 10 -c:v libx264 -pix_fmt yuv420p -preset veryfast loop.mp4
 ffmpeg -loglevel error -y -f lavfi -i testsrc2=size=640x360:rate=30 -t 5 -c:v libvpx-vp9 -b:v 500k -deadline realtime loop.webm
