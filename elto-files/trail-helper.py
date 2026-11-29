@@ -664,6 +664,8 @@ def main():
         print(json.dumps({p: count(p) for p in sys.argv[2:]}))
     elif cmd == "ls-dirs" and len(sys.argv) == 3 and sys.argv[2].startswith("/"):
         print(json.dumps(ls_dirs(sys.argv[2])))
+    elif cmd == "isdir" and len(sys.argv) == 3 and sys.argv[2].startswith("/"):
+        print(json.dumps(os.path.isdir(sys.argv[2])))
     elif cmd == "archive-list" and len(sys.argv) >= 3:
         password = None
         rest = sys.argv[3:]
