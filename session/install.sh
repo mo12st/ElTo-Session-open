@@ -8,6 +8,8 @@ install -d /opt/elto-session/lock; cp -r "$R/lock/assets" /opt/elto-session/lock
 install -m644 "$R/session/elto-customize.desktop" /usr/share/applications/elto-customize.desktop
 install -d /usr/share/icons/hicolor/scalable/apps
 install -m644 "$R"/icons/apps/*.svg /usr/share/icons/hicolor/scalable/apps/
+install -d /usr/share/pixmaps
+install -m644 "$R"/icons/apps/*.svg /usr/share/pixmaps/
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
 install -m644 "$R/elto-worlds/elto-worlds.desktop" /usr/share/applications/elto-worlds.desktop
 install -m755 "$R/session/elto-session" /usr/local/bin/elto-session

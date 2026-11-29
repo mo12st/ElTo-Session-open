@@ -6,4 +6,3 @@ Exec=elto-run-windows %f
 NoDisplay=true
 MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-msi;application/x-ms-shortcut;
 Categories=Utility;
-Icon=elto-windows

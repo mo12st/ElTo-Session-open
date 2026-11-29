@@ -63,12 +63,6 @@ ICONS["elto-worlds"] = svg(
     '<ellipse cx="62" cy="66" rx="15" ry="34" stroke-width="5"/><path d="M28 66H96" stroke-width="5"/></g>\n'
     '<circle cx="98" cy="30" r="9" fill="%s"/>' % (PORC, AMBER))
 
-ICONS["elto-windows"] = svg(
-    '<rect x="22" y="30" width="84" height="68" rx="11" fill="%s"/>\n<path d="M22 52H106" stroke="%s" stroke-width="5"/>\n'
-    '<circle cx="36" cy="41" r="4" fill="%s"/><circle cx="48" cy="41" r="4" fill="%s"/>\n'
-    '<g fill="%s"><rect x="32" y="60" width="28" height="28" rx="4"/><rect x="68" y="60" width="28" height="28" rx="4" fill="%s"/></g>'
-    % (PORC, LAPIS, AMBER, MIST, MIST, AMBER))
-
 if __name__ == "__main__":
     for name, text in ICONS.items():
         with open(os.path.join(HERE, name + ".svg"), "w") as f:

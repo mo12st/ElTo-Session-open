@@ -50,7 +50,7 @@ class AppIconTest(unittest.TestCase):
 
     def test_svgs_are_clean_and_on_palette(self):
         names = [f for f in os.listdir(ICONS) if f.endswith(".svg")]
-        self.assertGreaterEqual(len(names), 8)
+        self.assertGreaterEqual(len(names), 7)
         for n in names:
             text = open(os.path.join(ICONS, n)).read()
             root = ET.fromstring(text)
@@ -73,8 +73,12 @@ class AppIconTest(unittest.TestCase):
         self.assertIn("icons/apps/*.svg", pk)
         self.assertIn("usr/share/icons/hicolor/scalable/apps", pk)
         self.assertIn("elto-worlds.desktop", pk)
+        self.assertIn("usr/share/pixmaps", pk)   # freedesktop fallback when hicolor lookup fails
         inst = open(os.path.join(ROOT, "session", "install.sh")).read()
         self.assertIn("/usr/share/icons/hicolor/scalable/apps", inst)
+        self.assertIn("/usr/share/pixmaps", inst)
+        lists = open(os.path.join(ROOT, "elto-packages", "lists", "10-session.packages")).read()
+        self.assertRegex(lists, r"(?m)^hicolor-icon-theme\b")
 
 
 if __name__ == "__main__":
