@@ -345,8 +345,8 @@ Item {
                     width: parent.width - 20; spacing: 9
                     Text { text: page.extItem ? page.extItem.title : ""; color: page.st.ink; font.pixelSize: 18; font.bold: true }
                     Text { text: page.extItem ? "by " + page.extItem.author : ""; color: page.st.muted; font.pixelSize: 12; width: parent.width; wrapMode: Text.WordWrap }
-                    Text { text: page.extItem ? page.extItem.basedOn : ""; color: page.st.muted; font.pixelSize: 12; width: parent.width; wrapMode: Text.WordWrap }
-                    Text { text: page.extItem ? "Credits: " + page.extItem.credits.join(", ") : ""; color: page.st.muted; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
+                    Text { visible: !!(page.extItem && page.extItem.basedOn); text: page.extItem && page.extItem.basedOn ? page.extItem.basedOn : ""; color: page.st.muted; font.pixelSize: 12; width: parent.width; wrapMode: Text.WordWrap }
+                    Text { visible: !!(page.extItem && page.extItem.credits && page.extItem.credits.length > 0); text: page.extItem && page.extItem.credits ? "Credits: " + page.extItem.credits.join(", ") : ""; color: page.st.muted; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
                     Text { text: page.extItem ? page.extItem.detail : ""; color: page.st.ink; font.pixelSize: 12; width: parent.width; wrapMode: Text.WordWrap }
                     Text {
                         text: page.extItem ? page.extItem.detailAr : ""; color: page.st.ink; font.pixelSize: 12
@@ -372,6 +372,10 @@ Item {
                             Text { id: ctxt; anchors.centerIn: parent; text: "Close"; color: page.st.muted; font.pixelSize: 12 }
                             MouseArea { anchors.fill: parent; onClicked: page.extItem = null }
                         }
+                    }
+                    Text {
+                        visible: !!(page.extItem && page.extItem.website)
+                        text: page.extItem && page.extItem.website ? "website: " + page.extItem.website : ""; color: page.st.muted; font.pixelSize: 11; width: parent.width; wrapMode: Text.WrapAnywhere
                     }
                     Text {
                         text: "main source"; color: page.st.muted; font.pixelSize: 10
