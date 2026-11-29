@@ -16,6 +16,8 @@ PanelWindow {
     readonly property int islandHeight: 32
     readonly property int gap: 10
     readonly property int margin: 8
+    // with the notch always shown the middle island leaves the centre and sits against the right island
+    readonly property int band: Theme.notchBand
 
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "elto-dock"
@@ -50,7 +52,7 @@ PanelWindow {
 
     Island {
         id: midIsland
-        anchors.horizontalCenter: parent.horizontalCenter
+        x: win.band > 0 ? rightIsland.x - width - 4 : (win.width - width) / 2
         width: midRow.implicitWidth + 22
         Row {
             id: midRow

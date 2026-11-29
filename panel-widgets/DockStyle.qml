@@ -57,6 +57,18 @@ Singleton {
         return root.fallback
     }
 
+    // options.taskbarMode: only "show" and "hidden" exist; anything else warns once and shows the taskbar
+    readonly property var _warnedMode: ({})
+    function resolveMode(raw) {
+        var m = String(raw === undefined || raw === null ? "" : raw).trim().toLowerCase()
+        if (m === "show" || m === "hidden") return m
+        if (m !== "" && !root._warnedMode[m]) {
+            root._warnedMode[m] = true
+            console.log("ELTODOCK unknown taskbarMode '" + m + "', falling back to show")
+        }
+        return "show"
+    }
+
     function windowFor(id) {
         var e = root.entry(root.resolve(id))
         return e !== null && e.window !== "" ? e.window : "DockWindow.qml"

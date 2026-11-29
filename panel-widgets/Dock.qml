@@ -109,14 +109,19 @@ Scope {
     // lands on island and the session always has a dock.
     readonly property string style: DockStyle.resolve(Theme.dockStyle)
     // one log line per resolution, so the dock smoke test can prove which variant was chosen
-    Component.onCompleted: console.log("ELTODOCK variant " + root.style)
+    Component.onCompleted: { console.log("ELTODOCK variant " + root.style); console.log("ELTODOCK taskbar " + root.taskbarMode) }
     onStyleChanged: console.log("ELTODOCK variant " + root.style)
+    // taskbar switch: hidden means no window at all (no paper, no input region, no exclusion zone); the style is kept
+    readonly property string taskbarMode: DockStyle.resolveMode(Theme.taskbarMode)
+    readonly property bool taskbarShown: root.taskbarMode === "show"
+    onTaskbarModeChanged: console.log("ELTODOCK taskbar " + root.taskbarMode)
 
     Variants {
         model: Quickshell.screens
         Loader {
             id: ld
             required property var modelData
+            active: root.taskbarShown
             function load() {
                 var blurred = root.dk.blur && !root.blurBroken ? DockStyle.blurFor(root.style) : ""
                 ld.setSource(blurred !== "" ? blurred : DockStyle.windowFor(root.style), { dock: root, screen: ld.modelData })
