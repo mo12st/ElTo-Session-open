@@ -1,6 +1,6 @@
 // Pill top bar (Step 3). Shown only when the world asks for it (Theme.topBarOn). One bar per screen.
 // Left: app grid, workspaces, focused window. Center: search, clock. Right: battery, status icons.
-// CPU, memory and network speed come from SysStats (Step 4); the notification bell and the quick-settings chevron are not built yet.
+// CPU, memory and network speed come from SysStats (Step 4); the chevron opens the quick-settings drawer (Step 5). The notification bell is not built yet.
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.UPower
@@ -13,6 +13,7 @@ Scope {
     id: root
     property var drawer: null
     property var stats: null
+    property var quick: null
 
     // fullscreen info from the same helper the notch uses; only started while the bar is on and asked to hide
     WindowList { id: wl; enabled: Theme.topBarOn }
@@ -143,6 +144,13 @@ Scope {
             Row {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 spacing: 8
+                BarPill {
+                    clickable: true
+                    pad: 8
+                    active: root.quick !== null && root.quick.open
+                    onClicked: if (root.quick) root.quick.toggle()
+                    LIcon { dir: "bar"; name: root.quick && root.quick.open ? "chevron-up" : "chevron-down"; size: 15; tint: (root.quick && root.quick.open) ? Theme.surface : Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
+                }
                 BarPill {
                     visible: root.stats !== null && root.stats.ready && !win.narrow
                     BarText { text: "CPU " + (root.stats ? root.stats.pct(root.stats.d.cpu) : "") }
