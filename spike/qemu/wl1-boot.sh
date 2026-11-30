@@ -30,7 +30,7 @@ for i in $(seq 1 90); do
 done
 tail -20 /tmp/serial.log
 S="timeout 90 sshpass -p devpass ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2222 dev@127.0.0.1"
-$S 'cat /etc/os-release | head -2; ls /dev/dri; df -h / | tail -1' 
+$S 'cat /etc/os-release | head -2; ls /dev/dri; df -h / | tail -1'
 
 shot() { rm -f "$1"; python3 - "$1" <<'PY'
 import socket,json,sys,time
