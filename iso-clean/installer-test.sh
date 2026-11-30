@@ -55,3 +55,24 @@ qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -drive 
 for t in 20 40 60 90; do sleep $t; shot disk_t$t; done
 typ "elto1234"; Q key ret; sleep 60; shot disk_login1; sleep 60; shot disk_login2
 tail -30 /tmp/serial2.log | cut -c1-160
+echo "== PHASE 3: files of the installed disk (live leftovers must be gone)"
+Q quit 2>/dev/null; python3 - <<'PY3'
+import socket,json
+s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
+f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();f.readline()
+f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
+PY3
+sleep 4
+qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
+sudo mkdir -p /mnt/inst
+sudo mount -o loop,offset=1048576,ro /tmp/disk.raw /mnt/inst && {
+  M=/mnt/inst
+  echo "CHECK polkit rules dir:"; ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
+  for f in etc/polkit-1/rules.d/49-elto-installer.rules usr/local/bin/elto-install usr/local/libexec/elto-install-root etc/sddm.conf.d/zz-live.conf etc/motd etc/mkinitcpio.conf.d/archiso.conf; do
+    if [ -e $M/$f ]; then echo "CHECK $f: PRESENT"; else echo "CHECK $f: absent"; fi
+  done
+  echo "CHECK sddm autologin settings:"; sudo grep -rn -i "autologin\|^User=" $M/etc/sddm.conf $M/etc/sddm.conf.d 2>&1 | sed 's/^/  /'
+  echo "CHECK users with uid>=1000:"; awk -F: '$3>=1000 && $3<60000 {print "  " $1 " uid=" $3}' $M/etc/passwd
+  echo "CHECK root password field:"; sudo awk -F: '$1=="root"{print "  " substr($2,1,2)}' $M/etc/shadow
+  sudo umount $M
+} || echo "CHECK could not mount the installed disk"
