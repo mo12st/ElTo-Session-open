@@ -1,7 +1,7 @@
 /* ElTo installer skin. Colors come from palette/elto-palette.json: cream f6f1e4, creamDark efe9d8, green 283a32, midGreen 4c7860, lightGreen cfe3d4, rust a05040. */
 CalamaresWindow, QWidget#mainApp { background-color: #f6f1e4; }
 QWidget { color: #283a32; }
-#sidebarApp, #sidebarApp QWidget, #sidebarApp QListView, #sidebarApp QAbstractScrollArea { background-color: #283a32; border: none; }
+#sidebarApp { background-color: #283a32; }
 #sidebarApp QPushButton { background-color: #283a32; color: #cfe3d4; border: none; padding: 4px 8px; }
 #sidebarApp QPushButton:hover { color: #f6f1e4; }
 QStackedWidget, QStackedWidget > QWidget { background-color: #f6f1e4; }
@@ -23,3 +23,6 @@ QScrollBar::handle:vertical { background: #c9c1a8; border-radius: 4px; min-heigh
 QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
 QToolTip { background-color: #283a32; color: #f6f1e4; border: none; padding: 4px 8px; }
 QDialog, QMessageBox { background-color: #f6f1e4; }
+QScrollArea { background-color: #f6f1e4; border: none; }
+QScrollArea > QWidget > QWidget { background-color: #f6f1e4; }
+QQuickWidget { background-color: #f6f1e4; border: none; }
