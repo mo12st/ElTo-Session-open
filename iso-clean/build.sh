@@ -15,7 +15,7 @@ test -x $CAL/usr/bin/calamares
 if [ -f "$R/iso-clean/calamares/ONLY" ]; then echo "CALAMARES BUILD OK (experiment stop)"; du -sh $CAL; exit 1; fi
 
 # package set = the repo's own lists (session + services + fonts + apps), no windows layer, no AUR
-RUNTIME=$(bash "$R/elto-packages/install.sh" --dry-run --with-apps | sed -n '/^(dry run/,$p' | tail -n +2 | tr -d '\r' | sed 's/^[ \t]*//;s/[ \t]*$//' | grep -v '^$' | grep -v -x -E 'base|linux|linux-firmware|sudo|git|nano' | sort -u)
+RUNTIME=$(bash "$R/elto-packages/install.sh" --dry-run --with-apps --with-store | sed -n '/^(dry run/,$p' | tail -n +2 | tr -d '\r' | sed 's/^[ \t]*//;s/[ \t]*$//' | grep -v '^$' | grep -v -x -E 'base|linux|linux-firmware|sudo|git|nano' | sort -u)
 echo "$RUNTIME" > "$WORK/runtime.pkgs"
 BUILD=$(sed 's/#.*$//' "$R/elto-packages/lists/90-build.packages" | tr -s ' \t' '\n' | grep -v '^$' | sort -u)
 
@@ -24,7 +24,7 @@ S=$WORK/stage; mkdir -p $S
 pacstrap -c $S base $RUNTIME $BUILD
 touch $WORK/marker; sleep 2
 mkdir -p $S/src; rsync -a --exclude .git "$R/" $S/src/
-arch-chroot $S bash -c 'cd /src && bash session/install.sh'
+arch-chroot $S bash -c 'cd /src && bash session/install.sh && bash elto-discovery/store/install.sh'
 (cd $S && find . -newer $WORK/marker \( -type f -o -type l \) ! -path './src/*' ! -path './var/*' ! -path './tmp/*' ! -path './run/*' ! -path './proc/*' ! -path './sys/*' ! -path './dev/*' ! -path './root/*' ! -path './usr/lib/udev/hwdb.bin' | sort) > $WORK/overlay.list
 # drop anything a package owns (os-release, ...): mkarchiso would hit file conflicts, and identity stays Arch's
 : > $WORK/overlay.f
@@ -49,6 +49,11 @@ cp $CC/etc/modules/*.conf $P/airootfs/etc/calamares/modules/
 rm -rf $P/airootfs/usr/share/calamares/branding/elto; cp -r $CC/branding/elto $P/airootfs/usr/share/calamares/branding/elto
 install -m755 $CC/bin/elto-install $P/airootfs/usr/local/bin/elto-install
 install -m755 $CC/bin/elto-install-root $P/airootfs/usr/local/libexec/elto-install-root
+# live session only: no lock-out. The live user has no password, so the lock screen unlocks for it without one,
+# and idle/resume lock is off. Both files are removed by the installer (shellprocess_post), so an installed system locks normally.
+install -d $P/airootfs/etc/pam.d $P/airootfs/etc/xdg
+printf '#%%PAM-1.0\nauth       sufficient   pam_succeed_if.so user = elto quiet\nauth       include      system-local-login\naccount    include      system-local-login\npassword   include      system-local-login\nsession    include      system-local-login\n' > $P/airootfs/etc/pam.d/kde
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > $P/airootfs/etc/xdg/kscreenlockerrc
 install -m644 $CC/49-elto-installer.rules $P/airootfs/etc/polkit-1/rules.d/49-elto-installer.rules
 install -m644 $CC/elto-install.desktop $P/airootfs/usr/share/applications/elto-install.desktop
 install -m644 $CC/branding/elto/icon.png $P/airootfs/usr/share/icons/hicolor/128x128/apps/elto-install.png
