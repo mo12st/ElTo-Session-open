@@ -32,5 +32,26 @@ qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -cdrom 
   -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
 sleep 4; Q key tab; sleep 1; typ " elto.installer=1"; shot inst_cmdline; Q key ret
 sleep 150; shot inst_a0
-for n in 1 2 3 4 5 6; do Q key alt n; sleep 4; shot inst_p$n; done
-tail -40 /tmp/serial.log | cut -c1-200
+for n in 1 2 3 4; do Q key alt n; sleep 4; shot inst_p$n; done
+# Users page: name, (login follows the name), computer name, password twice
+typ "ElTo Tester"; Q key tab; sleep 1; Q key tab; typ "elto"; Q key tab; typ "elto1234"; Q key tab; typ "elto1234"; sleep 2; shot inst_users
+Q key alt n; sleep 4; shot inst_summary
+Q key alt i; sleep 3; shot inst_confirm
+Q key alt i; sleep 3; shot inst_go
+for i in 1 2 3 4 5 6 7 8 9 10; do sleep 60; shot inst_w$i; done
+tail -30 /tmp/serial.log | cut -c1-160
+echo "== PHASE 2: boot the installed disk alone"
+Q key alt n 2>/dev/null; sleep 1
+python3 - <<'PY2'
+import socket,json
+s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
+f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();f.readline()
+f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
+PY2
+sleep 3
+qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -drive file=/tmp/disk.qcow2,if=virtio -boot c \
+  -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial2.log \
+  -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
+for t in 20 40 60 90; do sleep $t; shot disk_t$t; done
+typ "elto1234"; Q key ret; sleep 60; shot disk_login1; sleep 60; shot disk_login2
+tail -30 /tmp/serial2.log | cut -c1-160
