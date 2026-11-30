@@ -33,7 +33,7 @@ Item {
         }
         Text {
             visible: !page.bridge || page.bridge.history.count === 0
-            text: "Nothing this session. Downloads verify data-only before install; nothing runs from them."
+            text: Lang.t("store.dl.empty", "Nothing this session. Downloads verify data-only before install; nothing runs from them.")
             color: page.st.muted; font.pixelSize: 12
         }
     }

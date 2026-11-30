@@ -141,7 +141,7 @@ Column {
 
         Text {
             x: parent.width - 186; anchors.verticalCenter: parent.verticalCenter
-            text: "Remove"; color: st.gold; font.pixelSize: 12
+            text: Lang.t("store.remove", "Remove"); color: st.gold; font.pixelSize: 12
             MouseArea { anchors.fill: parent; onClicked: kde.removeRequested() }
         }
     }
@@ -230,7 +230,7 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 64; height: 22; radius: 11
                             color: applyMa.containsMouse ? st.accentHi : st.accent
-                            Text { anchors.centerIn: parent; text: "Apply"; color: "#ffffff"; font.pixelSize: 11; font.bold: true }
+                            Text { anchors.centerIn: parent; text: Lang.t("store.apply", "Apply"); color: "#ffffff"; font.pixelSize: 11; font.bold: true }
                             MouseArea {
                                 id: applyMa; anchors.fill: parent; hoverEnabled: true
                                 onClicked: {

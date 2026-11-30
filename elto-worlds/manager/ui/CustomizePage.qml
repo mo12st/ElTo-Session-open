@@ -45,7 +45,7 @@ Item {
         }
         Rectangle {
             width: 220; height: 36; radius: 18; color: page.st.paper2
-            Text { anchors.centerIn: parent; text: "Reset to world defaults"; color: page.st.ink; font.pixelSize: 13 }
+            Text { anchors.centerIn: parent; text: Lang.t("store.reset", "Reset to world defaults"); color: page.st.ink; font.pixelSize: 13 }
             MouseArea {
                 anchors.fill: parent
                 onClicked: page.bridge.reset(function (o) { page.notice = o.ok ? "Defaults restored." : (o.error || "reset failed") })

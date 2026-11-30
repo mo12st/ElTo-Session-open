@@ -15,30 +15,30 @@ Flickable {
 
     readonly property var groups: [
         { h: "LOOKS", rows: [
-            { id: "worlds", t: "Worlds", i: "worlds" },
-            { id: "rices", t: "Rices - GitHub", i: "rices" },
-            { id: "functions", t: "Functions - GitHub", i: "functions", tag: "link" } ] },
+            { id: "worlds", t: Lang.t("nav.worlds", "Worlds"), i: "worlds" },
+            { id: "rices", t: Lang.t("nav.rices", "Rices - GitHub"), i: "rices" },
+            { id: "functions", t: Lang.t("nav.functions", "Functions - GitHub"), i: "functions", tag: "link" } ] },
         { h: "PARTS OF A LOOK", rows: [
-            { id: "window-frame", t: "Window frames", i: "window-frame" },
-            { id: "color-scheme", t: "Color schemes", i: "color-scheme" },
-            { id: "icons", t: "Icons", i: "icons" },
-            { id: "cursor", t: "Cursors", i: "cursor" },
-            { id: "fonts", t: "Fonts", i: "fonts" },
-            { id: "wallpapers", t: "Wallpapers", i: "wallpapers" },
-            { id: "sounds", t: "Sounds", i: "sounds" },
-            { id: "widgets", t: "Kvantum", i: "widgets" },
-            { id: "taskbar", t: "Taskbar and notch", i: "taskbar" } ] },
+            { id: "window-frame", t: Lang.t("nav.frames", "Window frames"), i: "window-frame" },
+            { id: "color-scheme", t: Lang.t("nav.colors", "Color schemes"), i: "color-scheme" },
+            { id: "icons", t: Lang.t("nav.icons", "Icons"), i: "icons" },
+            { id: "cursor", t: Lang.t("nav.cursors", "Cursors"), i: "cursor" },
+            { id: "fonts", t: Lang.t("nav.fonts", "Fonts"), i: "fonts" },
+            { id: "wallpapers", t: Lang.t("nav.wallpapers", "Wallpapers"), i: "wallpapers" },
+            { id: "sounds", t: Lang.t("nav.sounds", "Sounds"), i: "sounds" },
+            { id: "widgets", t: Lang.t("nav.kvantum", "Kvantum"), i: "widgets" },
+            { id: "taskbar", t: Lang.t("nav.taskbar", "Taskbar and notch"), i: "taskbar" } ] },
         { h: "SYSTEM", rows: [
-            { id: "greeter", t: "Greeter", i: "greeter", tag: "link" },
-            { id: "lockscreen", t: "Lock screen", i: "lock", tag: "link" },
-            { id: "boot-menu", t: "GRUB menu", i: "boot-menu" },
-            { id: "boot", t: "Boot and splash", i: "boot" },
-            { id: "animations", t: "Animations", i: "animations", tag: "link" },
-            { id: "filemanager", t: "File manager", i: "filemanager", soon: true, tag: "soon" } ] },
+            { id: "greeter", t: Lang.t("nav.greeter", "Greeter"), i: "greeter", tag: "link" },
+            { id: "lockscreen", t: Lang.t("nav.lock", "Lock screen"), i: "lock", tag: "link" },
+            { id: "boot-menu", t: Lang.t("nav.grub", "GRUB menu"), i: "boot-menu" },
+            { id: "boot", t: Lang.t("nav.boot", "Boot and splash"), i: "boot" },
+            { id: "animations", t: Lang.t("nav.animations", "Animations"), i: "animations", tag: "link" },
+            { id: "filemanager", t: Lang.t("nav.filemanager", "File manager"), i: "filemanager", soon: true, tag: "soon" } ] },
         { h: "YOURS", rows: [
-            { id: "tab:installed", t: "Installed", i: "installed" },
-            { id: "tab:updates", t: "Updates", i: "updates", badge: true },
-            { id: "tab:downloads", t: "Downloads", i: "downloads" } ] }
+            { id: "tab:installed", t: Lang.t("store.tab.installed", "Installed"), i: "installed" },
+            { id: "tab:updates", t: Lang.t("store.tab.updates", "Updates"), i: "updates", badge: true },
+            { id: "tab:downloads", t: Lang.t("store.tab.downloads", "Downloads"), i: "downloads" } ] }
     ]
 
     Column {

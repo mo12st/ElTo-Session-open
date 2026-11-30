@@ -25,7 +25,7 @@ Rectangle {
     Text {
         visible: row.canApply
         x: parent.width - 262; anchors.verticalCenter: parent.verticalCenter
-        text: "Apply"; color: row.st.accent; font.pixelSize: 12; font.bold: true
+        text: Lang.t("store.apply", "Apply"); color: row.st.accent; font.pixelSize: 12; font.bold: true
         MouseArea { anchors.fill: parent; onClicked: row.applyRequested() }
     }
 
@@ -44,7 +44,7 @@ Rectangle {
 
     Text {
         x: parent.width - 120; anchors.verticalCenter: parent.verticalCenter
-        text: "Remove"; color: row.st.gold; font.pixelSize: 12
+        text: Lang.t("store.remove", "Remove"); color: row.st.gold; font.pixelSize: 12
         MouseArea { anchors.fill: parent; onClicked: row.removeRequested() }
     }
 }

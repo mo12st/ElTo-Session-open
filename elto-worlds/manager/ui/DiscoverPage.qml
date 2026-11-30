@@ -293,7 +293,7 @@ Item {
                             visible: page.detailItem && page.detailItem.kind !== "code"
                             width: 92; height: 30; radius: 15
                             color: dinstall.containsMouse ? page.st.accentHi : page.st.accent
-                            Text { anchors.centerIn: parent; text: "Install"; color: "#ffffff"; font.pixelSize: 12; font.bold: true }
+                            Text { anchors.centerIn: parent; text: Lang.t("store.install", "Install"); color: "#ffffff"; font.pixelSize: 12; font.bold: true }
                             MouseArea {
                                 id: dinstall; anchors.fill: parent; hoverEnabled: true
                                 onClicked: {
@@ -317,7 +317,7 @@ Item {
                         Rectangle {
                             width: closeTxt.implicitWidth + 24; height: 30; radius: 15
                             color: "transparent"; border.width: 1; border.color: page.st.line
-                            Text { id: closeTxt; anchors.centerIn: parent; text: "Close"; color: page.st.muted; font.pixelSize: 12 }
+                            Text { id: closeTxt; anchors.centerIn: parent; text: Lang.t("store.close", "Close"); color: page.st.muted; font.pixelSize: 12 }
                             MouseArea { anchors.fill: parent; onClicked: page.detailItem = null }
                         }
                     }
@@ -369,7 +369,7 @@ Item {
                         }
                         Rectangle {
                             width: ctxt.implicitWidth + 24; height: 30; radius: 15; color: "transparent"; border.width: 1; border.color: page.st.line
-                            Text { id: ctxt; anchors.centerIn: parent; text: "Close"; color: page.st.muted; font.pixelSize: 12 }
+                            Text { id: ctxt; anchors.centerIn: parent; text: Lang.t("store.close", "Close"); color: page.st.muted; font.pixelSize: 12 }
                             MouseArea { anchors.fill: parent; onClicked: page.extItem = null }
                         }
                     }
@@ -378,7 +378,7 @@ Item {
                         text: page.extItem && page.extItem.website ? "website: " + page.extItem.website : ""; color: page.st.muted; font.pixelSize: 11; width: parent.width; wrapMode: Text.WrapAnywhere
                     }
                     Text {
-                        text: "main source"; color: page.st.muted; font.pixelSize: 10
+                        text: Lang.t("store.mainsource", "main source"); color: page.st.muted; font.pixelSize: 10
                     }
                     Text {
                         text: page.extItem ? page.extItem.mainSource : ""; color: page.st.accent; font.pixelSize: 11; font.underline: true; width: parent.width; wrapMode: Text.WrapAnywhere
