@@ -5,10 +5,10 @@ mkdir -p "$HOME/.local/state"
 exec > "$HOME/.local/state/elto-session.log" 2>&1
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE
 export QT_QPA_PLATFORMTHEME=kde
-# "ElTo live (safe graphics)" boot entry (kernel arg elto.safe=1): software rendering everywhere, keeps the display driver on
+# "ElTo live (safe graphics)" boot entry (kernel arg elto.safe=1): Mesa software rendering (llvmpipe), keeps the display driver on
 # (plain nomodeset leaves KWin without any display device and the desktop never starts)
 if grep -qw 'elto.safe=1' /proc/cmdline 2>/dev/null; then
-  export KWIN_COMPOSE=Q LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=software
+  export LIBGL_ALWAYS_SOFTWARE=1
 fi
 export ELTO_WINDOWLIST=${ELTO_WINDOWLIST:-/usr/local/bin/elto-windowlist}
 # a user dbus session may be started by logind/pam; fall back to dbus-run-session if there is none
