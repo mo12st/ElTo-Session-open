@@ -76,7 +76,7 @@ Item {
         property bool sel
         // s is the 100% size; the toolbar zoom slider scales it (Dolphin's icon size).
         width: Math.round(s * fv.win.zoom); height: Math.round(s * fv.win.zoom)
-        FolderArt { visible: ic.dir; th: fv.th; width: ic.width; height: ic.width * 0.875; anchors.centerIn: parent }
+        FolderArt { visible: ic.dir; th: fv.th; width: ic.width; height: ic.width * 0.875; anchors.centerIn: parent; nm: ic.nm }
         LIcon { visible: !ic.dir; th: fv.th; size: Math.round(ic.width * 0.6); anchors.centerIn: parent; name: win.fileIcon(ic.nm); tint: ic.sel ? th.onSel() : th.text }
     }
     component Hit: MouseArea {
