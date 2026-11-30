@@ -26,4 +26,6 @@ quickshell -p "$ROOT/panel-widgets/elto-shell.qml" &
 [ -x "$ROOT/taskbar/elto-taskbar-backend" ] && ( sleep 2; ELTO_ROOT="$ROOT" "$ROOT/taskbar/elto-taskbar-backend" ) &
 # first-run Welcome tour (guard exits unless the version marker is missing)
 [ -x "$ROOT/welcome/elto-welcome-autostart.sh" ] && "$ROOT/welcome/elto-welcome-autostart.sh" &
+# live ISO only: boot straight into the installer when the kernel arg elto.installer=1 is set (also used by the install test)
+if grep -qw 'elto.installer=1' /proc/cmdline 2>/dev/null && [ -x /usr/local/bin/elto-install ]; then ( sleep 10; /usr/local/bin/elto-install ) & fi
 wait $KWIN

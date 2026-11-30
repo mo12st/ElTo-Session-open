@@ -1,0 +1,6 @@
+// live session only: the live user may start the ElTo installer (and nothing else) without a password
+polkit.addRule(function(action, subject) {
+  if (action.id == "org.freedesktop.policykit.exec" &&
+      action.lookup("program") == "/usr/local/libexec/elto-install-root" &&
+      subject.user == "elto") { return polkit.Result.YES; }
+});
