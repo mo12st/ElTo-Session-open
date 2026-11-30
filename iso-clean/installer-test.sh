@@ -39,7 +39,7 @@ Q key alt n; sleep 4; shot inst_summary
 Q key alt i; sleep 3; shot inst_confirm
 Q key alt i; sleep 3; shot inst_go
 for i in 1 2 3 4 5 6 7 8 9 10; do sleep 60; shot inst_w$i; done
-grep -aiE "traceback|error|exception|mount|fail" /tmp/serial.log | tail -60 | cut -c1-220
+grep -a -A45 "Starting job \"mount\"" /tmp/serial.log | cut -c1-240 | head -90
 echo "== PHASE 2: boot the installed disk alone"
 Q key alt n 2>/dev/null; sleep 1
 python3 - <<'PY2'
