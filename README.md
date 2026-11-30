@@ -2,7 +2,7 @@
 
 An independent desktop session built with Quickshell and KWin, with an Arch-based live ISO. ElTo uses its own shell rather than Plasma Shell.
 
-ElTo is under development. VM evidence is not a promise of hardware compatibility. The installer work is tracked in [pull request #149](https://github.com/mo12st/ElTo-Session-open/pull/149); check its current state before relying on it.
+ElTo is under development. VM evidence is not a promise of hardware compatibility. The installer and Classic desktop have BIOS QEMU evidence below. This is not a stable hardware release.
 
 ## Start here
 
@@ -16,12 +16,13 @@ ElTo is under development. VM evidence is not a promise of hardware compatibilit
 | Claim | Level | Proof |
 | --- | --- | --- |
 | BIOS VM installation, installed-disk boot and password login | L2 | [Run 46449644579](https://github.com/mo12st/ElTo-Session-open/actions/runs/46449644579) |
-| Installed desktop opens the Welcome tour after login | L2 | Real capture below, from the same run |
+| Installer cleanup removes live user, autologin and installer privilege rule | L2 | [Run 46461506878](https://github.com/mo12st/ElTo-Session-open/actions/runs/46461506878), root-permission disk assertions |
+| Classic wallpaper, grouped icon tasks, pinned focus, tooltips and launcher | L2 | [Run 46476476791](https://github.com/mo12st/ElTo-Session-open/actions/runs/46476476791) |
 | UEFI, physical hardware, manual partitioning, encryption and swap | Not yet verified | No claim of support from these tests |
 
-![Installed ElTo desktop after password login, real BIOS QEMU capture](docs/verification/images/installed-desktop.png)
+![Classic desktop, real BIOS QEMU capture](docs/verification/images/classic-desktop.png)
 
-The screenshot shows the tested desktop state, not proof that every visible control works. Installer cleanup verification is still pending.
+The screenshot is a real VM capture. It does not prove every visible control works. Thumbnail previews are not implemented. Tray readings were unavailable in this VM; Waybar activation was not verified.
 
 ## Components
 
