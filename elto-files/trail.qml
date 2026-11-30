@@ -57,6 +57,12 @@ ShellRoot {
         function onSel() { return lum(selection) < 0.5 ? Qt.lighter(surface, 1.8) : text }
         // Folder colour for era folder art: the world colour named folder, else the accent.
         readonly property color folderYellow: colors.folder !== undefined ? colors.folder : accent
+        // garden-tab folder art (Night Garden): dark body, teal edge, amber tab dot. Each falls
+        // back to a generic role so the style still draws on a world without those colours.
+        readonly property color gardenEdge: colors.folder !== undefined ? colors.folder : (colors.teal !== undefined ? colors.teal : accent)
+        readonly property color gardenTab: colors.nightAlt !== undefined ? colors.nightAlt : surfaceAlt
+        readonly property color gardenFront: colors.night !== undefined ? colors.night : surface
+        readonly property color gardenDot: colors.marigold !== undefined ? colors.marigold : folderYellow
         // Glossy band colours for band-style worlds, derived from the selection hue.
         readonly property color bandTop: Qt.hsla(selection.hslHue, Math.min(1, selection.hslSaturation * 1.3), 0.52, 1)
         readonly property color bandBottom: Qt.hsla(selection.hslHue, Math.min(1, selection.hslSaturation * 1.3), 0.34, 1)
@@ -68,7 +74,7 @@ ShellRoot {
         readonly property bool glass: shapeT.glass === true || (typeof shapeT.glass === "number" && shapeT.glass > 0)
         readonly property bool gloss: shapeT.bevel === "rounded-gloss"
         readonly property real surfaceAlpha: typeof shapeT.surfaceAlpha === "number" ? Math.max(0.3, Math.min(1, shapeT.surfaceAlpha)) : 1
-        readonly property string folderArt: ["manila", "flat", "outline", "glass", "classic95", "aero", "luna", "chrome"].indexOf(shapeT.folderArt) >= 0 ? shapeT.folderArt : (cardKey === "band" ? "luna" : "manila")
+        readonly property string folderArt: ["manila", "flat", "outline", "glass", "classic95", "aero", "luna", "chrome", "garden-tab"].indexOf(shapeT.folderArt) >= 0 ? shapeT.folderArt : (cardKey === "band" ? "luna" : "manila")
         // Accepts the world file vocabulary "gloss-band" as well as the internal name "band".
         readonly property string cardKey: shapeT.cardArt === "gloss-band" ? "band" : (shapeT.cardArt || "")
         readonly property string cardArt: ["paper", "w95", "vapor", "aero", "pearl", "chrome", "term", "plain", "band"].indexOf(cardKey) >= 0 ? cardKey

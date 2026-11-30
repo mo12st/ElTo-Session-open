@@ -1,12 +1,23 @@
 // SPDX-FileCopyrightText: 2026 mo12st
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Folder drawn from theme colours. Style from the token shape.folderArt: manila (default), flat, outline, glass.
+// Folder drawn from theme colours. Style from the token shape.folderArt: manila (default), flat, outline, glass,
+// classic95, aero, luna, chrome, garden-tab. garden-tab also overlays a per-type glyph (icons/glyph-*.svg,
+// original art by Mostafa Helal, GPL-3.0-or-later) for folders named Documents, Pictures, Music, Downloads,
+// Garden or Projects; pass the folder name in nm. Unknown styles and unknown names fall back to plain art.
 import QtQuick
+import Quickshell
 
 Item {
     id: art
     required property var th
+    property string nm: ""
     readonly property string style: th.folderArt
+    // Per-type glyph for garden-tab, data-driven by folder name (case-insensitive).
+    readonly property string glyphType: {
+        if (style !== "garden-tab" || nm === "") return ""
+        var n = nm.toLowerCase()
+        return ({ documents: 1, pictures: 1, music: 1, downloads: 1, garden: 1, projects: 1 })[n] ? n : ""
+    }
     implicitWidth: 64; implicitHeight: 56
     width: implicitWidth; height: implicitHeight
     readonly property real u: width / 64
@@ -65,5 +76,51 @@ Item {
         Rectangle { x: 6*u; y: 6*u; width: 14*u; height: Math.max(1, 1.6*u); color: th.accent }
         Rectangle { x: 5*u; y: 17*u; width: 54*u; height: 34*u; radius: 4*u; border.width: 1; border.color: Qt.alpha(th.text, 0.6)
             gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(th.surfaceAlt, 1.6) } GradientStop { position: 0.5; color: th.surfaceAlt } GradientStop { position: 0.52; color: Qt.darker(th.surfaceAlt, 1.25) } GradientStop { position: 1; color: Qt.darker(th.surfaceAlt, 1.5) } } }
+    }
+    // garden-tab (Night Garden): the world's own folder, drawn from its colours on the same
+    // 128-wide grid as the shipped garden-tab SVG set, so the per-type glyph overlay lines up.
+    Canvas {
+        id: gardenCanvas
+        visible: art.style === "garden-tab"; anchors.fill: parent
+        property string pk: String(art.th.gardenTab) + String(art.th.gardenFront) + String(art.th.gardenEdge) + String(art.th.gardenDot)
+        onPkChanged: requestPaint()
+        onVisibleChanged: if (visible) requestPaint()
+        onWidthChanged: if (visible) requestPaint()
+        onHeightChanged: if (visible) requestPaint()
+        onPaint: {
+            var ctx = getContext("2d")
+            ctx.reset()
+            ctx.scale(width / 128, height / 128)
+            ctx.beginPath()   // tab + body outline
+            ctx.moveTo(10, 34)
+            ctx.quadraticCurveTo(10, 22, 22, 22)
+            ctx.lineTo(50, 22); ctx.lineTo(62, 34); ctx.lineTo(106, 34)
+            ctx.quadraticCurveTo(118, 34, 118, 46)
+            ctx.lineTo(118, 98)
+            ctx.quadraticCurveTo(118, 110, 106, 110)
+            ctx.lineTo(22, 110)
+            ctx.quadraticCurveTo(10, 110, 10, 98)
+            ctx.closePath()
+            ctx.fillStyle = art.th.gardenTab; ctx.fill()
+            ctx.lineWidth = 3; ctx.strokeStyle = art.th.gardenEdge; ctx.stroke()
+            ctx.beginPath()   // front panel
+            ctx.moveTo(10, 54); ctx.lineTo(118, 54); ctx.lineTo(118, 98)
+            ctx.quadraticCurveTo(118, 110, 106, 110); ctx.lineTo(22, 110)
+            ctx.quadraticCurveTo(10, 110, 10, 98)
+            ctx.closePath()
+            ctx.fillStyle = art.th.gardenFront; ctx.fill()
+            ctx.beginPath(); ctx.moveTo(10, 54); ctx.lineTo(118, 54)
+            ctx.lineWidth = 3; ctx.strokeStyle = art.th.gardenEdge; ctx.stroke()
+            ctx.beginPath(); ctx.arc(104, 44, 3.5, 0, Math.PI * 2)   // amber tab dot
+            ctx.fillStyle = art.th.gardenDot; ctx.fill()
+        }
+    }
+    // The glyph alone (same 128 grid), tinted by nobody: the art carries its own colours.
+    Image {
+        visible: art.glyphType !== ""
+        anchors.fill: parent
+        source: visible ? "file://" + Quickshell.shellPath("icons/glyph-" + art.glyphType + ".svg") : ""
+        sourceSize.width: Math.max(1, Math.round(width))
+        sourceSize.height: Math.max(1, Math.round(height))
     }
 }
