@@ -56,6 +56,29 @@ ShellRoot {
         readonly property bool motion: options.motion !== "off"
         function ms(v) { return motion ? v : 0 }
     }
+    // ---- language: English is the default; ar_EG (Egyptian Arabic) reads ../i18n/ar_EG.json, missing key falls back to English ----
+    QtObject {
+        id: lg
+        property var ar: ({})
+        property string lang: "en"
+        readonly property bool on: lang === "ar_EG" || lang === "ar"
+        function t(key, en, vars) {
+            var s = (on && ar[key] !== undefined) ? ar[key] : en
+            if (vars) for (var k in vars) s = s.split("{" + k + "}").join(String(vars[k]))
+            return s
+        }
+    }
+    FileView {
+        path: Quickshell.env("HOME") + "/.config/elto/control.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: { try { lg.lang = JSON.parse(text()).language || "en" } catch (e) { lg.lang = "en" } }
+        onLoadFailed: lg.lang = "en"
+    }
+    FileView {
+        path: Quickshell.shellPath("../i18n/ar_EG.json")
+        onLoaded: { try { lg.ar = JSON.parse(text()) } catch (e) { lg.ar = ({}) } }
+    }
     // ---- app catalog (welcome/apps.json, static, no network to render) ----
     property var cats: []
     property var apps: []
@@ -211,8 +234,8 @@ ShellRoot {
         picks = p
         var script = "d=\"$1\"; shift; mkdir -p \"$d\"; rm -f \"$d/apps-install.rc\"; " +
             "setsid -f nohup sh -c 'd=\"$1\"; shift; pkexec pacman -S --needed --noconfirm \"$@\" > \"$d/apps-install.log\" 2>&1; rc=$?; " +
-            "if [ \"$rc\" = 0 ]; then notify-send -a ElTo \"Apps installed\" \"Your selected apps are ready in the drawer.\"; " +
-            "else notify-send -a ElTo \"Apps could not be installed\" \"See ~/.local/state/elto/apps-install.log\"; fi; " +
+            "if [ \"$rc\" = 0 ]; then notify-send -a ElTo \"" + lg.t("welcome.apps.done", "Apps installed") + "\" \"" + lg.t("welcome.apps.ready", "Your selected apps are ready in the drawer.") + "\"; " +
+            "else notify-send -a ElTo \"" + lg.t("welcome.apps.fail", "Apps could not be installed") + "\" \"" + lg.t("welcome.apps.log", "See ~/.local/state/elto/apps-install.log") + "\"; fi; " +
             "echo \"$rc\" > \"$d/apps-install.rc\"' sh \"$d\" \"$@\" > /dev/null 2>&1"
         var args = ["sh", "-c", script, "sh", stateDir + "/elto"]
         for (var i = 0; i < list.length; i++) args.push(list[i])
@@ -246,7 +269,7 @@ ShellRoot {
 
     FloatingWindow {
         id: win
-        title: "Welcome to ElTo"
+        title: lg.t("welcome.title", "Welcome to ElTo")
         readonly property real fit: {
             var sc = Quickshell.screens.length > 0 ? Quickshell.screens[0] : null
             if (!sc) return 1
@@ -320,13 +343,13 @@ ShellRoot {
                 }
                 Text {
                     x: 172; y: 236; width: parent.width - 220
-                    text: "Welcome to ElTo"
+                    text: lg.t("welcome.title", "Welcome to ElTo")
                     color: th.text; font.family: th.serif; font.pixelSize: 44
                 }
                 Text {
                     x: 60; y: 340; width: parent.width - 120
                     wrapMode: Text.WordWrap
-                    text: "ElTo is a desktop shaped like a small world of its own: calm paper, soft color, and a shell built around a few quiet ideas. This short tour shows you the essentials. It takes less than a minute."
+                    text: lg.t("welcome.intro", "ElTo is a desktop shaped like a small world of its own: calm paper, soft color, and a shell built around a few quiet ideas. This short tour shows you the essentials. It takes less than a minute.")
                     color: th.textMuted; font.family: th.sans; font.pixelSize: 17; lineHeight: 1.35
                 }
             }
@@ -335,7 +358,7 @@ ShellRoot {
             Item {
                 anchors.fill: parent; visible: pager.page === 1
                 Text {
-                    x: 60; y: 44; text: "Three things to know"
+                    x: 60; y: 44; text: lg.t("welcome.three", "Three things to know")
                     color: th.text; font.family: th.serif; font.pixelSize: 34
                 }
                 Column {
@@ -355,10 +378,10 @@ ShellRoot {
                                 }
                             }
                         }
-                        Text { x: 190; y: 22; text: "The notch"; color: th.text; font.family: th.serif; font.pixelSize: 21 }
+                        Text { x: 190; y: 22; text: lg.t("welcome.notch", "The notch"); color: th.text; font.family: th.serif; font.pixelSize: 21 }
                         Text {
                             x: 190; y: 54; width: parent.width - 230; wrapMode: Text.WordWrap
-                            text: "At the top center, holding your clock and music. Pull it down for quick controls like volume and network."
+                            text: lg.t("welcome.notch.body", "At the top center, holding your clock and music. Pull it down for quick controls like volume and network.")
                             color: th.textMuted; font.family: th.sans; font.pixelSize: 15; lineHeight: 1.3
                         }
                     }
@@ -378,10 +401,10 @@ ShellRoot {
                                 Rectangle { width: 44; height: 22; radius: 11; color: th.accent }
                             }
                         }
-                        Text { x: 190; y: 22; text: "The dock"; color: th.text; font.family: th.serif; font.pixelSize: 21 }
+                        Text { x: 190; y: 22; text: lg.t("welcome.dock", "The dock"); color: th.text; font.family: th.serif; font.pixelSize: 21 }
                         Text {
                             x: 190; y: 54; width: parent.width - 230; wrapMode: Text.WordWrap
-                            text: "The island at the bottom keeps your pinned apps. Every open window appears as a pill you can jump to."
+                            text: lg.t("welcome.dock.body", "The island at the bottom keeps your pinned apps. Every open window appears as a pill you can jump to.")
                             color: th.textMuted; font.family: th.sans; font.pixelSize: 15; lineHeight: 1.3
                         }
                     }
@@ -396,10 +419,10 @@ ShellRoot {
                                 Rectangle { width: 16; height: 16; radius: 8; color: th.selection }
                             }
                         }
-                        Text { x: 190; y: 22; text: "The drawer"; color: th.text; font.family: th.serif; font.pixelSize: 21 }
+                        Text { x: 190; y: 22; text: lg.t("welcome.drawer", "The drawer"); color: th.text; font.family: th.serif; font.pixelSize: 21 }
                         Text {
                             x: 190; y: 54; width: parent.width - 230; wrapMode: Text.WordWrap
-                            text: "Tap the snail in the notch to open the drawer: every installed app in one calm grid, with search."
+                            text: lg.t("welcome.drawer.body", "Tap the snail in the notch to open the drawer: every installed app in one calm grid, with search.")
                             color: th.textMuted; font.family: th.sans; font.pixelSize: 15; lineHeight: 1.3
                         }
                     }
@@ -411,12 +434,12 @@ ShellRoot {
                 anchors.fill: parent; visible: pager.page === 2
                 LIcon { x: 60; y: 56; name: "palette"; size: 44; tint: th.accent }
                 Text {
-                    x: 128; y: 58; text: "Make it yours"
+                    x: 128; y: 58; text: lg.t("welcome.yours", "Make it yours")
                     color: th.text; font.family: th.serif; font.pixelSize: 34
                 }
                 Text {
                     x: 60; y: 140; width: parent.width - 120; wrapMode: Text.WordWrap
-                    text: "Wallpapers, themes, the dock, motion: the Themes store is where ElTo takes your shape. Changes apply the moment you make them, and the store is always one tap away in the dock."
+                    text: lg.t("welcome.yours.body", "Wallpapers, themes, the dock, motion: the Themes store is where ElTo takes your shape. Changes apply the moment you make them, and the store is always one tap away in the dock.")
                     color: th.textMuted; font.family: th.sans; font.pixelSize: 17; lineHeight: 1.35
                 }
                 Rectangle {
@@ -427,7 +450,7 @@ ShellRoot {
                     Row {
                         anchors.centerIn: parent; spacing: 10
                         LIcon { name: "palette"; size: 20; tint: th.text }
-                        Text { text: "Open the Themes store"; color: th.text; font.family: th.sans; font.pixelSize: 16 }
+                        Text { text: lg.t("welcome.store", "Open the Themes store"); color: th.text; font.family: th.sans; font.pixelSize: 16 }
                     }
                     MouseArea {
                         id: openArea
@@ -437,7 +460,7 @@ ShellRoot {
                 }
                 Text {
                     x: 60; y: 330; width: parent.width - 120; wrapMode: Text.WordWrap
-                    text: "Nothing here is permanent. Try things; ElTo forgives."
+                    text: lg.t("welcome.forgives", "Nothing here is permanent. Try things; ElTo forgives.")
                     color: th.textMuted; font.family: th.serifItalic; font.pixelSize: 16
                 }
             }
@@ -447,11 +470,11 @@ ShellRoot {
                 id: appsPage
                 anchors.fill: parent; visible: pager.page === 3
                 Text {
-                    x: 40; y: 30; text: "Pick a few apps"
+                    x: 40; y: 30; text: lg.t("welcome.apps", "Pick a few apps")
                     color: th.text; font.family: th.serif; font.pixelSize: 30
                 }
                 Text {
-                    x: 42; y: 72; text: "Free and open-source. All optional; you can add more later in the store."
+                    x: 42; y: 72; text: lg.t("welcome.apps.body", "Free and open-source. All optional; you can add more later in the store.")
                     color: th.textMuted; font.family: th.sans; font.pixelSize: 13
                 }
                 Rectangle { // search
@@ -467,7 +490,7 @@ ShellRoot {
                         onTextChanged: app.query = text
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: searchIn.text === "" ; text: "Search apps"
+                            visible: searchIn.text === "" ; text: lg.t("welcome.apps.search", "Search apps")
                             color: th.textMuted; font.family: th.sans; font.pixelSize: 14
                         }
                     }
@@ -560,7 +583,7 @@ ShellRoot {
                                     border.width: 1; border.color: appCard.on ? th.accent : th.divider
                                     Text {
                                         anchors.centerIn: parent
-                                        text: appCard.inst ? "Installed" : (appCard.on ? "Added" : "Add")
+                                        text: appCard.inst ? lg.t("welcome.apps.installed", "Installed") : (appCard.on ? lg.t("welcome.apps.added", "Added") : lg.t("welcome.apps.add", "Add"))
                                         color: appCard.inst ? th.textMuted : th.text; font.family: th.sans; font.pixelSize: 13
                                     }
                                     MouseArea {
@@ -579,15 +602,15 @@ ShellRoot {
                     visible: app.installError !== "" || app.installing
                     color: app.installError !== "" ? (th.colors.danger || "#b0452f") : th.textMuted
                     font.family: th.sans; font.pixelSize: 12
-                    text: app.installing ? "Installing " + app.curBatch.length + " app" + (app.curBatch.length === 1 ? "" : "s") + "... enter your password if asked. You can keep going; it finishes in the background."
-                          : "Not installed: " + app.installError
+                    text: app.installing ? (lg.on ? lg.t("welcome.apps.installing.batch", "", {n: app.curBatch.length}) : "Installing " + app.curBatch.length + " app" + (app.curBatch.length === 1 ? "" : "s") + "... enter your password if asked. You can keep going; it finishes in the background.")
+                          : (lg.on ? lg.t("welcome.apps.notinstalled", "", {name: app.installError}) : "Not installed: " + app.installError)
                 }
                 Rectangle { // footer strip
                     x: 40; y: 494; width: parent.width - 80; height: 36; radius: 18; color: th.surfaceAlt
                     border.width: 1; border.color: th.divider
                     Text {
                         x: 18; anchors.verticalCenter: parent.verticalCenter
-                        text: app.pickCount() + " selected \u00b7 installs run through pacman, same as every ElTo package"
+                        text: lg.on ? lg.t("welcome.apps.footer", "", {n: app.pickCount()}) : app.pickCount() + " selected \u00b7 installs run through pacman, same as every ElTo package"
                         color: th.textMuted; font.family: th.sans; font.pixelSize: 12
                     }
                     Rectangle {
@@ -597,7 +620,7 @@ ShellRoot {
                         color: ok ? (instArea.containsMouse ? th.accent : th.selection) : th.surface
                         border.width: 1; border.color: th.divider
                         opacity: ok ? 1 : 0.5
-                        Text { anchors.centerIn: parent; text: "Install selected (" + app.pickCount() + ")"; color: th.text; font.family: th.sans; font.pixelSize: 13 }
+                        Text { anchors.centerIn: parent; text: lg.on ? lg.t("welcome.apps.install", "", {n: app.pickCount()}) : "Install selected (" + app.pickCount() + ")"; color: th.text; font.family: th.sans; font.pixelSize: 13 }
                         MouseArea {
                             id: instArea
                             anchors.fill: parent; hoverEnabled: true; enabled: parent.ok; cursorShape: Qt.PointingHandCursor
@@ -618,12 +641,12 @@ ShellRoot {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter; y: 220
-                    text: "That's everything you need to begin."
+                    text: lg.t("welcome.end", "That's everything you need to begin.")
                     color: th.text; font.family: th.serif; font.pixelSize: 28
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter; y: 270
-                    text: "Take your time. ElTo keeps things slow on purpose."
+                    text: lg.t("welcome.slow", "Take your time. ElTo keeps things slow on purpose.")
                     color: th.textMuted; font.family: th.serifItalic; font.pixelSize: 17
                 }
                 Rectangle {
@@ -634,7 +657,7 @@ ShellRoot {
                     Behavior on color { ColorAnimation { duration: th.ms(120) } }
                     Text {
                         anchors.centerIn: parent
-                        text: "Start using ElTo"; color: th.text; font.family: th.sans; font.pixelSize: 17
+                        text: lg.t("welcome.start", "Start using ElTo"); color: th.text; font.family: th.sans; font.pixelSize: 17
                     }
                     MouseArea {
                         id: startArea
@@ -648,19 +671,20 @@ ShellRoot {
                     visible: text !== ""
                     color: app.installError !== "" ? (th.colors.danger || "#b0452f") : th.textMuted
                     font.family: th.sans; font.pixelSize: 14
-                    text: app.installing ? (app.pendingNow.length + " app" + (app.pendingNow.length === 1 ? "" : "s") + " will finish installing in the background")
-                          : app.installError !== "" ? ("Some apps were not installed: " + app.installError)
-                          : app.installedNow.length > 0 ? (app.installedNow.length + " app" + (app.installedNow.length === 1 ? "" : "s") + " installed") : ""
+                    text: app.installing ? (lg.on ? lg.t("welcome.end.pending", "", {n: app.pendingNow.length}) : app.pendingNow.length + " app" + (app.pendingNow.length === 1 ? "" : "s") + " will finish installing in the background")
+                          : app.installError !== "" ? (lg.on ? lg.t("welcome.apps.partial", "", {name: app.installError}) : "Some apps were not installed: " + app.installError)
+                          : app.installedNow.length > 0 ? (lg.on ? lg.t("welcome.end.done", "", {n: app.installedNow.length}) : app.installedNow.length + " app" + (app.installedNow.length === 1 ? "" : "s") + " installed") : ""
                 }
                 Column {
                     anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 150; spacing: 2
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "ElTo is free, and stays free. Supporting it is optional and unlocks nothing."
+                        text: lg.t("welcome.support.line", "ElTo is free, and stays free. Supporting it is optional and unlocks nothing.")
                         color: th.textMuted; font.family: th.sans; font.pixelSize: 12
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
+                        visible: !lg.on
                         text: "إلتو مجاني، وهيفضل مجاني. دعمه اختياري ومش بيفتح أي حاجة."
                         color: th.textMuted; font.family: th.sans; font.pixelSize: 12
                         horizontalAlignment: Text.AlignHCenter
@@ -668,7 +692,7 @@ ShellRoot {
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: app.supportUrl !== ""
-                        text: "Support ElTo  ·  دعم إلتو"
+                        text: lg.on ? lg.t("welcome.support.button", "") : "Support ElTo  ·  دعم إلتو"
                         color: supportArea.containsMouse ? th.text : th.textMuted
                         font.family: th.sans; font.pixelSize: 12; font.underline: true
                         MouseArea {
@@ -695,7 +719,7 @@ ShellRoot {
             }
             Text {
                 x: 40; y: parent.height - 76
-                text: "Skip the tour"
+                text: lg.t("welcome.skip", "Skip the tour")
                 color: skipArea.containsMouse ? th.text : th.textMuted
                 font.family: th.sans; font.pixelSize: 14; font.underline: skipArea.containsMouse
                 visible: pager.page < 4
@@ -713,7 +737,7 @@ ShellRoot {
                 color: nextArea.containsMouse ? th.selection : th.surfaceAlt
                 border.width: 1; border.color: th.divider
                 Behavior on color { ColorAnimation { duration: th.ms(120) } }
-                Text { anchors.centerIn: parent; text: "Next"; color: th.text; font.family: th.sans; font.pixelSize: 15 }
+                Text { anchors.centerIn: parent; text: lg.t("welcome.next", "Next"); color: th.text; font.family: th.sans; font.pixelSize: 15 }
                 MouseArea {
                     id: nextArea
                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
@@ -723,7 +747,7 @@ ShellRoot {
             Text {
                 anchors.right: nextBtn.left; anchors.rightMargin: 18; y: parent.height - 76
                 visible: pager.page > 0
-                text: "Back"
+                text: lg.t("welcome.back", "Back")
                 color: backArea.containsMouse ? th.text : th.textMuted
                 font.family: th.sans; font.pixelSize: 14; font.underline: backArea.containsMouse
                 MouseArea {
