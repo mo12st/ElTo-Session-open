@@ -70,7 +70,7 @@ Item {
                 Rectangle {
                     x: parent.width - 106; anchors.verticalCenter: parent.verticalCenter
                     width: 92; height: 28; radius: 14; color: page.st.paper2
-                    Text { anchors.centerIn: parent; text: "Update"; color: page.st.ink; font.pixelSize: 12 }
+                    Text { anchors.centerIn: parent; text: Lang.t("store.update", "Update"); color: page.st.ink; font.pixelSize: 12 }
                     MouseArea { anchors.fill: parent; onClicked: {
                     if (modelData.worldId) page.bridge.installWorld(modelData.worldId, function () { page.reload() })
                     else { page.bridge.installKde(modelData.entry); page.reload() }
