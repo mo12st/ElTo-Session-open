@@ -40,6 +40,19 @@ P=$WORK/profile; rm -rf $P; cp -r /usr/share/archiso/configs/releng $P
 sed -i 's/^iso_name=.*/iso_name="elto-live"/; s/^iso_label=.*/iso_label="ELTO_LIVE"/; s/^iso_publisher=.*/iso_publisher="ElTo (test build)"/; s/^iso_application=.*/iso_application="ElTo live test ISO"/' $P/profiledef.sh
 echo "$RUNTIME" >> $P/packages.x86_64
 rsync -a --files-from=$WORK/overlay.list $S/ $P/airootfs/
+# graphical installer (Calamares) + ElTo branding and launcher
+CC=$R/iso-clean/calamares
+rsync -a $CAL/ $P/airootfs/
+install -d $P/airootfs/etc/calamares/modules $P/airootfs/usr/share/calamares/branding $P/airootfs/usr/local/libexec $P/airootfs/usr/local/bin $P/airootfs/etc/polkit-1/rules.d $P/airootfs/usr/share/applications $P/airootfs/usr/share/icons/hicolor/128x128/apps
+cp $CC/etc/settings.conf $P/airootfs/etc/calamares/settings.conf
+cp $CC/etc/modules/*.conf $P/airootfs/etc/calamares/modules/
+rm -rf $P/airootfs/usr/share/calamares/branding/elto; cp -r $CC/branding/elto $P/airootfs/usr/share/calamares/branding/elto
+install -m755 $CC/bin/elto-install $P/airootfs/usr/local/bin/elto-install
+install -m755 $CC/bin/elto-install-root $P/airootfs/usr/local/libexec/elto-install-root
+install -m644 $CC/49-elto-installer.rules $P/airootfs/etc/polkit-1/rules.d/49-elto-installer.rules
+install -m644 $CC/elto-install.desktop $P/airootfs/usr/share/applications/elto-install.desktop
+install -m644 $CC/branding/elto/icon.png $P/airootfs/usr/share/icons/hicolor/128x128/apps/elto-install.png
+echo "kpmcore yaml-cpp libpwquality qt6-svg qt6-declarative qt6-wayland kcoreaddons ki18n polkit-qt6 python boost-libs icu grub efibootmgr dosfstools e2fsprogs parted gptfdisk rsync mtools" | tr ' ' '\n' >> $P/packages.x86_64
 ls -la $P/airootfs/usr/lib/os-release $P/airootfs/etc/os-release 2>&1 || true
 grep -n 'os-release' $WORK/overlay.list || true
 rm -rf $P/airootfs/usr/lib/os-release $P/airootfs/etc/os-release
@@ -49,6 +62,9 @@ while read -r f; do
   [ -f "$S/$f" ] && [ ! -L "$S/$f" ] && [ -x "$S/$f" ] && echo "  [\"/${f#./}\"]=\"0:0:755\"" >> $WORK/perms.txt
 done < $WORK/overlay.list
 wc -l $WORK/perms.txt; head -30 $WORK/perms.txt
+(cd $CAL && find . -type f -perm -u+x | sed 's|^\.||') | while read -r f; do echo "  [\"$f\"]=\"0:0:755\"" >> $WORK/perms.txt; done
+echo '  ["/usr/local/bin/elto-install"]="0:0:755"' >> $WORK/perms.txt
+echo '  ["/usr/local/libexec/elto-install-root"]="0:0:755"' >> $WORK/perms.txt
 # CLEAN the releng profile: no ssh server, no root autologin, root locked, no debug units
 rm -f $P/airootfs/etc/systemd/system/multi-user.target.wants/sshd.service $P/airootfs/etc/ssh/sshd_config.d/10-archiso.conf
 rm -rf $P/airootfs/etc/systemd/system/getty@tty1.service.d

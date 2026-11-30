@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install ElTo
+Comment=Install ElTo on this computer
+Exec=/usr/local/bin/elto-install
+Icon=elto-install
+Terminal=false
+Categories=System;

@@ -1,0 +1,31 @@
+---
+componentName: elto
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,560px
+windowPlacement: center
+strings:
+  productName: ElTo
+  shortProductName: ElTo
+  version: "12"
+  shortVersion: "12"
+  versionedName: ElTo
+  shortVersionedName: ElTo
+  bootloaderEntryName: ElTo
+  productUrl: ""
+  supportUrl: ""
+  knownIssuesUrl: ""
+  releaseNotesUrl: ""
+  donateUrl: ""
+images:
+  productLogo: "logo.png"
+  productIcon: "icon.png"
+  productWelcome: "welcome.png"
+slideshow: "show.qml"
+slideshowAPI: 2
+style:
+  sidebarBackground: "#2b4533"
+  sidebarText: "#f4f0e5"
+  sidebarTextSelect: "#2b4533"
+  sidebarTextHighlight: "#cfe3c4"

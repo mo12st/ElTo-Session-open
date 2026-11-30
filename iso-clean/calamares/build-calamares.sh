@@ -16,5 +16,6 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/
   -DSKIP_MODULES="webview tracking dracut dracutlukscfg interactiveterminal plasmalnf oemid packagechooser netinstall packages plymouthcfg preservefiles shellprocess contextualprocess"
 cmake --build build
 DESTDIR=$DEST cmake --install build
-find $DEST -maxdepth 4 | head -40
+find $DEST -type f \( -path "*/bin/*" -o -name "libcalamares*" \) > /tmp/cal.files
+head -20 /tmp/cal.files; ls $DEST/usr/lib/calamares/modules | tr "\n" " "; echo
 du -sh $DEST

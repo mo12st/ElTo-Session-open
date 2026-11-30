@@ -1,0 +1,3 @@
+#!/bin/sh
+# ElTo installer launcher (live session only): starts Calamares as root through polkit, with the live Wayland session.
+exec pkexec /usr/local/libexec/elto-install-root

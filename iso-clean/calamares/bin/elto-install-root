@@ -1,0 +1,5 @@
+#!/bin/sh
+# runs as root through pkexec; fixed environment, takes no arguments, starts only the ElTo installer
+export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 QT_QPA_PLATFORM=wayland XDG_SESSION_TYPE=wayland
+export QT_QUICK_BACKEND=software KWIN_COMPOSE=Q
+exec /usr/bin/calamares -d
