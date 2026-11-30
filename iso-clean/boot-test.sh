@@ -1,5 +1,6 @@
 #!/bin/bash
 # Boots the built ISO in QEMU (no ssh, no network login) and takes real screenshots over QMP.
+[ -f "$(dirname "$0")/INSTALL_TEST" ] && exec bash "$(dirname "$0")/installer-test.sh" "$@"
 ISO=$(ls $1/*.iso | head -1); ls -la "$ISO"
 ACCEL=tcg; [ -w /dev/kvm ] && ACCEL=kvm; echo ACCEL=$ACCEL
 echo CPU=${ELTO_CPU:-Conroe}

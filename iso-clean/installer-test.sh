@@ -33,3 +33,4 @@ qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -cdrom 
 sleep 4; Q key tab; sleep 1; typ " elto.installer=1"; shot inst_cmdline; Q key ret
 sleep 150; shot inst_a0
 for n in 1 2 3 4 5 6; do Q key alt n; sleep 4; shot inst_p$n; done
+tail -40 /tmp/serial.log | cut -c1-200
