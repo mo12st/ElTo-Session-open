@@ -78,7 +78,11 @@
   },
   "dock": {
     "launcherMark": "logo",
-    "launcherLogo": "assets/launcher.png"
+    "launcherLogo": "assets/launcher.png",
+    "launcherLabel": "",
+    "launcherLogoSize": 24,
+    "taskStyle": "icon",
+    "activeIndicator": "bar"
   },
   "sounds": {
     "enabled": true,

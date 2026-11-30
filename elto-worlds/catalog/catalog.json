@@ -139,8 +139,12 @@
       },
       "description": "The original paper-and-ink ElTo: cream, deep green, rust. Close to soft-paper; keep or merge, see report. Palette estimated from the user concept art; artist refines.",
       "dockLook": {
+        "activeIndicator": "bar",
+        "launcherLabel": "",
         "launcherLogo": "assets/launcher.png",
-        "launcherMark": "logo"
+        "launcherLogoSize": 24,
+        "launcherMark": "logo",
+        "taskStyle": "icon"
       },
       "id": "classic",
       "kind": "data",

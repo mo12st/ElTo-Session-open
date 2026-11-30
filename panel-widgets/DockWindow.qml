@@ -12,6 +12,7 @@ PanelWindow {
     readonly property var dk: Theme.dockT
     readonly property alias bar: bar
     property var menu: null   // { x, id, pinned }
+    property var tip: null    // { x, text } hover tooltip: app name / window title
 
     // the variant this file draws; Dock.qml loads it only for this id, the check is the second lock
     readonly property string style: "island"
@@ -170,14 +171,22 @@ PanelWindow {
                 Item {
                     id: app
                     required property var modelData
-                    readonly property bool running: win.dock.openApps[modelData.id] === true || win.dock.openApps[modelData.entry.startupClass] === true
+                    // resolved windows behind this slot; naming openApps first re-evaluates the binding on every refresh
+                    readonly property var wins: { var o = win.dock.openApps; return win.dock.windowsForPinned(app.modelData) }
+                    readonly property bool running: win.dock.openApps[modelData.id] === true || win.dock.openApps[modelData.entry.startupClass] === true || app.wins.length > 0
+                    readonly property bool active: {
+                        var a = win.dock.activeApp
+                        for (var i = 0; i < app.wins.length; i++) if (app.wins[i].isActive) return true
+                        return false
+                    }
                     width: win.dk.tile; height: win.dk.tile
-                    // hover halo; the running state is drawn by the indicator the theme chooses
+                    // hover halo; the running state is drawn by the indicator the theme chooses,
+                    // and the tile holding the active window keeps the halo whatever the indicator
                     Rectangle {
                         anchors.fill: parent
                         radius: win.dock.look.button === "circle" ? width / 2 : (win.dock.look.button === "rounded" ? 10 : 0)
                         color: Theme.selection
-                        opacity: (win.dock.look.activeIndicator === "pill" && app.running) ? 1 : (am.containsMouse ? 0.6 : 0)
+                        opacity: (app.active || (win.dock.look.activeIndicator === "pill" && app.running)) ? 1 : (am.containsMouse ? 0.6 : 0)
                         Behavior on opacity { NumberAnimation { duration: Theme.ms(140) } }
                     }
                     Rectangle {
@@ -199,9 +208,12 @@ PanelWindow {
                         source: Quickshell.iconPath(app.modelData.entry.icon, "application-x-executable") }
                     MouseArea {
                         id: am; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: win.tip = { x: app.mapToItem(null, app.width / 2, 0).x, text: String(app.modelData.entry.name) }
+                        onExited: if (win.tip !== null && win.tip.text === String(app.modelData.entry.name)) win.tip = null
                         onClicked: m => {
                             if (m.button === Qt.RightButton) win.menu = { x: app.mapToItem(null, app.width / 2, 0).x, id: app.modelData.id, pinned: true }
-                            else { win.menu = null; app.modelData.entry.execute() }
+                            else { win.menu = null; win.dock.activateOrLaunch(app.modelData) }
                         }
                     }
                 }
@@ -210,7 +222,7 @@ PanelWindow {
             Rectangle { visible: win.dock.wl !== null && win.dock.wl.model.count > 0; width: 1; height: win.dk.tile * 0.7; anchors.verticalCenter: parent.verticalCenter; color: Theme.divider }
 
             Repeater {
-                model: win.dock.wl ? win.dock.wl.model : null
+                model: win.dock.look.taskStyle === "icon" ? null : (win.dock.wl ? win.dock.wl.model : null)
                 Rectangle {
                     id: wp
                     required property string uuid
@@ -257,9 +269,39 @@ PanelWindow {
                 }
             }
 
+            // icon task style: one grouped icon tile per running app; pinned apps stay on their slot
+            Repeater {
+                model: win.dock.look.taskStyle === "icon" ? win.dock.windowGroups : null
+                delegate: DockTaskIcon {
+                    required property var modelData
+                    dock: win.dock; hostWindow: win; group: modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+
             Rectangle { width: 1; height: win.dk.tile * 0.7; anchors.verticalCenter: parent.verticalCenter; color: Theme.divider }
 
             DockSystemArea { textSize: 13; trayStyle: win.dock.look.trayStyle; clockStyle: win.dock.look.clockStyle; clockPosition: win.dock.look.clockPosition; anchors.verticalCenter: parent.verticalCenter }
+        }
+    }
+
+    // hover tooltip: app name on pinned slots, window title on task icons. Display only, so it
+    // stays out of the input mask and clicks fall through it.
+    Rectangle {
+        id: tipBox
+        visible: win.tip !== null
+        width: tipText.width + 18; height: 28; radius: 14
+        x: win.tip ? Math.max(4, Math.min(win.width - width - 4, win.tip.x - width / 2)) : 0
+        y: win.dock.look.edge === "bottom" ? bar.y - height - 8 : bar.y + bar.height + 8
+        color: Theme.surface; border.width: 1; border.color: Theme.divider
+        Text {
+            id: tipText
+            anchors.centerIn: parent
+            width: Math.min(implicitWidth, 320); elide: Text.ElideRight
+            text: win.tip ? win.tip.text : ""
+            color: Theme.text; font.family: Theme.sans; font.pixelSize: 12
+            horizontalAlignment: Text.AlignHCenter
+            renderType: Text.NativeRendering
         }
     }
 
