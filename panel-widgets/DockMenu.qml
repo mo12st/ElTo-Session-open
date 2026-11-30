@@ -19,6 +19,7 @@ Rectangle {
     signal closeRequested()
 
     visible: menu !== null
+    onMenuChanged: console.log("ELTODOCK menu " + (menu ? (menu.id + " items=" + items.length + " x=" + x + " y=" + y + " w=" + width + " h=" + height) : "closed"))
     readonly property var items: menu ? dock.menuItems(menu.id) : []
     width: col.width + 10
     height: col.height + 10

@@ -94,10 +94,11 @@ $S 'echo WINDOWLIST; timeout 3 /usr/local/bin/elto-windowlist 2>&1 | head -8'
 for x in 330 420 505 592 680 760 850; do move $x 754; done
 shot /tmp/n2.ppm n2_hover
 rclick 592 754; shot /tmp/n3.ppm n3_menu_a
+$S 'echo MENU3; grep -a "ELTODOCK" ~/.local/state/elto-session.log | tail -8 | cut -c1-200'
 key esc; rclick 680 754; shot /tmp/n4.ppm n4_menu_b
 key esc; rclick 760 754; shot /tmp/n5.ppm n5_menu_c
 key esc
 click 760 754; sleep 3; shot /tmp/n6.ppm n6_click_a
 click 760 754; sleep 3; shot /tmp/n7.ppm n7_click_a_again
 click 680 754; sleep 3; shot /tmp/n8.ppm n8_click_b
-$S 'grep -a "ELTODOCK\|windowlist" ~/.local/state/elto-session.log | tail -20 | cut -c1-200'
+$S 'grep -a "ELTODOCK\|windowlist\|Error\|WARN" ~/.local/state/elto-session.log | tail -60 | cut -c1-200'
