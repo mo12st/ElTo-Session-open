@@ -274,7 +274,7 @@ PanelWindow {
                 model: win.dock.look.taskStyle === "icon" ? win.dock.windowGroups : null
                 delegate: DockTaskIcon {
                     required property var modelData
-                    dock: win.dock; win: win; group: modelData
+                    dock: win.dock; hostWindow: win; group: modelData
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }

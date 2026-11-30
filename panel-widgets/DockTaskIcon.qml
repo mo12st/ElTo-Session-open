@@ -12,7 +12,7 @@ import QtQuick
 Item {
     id: tile
     required property var dock
-    required property var win      // the variant window: owns the right-click menu and the tooltip
+    required property var hostWindow      // the variant window: owns the right-click menu and the tooltip
     required property var group    // { key, entry, appid, title, uuid, isActive, count }
     readonly property var dk: Theme.dockT
     readonly property string appIcon: dock.iconFor(group.appid, group.title)
@@ -72,14 +72,14 @@ Item {
         id: hit
         anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: Qt.PointingHandCursor
-        onEntered: tile.win.tip = { x: tile.mapToItem(null, tile.width / 2, 0).x, text: tile.tipText }
-        onExited: if (tile.win.tip !== null && tile.win.tip.text === tile.tipText) tile.win.tip = null
+        onEntered: tile.hostWindow.tip = { x: tile.mapToItem(null, tile.width / 2, 0).x, text: tile.tipText }
+        onExited: if (tile.hostWindow.tip !== null && tile.hostWindow.tip.text === tile.tipText) tile.hostWindow.tip = null
         onClicked: m => {
             if (m.button === Qt.RightButton) {
                 var e = tile.group.entry || tile.dock.entryFor(tile.group.appid)
-                if (e) tile.win.menu = { x: tile.mapToItem(null, tile.width / 2, 0).x, id: e.id, pinned: tile.dock.isPinned(e.id) }
+                if (e) tile.hostWindow.menu = { x: tile.mapToItem(null, tile.width / 2, 0).x, id: e.id, pinned: tile.dock.isPinned(e.id) }
             } else {
-                tile.win.menu = null
+                tile.hostWindow.menu = null
                 tile.dock.wl.activate(tile.group.uuid)
             }
         }
