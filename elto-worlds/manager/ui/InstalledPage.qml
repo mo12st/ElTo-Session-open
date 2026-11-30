@@ -49,7 +49,7 @@ Item {
             }
             Text {
                 visible: page.registry.filter(i => i.category === "worlds").length === 0
-                text: "No worlds installed yet. Install one from Discover."
+                text: Lang.t("store.installed.none", "No worlds installed yet. Install one from Discover.")
                 color: page.st.muted; font.pixelSize: 12
             }
             Text { text: "RICES"; color: page.st.gold; font.pixelSize: 10; font.letterSpacing: 2; topPadding: 12

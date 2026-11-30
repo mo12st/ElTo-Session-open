@@ -29,11 +29,11 @@ Rectangle {
                 spacing: 5
                 Rectangle {
                     width: p1.implicitWidth + 12; height: 18; radius: 9; color: "#ffffff"; border.width: 1; border.color: card.st.line
-                    Text { id: p1; anchors.centerIn: parent; text: "External project"; color: card.st.ink; font.pixelSize: 9; font.bold: true }
+                    Text { id: p1; anchors.centerIn: parent; text: Lang.t("store.external", "External project"); color: card.st.ink; font.pixelSize: 9; font.bold: true }
                 }
                 Rectangle {
                     width: p2.implicitWidth + 12; height: 18; radius: 9; color: "#f8ead6"; border.width: 1; border.color: card.st.gold
-                    Text { id: p2; anchors.centerIn: parent; text: "Contains code"; color: card.st.gold; font.pixelSize: 9; font.bold: true }
+                    Text { id: p2; anchors.centerIn: parent; text: Lang.t("store.code", "Contains code"); color: card.st.gold; font.pixelSize: 9; font.bold: true }
                 }
                 Rectangle {
                     id: licPill
@@ -58,7 +58,7 @@ Rectangle {
     Rectangle {
         x: parent.width - 134; y: parent.height - 34; width: 120; height: 26; radius: 13
         color: "transparent"; border.width: 1; border.color: card.st.line
-        Text { anchors.centerIn: parent; text: "Open on GitHub"; color: card.st.ink; font.pixelSize: 11; font.bold: true }
+        Text { anchors.centerIn: parent; text: Lang.t("store.github", "Open on GitHub"); color: card.st.ink; font.pixelSize: 11; font.bold: true }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Qt.openUrlExternally(card.item.url || "") }
     }
 }

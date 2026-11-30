@@ -17,11 +17,11 @@ ShellRoot {
     StoreBridge { id: storeBridge }
 
     readonly property var tabs: [
-        { id: "discover", t: "Discover" },
-        { id: "installed", t: "Installed" },
-        { id: "updates", t: "Updates" },
-        { id: "downloads", t: "Downloads" },
-        { id: "customize", t: "Customize" }
+        { id: "discover", t: Lang.t("store.tab.discover", "Discover") },
+        { id: "installed", t: Lang.t("store.tab.installed", "Installed") },
+        { id: "updates", t: Lang.t("store.tab.updates", "Updates") },
+        { id: "downloads", t: Lang.t("store.tab.downloads", "Downloads") },
+        { id: "customize", t: Lang.t("store.tab.customize", "Customize") }
     ]
     property string tab: "discover"
     property string category: "worlds"
@@ -29,7 +29,7 @@ ShellRoot {
 
     FloatingWindow {
         id: win
-        title: "ElTo Worlds"
+        title: Lang.t("store.title", "ElTo Worlds")
         implicitWidth: 1180; implicitHeight: 760
         minimumSize: Qt.size(980, 620)
         visible: true
@@ -59,7 +59,7 @@ ShellRoot {
                     }
                     Text {
                         x: 56; anchors.verticalCenter: parent.verticalCenter
-                        text: "Themes"; color: style.ink; font.pixelSize: 18; font.bold: true
+                        text: Lang.t("store.themes", "Themes"); color: style.ink; font.pixelSize: 18; font.bold: true
                     }
                 }
                 Rectangle {

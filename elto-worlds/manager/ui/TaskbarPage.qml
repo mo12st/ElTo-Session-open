@@ -82,7 +82,7 @@ Flickable {
     Column {
         id: col
         x: 24; y: 20; width: page.width - 48; spacing: 14
-        Text { text: "Taskbar and notch"; color: page.st.ink; font.pixelSize: 20; font.bold: true }
+        Text { text: Lang.t("nav.taskbar", "Taskbar and notch"); color: page.st.ink; font.pixelSize: 20; font.bold: true }
         Text { text: "TASKBAR BACKEND"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Flow {
             width: parent.width; spacing: 10
