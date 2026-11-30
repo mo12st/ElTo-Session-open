@@ -45,7 +45,7 @@ Flickable {
             anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
             width: 60; height: 22; radius: 11; color: th.surface; border.width: 1; border.color: th.divider
             Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 } height: 9; radius: 5; color: Qt.alpha("white", 0.5) }
-            Text { anchors.centerIn: parent; text: "Eject"; color: th.text; font.family: th.sans; font.pixelSize: 10 }
+            Text { anchors.centerIn: parent; text: Lang.t("trail.eject", "Eject"); color: th.text; font.family: th.sans; font.pixelSize: 10 }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(row.d.dev) }
         }
     }

@@ -29,7 +29,7 @@ Item {
         if (b < 1073741824) return (Math.round(b / 104857.6) / 10) + " MB"
         return (Math.round(b / 107374182.4) / 10) + " GB"
     }
-    function kind(dir, suf) { return dir ? "Folder" : (suf !== "" ? suf.toUpperCase() + " file" : "File") }
+    function kind(dir, suf) { return dir ? Lang.t("trail.kind.folder", "Folder") : (suf !== "" ? suf.toUpperCase() + " file" : "File") }
     // Grouping (Windows Explorer "Group by"). The model is already sorted by the same
     // key, so groups are contiguous: a delegate draws a header when its bucket differs
     // from the previous row's. Grid-style views (list/tiles/cards/icons) stay ungrouped.
@@ -43,7 +43,7 @@ Item {
         if (win.groupBy === "time") return win.timeBucket(fm.get(i, "fileModified"))
         if (win.groupBy === "size") {
             var b = fm.get(i, "fileSize")
-            return b <= 0 ? "Empty" : b < 1048576 ? "Small (under 1 MB)" : b < 104857600 ? "Medium (1-100 MB)" : "Large (over 100 MB)"
+            return b <= 0 ? Lang.t("trail.size.empty", "Empty") : b < 1048576 ? Lang.t("trail.size.small", "Small (under 1 MB)") : b < 104857600 ? Lang.t("trail.size.medium", "Medium (1-100 MB)") : Lang.t("trail.size.large", "Large (over 100 MB)")
         }
         if (win.groupBy === "type") {
             var suf = fm.get(i, "fileSuffix")
@@ -151,8 +151,8 @@ Item {
             Row { visible: !fv.bandSel; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } spacing: 3
                 Repeater { model: 3; Rectangle { width: 8; height: 8; color: th.surface; border.width: 1; border.color: th.text } } }
             Repeater { model: fv.bandSel ? [parent.width - 262, parent.width - 152, 36] : []; Rectangle { required property real modelData; x: modelData - 8; width: 1; height: parent.height - 6; y: 3; color: th.divider } }
-            Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: "Name"; color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
-            Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; text: "Size"; color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.name", "Name"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.size", "Size"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
             Text { x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; text: "Modified"; color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
         }
         ListView {
@@ -216,10 +216,10 @@ Item {
             id: wh
             width: parent.width; height: 26; color: fv.th.surfaceAlt
             Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: fv.th.divider }
-            WCol { x: 0; width: vWide.typeX; label: "Name"; k: "name" }
-            WCol { x: vWide.typeX; width: 150; label: "Type"; k: "type" }
-            WCol { x: vWide.sizeX; width: 102; label: "Size"; k: "size"; alignRight: true }
-            WCol { x: vWide.dateX; width: parent.width - vWide.dateX; label: "Date modified"; k: "time" }
+            WCol { x: 0; width: vWide.typeX; label: Lang.t("trail.sort.name", "Name"); k: "name" }
+            WCol { x: vWide.typeX; width: 150; label: Lang.t("trail.sort.type", "Type"); k: "type" }
+            WCol { x: vWide.sizeX; width: 102; label: Lang.t("trail.sort.size", "Size"); k: "size"; alignRight: true }
+            WCol { x: vWide.dateX; width: parent.width - vWide.dateX; label: Lang.t("trail.sort.date", "Date modified"); k: "time" }
         }
         ListView {
             anchors { top: wh.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }

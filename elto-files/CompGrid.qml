@@ -42,7 +42,7 @@ Item {
                 Text {
                     visible: cell.modelData.drive && cell.modelData.d.removable && cell.modelData.d.dev !== ""
                     anchors { top: parent.top; topMargin: 86; horizontalCenter: parent.horizontalCenter }
-                    text: "Eject"; color: th.text; font.family: th.sans; font.pixelSize: 9; font.underline: true
+                    text: Lang.t("trail.eject", "Eject"); color: th.text; font.family: th.sans; font.pixelSize: 9; font.underline: true
                     MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(cell.modelData.d.dev) }
                 }
                 MouseArea {

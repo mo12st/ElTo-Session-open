@@ -25,7 +25,7 @@ Item {
     readonly property bool boldHead: era === "w95" || era === "luna"
     readonly property color accentText: th.lum(th.accent) < 0.5 ? th.surface : th.text
     onEraChanged: { rule.requestPaint() }
-    readonly property var folders: ["Documents", "Downloads", "Pictures", "Music", "Videos"]
+    readonly property var folders: [Lang.t("trail.documents", "Documents"), Lang.t("trail.downloads", "Downloads"), Lang.t("trail.pictures", "Pictures"), Lang.t("trail.music", "Music"), Lang.t("trail.videos", "Videos")]
     readonly property var words: ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     function word(n) { return n < words.length ? words[n] : String(n) }
     function gb(b) { var v = b / 1e9; return (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10) + " GB" }
@@ -36,7 +36,7 @@ Item {
         for (var i = 0; i < ds.length; i++) if (ds[i].name === name) return ds[i].path
         return app.home + "/" + name
     }
-    function driveSub(d) { return d.mount === "" ? "Not mounted" : gb(d.free) + " free of " + gb(d.total) }
+    function driveSub(d) { return d.mount === "" ? Lang.t("trail.notmounted", "Not mounted") : gb(d.free) + " free of " + gb(d.total) }
     // Drive menu, like Explorer's This PC right-click: Open, Mount, Eject, Properties.
     property var menuDrive: null
     property real menuX: 0
@@ -84,7 +84,7 @@ Item {
 
             Text {
                 id: title
-                text: "This computer"; color: th.text
+                text: Lang.t("trail.computer", "This computer"); color: th.text
                 font.family: page.hf; font.pixelSize: page.era === "w95" || page.era === "term" ? 38 : 44; font.bold: page.boldHead
                 font.capitalization: page.era === "chrome" ? Font.AllUppercase : Font.MixedCase; font.letterSpacing: page.era === "chrome" ? 2 : 0; renderType: Text.NativeRendering
             }
@@ -154,7 +154,7 @@ Item {
 
             readonly property var fixedDrives: { var o = []; for (var i = 0; i < app.drives.length; i++) if (!app.drives[i].removable) o.push(app.drives[i]); o }
             readonly property var usbDrives: { var o = []; for (var i = 0; i < app.drives.length; i++) if (app.drives[i].removable) o.push(app.drives[i]); o }
-            Head { visible: page.layout === "cards"; y: 236; label: "Drives"; ruleX: 60 }
+            Head { visible: page.layout === "cards"; y: 236; label: Lang.t("trail.drives", "Drives"); ruleX: 60 }
             Flickable {
                 visible: page.layout === "cards"
                 y: 266; width: parent.width; height: 140
@@ -271,7 +271,7 @@ Item {
                                     anchors.centerIn: parent; spacing: 4
                                     LIcon { visible: card.ca !== "term" && card.ca !== "plain"; th: page.th; size: 8; anchors.verticalCenter: parent.verticalCenter; name: "close"; tint: ej.filled ? page.accentText : th.text }
                                     Text {
-                                        text: card.ca === "term" ? "[ eject ]" : "Eject"
+                                        text: card.ca === "term" ? "[ eject ]" : Lang.t("trail.eject", "Eject")
                                         color: ej.filled ? page.accentText : card.ca === "chrome" ? th.accent : th.text
                                         font.family: card.ca === "term" || card.ca === "vapor" ? th.mono : th.sans; font.pixelSize: 10
                                         font.weight: card.ca === "plain" ? Font.Normal : Font.Medium; font.bold: card.ca === "w95"
@@ -325,13 +325,13 @@ Item {
                             }
                             Text {
                                 x: 16; y: 124
-                                text: card.modelData.mount === "" ? "Not mounted" : page.gb(card.modelData.used) + " of " + page.gb(card.modelData.total) + " used"
+                                text: card.modelData.mount === "" ? Lang.t("trail.notmounted", "Not mounted") : page.gb(card.modelData.used) + " of " + page.gb(card.modelData.total) + " used"
                                 color: th.text; font.family: card.ca === "term" || card.ca === "vapor" ? th.mono : th.sans; font.pixelSize: 9; font.weight: Font.Medium
                             }
                             Text {
                                 anchors { right: parent.right; rightMargin: 16 }
                                 y: 123
-                                text: card.modelData.mount === "" ? "Not mounted" : page.gb(card.modelData.free) + " free"
+                                text: card.modelData.mount === "" ? Lang.t("trail.notmounted", "Not mounted") : page.gb(card.modelData.free) + " free"
                                 color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 10
                             }
                             MouseArea {
@@ -376,10 +376,10 @@ Item {
             x: 4; y: 4; width: parent.width - 8; spacing: 1
             Repeater {
                 model: page.menuDrive === null ? [] : [
-                    { label: "Open", off: page.menuDrive.mount === "", act: function () { app.openPath(page.menuDrive.mount) } },
-                    { label: "Mount", off: page.menuDrive.mount !== "", act: function () { app.clickDrive(page.menuDrive) } },
-                    { label: "Eject", off: !page.menuDrive.removable || page.menuDrive.mount === "", act: function () { app.eject(page.menuDrive.dev) } },
-                    { label: "Properties", off: false, act: function () { page.propsOpen = true } }]
+                    { label: Lang.t("trail.open", "Open"), off: page.menuDrive.mount === "", act: function () { app.openPath(page.menuDrive.mount) } },
+                    { label: Lang.t("trail.mount", "Mount"), off: page.menuDrive.mount !== "", act: function () { app.clickDrive(page.menuDrive) } },
+                    { label: Lang.t("trail.eject", "Eject"), off: !page.menuDrive.removable || page.menuDrive.mount === "", act: function () { app.eject(page.menuDrive.dev) } },
+                    { label: Lang.t("trail.props", "Properties"), off: false, act: function () { page.propsOpen = true } }]
                 delegate: Rectangle {
                     id: dmi
                     required property var modelData
@@ -411,9 +411,9 @@ Item {
             Text { text: page.menuDrive === null ? "" : page.menuDrive.name; color: page.th.text; font.family: page.hf; font.pixelSize: 15; font.bold: page.boldHead }
             Repeater {
                 model: page.menuDrive === null ? [] : [
-                    ["Type", page.menuDrive.kind],
+                    [Lang.t("trail.sort.type", "Type"), page.menuDrive.kind],
                     ["Device", page.menuDrive.dev === "" ? "-" : page.menuDrive.dev],
-                    ["Mounted at", page.menuDrive.mount === "" ? "Not mounted" : page.menuDrive.mount],
+                    ["Mounted at", page.menuDrive.mount === "" ? Lang.t("trail.notmounted", "Not mounted") : page.menuDrive.mount],
                     ["Capacity", page.menuDrive.total > 0 ? page.gb(page.menuDrive.total) : "-"],
                     ["Used", page.menuDrive.total > 0 ? page.gb(page.menuDrive.used) + " (" + page.pct(page.menuDrive) + "%)" : "-"],
                     ["Available", page.menuDrive.total > 0 ? page.gb(page.menuDrive.free) : "-"]]

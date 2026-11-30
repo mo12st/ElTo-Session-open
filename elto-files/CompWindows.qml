@@ -71,7 +71,7 @@ Flickable {
                 Rectangle {
                     visible: dw.modelData.removable && dw.modelData.dev !== ""
                     x: parent.width - 80; y: 6; width: 64; height: 20; color: th.accent; border.width: 2; border.color: th.text
-                    Text { anchors.centerIn: parent; text: "Eject"; color: r.barText; font.family: th.mono; font.pixelSize: 11 }
+                    Text { anchors.centerIn: parent; text: Lang.t("trail.eject", "Eject"); color: r.barText; font.family: th.mono; font.pixelSize: 11 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(dw.modelData.dev) }
                 }
                 MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(dw, mouse.x, mouse.y, dw.modelData); else app.clickDrive(dw.modelData) } }

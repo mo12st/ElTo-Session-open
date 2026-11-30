@@ -30,7 +30,7 @@ Item {
                     Text {
                         visible: dc.modelData.removable && dc.modelData.dev !== ""
                         anchors { right: parent.right; rightMargin: 18; top: parent.top }
-                        text: "Eject"; color: th.text; font.family: th.sans; font.pixelSize: 11; font.underline: true
+                        text: Lang.t("trail.eject", "Eject"); color: th.text; font.family: th.sans; font.pixelSize: 11; font.underline: true
                         MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(dc.modelData.dev) }
                     }
                 }

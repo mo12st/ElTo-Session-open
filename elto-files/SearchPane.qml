@@ -48,7 +48,7 @@ Item {
             }
             Text {
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                text: res.modelData.dir ? "Folder" : ""
+                text: res.modelData.dir ? Lang.t("trail.kind.folder", "Folder") : ""
                 color: res.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 10
             }
             MouseArea {
@@ -66,7 +66,7 @@ Item {
     }
     Text {
         visible: !sp.win.searching && resList.count === 0 && sp.win.searchMode
-        anchors.centerIn: parent; text: "No matches"
+        anchors.centerIn: parent; text: Lang.t("trail.nomatch", "No matches")
         color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 15
     }
 }
