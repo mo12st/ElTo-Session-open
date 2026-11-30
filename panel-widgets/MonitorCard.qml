@@ -42,7 +42,7 @@ Scope {
                     font.family: Theme.mono
                     font.pixelSize: 12
                     text: root.stats && root.stats.ready && root.stats.d.model
-                        ? root.stats.d.model + "  ·  " + root.stats.d.cores + " cores" : "n/a"
+                        ? root.stats.d.model + "  ·  " + Lang.t("monitor.cores", "{n} cores", {n: root.stats.d.cores}) : Lang.t("drawer.na", "n/a")
                 }
                 Text {
                     anchors { right: parent.right; rightMargin: 14 }
@@ -50,7 +50,7 @@ Scope {
                     color: Theme.textMuted
                     font.family: Theme.mono
                     font.pixelSize: 12
-                    text: "up " + (root.stats ? root.stats.up(root.stats.d.uptime) : "n/a")
+                    text: Lang.t("monitor.up", "up {t}", {t: (root.stats ? root.stats.up(root.stats.d.uptime) : Lang.t("drawer.na", "n/a"))})
                 }
 
                 Grid {
@@ -61,8 +61,8 @@ Scope {
                         model: [
                             { k: "cpu", label: "CPU", col: "monitorCpu" },
                             { k: "mem", label: "MEM", col: "monitorMem" },
-                            { k: "net", label: "NET", col: "monitorNet" },
-                            { k: "disk", label: "DISK", col: "monitorDisk" }
+                            { k: "net", label: Lang.t("monitor.net", "NET"), col: "monitorNet" },
+                            { k: "disk", label: Lang.t("monitor.disk", "DISK"), col: "monitorDisk" }
                         ]
                         Rectangle {
                             id: cell
