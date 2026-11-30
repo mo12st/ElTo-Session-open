@@ -25,7 +25,7 @@ elif m=='shot': cmd("screendump",{"filename":sys.argv[2]})
 PY
 }
 shot() { rm -f /tmp/s.ppm; Q shot /tmp/s.ppm; convert /tmp/s.ppm /tmp/$1.png 2>&1; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; }
-typ() { for c in $(echo "$1" | sed 's/./& /g'); do case $c in [A-Z]) Q key shift_r $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; *) Q key $c;; esac; sleep 0.15; done; }
+typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; *) Q key $c;; esac; sleep 0.15; done; }
 echo "== PHASE 1: installer"
 qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -cdrom "$ISO" -drive file=/tmp/disk.qcow2,if=virtio -boot d \
   -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial.log \
