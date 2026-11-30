@@ -85,12 +85,23 @@ while read -r offset; do
 done < /tmp/disk-offsets
 [ "$MOUNTED" = 1 ] && {
   M=/mnt/inst
-  echo "CHECK polkit rules dir:"; ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
+  echo "CHECK polkit rules dir:"; sudo ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
   for f in etc/polkit-1/rules.d/49-elto-installer.rules usr/local/bin/elto-install usr/local/libexec/elto-install-root etc/sddm.conf.d/zz-live.conf etc/motd etc/mkinitcpio.conf.d/archiso.conf; do
-    if [ -e $M/$f ]; then echo "CHECK $f: PRESENT"; else echo "CHECK $f: absent"; fi
+    if sudo test -e $M/$f; then echo "CHECK $f: PRESENT"; else echo "CHECK $f: absent"; fi
   done
   echo "CHECK sddm autologin settings:"; sudo grep -rn -i "autologin\|^User=" $M/etc/sddm.conf $M/etc/sddm.conf.d 2>&1 | sed 's/^/  /'
   echo "CHECK users with uid>=1000:"; awk -F: '$3>=1000 && $3<60000 {print "  " $1 " uid=" $3}' $M/etc/passwd
   echo "CHECK root password field:"; sudo awk -F: '$1=="root"{print "  " substr($2,1,2)}' $M/etc/shadow
   sudo umount $M
 } || echo "CHECK could not mount the installed disk"
+
+# Fail closed: a successful workflow must also mean these cleanup assertions passed.
+sudo mount -t ext4 -o loop,offset=$offset,ro,noload /tmp/disk.raw /mnt/inst || exit 1
+FAIL=0
+for f in etc/polkit-1/rules.d/49-elto-installer.rules usr/local/bin/elto-install usr/local/libexec/elto-install-root etc/sddm.conf.d/zz-live.conf; do
+  if sudo test -e /mnt/inst/$f; then echo "FAIL leftover $f"; FAIL=1; else echo "PASS absent $f"; fi
+done
+if sudo grep -q '^elto:' /mnt/inst/etc/passwd; then echo 'FAIL live user'; FAIL=1; else echo 'PASS no live user'; fi
+if sudo grep -rE '^User=.+|^Relogin=true' /mnt/inst/etc/sddm.conf /mnt/inst/etc/sddm.conf.d; then echo 'FAIL autologin'; FAIL=1; else echo 'PASS no autologin user'; fi
+sudo umount /mnt/inst
+exit $FAIL
