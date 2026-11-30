@@ -1,6 +1,6 @@
 ---
 componentName: elto
-welcomeStyleCalamares: true
+welcomeStyleCalamares: false
 welcomeExpandingLogo: true
 windowExpanding: normal
 windowSize: 900px,560px
