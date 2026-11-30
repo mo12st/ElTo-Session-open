@@ -74,9 +74,10 @@ Item {
         property string nm
         property real s: 32
         property bool sel
-        width: s; height: s
-        FolderArt { visible: ic.dir; th: fv.th; width: ic.s; height: ic.s * 0.875; anchors.centerIn: parent }
-        LIcon { visible: !ic.dir; th: fv.th; size: Math.round(ic.s * 0.6); anchors.centerIn: parent; name: win.fileIcon(ic.nm); tint: ic.sel ? th.onSel() : th.text }
+        // s is the 100% size; the toolbar zoom slider scales it (Dolphin's icon size).
+        width: Math.round(s * fv.win.zoom); height: Math.round(s * fv.win.zoom)
+        FolderArt { visible: ic.dir; th: fv.th; width: ic.width; height: ic.width * 0.875; anchors.centerIn: parent }
+        LIcon { visible: !ic.dir; th: fv.th; size: Math.round(ic.width * 0.6); anchors.centerIn: parent; name: win.fileIcon(ic.nm); tint: ic.sel ? th.onSel() : th.text }
     }
     component Hit: MouseArea {
         property int idx
@@ -109,7 +110,7 @@ Item {
         visible: fv.mode === "list"
         anchors { fill: parent; bottomMargin: 28 }
         clip: true; model: visible ? fm : null; flow: GridView.FlowTopToBottom
-        cellWidth: 190; cellHeight: 24; boundsBehavior: Flickable.StopAtBounds
+        cellWidth: 190; cellHeight: Math.max(18, Math.round(24 * fv.win.zoom)); boundsBehavior: Flickable.StopAtBounds
         delegate: Item {
             id: d1
             required property int index
@@ -121,7 +122,7 @@ Item {
             width: vList.cellWidth; height: vList.cellHeight
             Ico { x: 2; y: 2; s: 20; dir: d1.fileIsDir; nm: d1.fileName; sel: d1.sel }
             Rectangle {
-                x: 26; anchors.verticalCenter: parent.verticalCenter; width: lab.width + 6; height: 18
+                x: 6 + Math.round(20 * fv.win.zoom); anchors.verticalCenter: parent.verticalCenter; width: lab.width + 6; height: 18
                 color: d1.sel ? th.selection : "transparent"; border.width: d1.sel ? 1 : 0; border.color: th.text
                 Text { id: lab; anchors.centerIn: parent; text: fv.win.displayName(d1.fileName, d1.fileIsDir); color: d1.sel ? th.onSel() : th.text; font.family: th.sans; font.pixelSize: 11 }
             }
@@ -168,11 +169,11 @@ Item {
                 opacity: fv.win.isCut(filePath) ? 0.55 : 1
                 readonly property bool sel: fv.win.isSel(index)
                 readonly property string gh: fv.groupLabel(index)
-                width: ListView.view.width; height: 30 + (d2.gh !== "" ? 22 : 0)
+                width: ListView.view.width; height: Math.round(30 * fv.win.zoom) + (d2.gh !== "" ? 22 : 0)
                 color: sel ? th.selection : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent")
                 GroupHead { g: d2.gh }
-                Ico { x: 10; y: 6 + (d2.gh !== "" ? 22 : 0); s: 20; dir: d2.fileIsDir; nm: d2.fileName; sel: d2.sel }
-                Text { x: 38; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.win.displayName(d2.fileName, d2.fileIsDir); color: d2.sel ? th.onSel() : th.text; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 12 }
+                Ico { x: 10; y: Math.round(6 * fv.win.zoom) + (d2.gh !== "" ? 22 : 0); s: 20; dir: d2.fileIsDir; nm: d2.fileName; sel: d2.sel }
+                Text { x: 18 + Math.round(20 * fv.win.zoom); anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.win.displayName(d2.fileName, d2.fileIsDir); color: d2.sel ? th.onSel() : th.text; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 12 }
                 Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.size(d2.fileSize, d2.fileIsDir); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
                 Text { x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.when(d2.fileModified); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
                 Hit { idx: d2.index }
@@ -236,17 +237,17 @@ Item {
                 readonly property bool sel: fv.win.isSel(index)
                 readonly property string gh: fv.groupLabel(index)
                 readonly property real rowY: w5.gh !== "" ? 22 : 0
-                width: ListView.view.width; height: 26 + rowY
+                width: ListView.view.width; height: Math.round(26 * fv.win.zoom) + rowY
                 color: sel ? th.selection : (whit.hov ? Qt.alpha(th.accent, 0.1) : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent"))
                 GroupHead { g: w5.gh }
-                Ico { x: 10; y: 4 + w5.rowY; s: 18; dir: w5.fileIsDir; nm: w5.fileName; sel: w5.sel }
-                Text { x: 36; y: w5.rowY; width: vWide.typeX - 44; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                Ico { x: 10; y: w5.rowY + Math.round(4 * fv.win.zoom); s: 18; dir: w5.fileIsDir; nm: w5.fileName; sel: w5.sel }
+                Text { x: 18 + Math.round(18 * fv.win.zoom); y: w5.rowY; width: vWide.typeX - 26 - Math.round(18 * fv.win.zoom); height: w5.height - w5.rowY; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                     text: fv.win.displayName(w5.fileName, w5.fileIsDir); color: w5.sel ? th.onSel() : th.text; font.family: th.sans; font.pixelSize: 12 }
-                Text { x: vWide.typeX + 8; y: w5.rowY; width: 138; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                Text { x: vWide.typeX + 8; y: w5.rowY; width: 138; height: w5.height - w5.rowY; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                     text: fv.kind(w5.fileIsDir, w5.fileSuffix); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
-                Text { x: vWide.sizeX; y: w5.rowY; width: 94; height: 26; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
+                Text { x: vWide.sizeX; y: w5.rowY; width: 94; height: w5.height - w5.rowY; verticalAlignment: Text.AlignVCenter; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
                     text: fv.size(w5.fileSize, w5.fileIsDir); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
-                Text { x: vWide.dateX + 8; y: w5.rowY; width: parent.width - vWide.dateX - 12; height: 26; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                Text { x: vWide.dateX + 8; y: w5.rowY; width: parent.width - vWide.dateX - 12; height: w5.height - w5.rowY; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                     text: fv.when(w5.fileModified); color: w5.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                 Hit { id: whit; idx: w5.index }
             }
@@ -270,14 +271,14 @@ Item {
             opacity: fv.win.isCut(filePath) ? 0.55 : 1
             readonly property bool sel: fv.win.isSel(index)
             readonly property string gh: fv.groupLabel(index)
-            width: vContent.width - 6; height: 52 + (d3.gh !== "" ? 22 : 0); radius: 4
+            width: vContent.width - 6; height: Math.round(52 * fv.win.zoom) + (d3.gh !== "" ? 22 : 0); radius: 4
             color: sel ? Qt.alpha(th.accent, 0.22) : (hit3.hov ? Qt.alpha(th.accent, 0.1) : "transparent")
             border.width: sel || hit3.hov ? 1 : 0; border.color: Qt.alpha(th.accent, sel ? 0.6 : 0.3)
             Rectangle { visible: d3.sel || hit3.hov; anchors { fill: parent; margins: 1 } radius: 3; color: "transparent"; border.width: 1; border.color: Qt.alpha("white", 0.5) }
             GroupHead { g: d3.gh; x: 58 }
-            Ico { x: 8; y: 6 + (d3.gh !== "" ? 22 : 0); s: 40; dir: d3.fileIsDir; nm: d3.fileName }
-            Text { x: 58; y: 8 + (d3.gh !== "" ? 22 : 0); text: fv.win.displayName(d3.fileName, d3.fileIsDir); color: th.text; font.family: th.sans; font.pixelSize: 13 }
-            Text { x: 58; y: 28 + (d3.gh !== "" ? 22 : 0); text: fv.kind(d3.fileIsDir, d3.fileSuffix) + (d3.fileIsDir ? "" : "   " + fv.size(d3.fileSize, false)) + "   " + fv.when(d3.fileModified); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
+            Ico { x: 8; y: Math.round(6 * fv.win.zoom) + (d3.gh !== "" ? 22 : 0); s: 40; dir: d3.fileIsDir; nm: d3.fileName }
+            Text { x: 18 + Math.round(40 * fv.win.zoom); y: Math.round(8 * fv.win.zoom) + (d3.gh !== "" ? 22 : 0); text: fv.win.displayName(d3.fileName, d3.fileIsDir); color: th.text; font.family: th.sans; font.pixelSize: 13 }
+            Text { x: 18 + Math.round(40 * fv.win.zoom); y: Math.round(28 * fv.win.zoom) + (d3.gh !== "" ? 22 : 0); text: fv.kind(d3.fileIsDir, d3.fileSuffix) + (d3.fileIsDir ? "" : "   " + fv.size(d3.fileSize, false)) + "   " + fv.when(d3.fileModified); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
             Hit { id: hit3; idx: d3.index }
         }
     }
@@ -287,7 +288,7 @@ Item {
         id: vTiles
         visible: fv.mode === "tiles"; anchors.fill: parent
         clip: true; model: visible ? fm : null; boundsBehavior: Flickable.StopAtBounds
-        cellWidth: Math.floor(width / 2); cellHeight: 62
+        cellWidth: Math.floor(width / 2); cellHeight: Math.round(62 * fv.win.zoom)
         delegate: Item {
             id: d4
             required property int index
@@ -304,9 +305,9 @@ Item {
                 color: d4.sel ? fv.selFill : (hit4.hov ? Qt.alpha(th.accent, 0.15) : "transparent")
                 border.width: d4.sel ? 2 : 0; border.color: Qt.alpha("white", 0.9)
                 Ico { x: 8; y: 5; s: 44; dir: d4.fileIsDir; nm: d4.fileName }
-                Text { x: 62; y: 10; width: parent.width - 70; elide: Text.ElideRight; text: fv.win.displayName(d4.fileName, d4.fileIsDir); font.bold: true; font.family: th.sans; font.pixelSize: 13
+                Text { x: 18 + Math.round(44 * fv.win.zoom); y: Math.round(10 * fv.win.zoom); width: parent.width - 26 - Math.round(44 * fv.win.zoom); elide: Text.ElideRight; text: fv.win.displayName(d4.fileName, d4.fileIsDir); font.bold: true; font.family: th.sans; font.pixelSize: 13
                     color: d4.sel ? fv.selText : th.text }
-                Text { x: 62; y: 30; text: fv.kind(d4.fileIsDir, d4.fileSuffix) + (d4.fileIsDir ? "" : ", " + fv.size(d4.fileSize, false)); font.family: th.sans; font.pixelSize: 10
+                Text { x: 18 + Math.round(44 * fv.win.zoom); y: Math.round(30 * fv.win.zoom); text: fv.kind(d4.fileIsDir, d4.fileSuffix) + (d4.fileIsDir ? "" : ", " + fv.size(d4.fileSize, false)); font.family: th.sans; font.pixelSize: 10
                     color: d4.sel ? fv.selText : th.textMuted }
             }
             Hit { id: hit4; idx: d4.index }
@@ -318,7 +319,7 @@ Item {
         id: vCards
         visible: fv.mode === "cards"; anchors.fill: parent
         clip: true; model: visible ? fm : null; boundsBehavior: Flickable.StopAtBounds
-        cellWidth: 132; cellHeight: 104
+        cellWidth: Math.round(132 * fv.win.zoom); cellHeight: Math.round(104 * fv.win.zoom)
         delegate: Item {
             id: d5
             required property int index
@@ -337,10 +338,10 @@ Item {
                 border.width: 1; border.color: d5.sel || hit5.hov ? th.accent : Qt.alpha(th.accent, 0.35)
                 Rectangle { width: 4; height: parent.height; color: th.accent; visible: d5.sel }
                 Rectangle { width: parent.width; height: 2; y: parent.height - 2; color: th.accent; opacity: d5.sel ? 1 : 0.4 }
-                Ico { anchors.horizontalCenter: parent.horizontalCenter; y: 8; s: 44; dir: d5.fileIsDir; nm: d5.fileName }
-                Text { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 58 } width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
+                Ico { anchors.horizontalCenter: parent.horizontalCenter; y: Math.round(8 * fv.win.zoom); s: 44; dir: d5.fileIsDir; nm: d5.fileName }
+                Text { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.round(58 * fv.win.zoom) } width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
                     text: fv.win.displayName(d5.fileName, d5.fileIsDir).toUpperCase(); color: th.text; font.family: th.sans; font.bold: true; font.letterSpacing: 1; font.pixelSize: 10 }
-                Text { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 74 } text: d5.fileIsDir ? "FOLDER" : fv.size(d5.fileSize, false).toUpperCase()
+                Text { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Math.round(74 * fv.win.zoom) } text: d5.fileIsDir ? "FOLDER" : fv.size(d5.fileSize, false).toUpperCase()
                     color: th.accent; font.family: th.sans; font.pixelSize: 9; font.letterSpacing: 1 }
             }
             Hit { id: hit5; idx: d5.index }

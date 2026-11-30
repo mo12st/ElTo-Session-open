@@ -272,7 +272,7 @@ FloatingWindow {
     function saveTab() {
         if (cur < 0 || cur >= tabs.length) return
         var t = tabs.slice()
-        t[cur] = { path: path, hist: hist, hi: hi, viewMode: viewMode, sortKey: sortKey, sortDesc: sortDesc, showHidden: showHidden, showExtensions: showExtensions, groupBy: groupBy }
+        t[cur] = { path: path, hist: hist, hi: hi, viewMode: viewMode, sortKey: sortKey, sortDesc: sortDesc, showHidden: showHidden, showExtensions: showExtensions, groupBy: groupBy, zoom: zoom }
         tabs = t
     }
     function switchTab(i) {
@@ -282,17 +282,17 @@ FloatingWindow {
         cur = i
         path = t.path; hist = t.hist; hi = t.hi; viewMode = t.viewMode
         sortKey = t.sortKey || "name"; sortDesc = t.sortDesc === true; showHidden = t.showHidden === true
-        showExtensions = t.showExtensions !== false; groupBy = t.groupBy || "none"
+        showExtensions = t.showExtensions !== false; groupBy = t.groupBy || "none"; zoom = t.zoom !== undefined ? t.zoom : 1
     }
     function newTab(p) {
         var target = p !== undefined ? p : path
         saveTab()
         var t = tabs.slice()
-        t.push({ path: target, hist: [target], hi: 0, viewMode: "", sortKey: "name", sortDesc: false, showHidden: false, showExtensions: true, groupBy: "none" })
+        t.push({ path: target, hist: [target], hi: 0, viewMode: "", sortKey: "name", sortDesc: false, showHidden: false, showExtensions: true, groupBy: "none", zoom: 1 })
         tabs = t
         cur = t.length - 1
         path = target; hist = [target]; hi = 0; viewMode = ""
-        sortKey = "name"; sortDesc = false; showHidden = false; showExtensions = true; groupBy = "none"
+        sortKey = "name"; sortDesc = false; showHidden = false; showExtensions = true; groupBy = "none"; zoom = 1
     }
     function closeTab(i) {
         if (i < 0 || i >= tabs.length || tabs.length <= 1) return
@@ -305,7 +305,7 @@ FloatingWindow {
             var tt = tabs[n]
             path = tt.path; hist = tt.hist; hi = tt.hi; viewMode = tt.viewMode
             sortKey = tt.sortKey || "name"; sortDesc = tt.sortDesc === true; showHidden = tt.showHidden === true
-            showExtensions = tt.showExtensions !== false; groupBy = tt.groupBy || "none"
+            showExtensions = tt.showExtensions !== false; groupBy = tt.groupBy || "none"; zoom = tt.zoom !== undefined ? tt.zoom : 1
         } else {
             saveTab()
             var t2 = tabs.slice()
@@ -708,6 +708,9 @@ FloatingWindow {
     }
     // View override from the band toolbar: cycles tiles, details, icons. Empty means the world's folderView.
     property string viewMode: ""
+    // Icon size zoom, per tab: the toolbar slider scales folder/file icons in every
+    // view, like Dolphin's icon size slider. 1 is 100%, range 0.6 to 2.
+    property real zoom: 1.0
     readonly property string fview: viewMode !== "" ? viewMode : th.folderView
     function cycleView() { var o = ["tiles", "details", "wdetails", "icons"]; viewMode = o[(o.indexOf(fview) + 1) % o.length] }
     // Ctrl+L focuses the address bar, like Explorer's shortcut: the band worlds'
@@ -1016,6 +1019,16 @@ FloatingWindow {
                         onClicked: win.newTab(); onEntered: win.showTip(plusBtn, "New tab (Ctrl+T)"); onExited: win.hideTip() }
                 }
             }
+            // Icon size slider (Dolphin's zoom control): the tab row's right end in
+            // every world, left of the menu button where that is shown (the toolbar
+            // rows have no room left).
+            ZoomSlider {
+                id: zoomSlider
+                anchors { right: menuBtn.visible ? menuBtn.left : tabBar.right; rightMargin: 6; verticalCenter: tabBar.verticalCenter }
+                enabled: !win.computerMode && !win.archiveMode && !win.searchMode
+                value: win.zoom
+                onSlid: function (v) { win.zoom = v }
+            }
             // Menu button: the tab row's right end in soft worlds (the toolbar row
             // there has no room left), the toolbar strip in band worlds.
             NavBtn {
@@ -1226,7 +1239,7 @@ FloatingWindow {
                 id: grid
                 visible: !win.computerMode && !win.archiveMode && !win.searchMode && win.fview === "icons"
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
-                clip: true; model: fm; cellWidth: 120; cellHeight: 112
+                clip: true; model: fm; cellWidth: Math.round(120 * win.zoom); cellHeight: Math.round(112 * win.zoom)
                 currentIndex: -1; boundsBehavior: Flickable.StopAtBounds
                 delegate: Item {
                     id: cell
@@ -1240,17 +1253,17 @@ FloatingWindow {
                     Rectangle {
                         id: tile
                         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
-                        width: cell.fileIsDir ? 84 : 56; height: cell.fileIsDir ? 78 : 56
-                        y: cell.fileIsDir ? 0 : 11
+                        width: Math.round((cell.fileIsDir ? 84 : 56) * win.zoom); height: Math.round((cell.fileIsDir ? 78 : 56) * win.zoom)
+                        y: Math.round((cell.fileIsDir ? 0 : 11) * win.zoom)
                         radius: th.radiusCard
                         color: cell.sel ? th.selection : (cell.fileIsDir ? "transparent" : th.surfaceAlt)
                         Behavior on color { ColorAnimation { duration: th.ms(120) } }
                         Bevel { th: win.th; visible: !cell.fileIsDir && th.bevel > 0 }
-                        FolderArt { th: win.th; visible: cell.fileIsDir; anchors.centerIn: parent }
-                        LIcon { th: win.th; visible: !cell.fileIsDir; anchors.centerIn: parent; size: 26; name: win.fileIcon(cell.fileName); tint: cell.sel ? th.onSel() : th.text }
+                        FolderArt { th: win.th; visible: cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: Math.round(56 * win.zoom) }
+                        LIcon { th: win.th; visible: !cell.fileIsDir; anchors.centerIn: parent; size: Math.round(26 * win.zoom); name: win.fileIcon(cell.fileName); tint: cell.sel ? th.onSel() : th.text }
                     }
                     Text {
-                        anchors { top: tile.bottom; topMargin: cell.fileIsDir ? 2 : 8; horizontalCenter: parent.horizontalCenter }
+                        anchors { top: tile.bottom; topMargin: Math.round((cell.fileIsDir ? 2 : 8) * win.zoom); horizontalCenter: parent.horizontalCenter }
                         width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
                         text: win.displayName(cell.fileName, cell.fileIsDir); color: th.text; font.family: th.sans; font.pixelSize: 12
                     }
@@ -1466,5 +1479,49 @@ FloatingWindow {
         LIcon { th: win.th; anchors.centerIn: parent; size: 14; name: nb.icon; tint: th.text }
         MouseArea { anchors.fill: parent; enabled: nb.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
             onClicked: nb.clicked(); onEntered: win.showTip(nb, nb.tip); onExited: win.hideTip() }
+    }
+
+    // Icon size slider (Dolphin's zoom control). A plain track, fill and handle:
+    // drag or click sets the zoom, snapping to 10% steps; hover/drag shows the %.
+    component ZoomSlider: Item {
+        id: zs
+        property real value: 1
+        signal slid(real v)
+        width: 118; height: 26
+        opacity: enabled ? 1 : 0.4
+        function frac() { return (value - 0.6) / 1.4 }
+        function tip(v) { return "Icon size " + Math.round(v * 100) + "%" }
+        function setFromX(mx) {
+            var f = (mx - zoomTrack.x - zoomHandle.width / 2) / (zoomTrack.width - zoomHandle.width)
+            var v = Math.round((0.6 + Math.max(0, Math.min(1, f)) * 1.4) * 10) / 10
+            if (v !== value) zs.slid(v)
+            win.showTip(zs, tip(v))
+        }
+        Text { anchors { left: parent.left; verticalCenter: parent.verticalCenter } text: "-"; color: th.textMuted; font.family: th.sans; font.pixelSize: 13 }
+        Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "+"; color: th.textMuted; font.family: th.sans; font.pixelSize: 13 }
+        Rectangle {
+            id: zoomTrack
+            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }
+            height: 4; radius: 2; color: th.surfaceAlt
+            border.width: th.bevel > 0 ? 1 : 0; border.color: th.divider
+            Rectangle { width: Math.max(0, zoomHandle.x + zoomHandle.width / 2 - zoomTrack.x); height: parent.height; radius: 2; color: th.accent }
+        }
+        Rectangle {
+            id: zoomHandle
+            width: 12; height: 16; radius: 6
+            x: zoomTrack.x + zs.frac() * (zoomTrack.width - width)
+            anchors.verticalCenter: parent.verticalCenter
+            color: zoomMa.pressed ? th.accent : (zoomMa.containsMouse ? Qt.lighter(th.surface, 1.15) : th.surface)
+            border.width: 1; border.color: zoomMa.pressed ? th.accent : th.divider
+        }
+        MouseArea {
+            id: zoomMa
+            anchors.fill: parent; enabled: zs.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onPressed: function (mouse) { zs.setFromX(mouse.x) }
+            onPositionChanged: function (mouse) { if (pressed) zs.setFromX(mouse.x) }
+            onReleased: if (!containsMouse) win.hideTip()
+            onEntered: win.showTip(zs, zs.tip(zs.value))
+            onExited: win.hideTip()
+        }
     }
 }
