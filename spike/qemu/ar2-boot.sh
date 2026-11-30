@@ -114,7 +114,7 @@ $S 'echo "{\"language\":\"ar\"}" > ~/.config/elto/control.json'; $S "bash /tmp/r
 $S 'rm -f ~/.config/elto/control.json'; $S "bash /tmp/runctl.sh about"
 echo "== button click test (guess coordinates)"
 shot /tmp/z0.ppm ar_btn_before
-click 1000 400; sleep 2; shot /tmp/z1.ppm ar_btn_after1
+click 1124 374; sleep 3; shot /tmp/z1.ppm ar_btn_after1
 $S 'cat ~/.config/elto/control.json 2>&1'
 $S 'pkill -f elto-control/Main.qml'
 echo done
