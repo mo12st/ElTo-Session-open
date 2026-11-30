@@ -11,6 +11,18 @@ ElTo is under development. VM evidence is not a promise of hardware compatibilit
 - [Verification levels and limits](docs/verification/README.md)
 - [Contributing](CONTRIBUTING.md)
 
+## Verified behavior
+
+| Claim | Level | Proof |
+| --- | --- | --- |
+| BIOS VM installation, installed-disk boot and password login | L2 | [Run 46449644579](https://github.com/mo12st/ElTo-Session-open/actions/runs/46449644579) |
+| Installed desktop opens the Welcome tour after login | L2 | Real capture below, from the same run |
+| UEFI, physical hardware, manual partitioning, encryption and swap | Not yet verified | No claim of support from these tests |
+
+![Installed ElTo desktop after password login, real BIOS QEMU capture](docs/verification/images/installed-desktop.png)
+
+The screenshot shows the tested desktop state, not proof that every visible control works. Installer cleanup verification is still pending.
+
 ## Components
 
 | Area | Paths |
