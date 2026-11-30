@@ -75,7 +75,7 @@ Item {
         property real s: 32
         property bool sel
         width: s; height: s
-        FolderArt { visible: ic.dir; th: fv.th; width: ic.s; height: ic.s * 0.875; anchors.centerIn: parent }
+        FolderArt { visible: ic.dir; th: fv.th; width: ic.s; height: ic.s * 0.875; anchors.centerIn: parent; nm: ic.nm }
         LIcon { visible: !ic.dir; th: fv.th; size: Math.round(ic.s * 0.6); anchors.centerIn: parent; name: win.fileIcon(ic.nm); tint: ic.sel ? th.onSel() : th.text }
     }
     component Hit: MouseArea {
