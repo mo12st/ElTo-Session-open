@@ -114,9 +114,9 @@ $SC /tmp/t0.sh dev@127.0.0.1:/tmp/
 $S "pkill -f [w]elcome.qml; sudo bash /tmp/t0.sh /home/dev; ls -la /tmp/trail.log; tail -15 /tmp/trail.log | cut -c1-200; pgrep -af quickshell | cut -c1-150"
 shot /tmp/tr1.ppm tg_ng_home
 $S 'grep -a "folderArt" /home/dev/.config/elto/theme.json | head -3'
-click 960 174; sleep 2; shot /tmp/g1.ppm tg_click960
-click 1000 174; sleep 2; shot /tmp/g2.ppm tg_click1000
-click 920 174; sleep 2; shot /tmp/g3.ppm tg_click920
+click 925 201; sleep 2; shot /tmp/g1.ppm tg_click960
+click 1003 201; sleep 2; shot /tmp/g2.ppm tg_click1000
+click 963 201; sleep 2; shot /tmp/g3.ppm tg_click920
 $S 'grep -a -i -E "error|TypeError|ReferenceError" /tmp/trail.log | grep -a -v "Unable to assign" | head -5'
 echo "== meadow"
 $S "pkill -f [t]rail.qml"; sleep 1
