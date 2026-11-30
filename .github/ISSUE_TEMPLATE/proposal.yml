@@ -1,0 +1,16 @@
+name: Proposal
+description: Discuss a change before implementation
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Problem or need
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change and alternatives
+      description: Describe scope, dependencies, license and cost. Concepts are not approved features.
+    validations:
+      required: true
