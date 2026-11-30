@@ -90,12 +90,12 @@ Item {
     }
     Text {
         visible: win.archiveLoading
-        anchors.centerIn: parent; text: "Reading the archive..."
+        anchors.centerIn: parent; text: Lang.t("trail.archive.reading", "Reading the archive...")
         color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 15
     }
     Text {
         visible: !win.archiveLoading && arcList.count === 0
-        anchors.centerIn: parent; text: "Empty archive"
+        anchors.centerIn: parent; text: Lang.t("trail.archive.empty", "Empty archive")
         color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 15
     }
 }

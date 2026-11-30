@@ -61,7 +61,7 @@ Item {
     function showProps(s) { menuItems = []; confirmPath = ""; inputMode = ""; props = s; fx.forceActiveFocus() }
     function propsKind() {
         if (props === null) return ""
-        if (props.dir) return "Folder"
+        if (props.dir) return Lang.t("trail.kind.folder", "Folder")
         var n = props.name, i = n.lastIndexOf(".")
         return i > 0 && i < n.length - 1 ? n.slice(i + 1).toUpperCase() + " file" : "File"
     }
@@ -265,18 +265,18 @@ Item {
             x: 14; y: 14; width: parent.width - 28; spacing: 10
             Text {
                 width: parent.width; wrapMode: Text.Wrap
-                text: fx.confirmMode === "empty" ? "Empty the Trash?" : "Move " + fx.confirmName + " to Trash?"
+                text: fx.confirmMode === "empty" ? Lang.t("trail.confirm.empty", "Empty the Trash?") : "Move " + fx.confirmName + " to Trash?"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
             Text {
                 width: parent.width; wrapMode: Text.Wrap
-                text: fx.confirmMode === "empty" ? "Everything in the Trash is gone for good. There is no undo." : "You can put it back from Trash."
+                text: fx.confirmMode === "empty" ? Lang.t("trail.confirm.empty.body", "Everything in the Trash is gone for good. There is no undo.") : Lang.t("trail.confirm.trash.body", "You can put it back from Trash.")
                 color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12
             }
             Row {
                 anchors.right: parent.right; spacing: 8
-                DialogButton { label: "Cancel"; onPicked: fx.closeAll() }
-                DialogButton { label: fx.confirmMode === "empty" ? "Empty Trash" : "Move to Trash"; primary: true
+                DialogButton { label: Lang.t("trail.cancel", "Cancel"); onPicked: fx.closeAll() }
+                DialogButton { label: fx.confirmMode === "empty" ? Lang.t("trail.emptytrash", "Empty Trash") : Lang.t("trail.trash.move", "Move to Trash"); primary: true
                     onPicked: fx.acceptConfirm() }
             }
         }
@@ -299,7 +299,7 @@ Item {
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
             PropRow { label: "Kind"; value: fx.propsKind() }
-            PropRow { label: "Size"; value: fx.props !== null && !fx.props.dir ? fx.win.fmtSize(fx.props.size) : "\u2014" }
+            PropRow { label: Lang.t("trail.sort.size", "Size"); value: fx.props !== null && !fx.props.dir ? fx.win.fmtSize(fx.props.size) : "\u2014" }
             PropRow { label: "Modified"; value: fx.props !== null ? Qt.formatDateTime(fx.props.modified, "d MMM yyyy, hh:mm") : "" }
             PropRow { label: "Location"; value: fx.propsWhere() }
             Row {
@@ -330,17 +330,17 @@ Item {
             id: inputCol
             x: 14; y: 14; width: parent.width - 28; spacing: 10
             Text {
-                text: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract to..."
-                    : fx.inputMode === "password" ? "Password required"
+                text: fx.inputMode === "rename" ? Lang.t("trail.rename", "Rename") : fx.inputMode === "extractto" ? "Extract to..."
+                    : fx.inputMode === "password" ? Lang.t("trail.password", "Password required")
                     : fx.inputMode === "mkfile" ? "New text file"
                     : fx.inputMode === "goto" ? "Go to folder"
-                    : fx.inputMode === "compress" ? "Compress" : "New folder"
+                    : fx.inputMode === "compress" ? Lang.t("trail.compress", "Compress") : "New folder"
                 color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
             }
             Text {
                 visible: fx.inputMode === "password"
                 width: parent.width; wrapMode: Text.Wrap
-                text: "This archive is protected. Enter its password to continue."
+                text: Lang.t("trail.password.body", "This archive is protected. Enter its password to continue.")
                 color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12
             }
             Rectangle {
@@ -401,9 +401,9 @@ Item {
             }
             Row {
                 anchors.right: parent.right; spacing: 8
-                DialogButton { label: "Cancel"; onPicked: fx.closeAll() }
-                DialogButton { label: fx.inputMode === "rename" ? "Rename" : fx.inputMode === "extractto" ? "Extract"
-                    : fx.inputMode === "password" ? "OK" : fx.inputMode === "goto" ? "Go" : fx.inputMode === "compress" ? "Compress" : "Create"; primary: true; onPicked: fx.submitName() }
+                DialogButton { label: Lang.t("trail.cancel", "Cancel"); onPicked: fx.closeAll() }
+                DialogButton { label: fx.inputMode === "rename" ? Lang.t("trail.rename", "Rename") : fx.inputMode === "extractto" ? "Extract"
+                    : fx.inputMode === "password" ? "OK" : fx.inputMode === "goto" ? "Go" : fx.inputMode === "compress" ? Lang.t("trail.compress", "Compress") : "Create"; primary: true; onPicked: fx.submitName() }
                 // mkfile shares "Create".
             }
         }

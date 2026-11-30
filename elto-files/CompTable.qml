@@ -16,7 +16,7 @@ Flickable {
     Column {
         id: col; width: r.width; spacing: 3
         Line { text: "$ df -h"; color: th.accent }
-        Line { text: r.pad("Filesystem", 14) + r.lpad("Size", 8) + r.lpad("Used", 8) + r.lpad("Avail", 8) + "  " + r.pad("Capacity", 13) + "Mounted on"; color: th.textMuted }
+        Line { text: r.pad("Filesystem", 14) + r.lpad(Lang.t("trail.sort.size", "Size"), 8) + r.lpad("Used", 8) + r.lpad("Avail", 8) + "  " + r.pad("Capacity", 13) + "Mounted on"; color: th.textMuted }
         Repeater {
             model: app.drives
             Item {

@@ -183,48 +183,48 @@ FloatingWindow {
         var day = 86400000
         var startOf = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime() }
         var t0 = startOf(now), td = startOf(d)
-        if (td === t0) return "Today"
-        if (td === t0 - day) return "Yesterday"
+        if (td === t0) return Lang.t("trail.date.today", "Today")
+        if (td === t0 - day) return Lang.t("trail.date.yesterday", "Yesterday")
         var dow = (now.getDay() + 6) % 7   // Monday = 0
-        if (td > t0 - (dow + 1) * day) return "Earlier this week"
-        if (td > t0 - (dow + 8) * day) return "Last week"
-        if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) return "Earlier this month"
+        if (td > t0 - (dow + 1) * day) return Lang.t("trail.date.week", "Earlier this week")
+        if (td > t0 - (dow + 8) * day) return Lang.t("trail.date.lastweek", "Last week")
+        if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) return Lang.t("trail.date.month", "Earlier this month")
         var lm = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-        if (d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()) return "Last month"
-        return "A long time ago"
+        if (d.getMonth() === lm.getMonth() && d.getFullYear() === lm.getFullYear()) return Lang.t("trail.date.lastmonth", "Last month")
+        return Lang.t("trail.date.old", "A long time ago")
     }
     // Menu contents, shared by the toolbar buttons and the menu button.
     function sortItems() {
         function m(k) { return win.sortKey === k ? "\u25CF " : "   " }
         function gm(k) { return win.groupBy === k ? "\u25CF " : "   " }
         return [
-            { label: m("name") + "Name", act: function () { win.sortKey = "name" } },
-            { label: m("time") + "Date modified", act: function () { win.sortKey = "time" } },
-            { label: m("type") + "Type", act: function () { win.sortKey = "type" } },
-            { label: m("size") + "Size", act: function () { win.sortKey = "size" } },
-            { label: (win.sortDesc ? "   " : "\u25CF ") + "Ascending", act: function () { win.sortDesc = false } },
-            { label: (win.sortDesc ? "\u25CF " : "   ") + "Descending", act: function () { win.sortDesc = true } },
-            { label: "Group", off: true, act: function () {} },
-            { label: gm("none") + "(None)", act: function () { win.groupBy = "none" } },
-            { label: gm("name") + "Name", act: function () { win.groupBy = "name"; win.sortKey = "name" } },
-            { label: gm("time") + "Date modified", act: function () { win.groupBy = "time"; win.sortKey = "time" } },
-            { label: gm("type") + "Type", act: function () { win.groupBy = "type"; win.sortKey = "type" } },
-            { label: gm("size") + "Size", act: function () { win.groupBy = "size"; win.sortKey = "size" } }
+            { label: m("name") + Lang.t("trail.sort.name", "Name"), act: function () { win.sortKey = "name" } },
+            { label: m("time") + Lang.t("trail.sort.date", "Date modified"), act: function () { win.sortKey = "time" } },
+            { label: m("type") + Lang.t("trail.sort.type", "Type"), act: function () { win.sortKey = "type" } },
+            { label: m("size") + Lang.t("trail.sort.size", "Size"), act: function () { win.sortKey = "size" } },
+            { label: (win.sortDesc ? "   " : "\u25CF ") + Lang.t("trail.sort.asc", "Ascending"), act: function () { win.sortDesc = false } },
+            { label: (win.sortDesc ? "\u25CF " : "   ") + Lang.t("trail.sort.desc", "Descending"), act: function () { win.sortDesc = true } },
+            { label: Lang.t("trail.group", "Group"), off: true, act: function () {} },
+            { label: gm("none") + Lang.t("trail.group.none", "(None)"), act: function () { win.groupBy = "none" } },
+            { label: gm("name") + Lang.t("trail.sort.name", "Name"), act: function () { win.groupBy = "name"; win.sortKey = "name" } },
+            { label: gm("time") + Lang.t("trail.sort.date", "Date modified"), act: function () { win.groupBy = "time"; win.sortKey = "time" } },
+            { label: gm("type") + Lang.t("trail.sort.type", "Type"), act: function () { win.groupBy = "type"; win.sortKey = "type" } },
+            { label: gm("size") + Lang.t("trail.sort.size", "Size"), act: function () { win.groupBy = "size"; win.sortKey = "size" } }
         ]
     }
     function viewModeItems() {
         function m(k) { return win.fview === k ? "\u25CF " : "   " }
         return [
-            { label: m("tiles") + "Tiles", act: function () { win.viewMode = "tiles" } },
-            { label: m("details") + "Details", act: function () { win.viewMode = "details" } },
-            { label: m("wdetails") + "Wide details", act: function () { win.viewMode = "wdetails" } },
-            { label: m("icons") + "Icons", act: function () { win.viewMode = "icons" } }
+            { label: m("tiles") + Lang.t("trail.view.tiles", "Tiles"), act: function () { win.viewMode = "tiles" } },
+            { label: m("details") + Lang.t("trail.view.details", "Details"), act: function () { win.viewMode = "details" } },
+            { label: m("wdetails") + Lang.t("trail.view.wdetails", "Wide details"), act: function () { win.viewMode = "wdetails" } },
+            { label: m("icons") + Lang.t("trail.view.icons", "Icons"), act: function () { win.viewMode = "icons" } }
         ]
     }
     function settingItems() {
         return [
-            { label: (win.showHidden ? "\u25CF " : "   ") + "Hidden files", hint: "Ctrl+H", act: function () { win.showHidden = !win.showHidden } },
-            { label: (win.showExtensions ? "\u25CF " : "   ") + "File name extensions", act: function () { win.showExtensions = !win.showExtensions } }
+            { label: (win.showHidden ? "\u25CF " : "   ") + Lang.t("trail.hidden", "Hidden files"), hint: "Ctrl+H", act: function () { win.showHidden = !win.showHidden } },
+            { label: (win.showExtensions ? "\u25CF " : "   ") + Lang.t("trail.ext", "File name extensions"), act: function () { win.showExtensions = !win.showExtensions } }
         ]
     }
     function sortMenu(item) {
@@ -234,8 +234,8 @@ FloatingWindow {
     function newMenu(item) {
         var g = item.mapToItem(fileMenu, 0, item.height + 4)
         fileMenu.openMenu(g.x, g.y, [
-            { label: "Folder", hint: "Ctrl+Shift+N", act: function () { fileMenu.askMkdir() } },
-            { label: "Text File", act: function () { fileMenu.askMkfile() } }
+            { label: Lang.t("trail.kind.folder", "Folder"), hint: "Ctrl+Shift+N", act: function () { fileMenu.askMkdir() } },
+            { label: Lang.t("trail.kind.textfile", "Text File"), act: function () { fileMenu.askMkfile() } }
         ])
     }
     function viewMenu(item) {
@@ -247,9 +247,9 @@ FloatingWindow {
     function hamburgerMenu(item) {
         var g = item.mapToItem(fileMenu, 0, item.height + 4)
         fileMenu.openMenu(g.x, g.y, [
-            { label: "Sort by", sub: sortItems() },
-            { label: "View", sub: viewModeItems() },
-            { label: "Settings", sub: settingItems() }
+            { label: Lang.t("trail.sortby", "Sort by"), sub: sortItems() },
+            { label: Lang.t("trail.view", "View"), sub: viewModeItems() },
+            { label: Lang.t("trail.settings", "Settings"), sub: settingItems() }
         ])
     }
 
@@ -257,7 +257,7 @@ FloatingWindow {
     property var tabs: []
     property int cur: 0
     function titleFor(p) {
-        if (p === computerPath) return "This computer"
+        if (p === computerPath) return Lang.t("trail.computer", "This computer")
         if (p.indexOf("archive:") === 0) {
             var b = p.slice(8)
             var i = b.indexOf("!/")
@@ -265,8 +265,8 @@ FloatingWindow {
             var li = b.lastIndexOf("/")
             return li > i + 1 ? b.slice(li + 1) : b.slice(i + 2)
         }
-        if (p === app.home) return "Home"
-        if (p === app.home + "/.local/share/Trash/files") return "Trash"
+        if (p === app.home) return Lang.t("trail.home", "Home")
+        if (p === app.home + "/.local/share/Trash/files") return Lang.t("trail.trash", "Trash")
         var i = p.lastIndexOf("/"); return p === "/" ? "/" : p.slice(i + 1)
     }
     function saveTab() {
@@ -517,7 +517,7 @@ FloatingWindow {
                 var r
                 try { r = JSON.parse(text) } catch (e) { r = { ok: false, error: "bad helper reply" } }
                 win.refreshFolder()
-                win.statusMsg = r.ok ? r.what : (r.error || "Nothing to undo")
+                win.statusMsg = r.ok ? r.what : (r.error || Lang.t("trail.toast.noundo", "Nothing to undo"))
             }
         }
     }
@@ -602,25 +602,25 @@ FloatingWindow {
         var g = item.mapToItem(fileMenu, x, y)
         if (inTrash) {
             fileMenu.openMenu(g.x, g.y, [
-                { label: "Restore", act: function () { restoreFromTrash(name) } }
+                { label: Lang.t("trail.restore", "Restore"), act: function () { restoreFromTrash(name) } }
             ])
             return
         }
         var items = [
-            { label: "Open", hint: "Enter", act: function () { openEntry(path, isDir) } }]
-        if (isDir) items.push({ label: "Open in New Tab", act: function () { newTab(path) } })
+            { label: Lang.t("trail.open", "Open"), hint: "Enter", act: function () { openEntry(path, isDir) } }]
+        if (isDir) items.push({ label: Lang.t("trail.opentab", "Open in New Tab"), act: function () { newTab(path) } })
         if (!isDir && isArchiveName(name)) {
-            items.push({ label: "Extract Here", act: function () { extractHere(path) } })
-            items.push({ label: "Extract To...", act: function () { fileMenu.askExtractTo(path) } })
+            items.push({ label: Lang.t("trail.extract.here", "Extract Here"), act: function () { extractHere(path) } })
+            items.push({ label: Lang.t("trail.extract.to", "Extract To..."), act: function () { fileMenu.askExtractTo(path) } })
         }
         if (!archiveMode && !computerMode && !searchMode)
             items.push({ label: "Compress...", act: function () { fileMenu.askCompress(menuTargets(path)) } })
         items.push(
-            { label: "Cut", hint: "Ctrl+X", act: function () { var t = menuTargets(path); clipList = t.map(function (e) { return e.path }); clipCut = true; statusMsg = "Cut " + (t.length > 1 ? t.length + " items" : t[0].name) } },
-            { label: "Copy", hint: "Ctrl+C", act: function () { var t = menuTargets(path); clipList = t.map(function (e) { return e.path }); clipCut = false; statusMsg = "Copied " + (t.length > 1 ? t.length + " items" : t[0].name) } },
-            { label: "Rename", hint: "F2", act: function () { fileMenu.askRename(path, name) } },
-            { label: "Move to Trash", hint: "Del", act: function () { fileMenu.askTrash(menuTargets(path)) } },
-            { label: "Properties", hint: "Alt+Enter", act: function () { var e = fmEntry(path); if (e) fileMenu.showProps(e) } })
+            { label: Lang.t("trail.cut", "Cut"), hint: "Ctrl+X", act: function () { var t = menuTargets(path); clipList = t.map(function (e) { return e.path }); clipCut = true; statusMsg = "Cut " + (t.length > 1 ? t.length + " items" : t[0].name) } },
+            { label: Lang.t("trail.copy", "Copy"), hint: "Ctrl+C", act: function () { var t = menuTargets(path); clipList = t.map(function (e) { return e.path }); clipCut = false; statusMsg = "Copied " + (t.length > 1 ? t.length + " items" : t[0].name) } },
+            { label: Lang.t("trail.rename", "Rename"), hint: "F2", act: function () { fileMenu.askRename(path, name) } },
+            { label: Lang.t("trail.trash.move", "Move to Trash"), hint: "Del", act: function () { fileMenu.askTrash(menuTargets(path)) } },
+            { label: Lang.t("trail.props", "Properties"), hint: "Alt+Enter", act: function () { var e = fmEntry(path); if (e) fileMenu.showProps(e) } })
         fileMenu.openMenu(g.x, g.y, items)
     }
     // Trash entries restore to their recorded original path; the trash background
@@ -638,17 +638,17 @@ FloatingWindow {
         var g = item.mapToItem(fileMenu, x, y)
         if (inTrash) {
             fileMenu.openMenu(g.x, g.y, [
-                { label: "Empty Trash", act: function () { fileMenu.askEmptyTrash() } }
+                { label: Lang.t("trail.emptytrash", "Empty Trash"), act: function () { fileMenu.askEmptyTrash() } }
             ])
             return
         }
         fileMenu.openMenu(g.x, g.y, [
-            { label: "New Folder", hint: "Ctrl+Shift+N", act: function () { fileMenu.askMkdir() } },
-            { label: "New Text File", act: function () { fileMenu.askMkfile() } },
-            { label: "Paste", hint: "Ctrl+V", off: clipList.length === 0, act: function () { paste() } },
-            { label: "Undo", hint: "Ctrl+Z", act: function () { undo() } },
-            { label: "Refresh", hint: "F5", act: function () { refreshFolder() } },
-            { label: "Open Terminal Here", act: function () { openTerminal() } }
+            { label: Lang.t("trail.newfolder", "New Folder"), hint: "Ctrl+Shift+N", act: function () { fileMenu.askMkdir() } },
+            { label: Lang.t("trail.newtext", "New Text File"), act: function () { fileMenu.askMkfile() } },
+            { label: Lang.t("trail.paste", "Paste"), hint: "Ctrl+V", off: clipList.length === 0, act: function () { paste() } },
+            { label: Lang.t("trail.undo", "Undo"), hint: "Ctrl+Z", act: function () { undo() } },
+            { label: Lang.t("trail.refresh", "Refresh"), hint: "F5", act: function () { refreshFolder() } },
+            { label: Lang.t("trail.terminal", "Open Terminal Here"), act: function () { openTerminal() } }
         ])
     }
     Process {
@@ -661,9 +661,9 @@ FloatingWindow {
                 if (r.ok) {
                     if (opsProc.op === "move" && win.clipCut) { win.clipList = []; win.clipCut = false }
                     win.refreshFolder()
-                    win.statusMsg = ({ trash: "Moved to Trash", copy: "Copied", move: "Moved", rename: "Renamed", mkdir: "Folder created" })[opsProc.op] || "Done"
+                    win.statusMsg = ({ trash: Lang.t("trail.toast.trashed", "Moved to Trash"), copy: Lang.t("trail.toast.copied", "Copied"), move: Lang.t("trail.toast.moved", "Moved"), rename: Lang.t("trail.toast.renamed", "Renamed"), mkdir: Lang.t("trail.toast.created", "Folder created") })[opsProc.op] || Lang.t("trail.toast.done", "Done")
                 } else {
-                    win.statusMsg = r.error || "That did not work"
+                    win.statusMsg = r.error || Lang.t("trail.toast.fail", "That did not work")
                 }
             }
         }
@@ -788,17 +788,17 @@ FloatingWindow {
     }
 
     readonly property var places: [
-        { label: "Home", icon: "home", path: app.home },
-        { label: "Documents", icon: "docs", path: app.home + "/Documents" },
-        { label: "Downloads", icon: "downloads", path: app.home + "/Downloads" },
-        { label: "Pictures", icon: "pictures", path: app.home + "/Pictures" },
-        { label: "Music", icon: "music", path: app.home + "/Music" },
-        { label: "Videos", icon: "videos", path: app.home + "/Videos" },
-        { label: "Trash", icon: "trash", path: app.home + "/.local/share/Trash/files" }
+        { label: Lang.t("trail.home", "Home"), icon: "home", path: app.home },
+        { label: Lang.t("trail.documents", "Documents"), icon: "docs", path: app.home + "/Documents" },
+        { label: Lang.t("trail.downloads", "Downloads"), icon: "downloads", path: app.home + "/Downloads" },
+        { label: Lang.t("trail.pictures", "Pictures"), icon: "pictures", path: app.home + "/Pictures" },
+        { label: Lang.t("trail.music", "Music"), icon: "music", path: app.home + "/Music" },
+        { label: Lang.t("trail.videos", "Videos"), icon: "videos", path: app.home + "/Videos" },
+        { label: Lang.t("trail.trash", "Trash"), icon: "trash", path: app.home + "/.local/share/Trash/files" }
     ]
     readonly property var crumbs: {
         var out = [], base, rest
-        if (path === computerPath) return [{ label: "This computer", path: computerPath }]
+        if (path === computerPath) return [{ label: Lang.t("trail.computer", "This computer"), path: computerPath }]
         if (path.indexOf("archive:") === 0) {
             var b = path.slice(8), i = b.indexOf("!/")
             var file = i < 0 ? b : b.slice(0, i), inner = i < 0 ? "" : b.slice(i + 2)
@@ -810,7 +810,7 @@ FloatingWindow {
             return out
         }
         if (path === app.home || path.indexOf(app.home + "/") === 0) {
-            out.push({ label: "Home", path: app.home }); base = app.home; rest = path.slice(app.home.length)
+            out.push({ label: Lang.t("trail.home", "Home"), path: app.home }); base = app.home; rest = path.slice(app.home.length)
         } else { out.push({ label: "/", path: "/" }); base = ""; rest = path }
         var parts = rest.split("/").filter(function (s) { return s.length > 0 })
         var acc = base
@@ -904,7 +904,7 @@ FloatingWindow {
                 x: side.ca === "w95" || side.ca === "term" ? 6 : 12; y: 16; width: parent.width - (side.ca === "w95" || side.ca === "term" ? 12 : 24)
                 spacing: side.ca === "w95" || side.ca === "term" || side.ca === "band" ? 0 : side.ca === "paper" ? 4 : 3
                 SideHead { label: "Computer"; open: win.compOpen; onToggled: win.compOpen = !win.compOpen }
-                SideRow { visible: th.cardArt !== "band" || win.compOpen; label: "This computer"; icon: "computer"; selected: win.computerMode; onClicked: win.go(win.computerPath) }
+                SideRow { visible: th.cardArt !== "band" || win.compOpen; label: Lang.t("trail.computer", "This computer"); icon: "computer"; selected: win.computerMode; onClicked: win.go(win.computerPath) }
                 Repeater {   // drives: each mounted drive is an expandable tree root, like Explorer's This PC
                     model: win.compRows
                     SideRow {
@@ -918,7 +918,7 @@ FloatingWindow {
                     }
                 }
                 SideFoot { open: win.compOpen }
-                SideHead { label: th.cardArt === "band" ? "Other places" : "Places"; open: win.placesOpen; onToggled: win.placesOpen = !win.placesOpen }
+                SideHead { label: th.cardArt === "band" ? "Other places" : Lang.t("trail.places", "Places"); open: win.placesOpen; onToggled: win.placesOpen = !win.placesOpen }
                 Repeater {
                     model: win.placeRows
                     SideRow {
@@ -932,7 +932,7 @@ FloatingWindow {
                     }
                 }
                 SideFoot { open: win.placesOpen }
-                SideHead { label: "Details"; band: true; open: win.detailsOpen; onToggled: win.detailsOpen = !win.detailsOpen }
+                SideHead { label: Lang.t("trail.view.details", "Details"); band: true; open: win.detailsOpen; onToggled: win.detailsOpen = !win.detailsOpen }
                 Rectangle {   // details box: what is open right now
                     visible: th.cardArt === "band" && win.detailsOpen
                     width: parent.width; height: 62; color: Qt.lighter(th.selection, 1.18)
@@ -941,7 +941,7 @@ FloatingWindow {
                     Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: th.bandTop }
                     Column {
                         x: 10; y: 8; width: parent.width - 20; spacing: 3
-                        Text { width: parent.width; elide: Text.ElideRight; text: win.computerMode ? "This computer" : win.folderTitle; color: th.bandBottom; font.family: th.sans; font.bold: true; font.pixelSize: 12 }
+                        Text { width: parent.width; elide: Text.ElideRight; text: win.computerMode ? Lang.t("trail.computer", "This computer") : win.folderTitle; color: th.bandBottom; font.family: th.sans; font.bold: true; font.pixelSize: 12 }
                         Text { text: win.computerMode ? "System folder" : "File folder"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                         Text { text: win.computerMode ? app.drives.length + " drives" : fm.count + " objects"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                     }
@@ -1035,7 +1035,7 @@ FloatingWindow {
                 id: menuBtn
                 visible: win.statusH === 0
                 width: 26; height: 26
-                icon: "menu"; tip: "Menu"
+                icon: "menu"; tip: Lang.t("trail.menu", "Menu")
                 anchors { right: tabBar.right; verticalCenter: tabBar.verticalCenter }
                 enabled: !win.computerMode && !win.archiveMode && !win.searchMode
                 onClicked: win.hamburgerMenu(menuBtn)
@@ -1102,7 +1102,7 @@ FloatingWindow {
                         anchors { fill: parent; leftMargin: 16; rightMargin: 12 }
                         verticalAlignment: TextInput.AlignVCenter; clip: true; selectByMouse: true
                         color: th.text; font.family: th.sans; font.pixelSize: 12
-                        text: win.computerMode ? "This computer" : win.path
+                        text: win.computerMode ? Lang.t("trail.computer", "This computer") : win.path
                         onActiveFocusChanged: if (!activeFocus) addrPill.editing = false
                         onAccepted: { addrPill.editing = false; win.goTyped(text); win.refocusKeys() }
                         Keys.onEscapePressed: { addrPill.editing = false; win.refocusKeys() }
@@ -1127,13 +1127,13 @@ FloatingWindow {
                     border.width: 1; border.color: th.divider
                     Row {
                         x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                        ToolBtn { label: "Back"; icon: "chev-left"; tip: "Back (Alt+Left)"; enabled: win.hi > 0; onClicked: win.back() }
-                        ToolBtn { label: "Forward"; icon: "chev-right"; tip: "Forward (Alt+Right)"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
-                        ToolBtn { label: "Up"; icon: "chev-left"; iconRotation: 90; tip: "Up (Alt+Up)"; enabled: !win.computerMode; onClicked: win.up() }
+                        ToolBtn { label: Lang.t("trail.back", "Back"); icon: "chev-left"; tip: "Back (Alt+Left)"; enabled: win.hi > 0; onClicked: win.back() }
+                        ToolBtn { label: Lang.t("trail.forward", "Forward"); icon: "chev-right"; tip: "Forward (Alt+Right)"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
+                        ToolBtn { label: Lang.t("trail.up", "Up"); icon: "chev-left"; iconRotation: 90; tip: "Up (Alt+Up)"; enabled: !win.computerMode; onClicked: win.up() }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { id: bandSortBtn; label: "Sort"; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(bandSortBtn) }
-                        ToolBtn { id: bandViewBtn; label: "View"; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(bandViewBtn) }
-                        ToolBtn { id: bandMenuBtn; label: "Menu"; icon: "menu"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.hamburgerMenu(bandMenuBtn) }
+                        ToolBtn { id: bandViewBtn; label: Lang.t("trail.view", "View"); icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(bandViewBtn) }
+                        ToolBtn { id: bandMenuBtn; label: Lang.t("trail.menu", "Menu"); icon: "menu"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.hamburgerMenu(bandMenuBtn) }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         SearchField { id: bandSearchField; width: 170; height: 26; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
                     }
@@ -1146,11 +1146,11 @@ FloatingWindow {
                         x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                         ToolBtn { id: bandNewBtn; label: "New"; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(bandNewBtn) }
                         Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
-                        ToolBtn { label: "Cut"; icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
-                        ToolBtn { label: "Copy"; icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
-                        ToolBtn { label: "Paste"; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipList.length > 0 && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                        ToolBtn { label: Lang.t("trail.cut", "Cut"); icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
+                        ToolBtn { label: Lang.t("trail.copy", "Copy"); icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
+                        ToolBtn { label: Lang.t("trail.paste", "Paste"); icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipList.length > 0 && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
                         ToolBtn { label: "Delete"; icon: "trash"; tip: "Move to Trash (Del)"; enabled: win.opsSelection; onClicked: win.trashSelection() }
-                        ToolBtn { label: "Rename"; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
+                        ToolBtn { label: Lang.t("trail.rename", "Rename"); icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
                     }
                 }
                 Text { x: 4; y: 75; text: "Address"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
@@ -1160,7 +1160,7 @@ FloatingWindow {
                         id: addr
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; clip: true
                         color: th.text; font.family: th.sans; font.pixelSize: 12; selectByMouse: true
-                        text: win.computerMode ? "This computer" : win.path
+                        text: win.computerMode ? Lang.t("trail.computer", "This computer") : win.path
                         onAccepted: win.goTyped(text)
                     }
                 }
@@ -1299,7 +1299,7 @@ FloatingWindow {
             Connections { target: win; function onPathChanged() { grid.currentIndex = -1; win.selSet = []; win.clearSearch(); win.treeReveal() } }
             Text {
                 visible: !win.computerMode && fm.count === 0 && fm.status === FolderListModel.Ready
-                anchors.centerIn: grid; text: "Nothing here"; color: th.textMuted
+                anchors.centerIn: grid; text: Lang.t("trail.nothing", "Nothing here"); color: th.textMuted
                 font.family: th.serif; font.italic: true; font.pixelSize: 15
             }
         }
@@ -1324,7 +1324,7 @@ FloatingWindow {
         Text {
             visible: sfEdit.text === "" && !sfEdit.activeFocus
             x: 30; anchors.verticalCenter: parent.verticalCenter
-            text: "Search this folder"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12
+            text: Lang.t("trail.search", "Search this folder"); color: th.textMuted; font.family: th.sans; font.pixelSize: 12
         }
         TextInput {
             id: sfEdit

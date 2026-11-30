@@ -76,7 +76,7 @@ Flickable {
         Text {
             visible: dt.d && dt.d.removable && dt.d.dev !== ""
             anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 10 }
-            text: "Eject"; color: th.bandBottom; font.family: th.sans; font.pixelSize: 11; font.underline: true
+            text: Lang.t("trail.eject", "Eject"); color: th.bandBottom; font.family: th.sans; font.pixelSize: 11; font.underline: true
             MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(dt.d.dev) }
         }
         MouseArea { id: ma; anchors.fill: parent; z: -1; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: function (mouse) { if (mouse.button === Qt.RightButton) page.driveMenu(ma, mouse.x, mouse.y, dt.d); else app.clickDrive(dt.d) } }

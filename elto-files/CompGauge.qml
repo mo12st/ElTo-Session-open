@@ -16,7 +16,7 @@ Item {
     }
     Column {
         width: parent.width; spacing: 10
-        Lab { label: "Drives" }
+        Lab { label: Lang.t("trail.drives", "Drives") }
         Row {
             spacing: 12
             Repeater {

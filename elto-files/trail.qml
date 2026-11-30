@@ -117,9 +117,9 @@ ShellRoot {
     // until the helper answers (or when none exist, like a fresh home).
     property var userDirs: []
     readonly property var userDirsOrDefault: userDirs.length > 0 ? userDirs
-        : [{ name: "Documents", path: home + "/Documents" }, { name: "Downloads", path: home + "/Downloads" },
-           { name: "Pictures", path: home + "/Pictures" }, { name: "Music", path: home + "/Music" },
-           { name: "Videos", path: home + "/Videos" }]
+        : [{ name: Lang.t("trail.documents", "Documents"), path: home + "/Documents" }, { name: Lang.t("trail.downloads", "Downloads"), path: home + "/Downloads" },
+           { name: Lang.t("trail.pictures", "Pictures"), path: home + "/Pictures" }, { name: Lang.t("trail.music", "Music"), path: home + "/Music" },
+           { name: Lang.t("trail.videos", "Videos"), path: home + "/Videos" }]
     function refreshCounts() {
         countsProc.command = ["python3", helper, "counts"].concat(userDirsOrDefault.map(function (d) { return d.path }))
         countsProc.running = true

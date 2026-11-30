@@ -46,7 +46,7 @@ Flickable {
             visible: tile.d.removable && tile.d.dev !== ""
             anchors { right: parent.right; top: parent.top; topMargin: 2 }
             width: 54; height: 20; radius: 10; color: th.accent; border.width: 2; border.color: Qt.alpha("white", 0.9)
-            Text { anchors.centerIn: parent; text: "Eject"; color: page.accentText; font.family: th.sans; font.bold: true; font.pixelSize: 10 }
+            Text { anchors.centerIn: parent; text: Lang.t("trail.eject", "Eject"); color: page.accentText; font.family: th.sans; font.bold: true; font.pixelSize: 10 }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(tile.d.dev) }
         }
     }
