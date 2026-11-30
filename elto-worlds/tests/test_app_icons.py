@@ -45,7 +45,23 @@ class AppIconTest(unittest.TestCase):
             if e.get("NoDisplay") == "true" and not icon:
                 continue
             self.assertTrue(re.fullmatch(r"[a-z0-9-]+", icon), "%s: Icon must be a bare icon name, got %r" % (p, icon))
-            self.assertTrue(os.path.isfile(os.path.join(ICONS, icon + ".svg")), "%s: icons/apps/%s.svg missing" % (p, icon))
+            if p == os.path.join(ROOT, "iso-clean", "calamares", "elto-install.desktop"):
+                # The live-only installer uses the approved green identity PNG.
+                self.assertEqual(icon, "elto-install")
+                png = os.path.join(ROOT, "iso-clean", "calamares", "branding", "elto", "icon.png")
+                with open(png, "rb") as image:
+                    self.assertEqual(image.read(8), b"\x89PNG\r\n\x1a\n")
+                with open(os.path.join(ROOT, "iso-clean", "build.sh")) as build:
+                    self.assertIn("$CC/branding/elto/icon.png $P/airootfs/usr/share/icons/hicolor/128x128/apps/elto-install.png", build.read())
+            elif p == os.path.join(ROOT, "elto-discovery", "store", "elto-discovery.desktop"):
+                self.assertEqual(icon, "elto-logo")
+                png = os.path.join(ROOT, "elto-core", "identity", "elto-logo.png")
+                with open(png, "rb") as image:
+                    self.assertEqual(image.read(8), b"\x89PNG\r\n\x1a\n")
+                with open(os.path.join(ROOT, "elto-core", "install.sh")) as installer:
+                    self.assertIn('"$C/identity/elto-logo.png" /usr/share/icons/hicolor/256x256/apps/elto-logo.png', installer.read())
+            else:
+                self.assertTrue(os.path.isfile(os.path.join(ICONS, icon + ".svg")), "%s: icons/apps/%s.svg missing" % (p, icon))
         self.assertGreaterEqual(seen, 7)
 
     def test_svgs_are_clean_and_on_palette(self):
