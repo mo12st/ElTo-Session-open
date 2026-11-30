@@ -90,10 +90,19 @@ Item {
         ElRow {
             width: parent.width
             title: I18n.t("language")
-            Text {
+            Row {
                 anchors.verticalCenter: parent.verticalCenter
-                text: I18n.lang === "ar" ? "العربية" : "English"
-                color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13
+                spacing: 8
+                ElButton {
+                    text: I18n.t("lang.en")
+                    active: I18n.lang === "en"
+                    onClicked: Settings.set("language", "en")
+                }
+                ElButton {
+                    text: I18n.t("lang.ar_EG")
+                    active: I18n.lang === "ar_EG"
+                    onClicked: Settings.set("language", "ar_EG")
+                }
             }
         }
 

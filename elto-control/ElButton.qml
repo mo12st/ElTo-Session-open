@@ -7,12 +7,13 @@ Rectangle {
     property string text: ""
     property bool danger: false
     property bool busy: false
+    property bool active: false
     signal clicked()
 
     implicitWidth: label.implicitWidth + 28
     implicitHeight: 34
     radius: 17
-    color: root.danger ? Theme.color("rust") : (area.containsMouse ? Theme.selection : Theme.surface)
+    color: root.danger ? Theme.color("rust") : ((area.containsMouse || root.active) ? Theme.selection : Theme.surface)
     border.width: 1
     border.color: Theme.divider
     opacity: root.busy ? 0.6 : 1

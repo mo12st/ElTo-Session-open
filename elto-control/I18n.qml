@@ -1,4 +1,4 @@
-// Arabic and English strings (i18n.json), picked by Settings.language.
+// English and Egyptian Arabic (ar_EG) strings (i18n.json), picked by Settings.language.
 // t(key) falls back to English, then to the key itself, so a missing string never breaks a page.
 pragma Singleton
 import Quickshell
@@ -10,8 +10,9 @@ Singleton {
 
     property var strings: ({})
 
-    readonly property string lang: Settings.language === "ar" ? "ar" : "en"
-    readonly property bool rtl: lang === "ar"
+    // "en" (default) or "ar_EG"; the old value "ar" counts as ar_EG. Layout stays left-to-right in every language.
+    readonly property string lang: (Settings.language === "ar_EG" || Settings.language === "ar") ? "ar_EG" : "en"
+    readonly property bool rtl: false
 
     function t(key) {
         var l = root.strings[root.lang] || {}

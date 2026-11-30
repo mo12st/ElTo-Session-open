@@ -48,7 +48,7 @@ Unknown pages fall back to appearance. Welcome and Guardian open pages this way.
 2. **One unified design and interaction style.** Every page is built from the same three
    controls (`ElRow`, `ElToggle`, `ElButton`) plus the shell's `Theme` tokens (colors,
    radii, fonts from the active World). Arabic and English from day one: `i18n.json`,
-   live language switch in the sidebar, RTL mirroring. No hex colors in page code.
+   live language switch in the sidebar, (layout stays left-to-right; Egyptian Arabic words only). No hex colors in page code.
 
 3. **Unavailable services show state, not fake settings.** Every page has an explicit
    unavailable branch: no PipeWire/sink, NetworkManager down, no Bluetooth adapter, no
@@ -66,5 +66,5 @@ Unknown pages fall back to appearance. Welcome and Guardian open pages this way.
   shell's icon directory. Move them to `icons/lucide/` later if the owner wants one set.
 - Desktop icon reuses `elto-customize.svg`; a dedicated icon is polish, not scope.
 - AppearancePage keeps customize.qml's manual x/y layout (working code, not rewritten);
-  it renders LTR inside an RTL window. Full RTL mirroring of that grid is a follow-up.
+  it renders LTR inside an RTL window. Full (layout stays left-to-right; Egyptian Arabic words only) of that grid is a follow-up.
 - Arabic glyphs fall back to Noto Naskh Arabic via fontconfig (`noto-fonts` in 30-fonts).
