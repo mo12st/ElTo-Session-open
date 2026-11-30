@@ -19,8 +19,8 @@ PanelWindow {
 
     // the variant this file draws; Dock.qml loads it only for this id, the check is the second lock
     readonly property string style: "bar"
-    // room above the strip for the right-click menu (menu height 36 + 8 gap)
-    readonly property int menuRoom: 44
+    // room above the strip for the grown right-click menu (Open / actions / Pin-Unpin)
+    readonly property int menuRoom: 184
     readonly property real barAlpha: (dk.glass || win.dock.look.material === "glass") ? dk.opacity : 1
 
     WlrLayershell.layer: WlrLayer.Top
@@ -288,7 +288,7 @@ PanelWindow {
                                 if (m.button === Qt.RightButton) {
                                     var e = win.dock.entryFor(wp.appid)
                                     if (e) win.menu = { x: wp.mapToItem(null, wp.width / 2, 0).x, id: e.id, pinned: win.dock.isPinned(e.id) }
-                                } else { win.menu = null; win.dock.wl.activate(wp.uuid) }
+                                } else { win.menu = null; win.dock.focusOrMinimize(wp.uuid, wp.isActive) }
                             }
                         }
                     }
@@ -345,19 +345,15 @@ PanelWindow {
         }
     }
 
-    // right-click menu: one entry, Pin to dock or Unpin (same menu as the island)
-    Rectangle {
+    // right-click menu: the shared dock menu (Open / app actions / Pin-Unpin)
+    DockMenu {
         id: menuBox
-        visible: win.menu !== null
-        width: 130; height: 36; radius: 18
-        x: win.menu ? Math.max(4, Math.min(win.width - width - 4, win.menu.x - width / 2)) : 0
-        y: win.dock.look.edge === "bottom" ? bar.y - height - 8 : bar.y + bar.height + 8
-        color: Theme.surface; border.width: 1; border.color: Theme.divider
-        Text { anchors.centerIn: parent; text: win.menu && win.menu.pinned ? "Unpin" : "Pin to dock"
-            color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 15; renderType: Text.NativeRendering }
-        MouseArea {
-            anchors.fill: parent
-            onClicked: { if (win.menu.pinned) win.dock.unpin(win.menu.id); else win.dock.pin(win.menu.id); win.menu = null }
-        }
+        dock: win.dock
+        menu: win.menu
+        windowWidth: win.width
+        anchorY: bar.y
+        anchorHeight: bar.height
+        edge: win.dock.look.edge
+        onCloseRequested: win.menu = null
     }
 }

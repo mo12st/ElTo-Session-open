@@ -7,7 +7,9 @@
  *   {"event":"appid","uuid":"...","appid":"..."}
  *   {"event":"state","uuid":"...","flags":N}
  *   {"event":"close","uuid":"..."}
- * Accepts "activate <uuid>" lines on stdin.
+ * Accepts "activate <uuid>" and "minimize <uuid>" lines on stdin.
+ * activate sets ACTIVE and clears MINIMIZED, so clicking a minimized window's
+ * taskbar button restores it; minimize sets MINIMIZED.
  *
  * Protocol: org_kde_plasma_window_management (plasma-wayland-protocols v16).
  * Based on spike/pwm.c. UNVERIFIED: not yet run inside a KWin VM.
@@ -269,20 +271,33 @@ static void handle_command(char *line)
     char *nl = strchr(line, '\n');
     const char *uuid;
     struct window_entry *e;
+    int minimize;
 
     if (nl)
         *nl = '\0';
-    if (strncmp(line, "activate ", 9) != 0)
-        return;
-    uuid = line + 9;
+    if (strncmp(line, "activate ", 9) == 0) {
+        uuid = line + 9;
+        minimize = 0;
+    } else if (strncmp(line, "minimize ", 9) == 0) {
+        uuid = line + 9;
+        minimize = 1;
+    } else {
+        return;   /* unknown commands are ignored */
+    }
     if (!*uuid || strlen(uuid) > MAX_UUID_LEN)
         return;
     e = *find_link(uuid);
     if (!e)
         return;
-    org_kde_plasma_window_set_state(e->window,
-                                    ORG_KDE_PLASMA_WINDOW_MANAGEMENT_STATE_ACTIVE,
-                                    ORG_KDE_PLASMA_WINDOW_MANAGEMENT_STATE_ACTIVE);
+    if (minimize)
+        org_kde_plasma_window_set_state(e->window,
+                                        ORG_KDE_PLASMA_WINDOW_MANAGEMENT_STATE_MINIMIZED,
+                                        ORG_KDE_PLASMA_WINDOW_MANAGEMENT_STATE_MINIMIZED);
+    else
+        org_kde_plasma_window_set_state(e->window,
+                                        ORG_KDE_PLASMA_WINDOW_MANAGEMENT_STATE_ACTIVE |
+                                            ORG_KDE_PLASMA_WINDOW_MANAGEMENT_STATE_MINIMIZED,
+                                        ORG_KDE_PLASMA_WINDOW_MANAGEMENT_STATE_ACTIVE);
     wl_display_flush(display);
 }
 

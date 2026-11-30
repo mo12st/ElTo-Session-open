@@ -77,10 +77,11 @@ Item {
         onClicked: m => {
             if (m.button === Qt.RightButton) {
                 var e = tile.group.entry || tile.dock.entryFor(tile.group.appid)
+                console.log("ELTODOCK rightclick running " + tile.group.appid + " entry=" + (e ? e.id : "none"))
                 if (e) tile.hostWindow.menu = { x: tile.mapToItem(null, tile.width / 2, 0).x, id: e.id, pinned: tile.dock.isPinned(e.id) }
             } else {
                 tile.hostWindow.menu = null
-                tile.dock.wl.activate(tile.group.uuid)
+                tile.dock.focusOrMinimize(tile.group.uuid, tile.group.isActive)
             }
         }
     }

@@ -60,8 +60,10 @@ class CatalogBuildTest(unittest.TestCase):
                               "%s role %s" % (w["id"], rname))
 
     def test_dock_default_is_valid(self):
+        # the variants DockStyle.qml marks real; concept ids fall back to island
+        real_docks = ("island", "bar", "segments", "paper-ribbon", "floating-islands", "bottom-dock", "side-rail")
         for w in self.catalog["worlds"]:
-            self.assertIn(w["defaults"]["dock"], ("island", "bar"), w["id"])
+            self.assertIn(w["defaults"]["dock"], real_docks, w["id"])
 
     def test_filemanager_block_not_emitted_yet(self):
         # Pending the user's schema decision; builder flag defaults off.

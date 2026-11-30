@@ -1,6 +1,7 @@
 // CONCEPT / SPIKE window list model fed by the elto-windowlist helper (JSON lines on stdout).
 // KWin has no foreign-toplevel, so Quickshell's ToplevelManager stays empty there; this replaces it.
-// Roles: uuid, title, appid, isActive.
+// Roles: uuid, title, appid, isActive, isFullscreen, isMinimized.
+// Commands the helper accepts on stdin: "activate <uuid>" and "minimize <uuid>".
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -26,13 +27,14 @@ Item {
         return -1;
     }
     function activate(u) { wl.write("activate " + u + "\n"); }
+    function minimize(u) { wl.write("minimize " + u + "\n"); }
 
     function handle(line) {
         let m;
         try { m = JSON.parse(line); } catch (e) { return; }
         const i = indexOf(m.uuid);
         if (m.event === "add") {
-            if (i < 0) lm.append({ uuid: m.uuid, title: "", appid: "", isActive: false, isFullscreen: false });
+            if (i < 0) lm.append({ uuid: m.uuid, title: "", appid: "", isActive: false, isFullscreen: false, isMinimized: false });
         } else if (i < 0) {
             return;
         } else if (m.event === "close") {
@@ -44,6 +46,7 @@ Item {
             lm.setProperty(i, "appid", m.appid);
         } else if (m.event === "state") {
             lm.setProperty(i, "isActive", (m.flags & 1) !== 0);
+            lm.setProperty(i, "isMinimized", (m.flags & 2) !== 0);
             lm.setProperty(i, "isFullscreen", (m.flags & 8) !== 0);
             recomputeFullscreen();
         }
