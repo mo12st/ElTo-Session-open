@@ -20,10 +20,13 @@ f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();
 f.write(json.dumps({"execute":"send-key","arguments":{"keys":[{"type":"qcode","data":sys.argv[1]}]}})+"\n");f.flush();print(f.readline().strip())
 PY2
 }
-# the menu shows for only a few seconds: poll early, press a key as soon as it is on screen (stops the countdown), keep the shots
+# SAFE-GRAPHICS test: select the second entry, show its kernel line with Tab (syslinux), then boot it.
 sleep 2
-for i in 1 2 3 4 5 6 7 8 9 10; do qkey down; sleep 1; shot /tmp/s.ppm iso_m$i; done
-qkey up; sleep 1; qkey ret
-for t in 20 60 120 200; do sleep $([ $t = 20 ] && echo 20 || echo 60); shot /tmp/s.ppm iso_t$t; done
-sleep 120; shot /tmp/s.ppm iso_t380
+for i in 1 2 3; do qkey shift; sleep 1; shot /tmp/s.ppm sg_m$i; done
+qkey down; sleep 1; shot /tmp/s.ppm sg_sel
+qkey tab; sleep 1; shot /tmp/s.ppm sg_tab
+qkey esc; sleep 1; shot /tmp/s.ppm sg_esc
+qkey ret
+for t in 20 60 120 200; do sleep $([ $t = 20 ] && echo 20 || echo 60); shot /tmp/s.ppm sg_t$t; done
+sleep 60; shot /tmp/s.ppm sg_t260
 tail -150 /tmp/serial.log | cut -c1-200
