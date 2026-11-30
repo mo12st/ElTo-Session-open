@@ -21,8 +21,9 @@ Rectangle {
     visible: menu !== null
     onMenuChanged: console.log("ELTODOCK menu " + (menu ? (menu.id + " items=" + items.length + " x=" + x + " y=" + y + " w=" + width + " h=" + height) : "closed"))
     readonly property var items: menu ? dock.menuItems(menu.id) : []
-    width: col.width + 10
-    height: col.height + 10
+    readonly property int rowWidth: 210   // fixed: a width taken from the rows themselves is circular and collapsed the menu to 10x10
+    width: rowWidth + 10
+    height: col.implicitHeight + 10
     radius: 12
     x: menu ? Math.max(4, Math.min(windowWidth - width - 4, menu.x - width / 2)) : 0
     y: edge === "bottom" ? anchorY - height - 8 : anchorY + anchorHeight + 8
@@ -34,15 +35,16 @@ Rectangle {
         id: col
         x: 5
         y: 5
+        width: menuBox.rowWidth
         Repeater {
             model: menuBox.items
             delegate: Item {
                 id: row
                 required property var modelData
                 readonly property bool isSep: modelData.kind === "sep"
-                implicitWidth: isSep ? 150 : label.implicitWidth + 26
+                implicitWidth: menuBox.rowWidth
                 implicitHeight: isSep ? 9 : 30
-                width: col.width
+                width: menuBox.rowWidth
                 height: implicitHeight
                 // separator hairline
                 Rectangle {
@@ -63,6 +65,8 @@ Rectangle {
                     id: label
                     visible: !row.isSep
                     x: 13
+                    width: parent.width - 26
+                    elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.label
                     color: row.modelData.bold ? Theme.text : Theme.textMuted
