@@ -8,6 +8,11 @@ OUT=${OUT:-/work/out}; WORK=${WORKDIR:-/work/w}
 mkdir -p "$OUT" "$WORK"
 pacman-key --init; pacman-key --populate archlinux
 pacman -Syu --noconfirm archiso arch-install-scripts rsync base-devel git
+# Calamares (graphical installer): built from the verified upstream tarball; iso-clean/calamares/ONLY makes the run stop right after this step (build experiment)
+CAL=$WORK/cal-root; mkdir -p $CAL
+bash "$R/iso-clean/calamares/build-calamares.sh" $CAL 2>&1 | tail -n 60
+test -x $CAL/usr/bin/calamares
+if [ -f "$R/iso-clean/calamares/ONLY" ]; then echo "CALAMARES BUILD OK (experiment stop)"; du -sh $CAL; exit 1; fi
 
 # package set = the repo's own lists (session + services + fonts + apps), no windows layer, no AUR
 RUNTIME=$(bash "$R/elto-packages/install.sh" --dry-run --with-apps | sed -n '/^(dry run/,$p' | tail -n +2 | tr -d '\r' | sed 's/^[ \t]*//;s/[ \t]*$//' | grep -v '^$' | grep -v -x -E 'base|linux|linux-firmware|sudo|git|nano' | sort -u)
