@@ -1,1 +1,3 @@
 #sidebarApp { background-color: #2b4533; }
+#sidebarApp QAbstractScrollArea, #sidebarApp QListView, #sidebarApp QTreeView { background-color: #2b4533; border: none; }
+#sidebarApp QPushButton { background-color: #2b4533; color: #f4f0e5; border: none; }
