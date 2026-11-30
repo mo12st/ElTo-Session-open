@@ -33,6 +33,22 @@ only), `bottomMargin` (island only), `tile`, `icon`, `gap`, `pad`, `pillWidth`, 
   to it. If the user wants the snail at the end of the bar that is an artistic addition and needs his
   approval first.
 
+## Task styles and pinned behaviour (island and bar)
+
+`dock.taskStyle` (optional, default `pill`) picks how open windows are drawn. `pill`, `button` and
+`label` are the text tasks above. `icon` is the Windows/macOS pattern (CONCEPT, L1 only until the
+implementer's VM run): one icon tile per running app (`DockTaskIcon.qml`), windows of one app grouped
+into a single tile with a small count, no text; the app icon comes from the icon theme, the generic
+window glyph only when nothing resolves. Apps that are pinned never get a task tile: their running
+state rides on the pinned slot, and a left click there focuses the window instead of launching a
+second instance (right click still opens Pin/Unpin). The tile holding the active window keeps the
+hover halo and a wider indicator bar. Hovering any pinned slot or task icon shows a small title
+tooltip above the dock; thumbnail previews are not possible in this shell (KWin has no
+foreign-toplevel and the window list is the elto-windowlist helper), so the tooltip is the stand-in.
+Focus-or-launch, the active halo and the tooltips apply in every task style, not only `icon`.
+The grouping and matching logic lives in Dock.qml (`windowGroups`, `windowsForPinned`,
+`activateOrLaunch`); the variant files only draw it.
+
 ## Shared layer, one view per variant
 
 `Dock.qml` is the model and the only place with behaviour: the pinned list from the theme overlay, the

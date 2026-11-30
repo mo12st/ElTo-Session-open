@@ -41,7 +41,10 @@ Scope {
             clockPosition: root.pick(d.clockPosition, ["end", "start"], "end"),
             trayStyle: root.pick(d.trayStyle, ["text", "compact", "none"], "text"),
             activeIndicator: root.pick(d.activeIndicator, ["pill", "dot", "bar", "none"], "pill"),
-            taskStyle: root.pick(d.taskStyle, ["pill", "button", "label"], "pill"),
+            // icon: Windows/macOS-style task buttons. One icon tile per running app (grouped, no text),
+            // pinned and running merge onto the pinned tile, a click focuses instead of relaunching,
+            // hover shows a title tooltip. pill|button|label keep the older text tasks.
+            taskStyle: root.pick(d.taskStyle, ["pill", "button", "label", "icon"], "pill"),
             edge: root.pick(d.edge, ["bottom", "top"], "bottom")
         }
     }
@@ -89,6 +92,73 @@ Scope {
     // the icon a window button should draw for an app id; "" means the caller draws its generic glyph
     function iconFor(appid, title) { return AppIcons.iconFor(appid, title) }
 
+    // ---- window <-> app matching for the icon task style and focus-or-launch.
+    // entry behind a window, with the title fallback AppIcons keeps for Quickshell-hosted ElTo apps
+    function windowEntry(w) {
+        var e = AppIcons.entryFor(w.appid)
+        if (!e && AppIcons.looksDefault(w.appid)) e = AppIcons.entryForTitle(w.title)
+        return e
+    }
+    function sameEntry(a, b) {
+        if (!a || !b) return false
+        return AppIcons.normalize(String(a.id)).replace(/\.desktop$/, "") === AppIcons.normalize(String(b.id)).replace(/\.desktop$/, "")
+    }
+    function pinnedEntryMatch(e) {
+        var items = root.pinnedItems
+        for (var i = 0; i < items.length; i++) if (root.sameEntry(items[i].entry, e)) return true
+        return false
+    }
+    // every open window that belongs to one pinned slot (raw id/StartupWMClass first, resolved entry after)
+    function windowsForPinned(item) {
+        var out = []
+        if (!root.wl) return out
+        var pid = AppIcons.normalize(item.id)
+        var pclass = AppIcons.normalize(item.entry.startupClass)
+        for (var i = 0; i < root.wl.model.count; i++) {
+            var w = root.wl.model.get(i)
+            var aid = AppIcons.normalize(w.appid)
+            if ((pid !== "" && aid === pid) || (pclass !== "" && aid === pclass)) { out.push(w); continue }
+            var e = root.windowEntry(w)
+            if (e && root.sameEntry(e, item.entry)) out.push(w)
+        }
+        return out
+    }
+    // Windows/macOS pinned-tile behaviour: running -> focus the window, otherwise launch
+    function activateOrLaunch(item) {
+        var ws = root.windowsForPinned(item)
+        if (ws.length > 0) {
+            var target = ws[0]
+            for (var i = 0; i < ws.length; i++) if (ws[i].isActive) { target = ws[i]; break }
+            console.log("ELTODOCK focus pinned " + item.id + " (" + ws.length + " window(s))")
+            root.wl.activate(target.uuid)
+        } else {
+            item.entry.execute()
+        }
+    }
+    // one group per running app whose app is NOT pinned (pinned apps surface on their own tile).
+    // Rebuilt in refresh() so bindings re-evaluate whenever the window list changes.
+    property var windowGroups: []
+    function computeWindowGroups() {
+        var out = []
+        if (!root.wl) return out
+        for (var i = 0; i < root.wl.model.count; i++) {
+            var w = root.wl.model.get(i)
+            var e = root.windowEntry(w)
+            if (e && root.pinnedEntryMatch(e)) continue
+            var key = e ? String(e.id) : String(w.appid || w.title || "?")
+            var g = null
+            for (var j = 0; j < out.length; j++) if (out[j].key === key) { g = out[j]; break }
+            if (g === null) {
+                g = { key: key, entry: e, appid: w.appid, title: w.title, uuid: w.uuid, isActive: false, count: 0 }
+                out.push(g)
+            }
+            g.count++
+            if (w.isActive) { g.isActive = true; g.uuid = w.uuid; g.title = w.title }
+            if (g.title === "" && w.title !== "") g.title = w.title
+        }
+        return out
+    }
+
     WindowList { id: wl; Component.onCompleted: root.wl = wl }
     property var wl: null
     // virtual desktops, for the workspace dots the taskbar styles draw
@@ -102,6 +172,7 @@ Scope {
             if (w.isActive) act = w.appid
         }
         root.openApps = o; root.activeApp = act
+        root.windowGroups = root.computeWindowGroups()
     }
     Connections { target: wl.model; function onCountChanged() { root.refresh() } function onDataChanged() { root.refresh() } }
 
