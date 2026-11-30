@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installer test (QEMU, BIOS): boot the ISO with a blank disk, start the installer (kernel arg elto.installer=1 typed in the syslinux menu),
+# Installer test (QEMU, BIOS): boot the ISO with a blank disk, start the installer (kernel arg elto.installer=1 console=ttyS0,115200 typed in the syslinux menu),
 # click through the pages with real screenshots, then reboot from the disk alone and screenshot the installed system.
 ISO=$(ls $1/*.iso | head -1); ls -la "$ISO"
 ACCEL=tcg; [ -w /dev/kvm ] && ACCEL=kvm; echo ACCEL=$ACCEL
@@ -30,7 +30,7 @@ echo "== PHASE 1: installer"
 qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -cdrom "$ISO" -drive file=/tmp/disk.qcow2,if=virtio -boot d \
   -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial.log \
   -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
-sleep 4; Q key tab; sleep 1; typ " elto.installer=1"; shot inst_cmdline; Q key ret
+sleep 4; Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret
 sleep 150; shot inst_a0
 for n in 1 2 3 4; do Q key alt n; sleep 4; shot inst_p$n; done
 # Users page: name, (login follows the name), computer name, password twice
@@ -39,7 +39,7 @@ Q key alt n; sleep 4; shot inst_summary
 Q key alt i; sleep 3; shot inst_confirm
 Q key alt i; sleep 3; shot inst_go
 for i in 1 2 3 4 5 6 7 8 9 10; do sleep 60; shot inst_w$i; done
-tail -30 /tmp/serial.log | cut -c1-160
+grep -aiE "traceback|error|exception|mount|fail" /tmp/serial.log | tail -60 | cut -c1-220
 echo "== PHASE 2: boot the installed disk alone"
 Q key alt n 2>/dev/null; sleep 1
 python3 - <<'PY2'

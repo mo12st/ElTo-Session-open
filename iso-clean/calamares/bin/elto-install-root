@@ -2,4 +2,5 @@
 # runs as root through pkexec; fixed environment, takes no arguments, starts only the ElTo installer
 export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 QT_QPA_PLATFORM=wayland XDG_SESSION_TYPE=wayland
 export QT_QUICK_BACKEND=software KWIN_COMPOSE=Q
+if [ -w /dev/ttyS0 ] && grep -q "elto.installer=1" /proc/cmdline; then exec /usr/bin/calamares -d 2>&1 | tee /dev/ttyS0; fi
 exec /usr/bin/calamares -d
