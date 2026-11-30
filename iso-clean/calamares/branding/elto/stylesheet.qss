@@ -1,3 +1,25 @@
-#sidebarApp { background-color: #2b4533; }
-#sidebarApp QAbstractScrollArea, #sidebarApp QListView, #sidebarApp QTreeView { background-color: #2b4533; border: none; }
-#sidebarApp QPushButton { background-color: #2b4533; color: #f4f0e5; border: none; }
+/* ElTo installer skin. Colors come from palette/elto-palette.json: cream f6f1e4, creamDark efe9d8, green 283a32, midGreen 4c7860, lightGreen cfe3d4, rust a05040. */
+CalamaresWindow, QWidget#mainApp { background-color: #f6f1e4; }
+QWidget { color: #283a32; }
+#sidebarApp, #sidebarApp QWidget, #sidebarApp QListView, #sidebarApp QAbstractScrollArea { background-color: #283a32; border: none; }
+#sidebarApp QPushButton { background-color: #283a32; color: #cfe3d4; border: none; padding: 4px 8px; }
+#sidebarApp QPushButton:hover { color: #f6f1e4; }
+QStackedWidget, QStackedWidget > QWidget { background-color: #f6f1e4; }
+QLabel { background: transparent; }
+QPushButton { background-color: #efe9d8; color: #283a32; border: 1px solid #c9c1a8; border-radius: 10px; padding: 6px 18px; min-width: 70px; }
+QPushButton:hover { background-color: #cfe3d4; border-color: #4c7860; }
+QPushButton:pressed { background-color: #4c7860; color: #f6f1e4; }
+QPushButton:default { background-color: #4c7860; color: #f6f1e4; border-color: #4c7860; }
+QPushButton:default:hover { background-color: #5a8a6f; }
+QPushButton:disabled { background-color: #e0d9c4; color: #8a9a90; border-color: #d6cfb8; }
+QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit { background-color: #fbf8ef; color: #283a32; border: 1px solid #c9c1a8; border-radius: 8px; padding: 5px 8px; selection-background-color: #4c7860; selection-color: #f6f1e4; }
+QLineEdit:focus, QComboBox:focus { border: 1px solid #4c7860; }
+QComboBox QAbstractItemView, QListView, QTreeView, QTableView { background-color: #fbf8ef; color: #283a32; border: 1px solid #d6cfb8; border-radius: 8px; selection-background-color: #cfe3d4; selection-color: #283a32; }
+QCheckBox, QRadioButton { spacing: 8px; background: transparent; }
+QProgressBar { background-color: #e0d9c4; border: none; border-radius: 9px; height: 18px; text-align: center; color: #283a32; }
+QProgressBar::chunk { background-color: #4c7860; border-radius: 9px; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
+QScrollBar::handle:vertical { background: #c9c1a8; border-radius: 4px; min-height: 30px; }
+QScrollBar::add-line, QScrollBar::sub-line { height: 0; width: 0; }
+QToolTip { background-color: #283a32; color: #f6f1e4; border: none; padding: 4px 8px; }
+QDialog, QMessageBox { background-color: #f6f1e4; }
