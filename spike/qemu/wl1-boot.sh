@@ -93,10 +93,8 @@ ENVU='sudo -u dev env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 D
 pxe() { echo "-- poll"; $S 'pgrep -a quickshell | cut -c1-90; pgrep -a polkit | cut -c1-90'; }
 echo root:devpass | $S "sudo chpasswd" ; $S "sudo passwd -S root"
 echo "== W0 welcome first run, English default"
-sleep 25
+sleep 35
 $S 'pgrep -a quickshell | cut -c1-100; ls /opt/elto-session/i18n/'
-$S "rm -f ~/.local/state/elto/welcome-v1.done; setsid $ENVU quickshell -p /opt/elto-session/welcome/welcome.qml >/tmp/wq.log 2>&1 </dev/null &"; sleep 8
-$S 'pgrep -a quickshell | cut -c1-100; tail -5 /tmp/wq.log'
 shot /tmp/a0.ppm wl_en_p0
 echo "== switch to ar_EG live"
 $S 'mkdir -p ~/.config/elto; echo "{\"language\":\"ar_EG\"}" > ~/.config/elto/control.json; cat ~/.config/elto/control.json'
