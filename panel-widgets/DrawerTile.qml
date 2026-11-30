@@ -48,7 +48,7 @@ Rectangle {
         }
         Text {
             width: parent.width; elide: Text.ElideRight
-            text: root.soon ? "soon" : root.sub
+            text: root.soon ? Lang.t("drawer.soon", "soon") : root.sub
             visible: text !== ""
             color: root.active ? Theme.surface : Theme.textMuted
             font.family: Theme.sans; font.pixelSize: 11

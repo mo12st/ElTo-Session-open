@@ -124,7 +124,7 @@ Scope {
                             Column {
                                 x: 54; anchors.verticalCenter: parent.verticalCenter
                                 Text { text: root.user + (root.host !== "" ? " @ " + root.host : ""); color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
-                                Text { text: "KWin  ·  up " + (root.stats ? root.stats.up(root.stats.d.uptime) : "n/a"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 11 }
+                                Text { text: "KWin  ·  " + Lang.t("drawer.uptime", "up {t}", {t: (root.stats ? root.stats.up(root.stats.d.uptime) : Lang.t("drawer.na", "n/a"))}); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 11 }
                             }
                             Row {
                                 anchors.right: parent.right
@@ -161,16 +161,16 @@ Scope {
                             spacing: 8
                             Repeater {
                                 model: [
-                                    { k: "sleep", label: "Sleep", cmd: ["systemctl", "suspend"] },
-                                    { k: "restart", label: "Restart", cmd: ["systemctl", "reboot"] },
-                                    { k: "off", label: "Shut down", cmd: ["systemctl", "poweroff"] }
+                                    { k: "sleep", label: Lang.t("drawer.sleep", "Sleep"), cmd: ["systemctl", "suspend"] },
+                                    { k: "restart", label: Lang.t("drawer.restart", "Restart"), cmd: ["systemctl", "reboot"] },
+                                    { k: "off", label: Lang.t("drawer.shutdown", "Shut down"), cmd: ["systemctl", "poweroff"] }
                                 ]
                                 DrawerTile {
                                     required property var modelData
                                     width: (col.width - 16) / 3
                                     height: 40
                                     iconDir: "bar"; icon: "power"
-                                    title: root.confirm === modelData.k ? "Tap again" : modelData.label
+                                    title: root.confirm === modelData.k ? Lang.t("drawer.tapagain", "Tap again") : modelData.label
                                     active: root.confirm === modelData.k
                                     onClicked: {
                                         if (root.confirm === modelData.k) { root.open = false; root.exec(modelData.cmd) }
@@ -205,7 +205,7 @@ Scope {
                                 width: (col.width - 8) / 2
                                 iconDir: "lucide"; icon: "wifi"
                                 title: root.wifiDev ? root.wifiDev.name : "Wi-Fi"
-                                sub: root.wifiRadio === "n/a" ? "n/a" : (root.wifiDev ? "Connected" : (root.wifiRadio === "on" ? "On, not connected" : "Off"))
+                                sub: root.wifiRadio === "n/a" ? Lang.t("drawer.na", "n/a") : (root.wifiDev ? Lang.t("drawer.wifi.connected", "Connected") : (root.wifiRadio === "on" ? Lang.t("drawer.wifi.onnone", "On, not connected") : Lang.t("drawer.off", "Off")))
                                 active: root.wifiRadio === "on"
                                 onClicked: root.toggleWifi()
                             }
@@ -213,19 +213,19 @@ Scope {
                                 width: (col.width - 8) / 2
                                 icon: "bluetooth"
                                 title: "Bluetooth"
-                                sub: root.adapter === null ? "n/a" : (!root.adapter.enabled ? "Off" : (root.btConnected > 0 ? "On, " + root.btConnected + " connected" : "On, no devices"))
+                                sub: root.adapter === null ? Lang.t("drawer.na", "n/a") : (!root.adapter.enabled ? Lang.t("drawer.off", "Off") : (root.btConnected > 0 ? Lang.t("drawer.bt.on_n", "On, {n} connected", {n: root.btConnected}) : Lang.t("drawer.bt.on_none", "On, no devices")))
                                 active: root.adapter !== null && root.adapter.enabled
                                 onClicked: if (root.adapter !== null) root.adapter.enabled = !root.adapter.enabled
                             }
                             DrawerTile {
                                 width: (col.width - 8) / 2
                                 iconDir: "lucide"; icon: "volume-2"
-                                title: root.sinkReady ? (root.sink.nickname || root.sink.description || root.sink.name || "Audio output") : "Audio output"
-                                sub: root.sinkReady ? Math.round(root.sink.audio.volume * 100) + "%" : "n/a"
+                                title: root.sinkReady ? (root.sink.nickname || root.sink.description || root.sink.name || Lang.t("drawer.audio", "Audio output")) : Lang.t("drawer.audio", "Audio output")
+                                sub: root.sinkReady ? Math.round(root.sink.audio.volume * 100) + "%" : Lang.t("drawer.na", "n/a")
                             }
                             DrawerTile {
                                 width: (col.width - 8) / 2
-                                icon: "mic"; title: "Microphone"; soon: true
+                                icon: "mic"; title: Lang.t("drawer.mic", "Microphone"); soon: true
                             }
                         }
                         Row {
@@ -243,16 +243,16 @@ Scope {
                                 visible: root.hasBattery
                                 width: (col.width - 8) / 2
                                 icon: root.hasBattery && root.battery.state === UPowerDeviceState.Charging ? "battery-charging" : "battery"
-                                title: "Battery"
-                                sub: root.hasBattery ? Math.round(root.battery.percentage * 100) + "%" + (root.battery.state === UPowerDeviceState.Charging ? ", charging" : "") : ""
+                                title: Lang.t("drawer.battery", "Battery")
+                                sub: root.hasBattery ? Math.round(root.battery.percentage * 100) + "%" + (root.battery.state === UPowerDeviceState.Charging ? ", " + Lang.t("drawer.charging", "charging") : "") : ""
                             }
                             DrawerTile {
                                 width: root.hasBattery ? (col.width - 8) / 2 : col.width
                                 icon: "drive"
-                                title: "/ (root)"
+                                title: Lang.t("drawer.root", "/ (root)")
                                 sub: root.stats && root.stats.d.diskTotal
-                                    ? root.stats.gb(root.stats.d.diskUsed) + " of " + root.stats.gb(root.stats.d.diskTotal) + ", " + Math.round(100 * root.stats.d.diskUsed / root.stats.d.diskTotal) + "%"
-                                    : "n/a"
+                                    ? Lang.t("drawer.disk.of", "{a} of {b}", {a: root.stats.gb(root.stats.d.diskUsed), b: root.stats.gb(root.stats.d.diskTotal)}) + ", " + Math.round(100 * root.stats.d.diskUsed / root.stats.d.diskTotal) + "%"
+                                    : Lang.t("drawer.na", "n/a")
                             }
                         }
 
@@ -275,7 +275,7 @@ Scope {
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: wl.model.count + (wl.model.count === 1 ? " window" : " windows")
+                                    text: wl.model.count === 1 ? Lang.t("drawer.window.one", "1 window") : Lang.t("drawer.window.many", "{n} windows", {n: wl.model.count})
                                     color: Theme.text; font.family: Theme.sans; font.pixelSize: 13; font.weight: Font.DemiBold
                                 }
                             }

@@ -163,7 +163,7 @@ Scope {
                             visible: root.items.length === 0
                             anchors.centerIn: parent
                             spacing: 6
-                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.names.length === 0 ? "Put images in ~/.config/elto/wallpapers" : "Nothing matches"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
+                            Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.names.length === 0 ? Lang.t("picker.empty", "Put images in ~/.config/elto/wallpapers") : Lang.t("picker.nomatch", "Nothing matches"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
                         }
                     }
 
@@ -222,7 +222,7 @@ Scope {
                         x: 0; width: parent.width
                         y: tools.y + 30 + 8 + 22 + 10
                         horizontalAlignment: Text.AlignHCenter
-                        text: "Wheel scrolls, click applies, Esc closes."
+                        text: Lang.t("picker.hint", "Wheel scrolls, click applies, Esc closes.")
                         color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12
                     }
                 }
