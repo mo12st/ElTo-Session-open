@@ -26,3 +26,5 @@ QDialog, QMessageBox { background-color: #f6f1e4; }
 QScrollArea { background-color: #f6f1e4; border: none; }
 QScrollArea > QWidget > QWidget { background-color: #f6f1e4; }
 QQuickWidget { background-color: #f6f1e4; border: none; }
+#sidebarMenuApp, #sidebarMenuApp > QWidget { background-color: #283a32; border: none; }
+QLineEdit { min-width: 230px; min-height: 22px; }

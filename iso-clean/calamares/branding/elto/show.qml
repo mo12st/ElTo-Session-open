@@ -4,6 +4,7 @@ import calamares.slideshow
 Presentation {
     id: presentation
     function nextSlide() { presentation.goToNextSlide() }
+    Rectangle { x: -2000; y: -2000; width: 6000; height: 6000; color: "#f6f1e4"; z: -1 }
     Timer { interval: 7000; running: true; repeat: true; onTriggered: nextSlide() }
 
     component Card: Slide {
