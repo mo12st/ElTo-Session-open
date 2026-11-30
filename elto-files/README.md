@@ -63,7 +63,7 @@ Verification so far: layout render with stubbed Quickshell types in a Qt 6 offsc
 
 Trail has no styling of its own. Every colour, radius and font comes from the ElTo theme tokens, read like the Welcome app and the shell (`themes/soft-paper/theme.json` plus the user overlay `~/.config/elto/theme.json` or `$ELTO_THEME`). The overlay file is watched, so switching the theme or world restyles an open Trail live.
 
-Tokens used: roles `surface`, `surfaceAlt`, `text`, `textMuted`, `accent`, `selection`, `divider`, `disabled`; shape `radiusWindow` (window and sidebar), `radiusCard` (tiles, rows, cards, art corners), `radiusPill` (breadcrumb, buttons, bars); fonts `serif` and `sans`; option `motion`. The folder, drive and snail art is drawn in QML from these roles (`FolderArt.qml`, `DriveArt.qml`, `SnailArt.qml`). Mono icons (`icons/`, white SVG) are tinted with `LIcon.qml`, the same method as Welcome.
+Tokens used: roles `surface`, `surfaceAlt`, `text`, `textMuted`, `accent`, `selection`, `divider`, `disabled`; shape `radiusWindow` (window and sidebar), `radiusCard` (tiles, rows, cards, art corners), `radiusPill` (breadcrumb, buttons, bars); fonts `serif` and `sans`; option `motion`. The folder, drive and snail art is drawn in QML from these roles (`FolderArt.qml`, `DriveArt.qml`, `SnailArt.qml`). Mono icons (`icons/`, white SVG) are tinted with `LIcon.qml`, the same method as Welcome. The garden-tab style (Night Garden) draws its dark, teal-edged folder from the world colours and overlays a per-type glyph (`icons/glyph-*.svg`, original art by Mostafa Helal) on folders named Documents, Pictures, Music, Downloads, Garden or Projects; every other folder gets the plain garden-tab art, and other worlds are unaffected.
 
 Limits: the schema has no spacing or icon-stroke tokens yet, so layout sizes and icon stroke width are fixed constants in the QML. Derived shades (hover, art shading, stripes) are computed from the roles with `Qt.alpha`, `Qt.darker`, `Qt.lighter`, `Qt.tint`.
 
@@ -74,7 +74,7 @@ Limits: the schema has no spacing or icon-stroke tokens yet, so layout sizes and
 | `shape.bevel` | 0 to 3 (px) | 0 | Raised or inset 3D edge on the window, nav buttons, breadcrumb (inset), file tiles, drive cards, Eject (Bevel.qml) |
 | `shape.glass` | true or false | false | Light sheen and edge highlight (translucent window; real blur is a KWin effect, not set by Trail) |
 | `shape.surfaceAlpha` | 0.3 to 1 | 1 | Window, sidebar and card opacity |
-| `shape.folderArt` | manila, flat, outline, glass, classic95, aero, luna, chrome | manila | Era style of folder and drive art |
+| `shape.folderArt` | manila, flat, outline, glass, classic95, aero, luna, chrome, garden-tab | manila | Era style of folder and drive art |
 | `shape.cardArt` | paper, w95, vapor, aero, pearl, chrome, term, plain | from folderArt | Drive card look on This computer |
 | `shape.pageLayout` | cards, grid, rows, tiles, gauge, table, columns, windows | from cardArt | Arrangement of the This computer page |
 | `shape.folderView` | icons, list, details, content, tiles, cards, ls, names | from cardArt | Arrangement of folder contents |

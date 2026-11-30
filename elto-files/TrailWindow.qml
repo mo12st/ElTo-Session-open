@@ -1259,7 +1259,7 @@ FloatingWindow {
                         color: cell.sel ? th.selection : (cell.fileIsDir ? "transparent" : th.surfaceAlt)
                         Behavior on color { ColorAnimation { duration: th.ms(120) } }
                         Bevel { th: win.th; visible: !cell.fileIsDir && th.bevel > 0 }
-                        FolderArt { th: win.th; visible: cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: Math.round(56 * win.zoom) }
+                        FolderArt { th: win.th; visible: cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: Math.round(56 * win.zoom); nm: cell.fileName }
                         LIcon { th: win.th; visible: !cell.fileIsDir; anchors.centerIn: parent; size: Math.round(26 * win.zoom); name: win.fileIcon(cell.fileName); tint: cell.sel ? th.onSel() : th.text }
                     }
                     Text {
