@@ -122,7 +122,7 @@ LABEL elto-safe
 MENU LABEL ElTo live (safe graphics)
 LINUX /%INSTALL_DIR%/boot/x86_64/vmlinuz-linux
 INITRD /%INSTALL_DIR%/boot/x86_64/initramfs-linux.img
-APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% nomodeset
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% elto.safe=1
 E
 printf 'INCLUDE archiso_head.cfg\nDEFAULT elto\nTIMEOUT 150\nINCLUDE archiso_sys-linux.cfg\n' > $P/syslinux/archiso_sys.cfg
 # keep releng syslinux.cfg and its whichsys step untouched
@@ -131,7 +131,7 @@ echo "== syslinux.cfg"; cat $P/syslinux/syslinux.cfg; ls $P/syslinux
 for g in $P/grub/grub.cfg $P/grub/loopback.cfg; do
   [ -f "$g" ] || continue
   sed -i 's/Arch Linux install medium/ElTo live/g; s/Arch Linux/ElTo/g' "$g"
-  perl -0pi -e 's/(menuentry "ElTo live[^\n]*\{.*?\n\}\n)/my $a=$1; my $b=$a; $b =~ s{ElTo live}{ElTo live (safe graphics)}; $b =~ s{--id \x27[^\x27]*\x27}{--id \x27elto-safe\x27}; $b =~ s{(\n\s*linux [^\n]*)}{$1 nomodeset}; $a.$b/se' "$g"
+  perl -0pi -e 's/(menuentry "ElTo live[^\n]*\{.*?\n\}\n)/my $a=$1; my $b=$a; $b =~ s{ElTo live}{ElTo live (safe graphics)}; $b =~ s{--id \x27[^\x27]*\x27}{--id \x27elto-safe\x27}; $b =~ s{(\n\s*linux [^\n]*)}{$1 elto.safe=1}; $a.$b/se' "$g"
 done
 sed -i 's/Arch Linux install medium/ElTo live/g' $P/efiboot/loader/entries/*.conf 2>/dev/null || true
 echo "== boot menu files"; grep -rn "Arch Linux\|ElTo\|nomodeset\|DEFAULT" $P/syslinux/*.cfg $P/grub/*.cfg $P/efiboot/loader/entries/*.conf $P/efiboot/loader/loader.conf 2>&1 | cut -c1-200
