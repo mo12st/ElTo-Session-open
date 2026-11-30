@@ -13,7 +13,7 @@ echo "$SHA  c.tgz" | sha256sum -c -
 tar xf c.tgz; cd calamares-$V
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib \
   -DWITH_QT6=ON -DWITH_PYBIND11=ON -DBUILD_TESTING=OFF -DWITH_PYTHONQT=OFF -DINSTALL_CONFIG=OFF -DINSTALL_POLKIT=ON \
-  -DSKIP_MODULES="webview tracking dracut dracutlukscfg interactiveterminal plasmalnf oemid packagechooser netinstall packages plymouthcfg preservefiles shellprocess contextualprocess"
+  -DSKIP_MODULES="webview tracking dracut dracutlukscfg interactiveterminal plasmalnf oemid packagechooser netinstall packages plymouthcfg preservefiles contextualprocess"
 cmake --build build
 DESTDIR=$DEST cmake --install build
 find $DEST -type f \( -path "*/bin/*" -o -name "libcalamares*" \) > /tmp/cal.files
