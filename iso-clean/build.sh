@@ -88,6 +88,7 @@ ln -sf /usr/lib/systemd/system/NetworkManager.service $P/airootfs/etc/systemd/sy
 # 2b. ElTo boot menu (BIOS syslinux + GRUB): own splash art, title "ElTo live", entries: live + safe graphics. No Arch logo.
 cp "$R/iso-clean/splash.png" $P/syslinux/splash.png
 cat > $P/syslinux/archiso_head.cfg <<'E'
+UI vesamenu.c32
 SERIAL 0 115200
 MENU TITLE ElTo live
 MENU BACKGROUND splash.png
@@ -123,7 +124,7 @@ LINUX /%INSTALL_DIR%/boot/x86_64/vmlinuz-linux
 INITRD /%INSTALL_DIR%/boot/x86_64/initramfs-linux.img
 APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% nomodeset
 E
-printf 'DEFAULT elto\nINCLUDE archiso_sys-linux.cfg\n' > $P/syslinux/archiso_sys.cfg
+printf 'INCLUDE archiso_head.cfg\nDEFAULT elto\nTIMEOUT 150\nINCLUDE archiso_sys-linux.cfg\n' > $P/syslinux/archiso_sys.cfg
 # keep releng syslinux.cfg and its whichsys step untouched
 echo "== syslinux.cfg"; cat $P/syslinux/syslinux.cfg; ls $P/syslinux
 # GRUB (UEFI/loopback menus): rename and add the safe-graphics entry as a copy of the first one
