@@ -65,7 +65,25 @@ PY3
 sleep 4
 qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
 sudo mkdir -p /mnt/inst
-sudo mount -o loop,offset=1048576,ro /tmp/disk.raw /mnt/inst && {
+# Calamares can put a BIOS boot partition first, so discover ext4 instead of assuming partition 1.
+sudo fdisk -l /tmp/disk.raw
+sfdisk --json /tmp/disk.raw > /tmp/disk-layout.json
+python3 - <<'PYOFF'
+import json
+p=json.load(open('/tmp/disk-layout.json'))['partitiontable']
+with open('/tmp/disk-offsets','w') as f:
+    for part in p['partitions']:
+        f.write(str(part['start']*p.get('sectorsize',512))+'\n')
+PYOFF
+MOUNTED=0
+while read -r offset; do
+  echo "CHECK trying root offset $offset"
+  if sudo mount -t ext4 -o loop,offset=$offset,ro,noload /tmp/disk.raw /mnt/inst; then
+    if [ -f /mnt/inst/etc/passwd ]; then MOUNTED=1; break; fi
+    sudo umount /mnt/inst
+  fi
+done < /tmp/disk-offsets
+[ "$MOUNTED" = 1 ] && {
   M=/mnt/inst
   echo "CHECK polkit rules dir:"; ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
   for f in etc/polkit-1/rules.d/49-elto-installer.rules usr/local/bin/elto-install usr/local/libexec/elto-install-root etc/sddm.conf.d/zz-live.conf etc/motd etc/mkinitcpio.conf.d/archiso.conf; do
