@@ -879,6 +879,30 @@ FloatingWindow {
         return out
     }
     readonly property string folderTitle: titleFor(path)
+    // ---- Quiet Precision tags: sidecar JSON ~/.config/elto/tags.json {"files": {path: [tag, ...]}} ----
+    readonly property var tagDefs: [
+        { n: "Work", c: th.qpDark ? "#83B7D3" : "#356B8C" },
+        { n: "Garden", c: th.qpDark ? "#7CC09B" : "#3A7D5C" },
+        { n: "Important", c: th.qpDark ? "#D98080" : "#B74747" } ]
+    property var tagMap: ({})
+    function tagsOf(p) { return tagMap[p] || [] }
+    function tagCount(n) { var c = 0; for (var k in tagMap) if (tagMap[k].indexOf(n) >= 0) c++; return c }
+    function toggleTag(p, n) {
+        var m = JSON.parse(JSON.stringify(tagMap)); var a = m[p] || []; var i = a.indexOf(n)
+        if (i >= 0) a.splice(i, 1); else a.push(n)
+        if (a.length) m[p] = a; else delete m[p]
+        tagMap = m
+        tagsFile.setText(JSON.stringify({ files: m }, null, 1))
+    }
+    FileView {
+        id: tagsFile
+        path: Quickshell.env("HOME") + "/.config/elto/tags.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: { try { win.tagMap = JSON.parse(text()).files || ({}) } catch (e) { win.tagMap = ({}) } }
+        onLoadFailed: win.tagMap = ({})
+    }
+
     // Quiet Precision content art: SVG name (without folder) for a file, by extension.
     function qpFileArt(name) {
         var e = name.lastIndexOf(".") >= 0 ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : ""
@@ -1005,6 +1029,17 @@ FloatingWindow {
                     }
                 }
                 SideFoot { open: win.placesOpen }
+                SideHead { visible: th.qpOn; label: "Tags"; open: true }
+                Repeater {
+                    model: th.qpOn ? win.tagDefs : []
+                    Rectangle {
+                        required property var modelData
+                        width: parent.width; height: 28; radius: 6; color: "transparent"
+                        Rectangle { x: 14; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: modelData.c }
+                        Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: th.text; font.family: th.sans; font.pixelSize: 13 }
+                        Text { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: win.tagCount(modelData.n) > 0 ? win.tagCount(modelData.n) : ""; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                    }
+                }
                 SideHead { label: Lang.t("trail.view.details", "Details"); band: true; open: win.detailsOpen; onToggled: win.detailsOpen = !win.detailsOpen }
                 Rectangle {   // details box: what is open right now
                     visible: th.cardArt === "band" && win.detailsOpen
@@ -1089,6 +1124,21 @@ FloatingWindow {
                 Row { width: parent.width
                     Text { width: 70; text: "Location"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12 }
                     Text { width: parent.width - 70; horizontalAlignment: Text.AlignRight; elide: Text.ElideLeft; text: win.path.replace(app.home, "~"); color: th.text; font.family: th.sans; font.pixelSize: 12 } }
+                Text { visible: qpPane.si >= 0; text: "TAGS"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.4 }
+                Flow { width: parent.width; spacing: 6; visible: qpPane.si >= 0
+                    Repeater {
+                        model: win.tagDefs
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool on: win.tagsOf(qpPane.fp).indexOf(modelData.n) >= 0
+                            height: 22; width: chipT.implicitWidth + 28; radius: 6
+                            color: on ? th.surfaceAlt : "transparent"; border.width: on ? 0 : 1; border.color: th.divider
+                            Rectangle { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 4; color: on ? modelData.c : "transparent"; border.width: on ? 0 : 1; border.color: modelData.c }
+                            Text { id: chipT; x: 22; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: on ? th.text : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleTag(qpPane.fp, modelData.n) }
+                        }
+                    }
+                }
                 Row { spacing: 8; visible: qpPane.si >= 0
                     Rectangle { width: 108; height: 32; radius: 8; color: th.accent
                         Text { anchors.centerIn: parent; text: "Open"; color: th.qpDark ? th.surface : "#FFFFFF"; font.family: th.sans; font.pixelSize: 13; font.weight: Font.DemiBold }
@@ -1597,8 +1647,8 @@ FloatingWindow {
         signal clicked()
         width: parent.width
         height: ca === "band" ? 28 : ca === "w95" ? 26 : ca === "term" ? 22 : ca === "aero" ? 30 : ca === "vapor" ? 28 : ca === "plain" ? 30 : ca === "paper" ? 34 : 32
-        radius: ca === "paper" ? th.radiusCard : ca === "band" ? 0 : ca === "aero" ? 4 : ca === "pearl" ? height / 2 : ca === "chrome" ? 2 : 0
-        color: ca === "band" ? (selected ? Qt.darker(th.selection, 1.06) : Qt.lighter(th.selection, 1.18)) : selected ? (ca === "term" ? th.text : solidSel ? th.selection : ca === "pearl" ? th.accent : ca === "chrome" ? Qt.alpha(th.accent, 0.2) : ca === "aero" ? Qt.alpha(th.accent, 0.22) : "transparent")
+        radius: th.qpOn ? 6 : ca === "paper" ? th.radiusCard : ca === "band" ? 0 : ca === "aero" ? 4 : ca === "pearl" ? height / 2 : ca === "chrome" ? 2 : 0
+        color: th.qpOn ? (selected ? th.selection : (ma.containsMouse ? Qt.alpha(th.selection, 0.6) : "transparent")) : ca === "band" ? (selected ? Qt.darker(th.selection, 1.06) : Qt.lighter(th.selection, 1.18)) : selected ? (ca === "term" ? th.text : solidSel ? th.selection : ca === "pearl" ? th.accent : ca === "chrome" ? Qt.alpha(th.accent, 0.2) : ca === "aero" ? Qt.alpha(th.accent, 0.22) : "transparent")
                         : (ma.containsMouse ? Qt.alpha(ca === "aero" || ca === "pearl" || ca === "chrome" || ca === "band" ? th.accent : th.text, ca === "paper" ? 0.06 : 0.12) : "transparent")
         border.width: selected ? (ca === "w95" || ca === "aero" ? 1 : ca === "vapor" ? 2 : 0) : (ca === "aero" && ma.containsMouse ? 1 : 0)
         border.color: ca === "band" ? th.bandBottom : ca === "aero" ? Qt.alpha(th.accent, 0.6) : th.text
@@ -1606,10 +1656,10 @@ FloatingWindow {
         Rectangle { visible: row.ca === "band"; x: 0; width: 1; height: parent.height; color: th.bandTop }
         Rectangle { visible: row.ca === "band"; x: parent.width - 1; width: 1; height: parent.height; color: th.bandTop }
         Rectangle {   // chrome and plain: marker bar on the selected row
-            visible: row.selected && (row.ca === "chrome" || row.ca === "plain"); width: row.ca === "chrome" ? 4 : 2; height: parent.height
+            visible: !th.qpOn && row.selected && (row.ca === "chrome" || row.ca === "plain"); width: row.ca === "chrome" ? 4 : 2; height: parent.height
             color: row.ca === "chrome" ? th.accent : th.text
         }
-        LIcon { th: win.th; x: row.baseX + row.treeShift; anchors.verticalCenter: parent.verticalCenter; size: row.ca === "w95" ? 15 : 16; name: row.icon; tint: row.fg }
+        LIcon { th: win.th; x: row.baseX + row.treeShift; anchors.verticalCenter: parent.verticalCenter; size: row.ca === "w95" ? 15 : 16; name: row.icon; tint: th.qpOn && row.selected ? th.accent : row.fg }
         Text {
             x: (row.ca === "w95" ? 28 : row.ca === "term" ? 28 : 38) + row.treeShift; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - 4; elide: Text.ElideRight
@@ -1618,8 +1668,8 @@ FloatingWindow {
             font.underline: row.ca === "band" && ma.containsMouse
             font.family: row.ca === "term" || row.ca === "vapor" ? th.mono : th.sans
             font.pixelSize: row.ca === "w95" || row.ca === "chrome" || row.ca === "vapor" ? 11 : row.ca === "term" ? 12 : row.ca === "plain" ? 13 : 12
-            font.bold: row.ca === "pearl" || row.ca === "chrome" || (row.ca === "plain" && row.selected)
-            font.weight: row.ca === "plain" && !row.selected ? Font.Light : font.weight
+            font.bold: !th.qpOn && (row.ca === "pearl" || row.ca === "chrome" || (row.ca === "plain" && row.selected))
+            font.weight: th.qpOn ? (row.selected ? Font.Medium : Font.Normal) : (row.ca === "plain" && !row.selected ? Font.Light : font.weight)
             font.capitalization: row.ca === "chrome" ? Font.AllUppercase : Font.MixedCase
             font.letterSpacing: row.ca === "chrome" ? 1.5 : 0
         }
