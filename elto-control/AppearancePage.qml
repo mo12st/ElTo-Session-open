@@ -228,5 +228,23 @@ Item {
                 }
             }
         }
+        // ---- font (writes fonts.sans in the user theme; free OFL fonts only)
+        ElRow {
+            y: 580; width: parent.width
+            title: I18n.t("font")
+            Repeater {
+                model: ["IBM Plex Sans", "Noto Sans"]
+                Rectangle {
+                    required property string modelData
+                    readonly property bool cur: Theme.sans === modelData
+                    width: 128; height: 32; radius: Theme.pillR(32)
+                    color: cur ? Theme.selection : Theme.surface
+                    border.width: cur ? 2 : 0; border.color: Theme.accent
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text { anchors.centerIn: parent; text: parent.modelData; color: Theme.text; font.family: parent.modelData; font.pixelSize: 13 }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: UserTheme.set("fonts", "sans", parent.modelData) }
+                }
+            }
+        }
     }
 }
