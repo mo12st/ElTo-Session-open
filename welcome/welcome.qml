@@ -224,9 +224,18 @@ ShellRoot {
             pollProc.running = true
         }
     }
+    // live ISO session: nothing can be installed here (no password, no package database, nothing persists)
+    property bool liveSession: false
+    Process {
+        id: liveProc
+        command: ["sh", "-c", "test -d /run/archiso && echo live"]
+        running: true
+        stdout: StdioCollector { onStreamFinished: app.liveSession = text.trim() === "live" }
+    }
     function installSelected() {
         var list = pickList()
         if (installing || list.length === 0) return
+        if (liveSession) { installError = "This is the live session, so apps cannot be added yet. Open Install ElTo from the app drawer first, then add apps on the installed system."; return }
         curBatch = list; installing = true; installError = ""; pendingNow = list
         failedNow = failedNow.filter(x => !list.some(y => y === x))   // a retry clears an earlier failure for the same apps
         var p = {}

@@ -31,11 +31,16 @@ PanelWindow {
 
     IpcHandler { target: "drawer"; function toggle(): void { win.toggle() } }
 
+    // helper, daemon and developer-tool entries that are not apps a person opens (the live ISO listed ~118
+    // entries, among them kcm_* panels, kded6, ksecretd, baloorunner, signon-ui, designer, linguist...)
+    readonly property var helperRe: /^(kcm_|org\.kde\.(kded6|ksecretd|kwalletd|kiod6|kwin\.|klipper|baloorunner|knighttimed|knewstuff|plasma|polkit|secretprompter|keditfiletype|kfontinst|kfontview|kcolorschemeeditor|okularApplication_)|org\.freedesktop\.|org\.gnupg|org\.quickshell|signon-ui|assistant|designer|linguist|qdbusviewer|qv4l2|qvidcap|stoken|xgps|lftp|lstopo|foot-server|footclient|ktelnetservice|breezestyleconfig|calamares|.*-geo-handler|trail-computer|elto-welcome-autostart|xdg-desktop-portal)/
+    function isHelper(id) { return win.helperRe.test(String(id)) }
+
     ScriptModel {
         id: filtered
         values: {
             const q = win.query.trim().toLowerCase()
-            const all = [...DesktopEntries.applications.values].filter(e => !e.noDisplay)
+            const all = [...DesktopEntries.applications.values].filter(e => !e.noDisplay && !win.isHelper(e.id))
             const hits = q === "" ? all : all.filter(e => e.name.toLowerCase().includes(q))
             return hits.sort((a, b) => a.name.localeCompare(b.name))
         }

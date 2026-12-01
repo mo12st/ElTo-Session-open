@@ -39,7 +39,8 @@ Scope {
             launcherLogoSize: Math.min(40, root.num(d.launcherLogoSize, 22)),
             clockStyle: root.pick(d.clockStyle, ["text", "pill", "none"], "text"),
             clockPosition: root.pick(d.clockPosition, ["end", "start"], "end"),
-            trayStyle: root.pick(d.trayStyle, ["text", "compact", "none"], "text"),
+            // quiet: Settings and clock, no readouts - for worlds that want a calm dock
+            trayStyle: root.pick(d.trayStyle, ["text", "compact", "quiet", "none"], "text"),
             activeIndicator: root.pick(d.activeIndicator, ["pill", "dot", "bar", "none"], "pill"),
             // icon: Windows/macOS-style task buttons. One icon tile per running app (grouped, no text),
             // pinned and running merge onto the pinned tile, a click focuses instead of relaunching,
@@ -123,17 +124,46 @@ Scope {
         }
         return out
     }
-    // Windows/macOS pinned-tile behaviour: running -> focus the window, otherwise launch
+    // Windows/macOS taskbar behaviour: clicking a window's button focuses it; clicking the
+    // button of the window that already has focus minimizes it (needs the windowlist helper's
+    // "minimize" command; on an older helper the line is ignored and the click is a no-op).
+    function focusOrMinimize(uuid, isActive) {
+        if (isActive) { console.log("ELTODOCK minimize " + uuid); root.wl.minimize(uuid) }
+        else root.wl.activate(uuid)
+    }
+    // Windows/macOS pinned-tile behaviour: running -> focus the window (minimize when it already
+    // has focus), otherwise launch
     function activateOrLaunch(item) {
         var ws = root.windowsForPinned(item)
         if (ws.length > 0) {
             var target = ws[0]
             for (var i = 0; i < ws.length; i++) if (ws[i].isActive) { target = ws[i]; break }
             console.log("ELTODOCK focus pinned " + item.id + " (" + ws.length + " window(s))")
-            root.wl.activate(target.uuid)
+            root.focusOrMinimize(target.uuid, target.isActive)
         } else {
             item.entry.execute()
         }
+    }
+    // right-click menu model for a clicked app id: "Open <name>", the desktop entry's own
+    // actions (New Window and friends, at most three), a separator, then Pin/Unpin. The id is
+    // the pinned id for a pinned slot, or the resolved desktop entry id for a running app.
+    function menuItems(id) {
+        var items = []
+        var e = root.pinnedEntry(id)
+        if (e) {
+            items.push({ kind: "open", label: "Open " + String(e.name), bold: true, entry: e, action: null })
+            var acts = e.actions || []
+            var n = 0
+            for (var i = 0; i < acts.length && n < 3; i++) {
+                var label = String(acts[i].name || "")
+                if (label === "") continue
+                items.push({ kind: "action", label: label, bold: false, entry: null, action: acts[i] })
+                n++
+            }
+        }
+        items.push({ kind: "sep", label: "", bold: false, entry: null, action: null })
+        items.push({ kind: "pin", label: root.isPinned(id) ? "Unpin from taskbar" : "Pin to taskbar", bold: false, entry: null, action: null })
+        return items
     }
     // one group per running app whose app is NOT pinned (pinned apps surface on their own tile).
     // Rebuilt in refresh() so bindings re-evaluate whenever the window list changes.
