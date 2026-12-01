@@ -1,6 +1,10 @@
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
 theme=__aurorae__svg__ElToQP
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+BorderSize=None
+BorderSizeAuto=false
 
 [Plugins]
 elto-shortcutsEnabled=true
