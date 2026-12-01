@@ -45,7 +45,7 @@ def decoration_svg(c):
             for ci in range(3):
                 n = names[ri][ci]; w, h, body = pc[n]
                 pid = (gid + '-' + n)
-                out.append('<svg id="%s" x="%d" y="%d" width="%d" height="%d" viewBox="0 0 %d %d" overflow="hidden">%s</svg>' % (pid, xs[ci], ys[ri], w, h, w, h, body))
+                out.append('<g id="%s" transform="translate(%d %d)"><rect width="%d" height="%d" fill="#000000" fill-opacity="0"/>%s</g>' % (pid, xs[ci], ys[ri], w, h, body))  # flat id'd groups: Aurorae/QtSvg does not address nested <svg> ids
         out.append('</g>')
     out.append('</svg>'); return '\n'.join(out) + '\n'
 def button_svg(c, kind):

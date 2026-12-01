@@ -109,3 +109,5 @@ done
 $S "$U sh -c 'kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__ElToQP; kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae; kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSize Normal; qdbus6 org.kde.KWin /KWin reconfigure'"; sleep 5
 sm s6_kate_ctl_qp2
 echo "D6 log: $($S "journalctl --user -n 800 --no-pager | grep -aiE 'aurorae|decoration|kdecoration|kwin_wayland_wrapper|xdg-decoration' | tail -12 | cut -c1-220 | tr '\n' '|'; cat /tmp/kate_d.log /tmp/ctl_d.log 2>&1 | grep -ai -E 'decor|xdg' | head -5")"
+$S "$U sh -c 'kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__ElToQPDark; qdbus6 org.kde.KWin /KWin reconfigure'"; sleep 5
+sm s6_kate_ctl_qpdark
