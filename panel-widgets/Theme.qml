@@ -10,12 +10,15 @@ Singleton {
     id: root
 
     property var base: ({})
+    property var qpw: ({})
     property var user: ({})
+    property var tok: ({})
     readonly property string userPath: Quickshell.env("ELTO_THEME") || (Quickshell.env("HOME") + "/.config/elto/theme.json")
 
     function section(name) {
-        var out = {}, b = root.base[name] || {}, u = root.user[name] || {}
+        var out = {}, b = root.base[name] || {}, q = root.qpw[name] || {}, u = root.user[name] || {}
         for (var k in b) out[k] = b[k]
+        for (var i in q) out[i] = q[i]
         for (var j in u) out[j] = u[j]
         return out
     }
@@ -34,14 +37,38 @@ Singleton {
     function color(name) { return colorsT[name] !== undefined ? colorsT[name] : "transparent" }
 
     readonly property string name: (user.name || base.name || "")
-    readonly property color surface: role("surface")
-    readonly property color surfaceAlt: role("surfaceAlt")
-    readonly property color text: role("text")
-    readonly property color textMuted: role("textMuted")
-    readonly property color accent: role("accent")
-    readonly property color selection: role("selection")
-    readonly property color divider: role("divider")
-    readonly property color disabled: role("disabled")
+    // Quiet Precision (themes/quiet-precision/tokens.json): exact design tokens, light and dark. qpOn turns the old role colors into QP colors.
+    readonly property bool qpOn: optionsT.qp === "on"
+    readonly property bool dark: optionsT.mode === "dark"
+    readonly property var qpC: (tok[dark ? "dark" : "light"] || {})
+    function qc(n, fb) { return qpC[n] !== undefined ? qpC[n] : fb }
+    readonly property color qpBackground: qc("background", "#F3F4F2")
+    readonly property color qpSurface: qc("surface", "#FFFFFF")
+    readonly property color qpSurface2: qc("surfaceSecondary", "#E9ECE9")
+    readonly property color qpHover: qc("surfaceHover", "#E1E6E2")
+    readonly property color qpText: qc("textPrimary", "#202522")
+    readonly property color qpTextSecondary: qc("textSecondary", "#68716B")
+    readonly property color qpBorder: qc("border", "#D9DEDA")
+    readonly property color qpBorderStrong: qc("borderStrong", "#8E968E")
+    readonly property color qpAccent: qc("accent", "#356B8C")
+    readonly property color qpAccentHover: qc("accentHover", "#285775")
+    readonly property color qpFocus: qc("focus", "#397EA8")
+    readonly property color qpDanger: qc("danger", "#B74747")
+    readonly property var qpType: (tok.type || {})
+    readonly property var qpSpacing: (tok.spacing || [2, 4, 8, 12, 16, 24, 32, 48])
+    readonly property var qpRadii: (tok.radii || {})
+    readonly property var qpMotion: (tok.motion || {})
+    readonly property int panelHeight: tok.panelHeight || 40
+    function motionMs(n) { var m = qpMotion[n]; return ms(m ? m[0] : 150) }
+
+    readonly property color surface: qpOn ? qpSurface : role("surface")
+    readonly property color surfaceAlt: qpOn ? qpSurface2 : role("surfaceAlt")
+    readonly property color text: qpOn ? qpText : role("text")
+    readonly property color textMuted: qpOn ? qpTextSecondary : role("textMuted")
+    readonly property color accent: qpOn ? qpAccent : role("accent")
+    readonly property color selection: qpOn ? qpHover : role("selection")
+    readonly property color divider: qpOn ? qpBorder : role("divider")
+    readonly property color disabled: qpOn ? qpBorderStrong : role("disabled")
 
     readonly property int radiusWindow: shapeT.radiusWindow
     readonly property int radiusCard: shapeT.radiusCard
@@ -86,6 +113,16 @@ Singleton {
         path: Quickshell.shellPath("../themes/soft-paper/theme.json")
         blockLoading: true
         onLoaded: { try { root.base = JSON.parse(text()) } catch (e) { console.log("ELTOTHEME base parse error " + e) } }
+    }
+    FileView {
+        path: Quickshell.shellPath("../themes/quiet-precision/tokens.json")
+        blockLoading: true
+        onLoaded: { try { root.tok = JSON.parse(text()) } catch (e) { console.log("ELTOTHEME tokens parse error " + e) } }
+    }
+    FileView {
+        path: Quickshell.shellPath("../themes/quiet-precision/theme.json")
+        blockLoading: true
+        onLoaded: { try { root.qpw = JSON.parse(text()) } catch (e) { console.log("ELTOTHEME qp parse error " + e) } }
     }
     FileView {
         path: root.userPath

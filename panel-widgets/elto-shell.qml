@@ -14,6 +14,7 @@ ShellRoot {
     MonitorCard { stats: stats }
     QuickDrawer { id: quick; stats: stats }
     WallpaperPicker {}
+    QpPanel { drawer: drawer; quick: quick }
     TopBar { drawer: drawer; stats: stats; quick: quick }
     Dock { drawer: drawer }
     PolkitDialog {}

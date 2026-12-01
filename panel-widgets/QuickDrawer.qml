@@ -95,7 +95,7 @@ Scope {
                     width: 520
                     height: col.implicitHeight + 32
                     x: parent.width - width - 10
-                    y: (Theme.topBarOn ? Theme.barPillHeight + 8 + 6 : 12) - (win.shown ? 0 : 14)
+                    y: (Theme.topBarOn ? Theme.barPillHeight + 8 + 6 : Theme.qpOn ? Theme.panelHeight + 8 : 12) - (win.shown ? 0 : 14)
                     opacity: win.shown ? 1 : 0
                     Behavior on y { NumberAnimation { duration: Theme.ms(160); easing.type: Easing.OutCubic } }
                     Behavior on opacity { NumberAnimation { duration: Theme.ms(160) } }
