@@ -89,7 +89,7 @@ ShellRoot {
         readonly property string pageKey: shapeT.pageLayout === "desktop-icons" ? "desktop" : (shapeT.pageLayout || "")
         readonly property string pageLayout: ["cards", "grid", "rows", "tiles", "gauge", "table", "columns", "windows", "desktop"].indexOf(pageKey) >= 0 ? pageKey
             : ({ band: "desktop", w95: "grid", vapor: "windows", aero: "rows", pearl: "tiles", chrome: "gauge", term: "table", plain: "columns" })[cardArt] || "cards"
-        readonly property string folderView: ["icons", "list", "details", "content", "tiles", "cards", "ls", "names"].indexOf(shapeT.folderView) >= 0 ? shapeT.folderView
+        readonly property string folderView: qpOn ? "icons" : ["icons", "list", "details", "content", "tiles", "cards", "ls", "names"].indexOf(shapeT.folderView) >= 0 ? shapeT.folderView
             : ({ band: "tiles", w95: "list", vapor: "details", aero: "content", pearl: "tiles", chrome: "cards", term: "ls", plain: "names" })[cardArt] || "icons"
         readonly property string iconArt: qpOn ? "line" : ["line", "thin", "bold", "pixel", "gloss", "ascii"].indexOf(shapeT.iconArt) >= 0 ? shapeT.iconArt : (cardKey === "band" ? "gloss" : "line")
         readonly property string mono: fonts.mono || "DejaVu Sans Mono"

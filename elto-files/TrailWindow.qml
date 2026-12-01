@@ -1330,7 +1330,7 @@ FloatingWindow {
                 id: grid
                 visible: !win.computerMode && !win.archiveMode && !win.searchMode && win.fview === "icons"
                 anchors { top: rule.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
-                clip: true; model: fm; cellWidth: Math.round(120 * win.zoom); cellHeight: Math.round(112 * win.zoom)
+                clip: true; model: fm; cellWidth: Math.round((th.qpOn ? 104 : 120) * win.zoom); cellHeight: Math.round((th.qpOn ? 116 : 112) * win.zoom)
                 currentIndex: -1; boundsBehavior: Flickable.StopAtBounds
                 delegate: Item {
                     id: cell
@@ -1341,8 +1341,25 @@ FloatingWindow {
                     width: grid.cellWidth; height: grid.cellHeight
                     opacity: win.isCut(cell.filePath) ? 0.55 : 1
                     readonly property bool sel: win.isSel(index)
+                    Rectangle {   // Quiet Precision: selected cell fill (hover colour), radius 8
+                        visible: th.qpOn && (cell.sel || cellMa.containsMouse)
+                        anchors { fill: parent; margins: 2 } radius: 8; color: th.selection
+                    }
+                    Item {   // Quiet Precision art: 72 box, 64 art
+                        visible: th.qpOn
+                        id: qpArt
+                        anchors { top: parent.top; topMargin: Math.round(6 * win.zoom); horizontalCenter: parent.horizontalCenter }
+                        width: Math.round(72 * win.zoom); height: width
+                        FolderArt { th: win.th; visible: cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: width; nm: cell.fileName }
+                        Image {
+                            visible: !cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: width
+                            source: visible ? "file://" + Quickshell.shellPath("icons/qp/" + win.qpFileArt(cell.fileName) + ".svg") : ""
+                            sourceSize.width: width * 2; sourceSize.height: height * 2; fillMode: Image.PreserveAspectFit; smooth: true
+                        }
+                    }
                     Rectangle {
                         id: tile
+                        visible: !th.qpOn
                         anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
                         width: Math.round((cell.fileIsDir ? 84 : 56) * win.zoom); height: Math.round((cell.fileIsDir ? 78 : 56) * win.zoom)
                         y: Math.round((cell.fileIsDir ? 0 : 11) * win.zoom)
@@ -1353,14 +1370,23 @@ FloatingWindow {
                         FolderArt { th: win.th; visible: cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: Math.round(56 * win.zoom); nm: cell.fileName }
                         LIcon { th: win.th; visible: !cell.fileIsDir; anchors.centerIn: parent; size: Math.round(26 * win.zoom); name: win.fileIcon(cell.fileName); tint: cell.sel ? th.onSel() : th.text }
                     }
+                    Rectangle {   // Quiet Precision label: accent pill when selected
+                        visible: th.qpOn
+                        anchors { top: qpArt.bottom; topMargin: 4; horizontalCenter: parent.horizontalCenter }
+                        width: Math.min(parent.width - 8, qpLab.implicitWidth + 12); height: 18; radius: 4
+                        color: cell.sel ? th.accent : "transparent"
+                        Text { id: qpLab; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.parent.width - 20); elide: Text.ElideMiddle
+                            text: win.displayName(cell.fileName, cell.fileIsDir); color: cell.sel ? (th.qpDark ? th.surface : "#FFFFFF") : th.text; font.family: th.sans; font.pixelSize: 12 }
+                    }
                     Text {
+                        visible: !th.qpOn
                         anchors { top: tile.bottom; topMargin: Math.round((cell.fileIsDir ? 2 : 8) * win.zoom); horizontalCenter: parent.horizontalCenter }
                         width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideMiddle
                         text: win.displayName(cell.fileName, cell.fileIsDir); color: th.text; font.family: th.sans; font.pixelSize: 12
                     }
                     MouseArea {
                         id: cellMa
-                        anchors.fill: parent
+                        anchors.fill: parent; hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                         onClicked: function (mouse) {
                             if (mouse.button === Qt.RightButton) {

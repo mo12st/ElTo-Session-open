@@ -96,6 +96,8 @@ for m in light dark; do
   setmode $m
   $S "$U sh -c 'TRAIL_START=/home/dev/Demo nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
   sm s10_trail_${m}_grid
+  click 480 360; sleep 1; sm s10_trail_${m}_sel
+  click 700 470; sleep 1; sm s10_trail_${m}_sel2
   echo "T10 log $m: $($S "grep -a -iE 'warn|error|Cannot|not found' /tmp/trail.log | sort | uniq -c | sort -rn | head -8 | cut -c1-200 | tr '\n' '|'")"
   $S 'pkill -f elto-files/trail.qml; true'; sleep 2
 done
