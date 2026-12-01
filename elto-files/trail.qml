@@ -193,5 +193,6 @@ ShellRoot {
     // The window is created only after the theme files have loaded, so its first size (QP 1120x640 or 860x540) is right.
     property bool themeReady: false
     Timer { interval: 450; running: true; onTriggered: app.themeReady = true }
-    LazyLoader { active: app.themeReady; component: TrailWindow { app: app } }
+    QtObject { id: appRef; property var v: app }   // `app: app` inside the lazy component would read its own property
+    LazyLoader { active: app.themeReady; component: TrailWindow { app: appRef.v } }
 }
