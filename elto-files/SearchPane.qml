@@ -62,11 +62,11 @@ Item {
     Text {
         visible: sp.win.searching
         anchors.centerIn: parent; text: "Searching..."
-        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 14
+        color: th.textMuted; font.family: th.sans; font.pixelSize: 14
     }
     Text {
         visible: !sp.win.searching && resList.count === 0 && sp.win.searchMode
         anchors.centerIn: parent; text: Lang.t("trail.nomatch", "No matches")
-        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 14
+        color: th.textMuted; font.family: th.sans; font.pixelSize: 14
     }
 }

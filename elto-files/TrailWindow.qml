@@ -1300,7 +1300,7 @@ FloatingWindow {
             Text {
                 visible: !win.computerMode && fm.count === 0 && fm.status === FolderListModel.Ready
                 anchors.centerIn: grid; text: Lang.t("trail.nothing", "Nothing here"); color: th.textMuted
-                font.family: th.serif; font.italic: true; font.pixelSize: 14
+                font.family: th.sans; font.pixelSize: 14
             }
         }
         FileMenu { id: fileMenu; win: win }
