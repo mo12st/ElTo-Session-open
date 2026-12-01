@@ -1,0 +1,7 @@
+#!/bin/sh
+# Pick the window-frame theme that matches the shell mode: elto-deco-theme light|dark
+# Writes only kwinrc [org.kde.kdecoration2] theme and asks KWin to reload. No polling.
+case "$1" in dark) T=__aurorae__svg__ElToQPDark ;; light) T=__aurorae__svg__ElToQP ;; *) exit 2 ;; esac
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "$T"
+qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true

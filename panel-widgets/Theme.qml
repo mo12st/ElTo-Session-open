@@ -40,6 +40,11 @@ Singleton {
     // Quiet Precision (themes/quiet-precision/tokens.json): exact design tokens, light and dark. qpOn turns the old role colors into QP colors.
     readonly property bool qpOn: optionsT.qp === "on"
     readonly property bool dark: optionsT.mode === "dark"
+    // keep the window frame (Aurorae ElToQP / ElToQPDark) in step with the shell mode; runs once per change, no polling
+    Process { id: decoProc }
+    function syncDeco() { if (root.qpOn) { decoProc.command = ["elto-deco-theme", root.dark ? "dark" : "light"]; decoProc.running = true } }
+    onDarkChanged: root.syncDeco()
+    onQpOnChanged: root.syncDeco()
     readonly property var qpC: (tok[dark ? "dark" : "light"] || {})
     function qc(n, fb) { return qpC[n] !== undefined ? qpC[n] : fb }
     readonly property color qpBackground: qc("background", "#F3F4F2")
