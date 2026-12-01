@@ -61,3 +61,7 @@ U='sudo -u dev DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/1000'
 $S "$U sh -c 'nohup xterm >/dev/null 2>&1 </dev/null &'"; sleep 4; sm s11_i3_foot
 $S "$U sh -c 'nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'" ; sleep 4
 $S 'echo trail log; head -5 /tmp/trail.log; true'
+echo "== black screen check: stop picom"
+$S 'pkill -x picom; sleep 3; pgrep -a "i3|picom|zenith|python" | cut -c1-120; tail -5 ~/.local/state/zenith.log | cut -c1-200'
+sm s11_i3_nopicom
+$S "$U sh -c 'xsetroot -solid red; nohup xterm -e top >/dev/null 2>&1 </dev/null &'"; sleep 4; sm s11_i3_red
