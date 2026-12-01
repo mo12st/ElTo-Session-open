@@ -19,7 +19,7 @@ Singleton {
     readonly property var legacy: ({
         appearance: ["personalization", "appearance"], themes: ["personalization", "themes"], sound: ["system", "sound"],
         network: ["network", "network"], bluetooth: ["devices", "bluetooth"], power: ["system", "power"],
-        system: ["about", "system"], about: ["about", "about"]
+        advanced: ["about", "system"], about: ["about", "about"]
     })
     function go(cat, subPage) { nav.current = cat; nav.sub = subPage || "" ; nav.query = "" }
     function route(id) {
