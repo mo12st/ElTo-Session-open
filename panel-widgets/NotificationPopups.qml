@@ -45,6 +45,7 @@ PanelWindow {
         keepOnReload: false
         onNotification: n => {
             n.tracked = true;
+            console.log("ELTONOTIF appIcon=[" + n.appIcon + "] appName=[" + n.appName + "] path=[" + (n.appIcon ? Quickshell.iconPath(n.appIcon, true) : "") + "] raw=[" + (n.appIcon ? Quickshell.iconPath(n.appIcon) : "") + "]");
             hist.insert(0, { summary: n.summary, body: n.body, appIcon: n.appIcon || "", appName: n.appName || "", critical: n.urgency === NotificationUrgency.Critical, ts: Date.now() });
             if (hist.count > 50) hist.remove(50, hist.count - 50);
             Sound.play("notification");
