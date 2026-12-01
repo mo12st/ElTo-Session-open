@@ -1,9 +1,10 @@
 # ElTo Settings: Phase 1 native pages, specification
 
-**v3, reconciled against the studies and the build's own settings map.** Supersedes v2.1 and v1
+**v3.1, reconciled against the studies and the build's own settings map.** Supersedes v3, v2.1 and v1
 completely; same path, replace it. Section 14 is the reconciliation against `settings-map.json` on
 `cheap/settings-catalogue`: every map row and where it lands here, every row here the map does not
-carry, a buildability verdict for all 43 kcm rows, and the Arabic label differences.
+carry, a buildability verdict for all 43 kcm rows, and the Arabic label differences. v3.1 applies
+the Arabic label decisions in 14.4 and writes them into the row tables.
 v2.1 applied three scope calls: Home is Phase 1 and is specified in full, Privacy and security stays
 planned, Update and recovery stays planned, and the architecture reading in F1 is stated as the rule
 rather than as a divergence.
@@ -57,6 +58,9 @@ that reconciliation.
     adding. All 43 kcm rows get a buildability verdict: 34 native, 3 partial, 4 need a package, 1
     needs a VM check, 1 blocked. Six Arabic labels differ between the map and the shipped `i18n.json`;
     nothing was overwritten.
+11. **v3.1, labels decided and applied.** Shipped wording wins on pages that already exist, the map's
+    wording wins for rows and pages that do not, and the dock is الدوك in both by explicit override.
+    The row tables now carry the decided labels.
 
 ## 1. Conflicts and flags
 
@@ -245,7 +249,7 @@ Placement: Network & internet > Wi-Fi and > Ethernet. Backend: NetworkManager th
 | network.connect | Connect | اتصل | Asks for the password when secured | action | - | `nmcli device wifi connect` | native |
 | network.saved | Saved networks | الشبكات المحفوظة | Forget a network here | subpage | - | `nmcli connection delete` | native |
 | network.airplane | Airplane mode | وضع الطيران | All radios off | toggle | off | `nmcli radio all off` | native |
-| network.ethernet | Cable | الكابل | Connected or not, with speed | info | - | `nmcli device status` | native |
+| network.ethernet | Ethernet | إيثرنت | Connected or not, with speed | info | - | `nmcli device status` | native |
 | network.ipv4 | IP settings | إعدادات IP | Automatic or manual | choice | automatic | `nmcli con mod ipv4.method` | native |
 | network.address | IP address | عنوان IP | Only in manual mode | text | - | `nmcli con mod ipv4.addresses` | native |
 | network.gateway | Gateway | البوابة | Only in manual mode | text | - | `nmcli con mod ipv4.gateway` | native |
@@ -283,14 +287,14 @@ Backend: `UserTheme` (`theme.json`), `kdeglobals`, fontconfig, `kwinrc`.
 
 | id | en | ar_EG | description | type | default | backend | kind |
 |---|---|---|---|---|---|---|---|
-| appearance.wallpaper | Background | خلفية الشاشة | Picture and fit | action | world default | wallpaper component | native |
+| appearance.wallpaper | Background | خلفية سطح المكتب | Picture and fit | action | world default | wallpaper component | native |
 | appearance.mode | Mode | الوضع | Light, dark or follow the theme | choice | follow theme | `UserTheme` plus `kdeglobals` | native |
 | appearance.accent | Accent colour | لون التمييز | From the world palette | choice | world default | `UserTheme` | native |
 | appearance.theme | Themes | الثيمات | A whole look in one click | choice | soft-paper | `UserTheme` theme | native |
 | appearance.lock | Lock screen picture | شاشة القفل | Same as desktop or its own | choice | same as desktop | existing | native |
-| appearance.font | Fonts | الخطوط | Family and size | select plus stepper 8 to 16 | ElTo default sans, 10 | fontconfig, `kdeglobals` | native |
+| appearance.font | Fonts | الخطوط وحجم النص | Family and size | select plus stepper 8 to 16 | ElTo default sans, 10 | fontconfig, `kdeglobals` | native |
 | appearance.icons | Icons | الأيقونات | Icon theme | select | ElToLucide | `kdeglobals` | native |
-| appearance.cursorSize | Pointer size | حجم المؤشر | Accessibility also uses this | slider 16 to 48 | 24 | `kwinrc` CursorSize | native |
+| appearance.cursorSize | Pointer size | شكل المؤشر وحجمه | Accessibility also uses this | slider 16 to 48 | 24 | `kwinrc` CursorSize | native |
 | dock.position | Dock position | مكان الدوك | Bottom, left or right | choice | bottom | `theme.json` dock | native |
 | dock.iconSize | Dock icon size | حجم أيقونات الدوك | Taskbar mapping | slider 32 to 64 | 48 | `theme.json` dock | native |
 | dock.autoHide | Auto-hide | الإخفاء التلقائي | Hide until hovered | toggle | off | `theme.json` dock | native |
@@ -311,7 +315,7 @@ from live data; confirm before implementing.
 |---|---|---|---|---|---|---|---|
 | apps.browser, apps.mail, apps.calendar, apps.music, apps.video, apps.photos, apps.files, apps.terminal, apps.editor, apps.pdf | Web browser, Email, Calendar, Music player, Video player, Photos, File manager, Terminal, Text editor, PDF viewer | المتصفح، الإيميل، التقويم، مشغل الموسيقى، مشغل الفيديو، الصور، مدير الملفات، الترمنال، محرر النصوص، قارئ PDF | One row per category, description names the file types it covers | select | system default, or "مفيش برنامج متثبت" | `xdg-mime`, `mimeapps.list` | native |
 | apps.reset | Reset to defaults | رجّع الافتراضي | Apps ask again next time | action | - | removes ElTo's `mimeapps.list` entries | native |
-| startup.list | Start with the system | البرامج اللي بتفتح مع النظام | One toggle per entry | list | entries as found | `~/.config/autostart` | native |
+| startup.list | Start with the system | تطبيقات بداية التشغيل | One toggle per entry | list | entries as found | `~/.config/autostart` | native |
 | startup.add | Add an app | ضيف برنامج | Copies the app's entry | action | - | autostart directory | native |
 | startup.delay | Delay | تأخير التشغيل | Wait before starting | stepper 0 to 60 s | 0 | `X-GNOME-Autostart-Delay` | advanced |
 
@@ -343,14 +347,14 @@ The catalogue has nine rows; Phase 1 builds eight and shows the ninth disabled.
 
 | id | en | ar_EG | description | type | default | backend | kind |
 |---|---|---|---|---|---|---|---|
-| a11y.textSize | Text size | حجم الخط | Normal, large, extra large | choice | normal | font size 10, 12, 14 | native |
-| a11y.reduceMotion | Visual effects | قلل الحركة | Reduce animation | toggle | off | `kwinrc` AnimationDurationFactor | native |
-| a11y.pointerSize | Pointer size and colour | حجم ولون المؤشر | Shared with Personalization | slider plus choice | 24, default theme | `kwinrc` CursorSize, cursor theme | native |
-| a11y.magnifier | Magnifier | تكبير الشاشة | Full-screen zoom | toggle plus shortcut | off | KWin zoom effect | native |
-| a11y.contrast | Contrast themes | تباين عالي | High-contrast colour scheme | toggle | off | KDE colour scheme variant | native |
+| a11y.textSize | Text size | حجم النص | Normal, large, extra large | choice | normal | font size 10, 12, 14 | native |
+| a11y.reduceMotion | Visual effects | التأثيرات المرئية | Reduce animation | toggle | off | `kwinrc` AnimationDurationFactor | native |
+| a11y.pointerSize | Pointer size and colour | شكل المؤشر وحجمه | Shared with Personalization | slider plus choice | 24, default theme | `kwinrc` CursorSize, cursor theme | native |
+| a11y.magnifier | Magnifier | المكبّر | Full-screen zoom | toggle plus shortcut | off | KWin zoom effect | native |
+| a11y.contrast | Contrast themes | سمات التباين | High-contrast colour scheme | toggle | off | KDE colour scheme variant | native |
 | a11y.reader | Screen reader | قارئ الشاشة | Orca, speaks what is on screen | toggle | off | `orca` | native |
-| a11y.keyboard | On-screen keyboard | كيبورد على الشاشة | Touch and switch input | toggle | off | `plasma-keyboard` | native |
-| a11y.stickyKeys | Sticky, toggle, filter and mouse keys | الأزرار اللاصقة | Needs KAccess, which is in plasma-workspace | - | - | none available | disabled |
+| a11y.keyboard | On-screen keyboard | لوحة المفاتيح على الشاشة | Touch and switch input | toggle | off | `plasma-keyboard` | native |
+| a11y.stickyKeys | Sticky, toggle, filter and mouse keys | مفاتيح اللصق والتبديل والتصفية والماوس | Needs KAccess, which is in plasma-workspace | - | - | none available | disabled |
 
 Out of Phase 1: colour filters (catalogue Mid, GPU cost, test on the target machine first).
 
@@ -654,24 +658,28 @@ two different Arabic words for the same thing.
 | about | عن ElTo | حول هذا الجهاز | عن ElTo |
 | bluetooth | Bluetooth | بلوتوث | Bluetooth |
 | network | الشبكة | الواي فاي والشبكة | الشبكة |
-| wallpaper | خلفية سطح المكتب | الخلفية | خلفية الشاشة |
-| dock and taskbar | الدوك | شريط المهام | مكان الدوك, حجم أيقونات الدوك |
-| text size | - | حجم النص | حجم الخط |
-| visual effects | - | التأثيرات المرئية | قلل الحركة |
-| magnifier | - | المكبّر | تكبير الشاشة |
-| on-screen keyboard | - | لوحة المفاتيح على الشاشة | كيبورد على الشاشة |
-| contrast | - | سمات التباين | تباين عالي |
-| startup apps | - | تطبيقات بداية التشغيل | البرامج اللي بتفتح مع النظام |
-| default apps | - | التطبيقات الافتراضية | no page label, the rows are named |
-| ethernet | - | إيثرنت | الكابل |
-| pointer | - | شكل المؤشر وحجمه | حجم المؤشر |
-| fonts | - | الخطوط وحجم النص | الخطوط |
-| date and time | - | التاريخ والوقت | المنطقة الزمنية, صيغة التاريخ |
-| sticky keys | - | مفاتيح اللصق والتبديل والتصفية والماوس | الأزرار اللاصقة |
+| wallpaper | خلفية سطح المكتب | الخلفية | خلفية سطح المكتب, shipped wording applied |
+| dock and taskbar | الدوك | شريط المهام | الدوك, by explicit override: it is a dock, and calling it a taskbar is wrong |
+| text size | - | حجم النص | حجم النص, map wording applied |
+| visual effects | - | التأثيرات المرئية | التأثيرات المرئية, map wording applied |
+| magnifier | - | المكبّر | المكبّر, map wording applied |
+| on-screen keyboard | - | لوحة المفاتيح على الشاشة | لوحة المفاتيح على الشاشة, map wording applied |
+| contrast | - | سمات التباين | سمات التباين, map wording applied |
+| startup apps | - | تطبيقات بداية التشغيل | تطبيقات بداية التشغيل, map wording applied |
+| default apps | - | التطبيقات الافتراضية | التطبيقات الافتراضية, map wording applied |
+| ethernet | - | إيثرنت | إيثرنت, map wording applied |
+| pointer | - | شكل المؤشر وحجمه | شكل المؤشر وحجمه, map wording applied |
+| fonts | - | الخطوط وحجم النص | الخطوط وحجم النص, map wording applied |
+| date and time | - | التاريخ والوقت | التاريخ والوقت as the page label, map wording applied |
+| sticky keys | - | مفاتيح اللصق والتبديل والتصفية والماوس | مفاتيح اللصق والتبديل والتصفية والماوس, map wording applied |
 
-The first six are the ones that matter: they are pages that already ship, so a different word in
-the map means the same page is called two things in one build. Recommendation: the shipped
-wording wins for pages that already exist, because it is what the user has seen, and the map's
-wording wins for rows that do not exist yet, because the map is what renders them. The later
-rows are new pages, so nobody has seen either wording and the shipped register is the only test.
+**Decision, applied in v3.1.** Shipped wording wins where the page already exists, because it is
+what the user has seen: appearance الشكل, themes الثيمات, about عن ElTo, Bluetooth, network الشبكة,
+wallpaper خلفية سطح المكتب. The map's wording wins for rows and pages that do not exist yet, and
+those labels are now written into the tables above: حجم النص, التأثيرات المرئية, المكبّر, لوحة
+المفاتيح على الشاشة, سمات التباين, تطبيقات بداية التشغيل, التطبيقات الافتراضية, إيثرنت, شكل المؤشر
+وحجمه, الخطوط وحجم النص, التاريخ والوقت, مفاتيح اللصق والتبديل والتصفية والماوس.
+
+One override, from the coordinator: the dock row is الدوك in both places. The map's شريط المهام is
+wrong for a dock, so the shipped word stands there regardless of the rule above.
 
