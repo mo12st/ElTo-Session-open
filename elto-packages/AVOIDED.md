@@ -26,7 +26,7 @@ Dependency facts below come from the live Arch package metadata
 | `bluedevil` | Plasma Bluetooth applet (depends on `libplasma`; its UI is plasmoids for Plasma Shell). ElTo has its own Bluetooth widget on `Quickshell.Bluetooth` + `bluez`. |
 | `plasma-pa` | Plasma volume applet. ElTo has its own Volume widget on `Quickshell.Services.Pipewire`. |
 | `network-manager-applet` | GTK tray applet; duplicates the Network widget. |
-| `klipper` (the KDE clipboard manager) | In Plasma 6, Klipper is not a standalone package; it ships **inside `plasma-workspace`** (the Plasma Shell), so it cannot be installed here. Caution: the Arch package literally named `klipper` is unrelated 3D-printer firmware (218 MB installed, pulls python-can). The Win+V clipboard-history slot needs a Plasma-free substitute; `copyq` (Qt6, +19.2 MiB ISO cost) or `cliphist`+`wl-clipboard` (~1 MiB, needs a picker UI) are the candidates - pending owner decision. |
+| `klipper` (the KDE clipboard manager) | In Plasma 6, Klipper is not a standalone package; it ships **inside `plasma-workspace`** (the Plasma Shell), so it cannot be installed here. Caution: the Arch package literally named `klipper` is unrelated 3D-printer firmware (218 MB installed, pulls python-can) - a real trap for anyone following the plan by name. Owner decision 2026-12-01 for the Win+V slot: `cliphist` + `wl-clipboard` as the backend with an ElTo-styled Quickshell popup as the picker. `copyq` was the alternative (+19.2 MiB) and was rejected: it is a separate clipboard app with its own look, which does not fit the unified ElTo surface. |
 
 ## Kept despite the plasma-* name (verified clean)
 

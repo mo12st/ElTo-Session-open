@@ -34,3 +34,7 @@ spectacle         # Screenshot tool bound to Win+Shift+S (owner-approved
                   # shortcut plan 2026-12-01). Verified: no plasma-workspace/
                   # libplasma dep. ISO cost +13.2 MiB (includes tesseract OCR
                   # for its text-extraction feature).
+cliphist          # Clipboard-history store backing Win+V (owner decision
+                  # 2026-12-01). The picker UI is an ElTo-styled Quickshell
+                  # popup, not a separate app. ISO cost +0.9 MiB for the pair.
+wl-clipboard      # wl-copy/wl-paste: cliphist's Wayland clipboard backend.
