@@ -73,6 +73,14 @@ install -d /opt/elto-session/elto-files
 cp -rL "$R"/elto-files/* /opt/elto-session/elto-files/
 install -m644 "$R/elto-files/trail.desktop" /usr/share/applications/trail.desktop
 install -m644 "$R/elto-files/trail-computer.desktop" /usr/share/applications/trail-computer.desktop
+# Trail is the only file app in the launcher: hide Dolphin by shadowing its entry in
+# /usr/local/share/applications (searched before /usr/share). Package file stays untouched.
+install -d /usr/local/share/applications
+for d in org.kde.dolphin org.kde.dolphinsu; do
+  if [ -f /usr/share/applications/$d.desktop ]; then
+    sed '/^NoDisplay=/d;/^Hidden=/d' /usr/share/applications/$d.desktop | sed '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' > /usr/local/share/applications/$d.desktop
+  fi
+done
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications || true
 # polkit-agent-helper-1 must be setuid root or every password check fails ("needs to be setuid root").
 # The stock Arch image ships it 0755 (VM-verified), so set it explicitly. Idempotent.
