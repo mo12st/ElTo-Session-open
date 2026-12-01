@@ -1,45 +1,80 @@
-# Attribution — ElTo app icons v9
+# Attribution and provenance — ElTo app icons
 
-Concept set approved by the ElTo owner on 1 December 2026.
-Licence: **GPL-3.0** (see LICENSE-GPL-3.0.txt).
+Thirteen app icons, delivered 1 December 2026. Licence: **GPL-3.0**
+(see LICENSE-GPL-3.0.txt).
 
-## Upstream artwork
+## Upstream
 
-Eight of the twelve icons are built on the **WhiteSur Icon Theme**
-by vinceliuice and contributors — https://github.com/vinceliuice/WhiteSur-icon-theme
-— which is licensed under GPL-3.0. Those files were modified here
-(glyphs re-picked, plates flattened, colours re-graded to the ElTo palette).
-Modified artwork stays under GPL-3.0.
+Eight of the thirteen are built on the **WhiteSur Icon Theme** by vinceliuice
+and contributors — https://github.com/vinceliuice/WhiteSur-icon-theme — which
+is licensed under GPL-3.0.
 
-The remaining four (files, settings, calculator, store) were drawn for ElTo
-and contain no WhiteSur or Apple artwork.
+Pinned upstream commit: `73d8040da51a9ed74e47c7366e7e9ff437601a5c`
+(10 September 2026). The eight files used are shipped unmodified in
+`upstream/`, under their real upstream names, and their sha256 are in
+`MANIFEST.sha256`. Modified artwork stays under GPL-3.0.
 
-## Per-icon provenance
+## Which icon comes from which upstream file
 
-| icon       | plate                                    | glyph                          |
-|------------|------------------------------------------|--------------------------------|
-| files      | drawn for ElTo                           | drawn for ElTo                 |
-| browser    | WhiteSur `src/apps/scalable/browser.svg` | drawn for ElTo (window)        |
-| editor     | WhiteSur `alternative/apps/scalable/editor.svg` | WhiteSur                |
-| store      | drawn for ElTo                           | drawn for ElTo (price tag)     |
-| mail       | WhiteSur `alternative/apps/scalable/mail.svg`   | WhiteSur                |
-| camera     | WhiteSur `alternative/apps/scalable/cheese.svg` | WhiteSur (lens)         |
-| music      | WhiteSur `src/apps/scalable/music.svg`   | WhiteSur                       |
-| photos     | WhiteSur `alternative/apps/scalable/photos.svg` | drawn for ElTo (prints) |
-| calendar   | WhiteSur `src/apps/scalable/calendar.svg`| WhiteSur                       |
-| terminal   | WhiteSur `src/apps/scalable/terminal.svg`| WhiteSur                       |
-| settings   | drawn for ElTo                           | drawn for ElTo (sliders)       |
-| calculator | drawn for ElTo                           | drawn for ElTo (keypad face)   |
+| icon       | upstream file (repo path)                          | what is drawn here |
+|------------|----------------------------------------------------|--------------------|
+| files      | —                                                  | whole icon: `appicons9.files_docs` |
+| browser    | `src/apps/scalable/web-browser.svg` (plate colours only) | window glyph: `appicons8.browser_window` |
+| editor     | `alternative/apps/scalable/accessories-text-editor.svg` (whole icon) | — |
+| store      | —                                                  | whole icon: `appicons9.store_tag` |
+| mail       | `alternative/apps/scalable/internet-mail.svg` (whole icon) | — |
+| camera     | `alternative/apps/scalable/cheese.svg` (whole icon) | — |
+| music      | `src/apps/scalable/gnome-music.svg` (whole icon)   | — |
+| photos     | `alternative/apps/scalable/eog.svg` (plate colours only) | print stack: `appicons8.photo_stack` |
+| calendar   | `src/apps/scalable/calendar.svg` (whole icon)      | — |
+| terminal   | `src/apps/scalable/terminal.svg` (whole icon)      | — |
+| settings   | —                                                  | whole icon: `appicons9.settings_sliders` |
+| calculator | —                                                  | whole icon: `appicons9.calculator_face` |
+| themes     | —                                                  | whole icon: `appicons10.themes_windows` |
+
+"Plate colours only" means the WhiteSur file is rendered once, two pixels of
+its plate are sampled to get the gradient, and the interior is then repainted
+flat (`appicons8.flat_plate`). Nothing else of that file survives.
+
+## Modifications applied to the WhiteSur files
+
+All of them are raster operations in `scripts/appicons6.py` and
+`scripts/appicons8.py`, applied to a render of the upstream SVG:
+
+| icon     | operation |
+|----------|-----------|
+| editor   | HSV tint, no shift (0°, sat 1.00, val 1.00) |
+| mail     | HSV tint (-14°, sat 0.78, val 0.97) |
+| music    | HSV tint (2°, sat 0.64, val 0.94) |
+| calendar | HSV tint (152°, sat 0.90, val 0.98) |
+| terminal | HSV tint, no shift (0°, sat 1.00, val 1.00) |
+| camera   | hue band 150–210 shifted -14°, sat 0.90, val 0.97, then a cool colour grade (r 0.965, g 0.985, b 1.045) |
+| browser  | plate gradient sampled, interior repainted; WhiteSur glyph discarded |
+| photos   | plate gradient sampled, interior repainted; WhiteSur glyph discarded |
+
+## Correction to the earlier v9 attribution
+
+The v9 ATTRIBUTION.md named `browser.svg`, `editor.svg`, `mail.svg`,
+`music.svg` and `photos.svg` as the upstream files. Those names do not exist in
+the upstream tree. The table above was verified by byte comparison against the
+pinned commit; the v9 and v10 packages have been rebuilt with this file.
+
+## Fonts
+
+`fonts/IBMPlexSans-Medium.ttf` — IBM Plex Sans, © IBM, SIL Open Font Licence
+1.1. Used only for the "128" on the calculator screen. It is not part of the
+GPL artwork: change the string or the font and the icon still builds.
 
 ## Apple
 
-No Apple artwork, glyph or file is included. The set deliberately avoids the
-Apple silhouettes (Finder face, Safari compass, App Store "A", the macOS
-camera body, the gear).
+No Apple artwork, glyph or file is included or traced. The set deliberately
+avoids the Apple silhouettes: the Finder face, the Safari compass, the App
+Store "A", the macOS camera body and the system gear.
 
 ## If you redistribute
 
-Keep this file and LICENSE-GPL-3.0.txt with the icons, and keep the credit
-line above. GPL-3.0 also requires that the source of the modified artwork
-be made available; the upstream repository URL above satisfies that for the
-WhiteSur-derived files.
+Keep ATTRIBUTION.md, MANIFEST.sha256, LICENSE-GPL-3.0.txt and the `upstream/`
+folder with the icons, and keep the credit line above. GPL-3.0 also requires
+the source of the modified artwork to be available: this package is that
+source, and the upstream repository URL above is where the unmodified inputs
+come from.
