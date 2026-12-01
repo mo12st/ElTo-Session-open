@@ -208,7 +208,8 @@ Scope {
 
     // ---- variant: options.dock resolved through the registry, so an unknown or still-concept id always
     // lands on island and the session always has a dock.
-    readonly property string style: DockStyle.resolve(Theme.dockStyle)
+    // With Quiet Precision on and no dock chosen in a world or the user theme, the QP dock is the default.
+    readonly property string style: (Theme.qpOn && String(Theme.dockStyle || "") === "") ? "qp" : DockStyle.resolve(Theme.dockStyle)
     // one log line per resolution, so the dock smoke test can prove which variant was chosen
     Component.onCompleted: { console.log("ELTODOCK variant " + root.style); console.log("ELTODOCK taskbar " + root.taskbarMode) }
     onStyleChanged: console.log("ELTODOCK variant " + root.style)
