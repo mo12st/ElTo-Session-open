@@ -2,9 +2,12 @@
 // CONCEPT code, L0: written, not run (no Qt/qmllint/SDDM where it was written). Qt6 greeter: no TextConstants, plain strings only.
 // Login logic is the same as the elto-classic theme (sddm.login, userModel, sessionModel, power can* flags); only the look changed.
 // Flat: no gradients/shadows/blur, 1px borders, radii 8, IBM Plex Sans, Lucide icons, one accent.
-// ONE-LINE SWITCH: mode "light" (default) or "dark" (theme.conf can set mode=dark).
+// VARIANT B (owner pick, Telegram 44013476): hairline frame, snail mark + wordmark, hairline dividers, Hijri line (Umm al-Qura,
+// named on screen), 48x2 accent rule, labelled power buttons, flat SVG wallpaper. No notification or event line.
+// ONE-LINE SWITCHES in theme.conf: mode=light|dark, hijri=on|off.
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import "hijri.js" as Hijri
 
 Rectangle {
     id: root
@@ -20,6 +23,8 @@ Rectangle {
     readonly property color cText:    dk ? "#E9EEE9" : "#202522"
     readonly property color cText2:   dk ? "#A5B0A8" : "#68716B"
     readonly property color cBorder:  dk ? "#39443D" : "#D9DEDA"
+    readonly property color cBorderS: dk ? "#6E7E75" : "#8E968E"
+    readonly property bool showHijri: config.hijri !== "off"
     readonly property color cAccent:  dk ? "#83B7D3" : "#356B8C"
     readonly property color cAccentH: dk ? "#A6CBE0" : "#285775"
     readonly property color cFocus:   dk ? "#83B7D3" : "#397EA8"
@@ -38,6 +43,16 @@ Rectangle {
         transformOrigin: Item.TopLeft
         x: (root.width - 1920 * k) / 2
         y: (root.height - 1080 * k) / 2
+
+        Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; source: "assets/qp-greeter-" + root.tag + ".svg"; sourceSize.width: 1920; sourceSize.height: 1080 }
+        Rectangle { x: 24; y: 24; width: 1872; height: 1032; radius: 10; color: "transparent"; border.color: root.cBorder; border.width: 1 }
+        Rectangle { x: 24; y: 80; width: 1872; height: 1; color: root.cBorder }
+        Rectangle { x: 24; y: 976; width: 1872; height: 1; color: root.cBorder }
+        Row {
+            x: 48; y: 52 - height / 2; spacing: 10
+            Image { source: "assets/snail.png"; width: 28; height: 28; sourceSize.width: 56; sourceSize.height: 56; fillMode: Image.PreserveAspectFit; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: "ElTo"; color: root.cText; font.family: root.sans; font.pixelSize: 18; font.weight: Font.Medium; anchors.verticalCenter: parent.verticalCenter }
+        }
 
         // hidden models that hold the real user and session lists
         ComboBox { id: userBox; visible: false; model: userModel; currentIndex: userModel.lastIndex; textRole: "name" }
@@ -60,6 +75,13 @@ Rectangle {
                 color: root.cText2; font.family: root.sans; font.pixelSize: 24
                 text: Qt.formatDate(new Date(), "dddd, d MMMM")
             }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: root.showHijri && text !== ""
+                color: root.cText2; font.family: root.sans; font.pixelSize: 16
+                text: { var h = Hijri.format(new Date(), false); return h !== "" ? h + " (Umm al-Qura)" : "" }
+            }
+            Rectangle { anchors.horizontalCenter: parent.horizontalCenter; width: 48; height: 2; color: root.cAccent }
             Item { width: 1; height: 32 }
 
             // sign-in card: flat, 1px border, radius 8
@@ -96,7 +118,7 @@ Rectangle {
                     focus: true
                     background: Rectangle {
                         radius: 8; color: root.cBg
-                        border.color: password.activeFocus ? root.cFocus : root.cBorder
+                        border.color: password.activeFocus ? root.cFocus : root.cBorderS
                         border.width: password.activeFocus ? 2 : 1
                     }
                     Keys.onReturnPressed: loginButton.go()
@@ -139,36 +161,34 @@ Rectangle {
             }
         }
 
-        // footer: power actions, icon buttons with labels
+        // footer: labelled power buttons (icon + text, 32px high) inside the bottom bar
         Row {
-            anchors { right: parent.right; rightMargin: 48; bottom: parent.bottom; bottomMargin: 48 }
-            spacing: 16
+            anchors { right: parent.right; rightMargin: 48 }
+            y: 976 + (80 - 32) / 2
+            spacing: 8
             Repeater {
                 model: [
                     { label: "Sleep", icon: "moon", ok: sddm.canSuspend },
                     { label: "Restart", icon: "restart", ok: sddm.canReboot },
                     { label: "Shut down", icon: "power", ok: sddm.canPowerOff }
                 ]
-                delegate: Column {
-                    id: pwc
+                delegate: Rectangle {
+                    id: pwb
                     required property var modelData
                     required property int index
                     visible: modelData.ok
-                    spacing: 8
+                    width: prow.width + 28; height: 32; radius: 8
+                    color: pwa.pressed ? root.cSurf2 : (pwa.containsMouse ? root.cHover : root.cSurface)
+                    border.color: pwb.activeFocus ? root.cFocus : root.cBorderS; border.width: pwb.activeFocus ? 2 : 1
                     function act() { if (index === 0) sddm.suspend(); else if (index === 1) sddm.reboot(); else sddm.powerOff() }
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        width: 40; height: 40; radius: 8
-                        color: pwa.pressed ? root.cSurf2 : (pwa.containsMouse ? root.cHover : root.cSurface)
-                        border.color: pwb.activeFocus ? root.cFocus : root.cBorder; border.width: pwb.activeFocus ? 2 : 1
-                        id: pwb
-                        activeFocusOnTab: true
-                        Keys.onReturnPressed: pwc.act(); Keys.onSpacePressed: pwc.act()
-                        Image { anchors.centerIn: parent; width: 20; height: 20; sourceSize.width: 40; sourceSize.height: 40
-                            source: "assets/" + pwc.modelData.icon + "-" + root.tag + ".svg" }
-                        MouseArea { id: pwa; anchors.fill: parent; hoverEnabled: true; onClicked: pwc.act() }
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: pwb.act(); Keys.onSpacePressed: pwb.act()
+                    Row {
+                        id: prow; anchors.centerIn: parent; spacing: 8
+                        Image { width: 16; height: 16; sourceSize.width: 32; sourceSize.height: 32; anchors.verticalCenter: parent.verticalCenter; source: "assets/" + pwb.modelData.icon + "-" + root.tag + ".svg" }
+                        Text { text: pwb.modelData.label; color: root.cText; font.family: root.sans; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                     }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: pwc.modelData.label; color: root.cText2; font.family: root.sans; font.pixelSize: 12 }
+                    MouseArea { id: pwa; anchors.fill: parent; hoverEnabled: true; onClicked: pwb.act() }
                 }
             }
         }
