@@ -1,0 +1,11 @@
+[SddmGreeterTheme]
+Name=ElTo Quiet Precision
+Description=ElTo OS login screen, Quiet Precision identity: flat, IBM Plex Sans, Lucide icons, one accent. Light by default, dark via theme.conf
+Author=ElTo project
+License=GPL-3.0-or-later, copyright (c) 2026 Mostafa Helal (mo12st). Icons: Lucide, ISC license.
+Type=sddm-theme
+Version=0.1
+Website=https://localhost
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

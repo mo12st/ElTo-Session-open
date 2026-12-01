@@ -10,3 +10,4 @@ kate              # KDE text editor.
 gwenview          # KDE image viewer.
 okular            # KDE document/PDF viewer.
 kcalc             # KDE calculator (earliest spike boots).
+firefox           # extra, MPL-2.0, ~322 MB installed / 92 MB download: the web browser (runs on x86-64 v1 CPUs with SSE2, so a Core 2 Duo is fine; slow but usable).

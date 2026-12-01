@@ -1,0 +1,6 @@
+{
+  "KPlugin": { "Id": "elto-shortcuts", "Name": "ElTo shortcuts", "Description": "Win+I opens ElTo Settings", "Authors": [{ "Name": "ElTo" }], "License": "GPL-3.0-or-later", "EnabledByDefault": true },
+  "KPackageStructure": "KWin/Script",
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js"
+}

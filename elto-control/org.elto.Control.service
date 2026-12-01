@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.elto.Control
+Exec=/usr/bin/elto-control

@@ -1,0 +1,16 @@
+# ElTo Quiet Precision: KDE settings-panel look. Merge into ~/.config/kdeglobals (user level) or /etc/xdg/kdeglobals (image default).
+# Needs: ttf-ibm-plex (already in elto-packages/lists/30-fonts.packages), the ElToQP color schemes, and the ElToLucide icon theme.
+# Font strings are Qt6 form: family,pointSize,pixelSize,styleHint,weight,... 10 pt = 13 px at 96 dpi (QP type.ui 13).
+[General]
+ColorScheme=ElToQP
+font=IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=IBM Plex Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=IBM Plex Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=IBM Plex Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=ElToLucide
+
+[KDE]
+widgetStyle=Breeze

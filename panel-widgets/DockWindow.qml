@@ -1,5 +1,6 @@
-// The dock "Island" variant: a floating island bar with pinned apps, divider, one pill per open window,
-// and a small right-click menu (Pin / Unpin).
+// The dock "Island" variant: a floating island bar with pinned apps, divider, one pill per open window
+// (or one grouped icon tile per running app when taskStyle is "icon"), and the shared right-click
+// menu (Open / app actions / Pin-Unpin).
 // All look values come from Theme (dock section): color role, glass opacity, shape.
 import Quickshell
 import Quickshell.Wayland
@@ -22,7 +23,8 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     anchors { bottom: win.dock.look.edge === "bottom"; top: win.dock.look.edge === "top" }
     implicitWidth: Math.max(bar.width + 40, 220)
-    implicitHeight: win.dock.look.height + win.dk.bottomMargin + 24 + 64
+    // transparent headroom above the bar so the grown right-click menu has room to open
+    implicitHeight: win.dock.look.height + win.dk.bottomMargin + 24 + 184
     color: "transparent"
     mask: Region { item: bar; regions: [ Region { item: menuBox } ] }
     visible: win.dock.style === win.style
@@ -263,7 +265,7 @@ PanelWindow {
                             if (m.button === Qt.RightButton) {
                                 var e = win.dock.entryFor(wp.appid)
                                 if (e) win.menu = { x: wp.mapToItem(null, wp.width / 2, 0).x, id: e.id, pinned: win.dock.isPinned(e.id) }
-                            } else { win.menu = null; win.dock.wl.activate(wp.uuid) }
+                            } else { win.menu = null; win.dock.focusOrMinimize(wp.uuid, wp.isActive) }
                         }
                     }
                 }
@@ -305,19 +307,15 @@ PanelWindow {
         }
     }
 
-    // right-click menu: one entry, Pin to dock or Unpin
-    Rectangle {
+    // right-click menu: the shared dock menu (Open / app actions / Pin-Unpin)
+    DockMenu {
         id: menuBox
-        visible: win.menu !== null
-        width: 130; height: 36; radius: 18
-        x: win.menu ? Math.max(4, Math.min(win.width - width - 4, win.menu.x - width / 2)) : 0
-        y: win.dock.look.edge === "bottom" ? bar.y - height - 8 : bar.y + bar.height + 8
-        color: Theme.surface; border.width: 1; border.color: Theme.divider
-        Text { anchors.centerIn: parent; text: win.menu && win.menu.pinned ? "Unpin" : "Pin to dock"
-            color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 15; renderType: Text.NativeRendering }
-        MouseArea {
-            anchors.fill: parent
-            onClicked: { if (win.menu.pinned) win.dock.unpin(win.menu.id); else win.dock.pin(win.menu.id); win.menu = null }
-        }
+        dock: win.dock
+        menu: win.menu
+        windowWidth: win.width
+        anchorY: bar.y
+        anchorHeight: bar.height
+        edge: win.dock.look.edge
+        onCloseRequested: win.menu = null
     }
 }

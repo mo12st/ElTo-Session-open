@@ -1,7 +1,7 @@
 # elto-windowlist
 
 Standalone Wayland helper that prints window events as JSON lines and
-accepts `activate <uuid>` commands on stdin.
+accepts `activate <uuid>` and `minimize <uuid>` commands on stdin.
 
 Events are sourced from the `org_kde_plasma_window_management` protocol.
 

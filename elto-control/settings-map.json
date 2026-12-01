@@ -1,0 +1,1549 @@
+{
+ "version": 2,
+ "note": "Rows open the real KDE settings modules (kcmshell6). The page greys a row whose module is not installed instead of failing. Source of the page list: the Windows settings catalogue (Cheap tier), mapped to modules that run in the ElTo session.",
+ "groups": [
+  {
+   "id": "display",
+   "label": {
+    "en": "Display",
+    "ar_EG": "الشاشة"
+   },
+   "items": [
+    {
+     "id": "display",
+     "label": {
+      "en": "Display and scale",
+      "ar_EG": "الشاشة والتكبير"
+     },
+     "module": "kcm_kscreen",
+     "package": "kscreen",
+     "desc": {
+      "en": "Resolution, scale, orientation, multi-monitor",
+      "ar_EG": "الدقة والتكبير والاتجاه وتعدد الشاشات"
+     }
+    },
+    {
+     "id": "night",
+     "label": {
+      "en": "Night light",
+      "ar_EG": "الإضاءة الليلية"
+     },
+     "module": "kcm_nighttime",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Warmer colors in the evening",
+      "ar_EG": "ألوان أدفى بالليل"
+     }
+    }
+   ]
+  },
+  {
+   "id": "devices",
+   "label": {
+    "en": "Devices",
+    "ar_EG": "الأجهزة"
+   },
+   "items": [
+    {
+     "id": "mouse",
+     "label": {
+      "en": "Mouse",
+      "ar_EG": "الماوس"
+     },
+     "module": "kcm_mouse",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Pointer speed, buttons, scrolling",
+      "ar_EG": "سرعة المؤشر والأزرار والتمرير"
+     }
+    },
+    {
+     "id": "touchpad",
+     "label": {
+      "en": "Touchpad",
+      "ar_EG": "التتش باد"
+     },
+     "module": "kcm_touchpad",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Tap to click, scroll direction",
+      "ar_EG": "النقر باللمس واتجاه التمرير"
+     }
+    },
+    {
+     "id": "keyboard",
+     "label": {
+      "en": "Keyboard and layouts",
+      "ar_EG": "الكيبورد واللغات"
+     },
+     "module": "kcm_keyboard",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Layouts and the switching shortcut",
+      "ar_EG": "تخطيطات الكيبورد واختصار التبديل"
+     }
+    },
+    {
+     "id": "printers",
+     "label": {
+      "en": "Printers",
+      "ar_EG": "الطابعات"
+     },
+     "module": "kcm_printer_manager",
+     "package": "print-manager",
+     "desc": {
+      "en": "Add and manage printers (needs the CUPS service)",
+      "ar_EG": "إضافة الطابعات وإدارتها (محتاجة خدمة CUPS)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "network",
+   "label": {
+    "en": "Network and connections",
+    "ar_EG": "الشبكة والاتصالات"
+   },
+   "items": [
+    {
+     "id": "netadv",
+     "label": {
+      "en": "Connections (advanced)",
+      "ar_EG": "الاتصالات (متقدم)"
+     },
+     "module": "kcm_networkmanagement",
+     "package": "plasma-nm",
+     "desc": {
+      "en": "Wi-Fi list, forget, Ethernet, VPN",
+      "ar_EG": "قائمة الواي فاي والنسيان والإيثرنت وVPN"
+     }
+    },
+    {
+     "id": "proxy",
+     "label": {
+      "en": "Proxy",
+      "ar_EG": "البروكسي"
+     },
+     "module": "kcm_proxy",
+     "package": "kio-extras",
+     "desc": {
+      "en": "Manual or automatic proxy",
+      "ar_EG": "بروكسي يدوي أو تلقائي"
+     }
+    },
+    {
+     "id": "btadv",
+     "label": {
+      "en": "Bluetooth (advanced)",
+      "ar_EG": "البلوتوث (متقدم)"
+     },
+     "module": "kcm_bluetooth",
+     "package": "bluedevil",
+     "desc": {
+      "en": "Pair, remove, file transfer",
+      "ar_EG": "الإقران والإزالة ونقل الملفات"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sound",
+   "label": {
+    "en": "Sound",
+    "ar_EG": "الصوت"
+   },
+   "items": [
+    {
+     "id": "soundadv",
+     "label": {
+      "en": "Devices and per-app volume",
+      "ar_EG": "الأجهزة وصوت كل تطبيق"
+     },
+     "module": "kcm_pulseaudio",
+     "package": "plasma-pa",
+     "desc": {
+      "en": "Output, input, per-app volume",
+      "ar_EG": "الإخراج والإدخال وصوت كل تطبيق"
+     }
+    }
+   ]
+  },
+  {
+   "id": "personal",
+   "label": {
+    "en": "Personalization",
+    "ar_EG": "التخصيص"
+   },
+   "items": [
+    {
+     "id": "colors",
+     "label": {
+      "en": "Colors",
+      "ar_EG": "الألوان"
+     },
+     "module": "kcm_colors",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Light or dark colors for apps",
+      "ar_EG": "ألوان فاتحة أو غامقة للتطبيقات"
+     }
+    },
+    {
+     "id": "cursor",
+     "label": {
+      "en": "Pointer theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     },
+     "module": "kcm_cursortheme",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Cursor theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     }
+    },
+    {
+     "id": "fonts",
+     "label": {
+      "en": "Fonts and text size",
+      "ar_EG": "الخطوط وحجم النص"
+     },
+     "module": "kcm_fonts",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Fonts and forced DPI",
+      "ar_EG": "الخطوط وكثافة العرض"
+     }
+    },
+    {
+     "id": "icons",
+     "label": {
+      "en": "Icons",
+      "ar_EG": "الأيقونات"
+     },
+     "module": "kcm_icons",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Icon theme",
+      "ar_EG": "شكل الأيقونات"
+     }
+    },
+    {
+     "id": "lock",
+     "label": {
+      "en": "Lock screen",
+      "ar_EG": "شاشة القفل"
+     },
+     "module": "kcm_screenlocker",
+     "package": "kscreenlocker",
+     "desc": {
+      "en": "Lock after, wallpaper",
+      "ar_EG": "القفل بعد مدة والخلفية"
+     }
+    }
+   ]
+  },
+  {
+   "id": "windows",
+   "label": {
+    "en": "Windows and desktops",
+    "ar_EG": "النوافذ وسطح المكتب"
+   },
+   "items": [
+    {
+     "id": "vdesk",
+     "label": {
+      "en": "Virtual desktops",
+      "ar_EG": "أسطح المكتب الافتراضية"
+     },
+     "module": "kcm_kwin_virtualdesktops",
+     "package": "kwin",
+     "desc": {
+      "en": "Add, rename, switch desktops",
+      "ar_EG": "إضافة الأسطح وتسميتها والتبديل"
+     }
+    },
+    {
+     "id": "alttab",
+     "label": {
+      "en": "Alt+Tab switcher",
+      "ar_EG": "مبدّل Alt+Tab"
+     },
+     "module": "kcm_kwintabbox",
+     "package": "kwin",
+     "desc": {
+      "en": "Switcher style and scope",
+      "ar_EG": "شكل المبدّل ونطاقه"
+     }
+    },
+    {
+     "id": "winbehav",
+     "label": {
+      "en": "Window behavior",
+      "ar_EG": "سلوك النوافذ"
+     },
+     "module": "kcm_kwinoptions",
+     "package": "kwin",
+     "desc": {
+      "en": "Titlebar actions, focus, snapping",
+      "ar_EG": "إجراءات شريط العنوان والتركيز والالتصاق"
+     }
+    },
+    {
+     "id": "effects",
+     "label": {
+      "en": "Visual effects",
+      "ar_EG": "المؤثرات البصرية"
+     },
+     "module": "kcm_kwin_effects",
+     "package": "kwin",
+     "desc": {
+      "en": "Reduce or turn off animations",
+      "ar_EG": "تقليل الحركات أو إيقافها"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apps",
+   "label": {
+    "en": "Apps",
+    "ar_EG": "التطبيقات"
+   },
+   "items": [
+    {
+     "id": "defaults",
+     "label": {
+      "en": "Default apps",
+      "ar_EG": "التطبيقات الافتراضية"
+     },
+     "module": "kcm_componentchooser",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Browser, mail, file manager, terminal",
+      "ar_EG": "المتصفح والإيميل وملفاتك والترمنال"
+     }
+    },
+    {
+     "id": "startup",
+     "label": {
+      "en": "Startup apps",
+      "ar_EG": "تطبيقات بداية التشغيل"
+     },
+     "module": "kcm_autostart",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Login items",
+      "ar_EG": "التطبيقات اللي بتشتغل مع الدخول"
+     }
+    }
+   ]
+  },
+  {
+   "id": "accounts",
+   "label": {
+    "en": "Accounts",
+    "ar_EG": "الحسابات"
+   },
+   "items": [
+    {
+     "id": "users",
+     "label": {
+      "en": "Users",
+      "ar_EG": "المستخدمون"
+     },
+     "module": "kcm_users",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Name, picture, password, other users",
+      "ar_EG": "الاسم والصورة وكلمة السر والمستخدمين التانيين"
+     }
+    }
+   ]
+  },
+  {
+   "id": "language",
+   "label": {
+    "en": "Time and language",
+    "ar_EG": "الوقت واللغة"
+   },
+   "items": [
+    {
+     "id": "region",
+     "label": {
+      "en": "Language and region",
+      "ar_EG": "اللغة والمنطقة"
+     },
+     "module": "kcm_regionandlang",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Display language and formats (next login)",
+      "ar_EG": "لغة العرض والتنسيقات (بعد الدخول الجاي)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "about",
+   "label": {
+    "en": "About",
+    "ar_EG": "حول"
+   },
+   "items": [
+    {
+     "id": "aboutdistro",
+     "label": {
+      "en": "About this system",
+      "ar_EG": "عن النظام"
+     },
+     "module": "kcm_about-distro",
+     "package": "kinfocenter",
+     "desc": {
+      "en": "Device, CPU, RAM, build",
+      "ar_EG": "الجهاز والمعالج والرام والإصدار"
+     }
+    }
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "id": "system",
+   "label": {
+    "en": "System",
+    "ar_EG": "النظام"
+   },
+   "items": [
+    {
+     "id": "p-sound",
+     "kind": "page",
+     "page": "sound",
+     "label": {
+      "en": "Sound",
+      "ar_EG": "الصوت"
+     },
+     "desc": {
+      "en": "Output, input and volume",
+      "ar_EG": "الإخراج والإدخال ومستوى الصوت"
+     },
+     "keywords": "speaker volume mic"
+    },
+    {
+     "id": "p-power",
+     "kind": "page",
+     "page": "power",
+     "label": {
+      "en": "Power and session",
+      "ar_EG": "الطاقة والجلسة"
+     },
+     "desc": {
+      "en": "Shut down, restart, log out, lock",
+      "ar_EG": "إيقاف التشغيل وإعادة التشغيل وتسجيل الخروج والقفل"
+     },
+     "keywords": "shutdown battery sleep"
+    },
+    {
+     "id": "display",
+     "label": {
+      "en": "Display and scale",
+      "ar_EG": "الشاشة والتكبير"
+     },
+     "module": "kcm_kscreen",
+     "package": "kscreen",
+     "desc": {
+      "en": "Resolution, scale, orientation, multi-monitor",
+      "ar_EG": "الدقة والتكبير والاتجاه وتعدد الشاشات"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "night",
+     "label": {
+      "en": "Night light",
+      "ar_EG": "الإضاءة الليلية"
+     },
+     "module": "kcm_nighttime",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Warmer colors in the evening",
+      "ar_EG": "ألوان أدفى بالليل"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "vdesk",
+     "label": {
+      "en": "Virtual desktops",
+      "ar_EG": "أسطح المكتب الافتراضية"
+     },
+     "module": "kcm_kwin_virtualdesktops",
+     "package": "kwin",
+     "desc": {
+      "en": "Add, rename, switch desktops",
+      "ar_EG": "إضافة الأسطح وتسميتها والتبديل"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "alttab",
+     "label": {
+      "en": "Alt+Tab switcher",
+      "ar_EG": "مبدّل Alt+Tab"
+     },
+     "module": "kcm_kwintabbox",
+     "package": "kwin",
+     "desc": {
+      "en": "Switcher style and scope",
+      "ar_EG": "شكل المبدّل ونطاقه"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "winbehav",
+     "label": {
+      "en": "Window behavior",
+      "ar_EG": "سلوك النوافذ"
+     },
+     "module": "kcm_kwinoptions",
+     "package": "kwin",
+     "desc": {
+      "en": "Titlebar actions, focus, snapping",
+      "ar_EG": "إجراءات شريط العنوان والتركيز والالتصاق"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "effects",
+     "label": {
+      "en": "Visual effects",
+      "ar_EG": "المؤثرات البصرية"
+     },
+     "module": "kcm_kwin_effects",
+     "package": "kwin",
+     "desc": {
+      "en": "Reduce or turn off animations",
+      "ar_EG": "تقليل الحركات أو إيقافها"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-notifications",
+     "kind": "kcm",
+     "label": {
+      "en": "Notifications",
+      "ar_EG": "الإشعارات"
+     },
+     "catalogue": "Notifications",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Per-app on/off, banners, sounds",
+      "ar_EG": "الإشعارات"
+     },
+     "module": "kcm_notifications"
+    },
+    {
+     "id": "cat-donotdisturbfocusassist",
+     "kind": "kcm",
+     "label": {
+      "en": "Do not disturb (Focus assist)",
+      "ar_EG": "عدم الإزعاج"
+     },
+     "catalogue": "Do not disturb (Focus assist)",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Schedules and rules",
+      "ar_EG": "عدم الإزعاج"
+     },
+     "module": "kcm_notifications"
+    },
+    {
+     "id": "cat-powerandbattery",
+     "kind": "kcm",
+     "label": {
+      "en": "Power and battery",
+      "ar_EG": "الطاقة والبطارية"
+     },
+     "catalogue": "Power and battery",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Screen and sleep timeouts, battery saver",
+      "ar_EG": "الطاقة والبطارية"
+     },
+     "module": "kcm_powerdevil"
+    },
+    {
+     "id": "cat-storage",
+     "kind": "planned",
+     "label": {
+      "en": "Storage",
+      "ar_EG": "التخزين"
+     },
+     "catalogue": "Storage",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: Filelight for usage; cleanup is a small script over tmp, cache and the pacman cache",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-clipboard",
+     "kind": "kcm",
+     "label": {
+      "en": "Clipboard",
+      "ar_EG": "الحافظة"
+     },
+     "catalogue": "Clipboard",
+     "effort": "Cheap",
+     "desc": {
+      "en": "History toggle",
+      "ar_EG": "الحافظة"
+     },
+     "module": "kcm_clipboard"
+    },
+    {
+     "id": "cat-nearbysharing",
+     "kind": "kcm",
+     "label": {
+      "en": "Nearby sharing",
+      "ar_EG": "المشاركة القريبة"
+     },
+     "catalogue": "Nearby sharing",
+     "effort": "Mid",
+     "desc": {
+      "en": "Send files to nearby devices",
+      "ar_EG": "المشاركة القريبة"
+     },
+     "module": "kcm_kdeconnect"
+    },
+    {
+     "id": "cat-optionalfeatures",
+     "kind": "planned",
+     "label": {
+      "en": "Optional features",
+      "ar_EG": "ميزات اختيارية"
+     },
+     "catalogue": "Optional features",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Planned: pacman through Discover; Arch has no feature store, map the page to package management",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-recoveryandtroubleshoote",
+     "kind": "planned",
+     "label": {
+      "en": "Recovery and troubleshooters",
+      "ar_EG": "الاستعادة وحل المشاكل"
+     },
+     "catalogue": "Recovery and troubleshooters",
+     "effort": "Expensive",
+     "desc": {
+      "en": "Planned: Reset options have no Arch equivalent; a snapshot tool such as Timeshift is the honest mapping",
+      "ar_EG": "مخطط"
+     }
+    }
+   ]
+  },
+  {
+   "id": "devices",
+   "label": {
+    "en": "Bluetooth & devices",
+    "ar_EG": "بلوتوث والأجهزة"
+   },
+   "items": [
+    {
+     "id": "p-bluetooth",
+     "kind": "page",
+     "page": "bluetooth",
+     "label": {
+      "en": "Bluetooth",
+      "ar_EG": "بلوتوث"
+     },
+     "desc": {
+      "en": "Turn on, pair, remove",
+      "ar_EG": "تشغيل وإقران وإزالة"
+     },
+     "keywords": "pair headphones"
+    },
+    {
+     "id": "btadv",
+     "label": {
+      "en": "Bluetooth (advanced)",
+      "ar_EG": "البلوتوث (متقدم)"
+     },
+     "module": "kcm_bluetooth",
+     "package": "bluedevil",
+     "desc": {
+      "en": "Pair, remove, file transfer",
+      "ar_EG": "الإقران والإزالة ونقل الملفات"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "mouse",
+     "label": {
+      "en": "Mouse",
+      "ar_EG": "الماوس"
+     },
+     "module": "kcm_mouse",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Pointer speed, buttons, scrolling",
+      "ar_EG": "سرعة المؤشر والأزرار والتمرير"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "touchpad",
+     "label": {
+      "en": "Touchpad",
+      "ar_EG": "التتش باد"
+     },
+     "module": "kcm_touchpad",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Tap to click, scroll direction",
+      "ar_EG": "النقر باللمس واتجاه التمرير"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "keyboard",
+     "label": {
+      "en": "Keyboard and layouts",
+      "ar_EG": "الكيبورد واللغات"
+     },
+     "module": "kcm_keyboard",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Layouts and the switching shortcut",
+      "ar_EG": "تخطيطات الكيبورد واختصار التبديل"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "printers",
+     "label": {
+      "en": "Printers",
+      "ar_EG": "الطابعات"
+     },
+     "module": "kcm_printer_manager",
+     "package": "print-manager",
+     "desc": {
+      "en": "Add and manage printers (needs the CUPS service)",
+      "ar_EG": "إضافة الطابعات وإدارتها (محتاجة خدمة CUPS)"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-autoplay",
+     "kind": "kcm",
+     "label": {
+      "en": "AutoPlay",
+      "ar_EG": "التشغيل التلقائي"
+     },
+     "catalogue": "AutoPlay",
+     "effort": "Cheap",
+     "desc": {
+      "en": "What happens when media or USB is inserted",
+      "ar_EG": "التشغيل التلقائي"
+     },
+     "module": "kcm_device_automounter"
+    },
+    {
+     "id": "cat-usbnotifications",
+     "kind": "kcm",
+     "label": {
+      "en": "USB notifications",
+      "ar_EG": "إشعارات USB"
+     },
+     "catalogue": "USB notifications",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Connected-device alerts and safe removal",
+      "ar_EG": "إشعارات USB"
+     },
+     "module": "kcm_device_automounter"
+    }
+   ]
+  },
+  {
+   "id": "network",
+   "label": {
+    "en": "Network & internet",
+    "ar_EG": "الشبكة والإنترنت"
+   },
+   "items": [
+    {
+     "id": "p-network",
+     "kind": "page",
+     "page": "network",
+     "label": {
+      "en": "Wi-Fi and network",
+      "ar_EG": "الواي فاي والشبكة"
+     },
+     "desc": {
+      "en": "Connect, forget, status",
+      "ar_EG": "اتصال ونسيان وحالة"
+     },
+     "keywords": "wifi ethernet internet"
+    },
+    {
+     "id": "netadv",
+     "label": {
+      "en": "Connections (advanced)",
+      "ar_EG": "الاتصالات (متقدم)"
+     },
+     "module": "kcm_networkmanagement",
+     "package": "plasma-nm",
+     "desc": {
+      "en": "Wi-Fi list, forget, Ethernet, VPN",
+      "ar_EG": "قائمة الواي فاي والنسيان والإيثرنت وVPN"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "proxy",
+     "label": {
+      "en": "Proxy",
+      "ar_EG": "البروكسي"
+     },
+     "module": "kcm_proxy",
+     "package": "kio-extras",
+     "desc": {
+      "en": "Manual or automatic proxy",
+      "ar_EG": "بروكسي يدوي أو تلقائي"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-ethernet",
+     "kind": "kcm",
+     "label": {
+      "en": "Ethernet",
+      "ar_EG": "إيثرنت"
+     },
+     "catalogue": "Ethernet",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Status and IP settings",
+      "ar_EG": "إيثرنت"
+     },
+     "module": "kcm_networkmanagement"
+    },
+    {
+     "id": "cat-vpn",
+     "kind": "kcm",
+     "label": {
+      "en": "VPN",
+      "ar_EG": "شبكة افتراضية VPN"
+     },
+     "catalogue": "VPN",
+     "effort": "Mid",
+     "desc": {
+      "en": "Add and connect",
+      "ar_EG": "شبكة افتراضية VPN"
+     },
+     "module": "kcm_networkmanagement"
+    },
+    {
+     "id": "cat-airplanemode",
+     "kind": "planned",
+     "label": {
+      "en": "Airplane mode",
+      "ar_EG": "وضع الطيران"
+     },
+     "catalogue": "Airplane mode",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Planned: plasma-nm rfkill toggle",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-mobilehotspot",
+     "kind": "kcm",
+     "label": {
+      "en": "Mobile hotspot",
+      "ar_EG": "نقطة اتصال متنقلة"
+     },
+     "catalogue": "Mobile hotspot",
+     "effort": "Mid",
+     "desc": {
+      "en": "Share the connection over Wi-Fi",
+      "ar_EG": "نقطة اتصال متنقلة"
+     },
+     "module": "kcm_networkmanagement"
+    },
+    {
+     "id": "cat-datausage",
+     "kind": "planned",
+     "label": {
+      "en": "Data usage",
+      "ar_EG": "استهلاك البيانات"
+     },
+     "catalogue": "Data usage",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: Not built in; vnstat plus a Quickshell readout",
+      "ar_EG": "مخطط"
+     }
+    }
+   ]
+  },
+  {
+   "id": "personalization",
+   "label": {
+    "en": "Personalization",
+    "ar_EG": "التخصيص"
+   },
+   "items": [
+    {
+     "id": "p-appearance",
+     "kind": "page",
+     "page": "appearance",
+     "label": {
+      "en": "Appearance",
+      "ar_EG": "المظهر"
+     },
+     "desc": {
+      "en": "Mode, accent, wallpaper",
+      "ar_EG": "الوضع واللون والخلفية"
+     },
+     "keywords": "dark light wallpaper background"
+    },
+    {
+     "id": "p-themes",
+     "kind": "page",
+     "page": "themes",
+     "label": {
+      "en": "Themes",
+      "ar_EG": "السمات"
+     },
+     "desc": {
+      "en": "Pick and apply a full look",
+      "ar_EG": "اختيار وتطبيق شكل كامل"
+     },
+     "keywords": "theme"
+    },
+    {
+     "id": "colors",
+     "label": {
+      "en": "Colors",
+      "ar_EG": "الألوان"
+     },
+     "module": "kcm_colors",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Light or dark colors for apps",
+      "ar_EG": "ألوان فاتحة أو غامقة للتطبيقات"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cursor",
+     "label": {
+      "en": "Pointer theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     },
+     "module": "kcm_cursortheme",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Cursor theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "fonts",
+     "label": {
+      "en": "Fonts and text size",
+      "ar_EG": "الخطوط وحجم النص"
+     },
+     "module": "kcm_fonts",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Fonts and forced DPI",
+      "ar_EG": "الخطوط وكثافة العرض"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "icons",
+     "label": {
+      "en": "Icons",
+      "ar_EG": "الأيقونات"
+     },
+     "module": "kcm_icons",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Icon theme",
+      "ar_EG": "شكل الأيقونات"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "lock",
+     "label": {
+      "en": "Lock screen",
+      "ar_EG": "شاشة القفل"
+     },
+     "module": "kcm_screenlocker",
+     "package": "kscreenlocker",
+     "desc": {
+      "en": "Lock after, wallpaper",
+      "ar_EG": "القفل بعد مدة والخلفية"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-background",
+     "kind": "kcm",
+     "label": {
+      "en": "Background",
+      "ar_EG": "الخلفية"
+     },
+     "catalogue": "Background",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Picture, fit, slideshow",
+      "ar_EG": "الخلفية"
+     },
+     "module": "kcm_wallpaper"
+    },
+    {
+     "id": "cat-start",
+     "kind": "planned",
+     "label": {
+      "en": "Start",
+      "ar_EG": "البداية"
+     },
+     "catalogue": "Start",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: Kickoff settings now, the Quickshell launcher later",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-taskbar",
+     "kind": "planned",
+     "label": {
+      "en": "Taskbar",
+      "ar_EG": "شريط المهام"
+     },
+     "catalogue": "Taskbar",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Planned: Plasma panel settings",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-widgets",
+     "kind": "info",
+     "label": {
+      "en": "Widgets",
+      "ar_EG": "الودجات"
+     },
+     "catalogue": "Widgets",
+     "effort": "Cheap",
+     "desc": {
+      "en": "No desktop widgets: ElTo runs Quickshell, not plasmashell.",
+      "ar_EG": "غير مطلوب"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apps",
+   "label": {
+    "en": "Apps",
+    "ar_EG": "التطبيقات"
+   },
+   "items": [
+    {
+     "id": "defaults",
+     "label": {
+      "en": "Default apps",
+      "ar_EG": "التطبيقات الافتراضية"
+     },
+     "module": "kcm_componentchooser",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Browser, mail, file manager, terminal",
+      "ar_EG": "المتصفح والإيميل وملفاتك والترمنال"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "startup",
+     "label": {
+      "en": "Startup apps",
+      "ar_EG": "تطبيقات بداية التشغيل"
+     },
+     "module": "kcm_autostart",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Login items",
+      "ar_EG": "التطبيقات اللي بتشتغل مع الدخول"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-installedapps",
+     "kind": "planned",
+     "label": {
+      "en": "Installed apps",
+      "ar_EG": "التطبيقات المثبتة"
+     },
+     "catalogue": "Installed apps",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: Discover or pacman; a Quickshell list matches the Settings page exactly",
+      "ar_EG": "مخطط"
+     }
+    }
+   ]
+  },
+  {
+   "id": "accounts",
+   "label": {
+    "en": "Accounts",
+    "ar_EG": "الحسابات"
+   },
+   "items": [
+    {
+     "id": "users",
+     "label": {
+      "en": "Users",
+      "ar_EG": "المستخدمون"
+     },
+     "module": "kcm_users",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Name, picture, password, other users",
+      "ar_EG": "الاسم والصورة وكلمة السر والمستخدمين التانيين"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-signinoptions",
+     "kind": "planned",
+     "label": {
+      "en": "Sign-in options",
+      "ar_EG": "خيارات تسجيل الدخول"
+     },
+     "catalogue": "Sign-in options",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: A PIN is just a password on SDDM; passwd plus the SDDM theme",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-cloudsyncwindowsbackup",
+     "kind": "info",
+     "label": {
+      "en": "Cloud sync (Windows backup)",
+      "ar_EG": "مزامنة السحابة"
+     },
+     "catalogue": "Cloud sync (Windows backup)",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Not offered: excluded by the free-only, no-branding rule.",
+      "ar_EG": "غير مطلوب"
+     }
+    }
+   ]
+  },
+  {
+   "id": "language",
+   "label": {
+    "en": "Time & language",
+    "ar_EG": "الوقت واللغة"
+   },
+   "items": [
+    {
+     "id": "region",
+     "label": {
+      "en": "Language and region",
+      "ar_EG": "اللغة والمنطقة"
+     },
+     "module": "kcm_regionandlang",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Display language and formats (next login)",
+      "ar_EG": "لغة العرض والتنسيقات (بعد الدخول الجاي)"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-dateandtime",
+     "kind": "kcm",
+     "label": {
+      "en": "Date and time",
+      "ar_EG": "التاريخ والوقت"
+     },
+     "catalogue": "Date and time",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Automatic time, time zone, formats",
+      "ar_EG": "التاريخ والوقت"
+     },
+     "module": "kcm_clock"
+    },
+    {
+     "id": "cat-speech",
+     "kind": "info",
+     "label": {
+      "en": "Speech",
+      "ar_EG": "الكلام"
+     },
+     "catalogue": "Speech",
+     "effort": "Expensive",
+     "desc": {
+      "en": "Not offered: no practical option on this hardware.",
+      "ar_EG": "غير مطلوب"
+     }
+    }
+   ]
+  },
+  {
+   "id": "accessibility",
+   "label": {
+    "en": "Accessibility",
+    "ar_EG": "سهولة الاستخدام"
+   },
+   "items": [
+    {
+     "id": "acc-cursor",
+     "label": {
+      "en": "Pointer theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     },
+     "module": "kcm_cursortheme",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Cursor theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "acc-keyboard",
+     "label": {
+      "en": "Keyboard and layouts",
+      "ar_EG": "الكيبورد واللغات"
+     },
+     "module": "kcm_keyboard",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Layouts and the switching shortcut",
+      "ar_EG": "تخطيطات الكيبورد واختصار التبديل"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "cat-textsize",
+     "kind": "kcm",
+     "label": {
+      "en": "Text size",
+      "ar_EG": "حجم النص"
+     },
+     "catalogue": "Text size",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Scale UI text",
+      "ar_EG": "حجم النص"
+     },
+     "module": "kcm_fonts"
+    },
+    {
+     "id": "cat-visualeffects",
+     "kind": "kcm",
+     "label": {
+      "en": "Visual effects",
+      "ar_EG": "التأثيرات المرئية"
+     },
+     "catalogue": "Visual effects",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Reduce animation",
+      "ar_EG": "التأثيرات المرئية"
+     },
+     "module": "kcm_kwin_effects"
+    },
+    {
+     "id": "cat-magnifier",
+     "kind": "kcm",
+     "label": {
+      "en": "Magnifier",
+      "ar_EG": "المكبّر"
+     },
+     "catalogue": "Magnifier",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Full-screen zoom",
+      "ar_EG": "المكبّر"
+     },
+     "module": "kcm_kwin_effects"
+    },
+    {
+     "id": "cat-colorfilters",
+     "kind": "kcm",
+     "label": {
+      "en": "Color filters",
+      "ar_EG": "فلاتر الألوان"
+     },
+     "catalogue": "Color filters",
+     "effort": "Mid",
+     "desc": {
+      "en": "Grayscale and invert",
+      "ar_EG": "فلاتر الألوان"
+     },
+     "module": "kcm_colorblindnesscorrection"
+    },
+    {
+     "id": "cat-contrastthemes",
+     "kind": "kcm",
+     "label": {
+      "en": "Contrast themes",
+      "ar_EG": "سمات التباين"
+     },
+     "catalogue": "Contrast themes",
+     "effort": "Cheap",
+     "desc": {
+      "en": "High-contrast color schemes",
+      "ar_EG": "سمات التباين"
+     },
+     "module": "kcm_colors"
+    },
+    {
+     "id": "cat-screenreadernarrator",
+     "kind": "planned",
+     "label": {
+      "en": "Screen reader (Narrator)",
+      "ar_EG": "قارئ الشاشة"
+     },
+     "catalogue": "Screen reader (Narrator)",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: Orca",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-stickytogglefilterandmou",
+     "kind": "kcm",
+     "label": {
+      "en": "Sticky, Toggle, Filter and Mouse keys",
+      "ar_EG": "مفاتيح اللصق والتبديل والتصفية والماوس"
+     },
+     "catalogue": "Sticky, Toggle, Filter and Mouse keys",
+     "effort": "Cheap",
+     "desc": {
+      "en": "The KAccess module covers the set",
+      "ar_EG": "مفاتيح اللصق والتبديل والتصفية والماوس"
+     },
+     "module": "kcm_access"
+    },
+    {
+     "id": "cat-onscreenkeyboard",
+     "kind": "planned",
+     "label": {
+      "en": "On-screen keyboard",
+      "ar_EG": "لوحة المفاتيح على الشاشة"
+     },
+     "catalogue": "On-screen keyboard",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: Maliit virtual keyboard",
+      "ar_EG": "مخطط"
+     }
+    }
+   ]
+  },
+  {
+   "id": "privacy",
+   "label": {
+    "en": "Privacy & security",
+    "ar_EG": "الخصوصية والأمان"
+   },
+   "items": [
+    {
+     "id": "cat-telemetryanddiagnostics",
+     "kind": "info",
+     "label": {
+      "en": "Telemetry and diagnostics",
+      "ar_EG": "القياس عن بعد"
+     },
+     "catalogue": "Telemetry and diagnostics",
+     "effort": "Cheap",
+     "desc": {
+      "en": "ElTo collects no telemetry or diagnostics.",
+      "ar_EG": "غير مطلوب"
+     }
+    },
+    {
+     "id": "cat-apppermissions",
+     "kind": "planned",
+     "label": {
+      "en": "App permissions",
+      "ar_EG": "أذونات التطبيقات"
+     },
+     "catalogue": "App permissions",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: xdg-desktop-portal where apps use portals; coarser than Windows, note the difference",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-deviceencryption",
+     "kind": "planned",
+     "label": {
+      "en": "Device encryption",
+      "ar_EG": "تشفير الجهاز"
+     },
+     "catalogue": "Device encryption",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: LUKS full-disk encryption at install time",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-firewall",
+     "kind": "planned",
+     "label": {
+      "en": "Firewall",
+      "ar_EG": "الجدار الناري"
+     },
+     "catalogue": "Firewall",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: ufw with a simple toggle front end",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-antiviruswindowssecurity",
+     "kind": "info",
+     "label": {
+      "en": "Antivirus (Windows Security)",
+      "ar_EG": "مضاد الفيروسات"
+     },
+     "catalogue": "Antivirus (Windows Security)",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Not needed for parity; ClamAV can be added as an optional extra.",
+      "ar_EG": "غير مطلوب"
+     }
+    }
+   ]
+  },
+  {
+   "id": "update",
+   "label": {
+    "en": "Update & recovery",
+    "ar_EG": "التحديث والاستعادة"
+   },
+   "items": [
+    {
+     "id": "cat-checkforupdatesandinstal",
+     "kind": "planned",
+     "label": {
+      "en": "Check for updates and install",
+      "ar_EG": "التحقق من التحديثات"
+     },
+     "catalogue": "Check for updates and install",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: pacman -Syu through Discover, or a Quickshell updater module with a tray badge",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-updatehistory",
+     "kind": "planned",
+     "label": {
+      "en": "Update history",
+      "ar_EG": "سجل التحديثات"
+     },
+     "catalogue": "Update history",
+     "effort": "Cheap",
+     "desc": {
+      "en": "Planned: A small viewer over the pacman log",
+      "ar_EG": "مخطط"
+     }
+    },
+    {
+     "id": "cat-pauseupdatesandactivehou",
+     "kind": "planned",
+     "label": {
+      "en": "Pause updates and active hours",
+      "ar_EG": "إيقاف التحديثات"
+     },
+     "catalogue": "Pause updates and active hours",
+     "effort": "Mid",
+     "desc": {
+      "en": "Planned: Scheduling inside the updater module",
+      "ar_EG": "مخطط"
+     }
+    }
+   ]
+  },
+  {
+   "id": "about",
+   "label": {
+    "en": "About",
+    "ar_EG": "حول"
+   },
+   "items": [
+    {
+     "id": "p-about",
+     "kind": "page",
+     "page": "about",
+     "label": {
+      "en": "About this computer",
+      "ar_EG": "حول هذا الجهاز"
+     },
+     "desc": {
+      "en": "Name, CPU, memory, build",
+      "ar_EG": "الاسم والمعالج والذاكرة والإصدار"
+     },
+     "keywords": "version"
+    },
+    {
+     "id": "aboutdistro",
+     "label": {
+      "en": "About this system",
+      "ar_EG": "عن النظام"
+     },
+     "module": "kcm_about-distro",
+     "package": "kinfocenter",
+     "desc": {
+      "en": "Device, CPU, RAM, build",
+      "ar_EG": "الجهاز والمعالج والرام والإصدار"
+     },
+     "kind": "kcm"
+    },
+    {
+     "id": "p-allpanels",
+     "kind": "page",
+     "page": "system",
+     "label": {
+      "en": "All advanced panels",
+      "ar_EG": "كل اللوحات المتقدمة"
+     },
+     "desc": {
+      "en": "Every KDE panel in one list",
+      "ar_EG": "كل لوحات كيدي في قائمة واحدة"
+     },
+     "keywords": "kde advanced"
+    }
+   ]
+  }
+ ]
+}

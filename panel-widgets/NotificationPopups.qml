@@ -16,8 +16,8 @@ PanelWindow {
         right: true
     }
     margins {
-        top: 12
-        right: 12
+        top: Theme.qpOn ? Theme.panelHeight + 8 : 12
+        right: Theme.qpOn ? 8 : 12
     }
     implicitWidth: 360
     implicitHeight: 480
@@ -31,6 +31,11 @@ PanelWindow {
         item: stack
     }
 
+    property alias server: server
+    property alias history: hist
+    property bool quickOpen: false
+    ListModel { id: hist }
+
     NotificationServer {
         id: server
         bodySupported: true
@@ -39,6 +44,8 @@ PanelWindow {
         keepOnReload: false
         onNotification: n => {
             n.tracked = true;
+            hist.insert(0, { summary: n.summary, body: n.body, critical: n.urgency === NotificationUrgency.Critical, ts: Date.now() });
+            if (hist.count > 50) hist.remove(50, hist.count - 50);
             Sound.play("notification");
         }
     }
@@ -46,7 +53,7 @@ PanelWindow {
     ListView {
         id: stack
         // Do Not Disturb (DrawerState.dnd): the popups are not drawn, the notifications stay tracked.
-        visible: !DrawerState.dnd
+        visible: !DrawerState.dnd && !(Theme.qpOn && win.quickOpen)
         anchors {
             left: parent.left
             right: parent.right
@@ -64,10 +71,10 @@ PanelWindow {
             width: ListView.view.width
             implicitHeight: col.implicitHeight + 24
             height: implicitHeight
-            radius: 14
-            color: ElToPalette.cream
+            radius: Theme.qpOn ? Theme.qpRadii.r8 : 14
+            color: Theme.qpOn ? Theme.qpSurface : ElToPalette.cream
             border.width: 1
-            border.color: modelData.urgency === NotificationUrgency.Critical ? ElToPalette.rust : ElToPalette.inactiveBg
+            border.color: modelData.urgency === NotificationUrgency.Critical ? (Theme.qpOn ? Theme.qpDanger : ElToPalette.rust) : (Theme.qpOn ? Theme.qpBorder : ElToPalette.inactiveBg)
 
             Column {
                 id: col
@@ -83,9 +90,11 @@ PanelWindow {
                     width: parent.width
                     text: card.modelData.summary
                     elide: Text.ElideRight
-                    font.pixelSize: 15
-                    font.bold: true
-                    color: ElToPalette.text
+                    font.family: Theme.qpOn ? Theme.sans : ""
+                    font.pixelSize: Theme.qpOn ? 13 : 15
+                    font.bold: !Theme.qpOn
+                    font.weight: Theme.qpOn ? Font.DemiBold : Font.Normal
+                    color: Theme.qpOn ? Theme.qpText : ElToPalette.text
                 }
                 Text {
                     width: parent.width
@@ -94,8 +103,9 @@ PanelWindow {
                     wrapMode: Text.Wrap
                     maximumLineCount: 4
                     elide: Text.ElideRight
-                    font.pixelSize: 14
-                    color: ElToPalette.midGreen
+                    font.family: Theme.qpOn ? Theme.sans : ""
+                    font.pixelSize: Theme.qpOn ? 12 : 14
+                    color: Theme.qpOn ? Theme.qpTextSecondary : ElToPalette.midGreen
                 }
             }
 

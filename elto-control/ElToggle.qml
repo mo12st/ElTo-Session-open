@@ -12,7 +12,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 15
+        radius: Theme.pillR(height)
         color: root.checked ? Theme.color("midGreen") : Theme.divider
         Behavior on color { ColorAnimation { duration: Theme.ms(150) } }
         Rectangle {

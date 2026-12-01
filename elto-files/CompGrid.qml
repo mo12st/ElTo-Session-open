@@ -15,7 +15,7 @@ Item {
         return r
     }
     Flow {
-        width: parent.width; spacing: 6
+        width: parent.width; spacing: 4
         Repeater {
             model: g.items
             Item {
@@ -24,7 +24,7 @@ Item {
                 readonly property bool hov: ma.containsMouse
                 width: 104; height: 104
                 Item {
-                    anchors { top: parent.top; horizontalCenter: parent.horizontalCenter } width: 56; height: 46
+                    anchors { top: parent.top; horizontalCenter: parent.horizontalCenter } width: 56; height: 48
                     DriveArt { visible: cell.modelData.drive; th: g.th; width: 52; anchors.centerIn: parent; usb: cell.modelData.drive && cell.modelData.d.removable }
                     FolderArt { visible: !cell.modelData.drive; th: g.th; width: 52; anchors.centerIn: parent }
                 }
@@ -37,12 +37,12 @@ Item {
                 Text {
                     anchors { top: parent.top; topMargin: 72; horizontalCenter: parent.horizontalCenter }
                     text: cell.modelData.drive ? (cell.modelData.d.mount === "" ? "not mounted" : page.pct(cell.modelData.d) + "% used") : (app.counts[page.folderPath(cell.modelData.name)] || 0) + " items"
-                    color: th.textMuted; font.family: th.sans; font.pixelSize: 9
+                    color: th.textMuted; font.family: th.sans; font.pixelSize: 11
                 }
                 Text {
                     visible: cell.modelData.drive && cell.modelData.d.removable && cell.modelData.d.dev !== ""
                     anchors { top: parent.top; topMargin: 86; horizontalCenter: parent.horizontalCenter }
-                    text: Lang.t("trail.eject", "Eject"); color: th.text; font.family: th.sans; font.pixelSize: 9; font.underline: true
+                    text: Lang.t("trail.eject", "Eject"); color: th.text; font.family: th.sans; font.pixelSize: 11; font.underline: true
                     MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(cell.modelData.d.dev) }
                 }
                 MouseArea {
@@ -54,7 +54,7 @@ Item {
     }
     Rectangle {   // status bar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 6 }
-        height: 22; color: "transparent"
+        height: 24; color: "transparent"
         Bevel { th: g.th; raised: false }
         Text {
             x: 8; anchors.verticalCenter: parent.verticalCenter; color: th.text; font.family: th.sans; font.pixelSize: 11

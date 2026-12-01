@@ -14,8 +14,8 @@ Flickable {
     readonly property var usbDrives: group(true)
     component GHead: Item {
         property string label
-        width: r.width; height: 26
-        Text { id: t; anchors.verticalCenter: parent.verticalCenter; text: parent.label; color: Qt.darker(th.accent, 1.5); font.family: th.sans; font.pixelSize: 15 }
+        width: r.width; height: 24
+        Text { id: t; anchors.verticalCenter: parent.verticalCenter; text: parent.label; color: Qt.darker(th.accent, 1.5); font.family: th.sans; font.pixelSize: 14 }
         Rectangle { x: t.width + 10; y: 13; width: parent.width - x - 8; height: 1
             gradient: Gradient { orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: Qt.alpha(th.accent, 0.7) }
@@ -39,13 +39,13 @@ Flickable {
                 Rectangle { width: parent.width; height: parent.height / 2; color: Qt.alpha("white", 0.4) }
             }
         }
-        Text { x: 78; y: 37; text: page.driveSub(row.d); color: th.textMuted; font.family: th.sans; font.pixelSize: 10 }
+        Text { x: 78; y: 37; text: page.driveSub(row.d); color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
         Rectangle {
             visible: row.d.removable && row.d.dev !== ""
             anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-            width: 60; height: 22; radius: 11; color: th.surface; border.width: 1; border.color: th.divider
+            width: 60; height: 24; radius: 11; color: th.surface; border.width: 1; border.color: th.divider
             Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; margins: 2 } height: 9; radius: 5; color: Qt.alpha("white", 0.5) }
-            Text { anchors.centerIn: parent; text: Lang.t("trail.eject", "Eject"); color: th.text; font.family: th.sans; font.pixelSize: 10 }
+            Text { anchors.centerIn: parent; text: Lang.t("trail.eject", "Eject"); color: th.text; font.family: th.sans; font.pixelSize: 11 }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(row.d.dev) }
         }
     }
@@ -60,12 +60,12 @@ Flickable {
                     id: fr
                     required property string modelData
                     readonly property string p: page.folderPath(modelData)
-                    width: (r.width - 8) / 3; height: 34; radius: 4
+                    width: (r.width - 8) / 3; height: 32; radius: 4
                     color: fma.containsMouse ? Qt.alpha(th.accent, 0.12) : "transparent"
                     border.width: fma.containsMouse ? 1 : 0; border.color: Qt.alpha(th.accent, 0.5)
                     FolderArt { th: r.th; x: 6; anchors.verticalCenter: parent.verticalCenter; width: 30 }
                     Text { x: 44; y: 3; text: fr.modelData; color: th.text; font.family: th.sans; font.pixelSize: 12 }
-                    Text { x: 44; y: 18; text: (app.counts[fr.p] || 0) + " items"; color: th.textMuted; font.family: th.sans; font.pixelSize: 9 }
+                    Text { x: 44; y: 18; text: (app.counts[fr.p] || 0) + " items"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                     MouseArea { id: fma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(fr.p) }
                 }
             }

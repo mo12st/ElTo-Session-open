@@ -117,10 +117,12 @@ def validate_world(world, dirname):
             if rval not in colors:
                 errors.append("role %r points at unknown color %r" % (rname, rval))
     dock = _get(world, "defaults.dock")
-    if dock is not None and dock not in ("island", "bar"):
+    # the variants DockStyle.qml marks real; concept ids and unknown values fall back to island
+    real_docks = ("island", "bar", "segments", "paper-ribbon", "floating-islands", "bottom-dock", "side-rail")
+    if dock is not None and dock not in real_docks:
         # HANDOFF section 2 (PR #58): unknown dock values fall back to island
         # with a warning; the catalog records them but flags the warning.
-        errors.append("defaults.dock %r not in island|bar (shell falls back to island)" % dock)
+        errors.append("defaults.dock %r not in %s (shell falls back to island)" % (dock, "|".join(real_docks)))
     if INCLUDE_FILEMANAGER and not _present(world.get("filemanager")):
         errors.append("filemanager block required by flag but absent")
     return errors

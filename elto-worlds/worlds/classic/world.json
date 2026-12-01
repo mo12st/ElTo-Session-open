@@ -18,7 +18,7 @@
   },
   "defaults": {
     "wallpaper": "assets/wallpapers/main.jpg",
-    "dock": "island",
+    "dock": "segments",
     "notch": "clock",
     "notchMode": "show",
     "sounds": true
@@ -65,7 +65,7 @@
     "systemTheme": "breeze"
   },
   "options": {
-    "dock": "island",
+    "dock": "segments",
     "notch": "clock",
     "wallpaper": "assets/wallpaper.jpg",
     "motion": "soft",
@@ -82,7 +82,8 @@
     "launcherLabel": "",
     "launcherLogoSize": 24,
     "taskStyle": "icon",
-    "activeIndicator": "bar"
+    "activeIndicator": "bar",
+    "trayStyle": "quiet"
   },
   "sounds": {
     "enabled": true,

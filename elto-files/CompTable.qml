@@ -14,7 +14,7 @@ Flickable {
     function bar(pc) { var n = Math.round(pc / 10); return "[" + "#".repeat(n) + "-".repeat(10 - n) + "]" }
     component Line: Text { color: th.text; font.family: th.mono; font.pixelSize: 12 }
     Column {
-        id: col; width: r.width; spacing: 3
+        id: col; width: r.width; spacing: 4
         Line { text: "$ df -h"; color: th.accent }
         Line { text: r.pad("Filesystem", 14) + r.lpad(Lang.t("trail.sort.size", "Size"), 8) + r.lpad("Used", 8) + r.lpad("Avail", 8) + "  " + r.pad("Capacity", 13) + "Mounted on"; color: th.textMuted }
         Repeater {

@@ -15,7 +15,7 @@ Flickable {
         property string label
         default property alias content: body.data
         property real bodyH: 60
-        width: r.width - 10; height: 20 + bodyH; color: th.surface; border.width: 2; border.color: th.text
+        width: r.width - 10; height: 24 + bodyH; color: th.surface; border.width: 2; border.color: th.text
         Rectangle { x: 5; y: 5; z: -1; width: parent.width; height: parent.height; color: Qt.alpha(th.text, 0.4) }
         Bevel { th: r.th }
         Rectangle {
@@ -24,7 +24,7 @@ Flickable {
                 GradientStop { position: 0; color: th.accent }
                 GradientStop { position: 1; color: th.selection } }
             Text { x: 6; anchors.verticalCenter: parent.verticalCenter; text: w.label; color: r.barText; font.family: th.mono; font.bold: true; font.pixelSize: 12 }
-            Row { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } spacing: 3
+            Row { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } spacing: 4
                 Repeater { model: 3; Rectangle { width: 10; height: 10; color: th.surface; border.width: 1; border.color: th.text } } }
         }
         Item { id: body; x: 2; y: 22; width: parent.width - 4; height: parent.height - 24 }
@@ -44,7 +44,7 @@ Flickable {
                         width: parent.width / page.folders.length; height: 72
                         FolderArt { th: r.th; width: 48; anchors { top: parent.top; horizontalCenter: parent.horizontalCenter } }
                         Text { anchors { top: parent.top; topMargin: 46; horizontalCenter: parent.horizontalCenter } text: fc.modelData; color: th.text; font.family: th.mono; font.pixelSize: 12 }
-                        Text { anchors { top: parent.top; topMargin: 60; horizontalCenter: parent.horizontalCenter } text: (app.counts[fc.p] || 0) + " items"; color: th.textMuted; font.family: th.mono; font.pixelSize: 10 }
+                        Text { anchors { top: parent.top; topMargin: 60; horizontalCenter: parent.horizontalCenter } text: (app.counts[fc.p] || 0) + " items"; color: th.textMuted; font.family: th.mono; font.pixelSize: 11 }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(fc.p) }
                     }
                 }
@@ -70,7 +70,7 @@ Flickable {
                 Text { x: tr.x + tr.width + 8; y: 28; text: dw.pc + "%"; color: dw.pc >= 85 ? th.accent : th.text; font.family: th.mono; font.bold: true; font.pixelSize: 13 }
                 Rectangle {
                     visible: dw.modelData.removable && dw.modelData.dev !== ""
-                    x: parent.width - 80; y: 6; width: 64; height: 20; color: th.accent; border.width: 2; border.color: th.text
+                    x: parent.width - 80; y: 6; width: 64; height: 24; color: th.accent; border.width: 2; border.color: th.text
                     Text { anchors.centerIn: parent; text: Lang.t("trail.eject", "Eject"); color: r.barText; font.family: th.mono; font.pixelSize: 11 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.eject(dw.modelData.dev) }
                 }

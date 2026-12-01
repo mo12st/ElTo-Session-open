@@ -29,10 +29,10 @@ Item {
             required property int index
             required property var modelData
             readonly property bool sel: resList.currentIndex === index
-            width: resList.width; height: 40; radius: 4
+            width: resList.width; height: 48; radius: 4
             color: res.sel ? th.selection : (resMa.containsMouse ? Qt.alpha(th.accent, 0.1) : "transparent")
             Item {
-                x: 8; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26
+                x: 8; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24
                 FolderArt { visible: res.modelData.dir; th: sp.th; anchors.fill: parent }
                 LIcon { visible: !res.modelData.dir; th: sp.th; anchors.centerIn: parent; size: 15; name: sp.win.fileIcon(res.modelData.name); tint: res.sel ? th.onSel() : th.text }
             }
@@ -44,12 +44,12 @@ Item {
             Text {
                 x: 44; y: 22; width: parent.width - 220; elide: Text.ElideMiddle
                 text: sp.parentDir(res.modelData.path); color: res.sel ? th.onSel() : th.textMuted
-                font.family: th.sans; font.pixelSize: 10
+                font.family: th.sans; font.pixelSize: 11
             }
             Text {
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 text: res.modelData.dir ? Lang.t("trail.kind.folder", "Folder") : ""
-                color: res.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 10
+                color: res.sel ? th.onSel() : th.textMuted; font.family: th.sans; font.pixelSize: 11
             }
             MouseArea {
                 id: resMa
@@ -62,11 +62,11 @@ Item {
     Text {
         visible: sp.win.searching
         anchors.centerIn: parent; text: "Searching..."
-        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 15
+        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 14
     }
     Text {
         visible: !sp.win.searching && resList.count === 0 && sp.win.searchMode
         anchors.centerIn: parent; text: Lang.t("trail.nomatch", "No matches")
-        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 15
+        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 14
     }
 }

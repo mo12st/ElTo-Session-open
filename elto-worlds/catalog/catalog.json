@@ -133,7 +133,7 @@
         "surfaceAlt": "#efe9d8"
       },
       "defaults": {
-        "dock": "island",
+        "dock": "segments",
         "sounds": true,
         "wallpaper": "assets/wallpapers/main.jpg"
       },
@@ -144,7 +144,8 @@
         "launcherLogo": "assets/launcher.png",
         "launcherLogoSize": 24,
         "launcherMark": "logo",
-        "taskStyle": "icon"
+        "taskStyle": "icon",
+        "trayStyle": "quiet"
       },
       "id": "classic",
       "kind": "data",
