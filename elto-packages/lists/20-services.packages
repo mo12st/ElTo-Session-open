@@ -15,7 +15,9 @@ libpulse          # Pulse client library (VM-proven list).
 networkmanager    # Network backend for Quickshell.Networking.
 # iwd             # Optional: NM wifi backend (lighter than wpa_supplicant).
 bluez             # Bluetooth daemon (BlueZ over D-Bus).
-# bluez-utils     # Optional: bluetoothctl for debugging pairing.
+bluez-utils       # bluetoothctl: pair/connect/forget actions from the shell
+                  # and the settings Bluetooth page shell out to it; without it
+                  # those buttons fail. Made real 2026-12-01. ISO cost +1.2 MiB.
 upower            # Power/battery daemon for Quickshell.Services.UPower.
 playerctl         # MPRIS CLI; Notch.qml runs `playerctl metadata`.
 polkit-kde-agent  # GUI polkit authentication agent (NM system connections,
@@ -26,8 +28,17 @@ xdg-desktop-portal-gtk    # GTK portal backend. The KDE backend is avoided on
                           # plasma-workspace (Plasma Shell). See AVOIDED.md.
                           # Cost: KDE screen-sharing/remote-desktop portals
                           # unavailable until this trade-off is revisited.
-# brightnessctl   # Optional on real hardware: screen brightness without
-                  # powerdevil (which pulls plasma-workspace, see AVOIDED.md).
+brightnessctl     # Screen brightness on real hardware, in place of powerdevil
+                  # (which pulls plasma-workspace, see AVOIDED.md). Made real
+                  # 2026-12-01 with brightness in scope. ISO cost +0.01 MiB.
+pipewire-audio    # Carries the bluez5 SPA plugin (libspa-bluez5 + aptX/LDAC/
+                  # AAC codecs), ALSA card profiles. Without it a paired
+                  # Bluetooth headset never appears as a sink. Already pulled
+                  # transitively (delta +0.0 MiB); listed explicitly because the
+                  # Audio/Bluetooth pages depend on it directly. (2026-12-01.)
+colord            # ICC profile enumeration and apply for the settings Display
+                  # page. Verified clean of plasma-workspace. ISO cost +1.8 MiB.
+                  # (2026-12-01 Phase 1 surface.)
 pciutils          # lspci: hardware inventory for the Doctor check (owner-
                   # approved add 2026-11-27; Doctor skips cleanly without it).
 mesa-demos        # glxinfo/glxgears: GL renderer diagnosis for Doctor.

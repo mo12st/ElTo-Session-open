@@ -3,8 +3,8 @@
 # it (scope discipline: new apps need the owner's approval).
 # Verified against the live Arch repos on 2026-11-27.
 
-foot              # Wayland-native terminal, tiny (used by all spike boots).
-konsole           # KDE terminal (dockfn spike boots).
+konsole           # KDE terminal (dockfn spike boots). The default install gets
+                  # the minimal foot instead (see 10-session).
 dolphin           # KDE file manager.
 kate              # KDE text editor.
 gwenview          # KDE image viewer.

@@ -26,7 +26,8 @@ by adding plasma-workspace to the avoided list again without the owner's decisio
 | `plasma-nm` | Network applet; depends on `plasma-workspace`. ElTo has its own Network widget (`Quickshell.Networking`). |
 | `powerdevil` | Power management daemon; depends on `plasma-workspace`. Brightness on real hardware: `brightnessctl` (optional line in 20-services). |
 | `discover` | Plasma software center; Plasma-tied UI, out of scope. Package management stays `pacman`. |
-| `kscreen` | Plasma display configuration; pulls Plasma KCMs. Display setup is KWin config territory for now. |
+| `kscreen` (the Plasma KCM host claim) | CORRECTION (2026-12-01): an earlier row here said kscreen "pulls Plasma KCMs" and was avoided. That was wrong. kscreen depends on libkscreen, libplasma (library), kcmutils, plasma5support and layer-shell-qt - no `plasma-workspace` - and is now in `20-services` backing the settings Display page. `kcmutils` is a library, not the System Settings shell. |
+| `xkeyboard-config` | Not a package problem: it is a hard dependency of `libxkbcommon`, so keyboard-layout data is already on the ISO. Verified 2026-12-01 against the repo metadata; no explicit entry needed. |
 
 ## Duplicates an ElTo shell function
 
