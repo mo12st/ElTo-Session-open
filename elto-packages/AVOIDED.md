@@ -6,6 +6,15 @@ Shell itself, depend on it, or duplicate what the ElTo shell already does.
 Dependency facts below come from the live Arch package metadata
 (archlinux.org package API), checked 2026-11-27, Plasma 6.8.3.
 
+## Rule: plasma-workspace is installed but never started (provisional, reversible)
+
+The ISO does install `plasma-workspace`. The chain is `plasma-integration` (lists/10-session) -> `xdg-desktop-portal-kde`
+-> `plasma-workspace` (all verified at Plasma 6.8.3 on 2026-12-01). Dropping `plasma-integration` would leave KDE apps
+unthemed, so the rule is "installed, never started": the ElTo session never launches `plasmashell`, the user unit
+`plasma-plasmashell.service` is masked, and Plasma session entries and autostarts are removed. `session/check-no-plasmashell.sh`
+(`elto-check-no-plasmashell` on the image) proves it in a logged-in session. Do not "fix" this by removing plasma-integration or
+by adding plasma-workspace to the avoided list again without the owner's decision. Status: a project call, not yet confirmed by the owner.
+
 ## Pulls in Plasma Shell (plasma-workspace / plasmashell)
 
 | Package | Why avoided |
