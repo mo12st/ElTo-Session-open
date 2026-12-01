@@ -39,6 +39,14 @@ Item {
         Rectangle { visible: art.style !== "flat"; x: 14*u; y: 33*u; width: 10*u; height: 5*u; radius: 2.5*u; color: th.accent }
     }
 
+    // bigsur (Quiet Precision content art): SVG from icons/qp (source: icons/qp/gen_qp_art.py), light or dark.
+    Image {
+        visible: art.style === "bigsur"; anchors.fill: parent
+        source: visible ? "file://" + Quickshell.shellPath("icons/qp/folder-" + (art.th.qpDark ? "dark" : "light") + ".svg") : ""
+        sourceSize.width: Math.max(1, Math.round(width * 2)); sourceSize.height: Math.max(1, Math.round(height * 2))
+        fillMode: Image.PreserveAspectFit; smooth: true
+    }
+
     // ---- era styles: original vector drawings (no third-party assets) ----
     readonly property color yel: flatFill
     // classic95: flat square yellow folder, dark outline, light top-left and dark bottom-right inner edge

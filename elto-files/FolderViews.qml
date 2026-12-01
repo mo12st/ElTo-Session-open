@@ -5,6 +5,7 @@
 // Folder contents in the arrangement of the world's era (shape.folderView): list, details, content, tiles, cards, ls, names.
 // wdetails is the user-picked Windows Explorer Details view: full-width rows under a sortable column header.
 // The default look (icons) stays in TrailWindow. Same model, same open and select behaviour in every mode.
+import Quickshell
 import QtQuick
 import Qt.labs.folderlistmodel
 
@@ -77,7 +78,13 @@ Item {
         // s is the 100% size; the toolbar zoom slider scales it (Dolphin's icon size).
         width: Math.round(s * fv.win.zoom); height: Math.round(s * fv.win.zoom)
         FolderArt { visible: ic.dir; th: fv.th; width: ic.width; height: ic.width * 0.875; anchors.centerIn: parent; nm: ic.nm }
-        LIcon { visible: !ic.dir; th: fv.th; size: Math.round(ic.width * 0.6); anchors.centerIn: parent; name: win.fileIcon(ic.nm); tint: ic.sel ? th.onSel() : th.text }
+        Image {
+            visible: !ic.dir && fv.th.qpOn; anchors.centerIn: parent; width: ic.width; height: ic.width
+            source: visible ? "file://" + Quickshell.shellPath("icons/qp/" + win.qpFileArt(ic.nm) + ".svg") : ""
+            sourceSize.width: Math.max(1, Math.round(width * 2)); sourceSize.height: Math.max(1, Math.round(height * 2))
+            fillMode: Image.PreserveAspectFit; smooth: true
+        }
+        LIcon { visible: !ic.dir && !fv.th.qpOn; th: fv.th; size: Math.round(ic.width * 0.6); anchors.centerIn: parent; name: win.fileIcon(ic.nm); tint: ic.sel ? th.onSel() : th.text }
     }
     component Hit: MouseArea {
         property int idx

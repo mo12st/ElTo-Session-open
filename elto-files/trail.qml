@@ -46,6 +46,7 @@ ShellRoot {
         readonly property var options: section("options")
         function role(r) { var n = roles[r]; return colors[n] !== undefined ? colors[n] : (colors[r] !== undefined ? colors[r] : "transparent") }
         readonly property bool qpOn: options.qp === "on"
+        readonly property bool qpDark: qpOn && qc("surface", "#FFFFFF").hslLightness < 0.5
         readonly property var qpC: (tok[options.mode === "dark" ? "dark" : "light"] || {})
         function qc(n, fb) { return qpC[n] !== undefined ? qpC[n] : fb }
         readonly property color surface: qpOn ? qc("surface", "#FFFFFF") : role("surface")
@@ -80,7 +81,7 @@ ShellRoot {
         readonly property bool glass: shapeT.glass === true || (typeof shapeT.glass === "number" && shapeT.glass > 0)
         readonly property bool gloss: shapeT.bevel === "rounded-gloss"
         readonly property real surfaceAlpha: typeof shapeT.surfaceAlpha === "number" ? Math.max(0.3, Math.min(1, shapeT.surfaceAlpha)) : 1
-        readonly property string folderArt: ["manila", "flat", "outline", "glass", "classic95", "aero", "luna", "chrome", "garden-tab"].indexOf(shapeT.folderArt) >= 0 ? shapeT.folderArt : (cardKey === "band" ? "luna" : "manila")
+        readonly property string folderArt: qpOn ? "bigsur" : ["manila", "flat", "outline", "glass", "classic95", "aero", "luna", "chrome", "garden-tab"].indexOf(shapeT.folderArt) >= 0 ? shapeT.folderArt : (cardKey === "band" ? "luna" : "manila")
         // Accepts the world file vocabulary "gloss-band" as well as the internal name "band".
         readonly property string cardKey: shapeT.cardArt === "gloss-band" ? "band" : (shapeT.cardArt || "")
         readonly property string cardArt: ["paper", "w95", "vapor", "aero", "pearl", "chrome", "term", "plain", "band"].indexOf(cardKey) >= 0 ? cardKey

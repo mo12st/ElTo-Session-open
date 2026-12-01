@@ -32,6 +32,7 @@ FloatingWindow {
     // decoration's own corner radius changes, nothing here needs to follow it.
     readonly property int contentRadius: 0
     readonly property int statusH: th.cardArt === "band" ? 24 : 0
+    readonly property int qpBarH: th.qpOn ? 28 : 0   // Quiet Precision status bar (items, selection, zoom)
     property bool compOpen: true
     property bool placesOpen: true
     property bool detailsOpen: true
@@ -877,6 +878,18 @@ FloatingWindow {
         return out
     }
     readonly property string folderTitle: titleFor(path)
+    // Quiet Precision content art: SVG name (without folder) for a file, by extension.
+    function qpFileArt(name) {
+        var e = name.lastIndexOf(".") >= 0 ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : ""
+        var m = th.qpDark ? "dark" : "light"
+        if (["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"].indexOf(e) >= 0) return "picture"
+        if (e === "pdf") return "doc-pdf-" + m
+        if (["zip", "tar", "gz", "xz", "zst", "7z", "rar", "bz2"].indexOf(e) >= 0) return "doc-zip-" + m
+        if (e === "md") return "doc-md-" + m
+        if (["odt", "doc", "docx", "rtf"].indexOf(e) >= 0) return "doc-doc-" + m
+        if (["txt", "log"].indexOf(e) >= 0) return "doc-txt-" + m
+        return "doc-file-" + m
+    }
     function fileIcon(name) {
         var e = name.lastIndexOf(".") >= 0 ? name.slice(name.lastIndexOf(".") + 1).toLowerCase() : ""
         if (e === "pdf") return "file-pdf"
@@ -928,7 +941,7 @@ FloatingWindow {
         Rectangle {
             id: side
             readonly property string ca: th.cardArt
-            readonly property color sideCol: ca === "paper" ? Qt.alpha(Qt.darker(th.surface, 1.025), th.surfaceAlpha)
+            readonly property color sideCol: th.qpOn ? th.surfaceAlt : ca === "paper" ? Qt.alpha(Qt.darker(th.surface, 1.025), th.surfaceAlpha)
                 : ca === "w95" ? th.surface
                 : ca === "vapor" ? Qt.darker(th.surface, 1.1)
                 : ca === "aero" ? Qt.alpha(Qt.lighter(th.surface, 1.12), th.surfaceAlpha)
@@ -936,7 +949,7 @@ FloatingWindow {
                 : ca === "band" ? Qt.hsla(th.selection.hslHue, Math.min(1, th.selection.hslSaturation * 1.1), 0.68, 1)
                 : ca === "chrome" ? Qt.darker(th.surface, 1.35)
                 : ca === "term" ? "transparent" : "transparent"
-            width: 176; height: parent.height
+            width: th.qpOn ? 208 : 176; height: parent.height
             color: "transparent"
             Gradient {
                 id: paneGrad
@@ -1022,9 +1035,27 @@ FloatingWindow {
             }
         }
 
+        // ---- Quiet Precision status bar: flat, surfaceSecondary, 1px top border, count + zoom ----
+        Rectangle {
+            visible: win.qpBarH > 0
+            anchors { left: side.right; right: parent.right; bottom: parent.bottom }
+            height: win.qpBarH; color: th.surfaceAlt
+            Rectangle { width: parent.width; height: 1; color: th.divider }
+            Text {
+                x: 12; anchors.verticalCenter: parent.verticalCenter; color: th.textMuted; font.family: th.sans; font.pixelSize: 12
+                text: win.computerMode ? app.drives.length + " drives" : fm.count + " items" + (win.selSet.length > 0 ? ", " + win.selSet.length + " selected" : "")
+            }
+            ZoomSlider {
+                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                enabled: !win.computerMode && !win.archiveMode && !win.searchMode
+                value: win.zoom
+                onSlid: function (v) { win.zoom = v }
+            }
+        }
+
         // ---- main ----
         Item {
-            anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 20; leftMargin: 20; topMargin: 16; bottomMargin: 20 + win.statusH }
+            anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 20; leftMargin: 20; topMargin: 16; bottomMargin: 20 + win.statusH + win.qpBarH }
 
             Row {
                 id: tabBar
@@ -1083,6 +1114,7 @@ FloatingWindow {
             // rows have no room left).
             ZoomSlider {
                 id: zoomSlider
+                visible: win.qpBarH === 0
                 anchors { right: menuBtn.visible ? menuBtn.left : tabBar.right; rightMargin: 6; verticalCenter: tabBar.verticalCenter }
                 enabled: !win.computerMode && !win.archiveMode && !win.searchMode
                 value: win.zoom
