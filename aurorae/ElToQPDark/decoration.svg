@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="69" viewBox="0 0 60 69">
+<g id="decoration">
+<svg id="decoration-topleft" x="0" y="0" width="20" height="40" viewBox="0 0 20 40" overflow="hidden"><path d="M8 40V18 A10 10 0 0 1 18 8H20 V40Z" fill="#202623"/><path d="M8.5 40V18 A9.5 9.5 0 0 1 18 8.5H20" fill="none" stroke="#6E7E75" stroke-width="1"/><rect x="9" y="39" width="11" height="1" fill="#39443D"/></svg>
+<svg id="decoration-top" x="20" y="0" width="20" height="40" viewBox="0 0 20 40" overflow="hidden"><rect x="0" y="8" width="20" height="32" fill="#202623"/><rect x="0" y="8" width="20" height="1" fill="#6E7E75"/><rect x="0" y="39" width="20" height="1" fill="#39443D"/></svg>
+<svg id="decoration-topright" x="40" y="0" width="20" height="40" viewBox="0 0 20 40" overflow="hidden"><g transform="translate(20 0) scale(-1 1)"><path d="M8 40V18 A10 10 0 0 1 18 8H20 V40Z" fill="#202623"/><path d="M8.5 40V18 A9.5 9.5 0 0 1 18 8.5H20" fill="none" stroke="#6E7E75" stroke-width="1"/><rect x="9" y="39" width="11" height="1" fill="#39443D"/></g></svg>
+<svg id="decoration-left" x="0" y="40" width="9" height="20" viewBox="0 0 9 20" overflow="hidden"><rect x="8" y="0" width="1" height="20" fill="#6E7E75"/></svg>
+<svg id="decoration-center" x="20" y="40" width="20" height="20" viewBox="0 0 20 20" overflow="hidden"></svg>
+<svg id="decoration-right" x="40" y="40" width="9" height="20" viewBox="0 0 9 20" overflow="hidden"><rect x="0" y="0" width="1" height="20" fill="#6E7E75"/></svg>
+<svg id="decoration-bottomleft" x="0" y="60" width="9" height="9" viewBox="0 0 9 9" overflow="hidden"><rect x="8" y="0" width="1" height="1" fill="#6E7E75"/></svg>
+<svg id="decoration-bottom" x="20" y="60" width="20" height="9" viewBox="0 0 20 9" overflow="hidden"><rect x="0" y="0" width="20" height="1" fill="#6E7E75"/></svg>
+<svg id="decoration-bottomright" x="40" y="60" width="9" height="9" viewBox="0 0 9 9" overflow="hidden"><rect x="0" y="0" width="1" height="1" fill="#6E7E75"/></svg>
+</g>
+<g id="decoration-inactive">
+<svg id="decoration-inactive-topleft" x="0" y="0" width="20" height="40" viewBox="0 0 20 40" overflow="hidden"><path d="M8 40V18 A10 10 0 0 1 18 8H20 V40Z" fill="#171B19"/><path d="M8.5 40V18 A9.5 9.5 0 0 1 18 8.5H20" fill="none" stroke="#39443D" stroke-width="1"/><rect x="9" y="39" width="11" height="1" fill="#39443D"/></svg>
+<svg id="decoration-inactive-top" x="20" y="0" width="20" height="40" viewBox="0 0 20 40" overflow="hidden"><rect x="0" y="8" width="20" height="32" fill="#171B19"/><rect x="0" y="8" width="20" height="1" fill="#39443D"/><rect x="0" y="39" width="20" height="1" fill="#39443D"/></svg>
+<svg id="decoration-inactive-topright" x="40" y="0" width="20" height="40" viewBox="0 0 20 40" overflow="hidden"><g transform="translate(20 0) scale(-1 1)"><path d="M8 40V18 A10 10 0 0 1 18 8H20 V40Z" fill="#171B19"/><path d="M8.5 40V18 A9.5 9.5 0 0 1 18 8.5H20" fill="none" stroke="#39443D" stroke-width="1"/><rect x="9" y="39" width="11" height="1" fill="#39443D"/></g></svg>
+<svg id="decoration-inactive-left" x="0" y="40" width="9" height="20" viewBox="0 0 9 20" overflow="hidden"><rect x="8" y="0" width="1" height="20" fill="#39443D"/></svg>
+<svg id="decoration-inactive-center" x="20" y="40" width="20" height="20" viewBox="0 0 20 20" overflow="hidden"></svg>
+<svg id="decoration-inactive-right" x="40" y="40" width="9" height="20" viewBox="0 0 9 20" overflow="hidden"><rect x="0" y="0" width="1" height="20" fill="#39443D"/></svg>
+<svg id="decoration-inactive-bottomleft" x="0" y="60" width="9" height="9" viewBox="0 0 9 9" overflow="hidden"><rect x="8" y="0" width="1" height="1" fill="#39443D"/></svg>
+<svg id="decoration-inactive-bottom" x="20" y="60" width="20" height="9" viewBox="0 0 20 9" overflow="hidden"><rect x="0" y="0" width="20" height="1" fill="#39443D"/></svg>
+<svg id="decoration-inactive-bottomright" x="40" y="60" width="9" height="9" viewBox="0 0 9 9" overflow="hidden"><rect x="0" y="0" width="1" height="1" fill="#39443D"/></svg>
+</g>
+</svg>

@@ -69,7 +69,7 @@ package_elto-session() {
   install -Dm644 "$R/welcome/elto-welcome-autostart.desktop" "$pkgdir/etc/xdg/autostart/elto-welcome-autostart.desktop"
   # window decoration, SDDM theme, lock screen package
   install -d "$pkgdir/usr/share/aurorae/themes" "$pkgdir/usr/share/sddm/themes"
-  cp -r "$R/aurorae/ElToClassic" "$pkgdir/usr/share/aurorae/themes/"
+  cp -r "$R/aurorae/ElToClassic" "$R/aurorae/ElToQP" "$R/aurorae/ElToQPDark" "$pkgdir/usr/share/aurorae/themes/"
   cp -r "$R/spike/sddm/elto-classic" "$pkgdir/usr/share/sddm/themes/"
   cp -r "$R/spike/sddm/elto-qp" "$pkgdir/usr/share/sddm/themes/"
   local D="$pkgdir/usr/share/plasma/shells/org.elto.shell"

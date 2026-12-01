@@ -21,7 +21,7 @@ install -m644 "$R/session/elto.desktop" /usr/share/wayland-sessions/elto.desktop
 rm -rf /opt/elto-session/taskbar; cp -r "$R/taskbar" /opt/elto-session/taskbar; rm -f /opt/elto-session/taskbar/test_waybar_gen.py; chmod 755 /opt/elto-session/taskbar/elto-taskbar-backend /opt/elto-session/taskbar/bridge.py
 (cd "$R/plugin/windowlist" && make >/dev/null && install -m755 elto-windowlist /usr/local/bin/elto-windowlist)
 install -d /usr/share/aurorae/themes
-cp -r "$R/aurorae/ElToClassic" /usr/share/aurorae/themes/
+cp -r "$R/aurorae/ElToClassic" "$R/aurorae/ElToQP" "$R/aurorae/ElToQPDark" /usr/share/aurorae/themes/
 # login screen
 install -d /usr/share/sddm/themes
 cp -r "$R/spike/sddm/elto-classic" /usr/share/sddm/themes/
