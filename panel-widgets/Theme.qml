@@ -81,10 +81,10 @@ Singleton {
     readonly property int shadowBlur: shapeT.shadowBlur
     readonly property int shadowOffsetY: shapeT.shadowOffsetY
 
-    readonly property string serif: fontsT.serif
-    readonly property string serifItalic: fontsT.serifItalic !== undefined ? fontsT.serifItalic : (fontsT.serif !== undefined ? fontsT.serif : "")
-    readonly property string sans: fontsT.sans
-    readonly property string mono: fontsT.mono
+    readonly property string serif: fontsT.serif !== undefined ? fontsT.serif : ""
+    readonly property string serifItalic: fontsT.serifItalic !== undefined ? fontsT.serifItalic : ""
+    readonly property string sans: fontsT.sans !== undefined ? fontsT.sans : ""
+    readonly property string mono: fontsT.mono !== undefined ? fontsT.mono : ""
 
     readonly property string dockStyle: optionsT.dock !== undefined ? optionsT.dock : ""
     // options.taskbarMode: "show" | "hidden". Raw value; Dock.qml resolves it through DockStyle (unknown warns once, falls back to show).
