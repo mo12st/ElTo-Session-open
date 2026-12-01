@@ -61,7 +61,6 @@ package_elto-session() {
     install -Dm644 "$i" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$(basename "$i")"
     install -Dm644 "$i" "$pkgdir/usr/share/pixmaps/$(basename "$i")"
   done
-  install -Dm644 "$R/session/elto-customize.desktop" "$pkgdir/usr/share/applications/elto-customize.desktop"
   install -Dm644 "$R/elto-control/elto-control.desktop" "$pkgdir/usr/share/applications/elto-control.desktop"
   install -Dm644 "$R/elto-control/org.elto.Control.service" "$pkgdir/usr/share/dbus-1/services/org.elto.Control.service"
   install -d "$pkgdir/usr/share/kwin/scripts/elto-shortcuts"; cp -r "$R/elto-control/kwin-shortcuts/." "$pkgdir/usr/share/kwin/scripts/elto-shortcuts/"

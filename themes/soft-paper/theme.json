@@ -85,8 +85,7 @@
       "org.mozilla.firefox",
       "org.kde.kate",
       "org.kde.gwenview",
-      "org.mozilla.Thunderbird",
-      "elto-customize"
+      "org.mozilla.Thunderbird"
     ],
     "glyphs": {
       "trail": "folder",
@@ -94,8 +93,7 @@
       "org.mozilla.firefox": "globe.png",
       "org.kde.kate": "notebook-pen",
       "org.kde.gwenview": "image.png",
-      "org.mozilla.Thunderbird": "mail.png",
-      "elto-customize": "palette"
+      "org.mozilla.Thunderbird": "mail.png"
     },
     "glyphDir": "dock/gnome",
     "glyphTint": false

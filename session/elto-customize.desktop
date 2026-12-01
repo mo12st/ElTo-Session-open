@@ -5,3 +5,4 @@ Comment=Appearance, wallpapers and dock
 Exec=quickshell -p /opt/elto-session/panel-widgets/customize.qml
 Icon=elto-customize
 Categories=Settings;
+NoDisplay=true

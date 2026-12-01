@@ -8,7 +8,7 @@ cp -r "$R/panel-widgets" "$R/wallpaper" "$R/wallpapers" "$R/palette" "$R/themes"
 rm -rf /opt/elto-session/elto-worlds; cp -r "$R/elto-worlds" /opt/elto-session/elto-worlds; rm -rf /opt/elto-session/elto-worlds/tests
 chmod 755 /opt/elto-session/elto-worlds/elto-wallpaper-engine /opt/elto-session/elto-worlds/elto-world
 install -d /opt/elto-session/lock; cp -r "$R/lock/assets" /opt/elto-session/lock/
-install -m644 "$R/session/elto-customize.desktop" /usr/share/applications/elto-customize.desktop
+rm -f /usr/share/applications/elto-customize.desktop  # Customize entry removed (owner request)
 install -d /usr/share/icons/hicolor/scalable/apps
 install -m644 "$R"/icons/apps/*.svg /usr/share/icons/hicolor/scalable/apps/
 install -d /usr/share/pixmaps
