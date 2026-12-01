@@ -45,6 +45,8 @@ install -d /opt/elto-session/elto-control
 cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/settings-map.json" "$R/elto-control/icons" /opt/elto-session/elto-control/
 install -m755 "$R/elto-control/elto-control" /usr/local/bin/elto-control
 install -m644 "$R/elto-control/elto-control.desktop" /usr/share/applications/elto-control.desktop
+install -Dm644 "$R/elto-control/org.elto.Control.service" /usr/share/dbus-1/services/org.elto.Control.service
+install -d /usr/share/kwin/scripts/elto-shortcuts; cp -r "$R/elto-control/kwin-shortcuts/." /usr/share/kwin/scripts/elto-shortcuts/
 # Trail file browser: app + launchers. elto-core's mimeapps.list makes it the
 # default for inode/directory, which only resolves once trail.desktop exists here.
 install -d /opt/elto-session/elto-files
