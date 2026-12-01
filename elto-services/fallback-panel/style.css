@@ -1,0 +1,3 @@
+* { font-family: serif; font-size: 14px; }
+window#waybar { background: #f2ead8; color: #3a3226; }
+#custom-reset, #custom-restart, #clock, #taskbar button { padding: 0 10px; }

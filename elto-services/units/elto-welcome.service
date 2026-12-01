@@ -1,0 +1,7 @@
+[Unit]
+Description=ElTo Welcome (first run only, started late by the timer)
+ConditionEnvironment=!ELTO_NO_WELCOME
+
+[Service]
+Type=oneshot
+ExecStart=/opt/elto-session/welcome/elto-welcome-autostart.sh

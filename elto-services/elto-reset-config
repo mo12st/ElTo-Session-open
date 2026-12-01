@@ -1,0 +1,15 @@
+#!/bin/sh
+# Safe mode: move ~/.config/elto aside (never deleted) so the shell starts from defaults, then restart it.
+set -eu
+c=${XDG_CONFIG_HOME:-$HOME/.config}/elto
+if [ -d "$c" ]; then
+  b="$c.bak-$(date +%Y%m%d-%H%M%S)"
+  mv "$c" "$b"
+  msg="Your old settings are kept in $b"
+else
+  msg="No ElTo config found, restarting the shell"
+fi
+command -v notify-send >/dev/null 2>&1 && notify-send -a ElTo "ElTo config reset" "$msg"
+echo "$msg"
+systemctl --user reset-failed elto-shell.service 2>/dev/null || true
+systemctl --user start elto-shell.service

@@ -1,0 +1,9 @@
+[Unit]
+Description=ElTo fallback panel (Waybar: clock, windows, Reset ElTo config)
+Conflicts=elto-shell.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/waybar -c /opt/elto-session/services/fallback-panel/config.jsonc -s /opt/elto-session/services/fallback-panel/style.css
+Restart=on-failure
+RestartSec=2

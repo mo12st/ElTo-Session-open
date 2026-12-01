@@ -1,0 +1,10 @@
+{
+  "layer": "top", "position": "bottom", "height": 36,
+  "modules-left": ["custom/reset"],
+  "modules-center": ["wlr/taskbar"],
+  "modules-right": ["custom/restart", "clock"],
+  "wlr/taskbar": { "on-click": "activate", "on-click-middle": "close" },
+  "custom/restart": { "format": "Restart shell", "tooltip": false, "on-click": "systemctl --user reset-failed elto-shell.service; systemctl --user start elto-shell.service" },
+  "custom/reset": { "format": "Reset ElTo config", "tooltip-format": "Back up ~/.config/elto and start fresh", "on-click": "/opt/elto-session/services/elto-reset-config" },
+  "clock": { "format": "{:%H:%M}" }
+}
