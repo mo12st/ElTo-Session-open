@@ -193,5 +193,5 @@ ShellRoot {
     // The window is created only after the theme files have loaded, so its first size (QP 1120x640 or 860x540) is right.
     property bool themeReady: false
     Timer { interval: 450; running: true; onTriggered: app.themeReady = true }
-    Loader { active: app.themeReady; sourceComponent: TrailWindow { app: app } }
+    LazyLoader { active: app.themeReady; component: TrailWindow { app: app } }
 }
