@@ -77,7 +77,6 @@ qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{
 sleep 0.3
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"left"}}]}}' >/dev/null
 sleep 3; }
-lockit() { $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock 2>&1; sleep 8"; }
 
 move() { qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"abs","data":{"axis":"x","value":'$(($1*32767/1280))'}},{"type":"abs","data":{"axis":"y","value":'$(($2*32767/800))'}}]}}' >/dev/null; sleep 1.5; }
 rclick() { move $1 $2
@@ -98,6 +97,7 @@ for m in light dark; do
   $S "$U sh -c 'nohup foot >/tmp/foot_d.log 2>&1 </dev/null &'"; sleep 4
   $S "$U sh -c 'nohup kate >/tmp/kate_d.log 2>&1 </dev/null &'"; sleep 6
   sm t_${m}_02_apps_taskbar_terminal
+  $S 'pkill -x kate; true'; sleep 2; sm t_${m}_02b_terminal
   $S 'pkill -x kate; pkill -x foot; true'; sleep 2
   $S "$U $Q drawer toggle 2>&1 | head -2"; sleep 4; sm t_${m}_03_launcher
   $S "$U $Q drawer toggle 2>&1 | head -2"; sleep 1
@@ -119,7 +119,7 @@ for m in light dark; do
   $S 'pkill -f "[w]elcome.qml"; true'; sleep 2
   $S "$U sh -c 'nohup elto-worlds >/tmp/wor.log 2>&1 </dev/null &'"; sleep 7; sm t_${m}_11_worlds
   $S 'pkill -f "[e]lto-worlds"; true'; sleep 2
-  $S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock 2>&1; sleep 8"; sm t_${m}_12_lockscreen
-  $S "loginctl unlock-sessions; pkill -f '[l]ock/'; sleep 3; true"
   echo "TOUR log $m: $($S "grep -a -iE 'ReferenceError|TypeError|Cannot|not found' /tmp/trail.log /tmp/ctl_d.log /tmp/wl.log /tmp/wor.log 2>/dev/null | sort | uniq -c | sort -rn | head -6 | cut -c1-180 | tr '\n' '|'")"
 done
+# lock screen last (cannot be dismissed over ssh): dark
+$S "$U busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock 2>&1; sleep 8"; sm t_dark_12_lockscreen
