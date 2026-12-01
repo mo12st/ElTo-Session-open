@@ -33,3 +33,10 @@ pciutils          # lspci: hardware inventory for the Doctor check (owner-
 mesa-demos        # glxinfo/glxgears: GL renderer diagnosis for Doctor.
 vulkan-tools      # vulkaninfo: Vulkan driver diagnosis for Doctor.
 pacman-contrib    # checkupdates/paccache: update and cache tooling for Doctor.
+kscreen           # Display configuration (kscreen-doctor CLI + KCM) backing the
+                  # unified settings Display page (owner-approved 2026-12-01).
+                  # Depends on the libplasma LIBRARY only, not Plasma Shell -
+                  # same precedent as kscreenlocker. ISO cost +2.6 MiB.
+                  # pipewire/bluez/networkmanager (nmcli ships inside
+                  # networkmanager) above already back the Audio, Bluetooth
+                  # and Network settings pages; no extra packages needed there.

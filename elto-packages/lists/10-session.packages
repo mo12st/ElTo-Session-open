@@ -30,3 +30,7 @@ plasma5support    # KF6 compatibility data engines, part of the VM-proven
                   # present in every successful VM boot. Verified clean of
                   # plasma-workspace. Candidate for removal in a later audit.
 libnotify         # Desktop notification client library used by apps.
+spectacle         # Screenshot tool bound to Win+Shift+S (owner-approved
+                  # shortcut plan 2026-12-01). Verified: no plasma-workspace/
+                  # libplasma dep. ISO cost +13.2 MiB (includes tesseract OCR
+                  # for its text-extraction feature).
