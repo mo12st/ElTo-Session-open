@@ -1059,7 +1059,8 @@ FloatingWindow {
 
             Row {
                 id: tabBar
-                width: parent.width; height: 32; spacing: 4
+                visible: !th.qpOn || win.tabs.length > 1
+                width: parent.width; height: visible ? 32 : 0; spacing: 4
                 Repeater {
                     model: win.tabs
                     delegate: Rectangle {
@@ -1124,7 +1125,7 @@ FloatingWindow {
             // there has no room left), the toolbar strip in band worlds.
             NavBtn {
                 id: menuBtn
-                visible: win.statusH === 0
+                visible: win.statusH === 0 && !th.qpOn
                 width: 24; height: 24
                 icon: "menu"; tip: Lang.t("trail.menu", "Menu")
                 anchors { right: tabBar.right; verticalCenter: tabBar.verticalCenter }
@@ -1137,14 +1138,34 @@ FloatingWindow {
                 width: parent.width; height: win.statusH > 0 ? 100 : 32; spacing: 8
                 NavBtn { visible: win.statusH === 0; icon: "chev-left"; tip: "Back (Alt+Left)"; enabled: win.hi > 0; onClicked: win.back() }
                 NavBtn { visible: win.statusH === 0; icon: "chev-right"; tip: "Forward (Alt+Right)"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
-                NavBtn { id: newBtn; visible: win.statusH === 0; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(newBtn) }
-                NavBtn { visible: win.statusH === 0; icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
-                NavBtn { visible: win.statusH === 0; icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
-                NavBtn { visible: win.statusH === 0; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipList.length > 0 && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
-                NavBtn { visible: win.statusH === 0; icon: "trash"; tip: "Move to Trash (Del)"; enabled: win.opsSelection; onClicked: win.trashSelection() }
-                NavBtn { visible: win.statusH === 0; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
-                NavBtn { id: sortBtn; visible: win.statusH === 0; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(sortBtn) }
-                NavBtn { id: viewBtn; visible: win.statusH === 0; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(viewBtn) }
+                NavBtn { visible: th.qpOn; icon: "chev-up"; tip: "Up (Alt+Up)"; enabled: !win.computerMode; onClicked: win.up() }
+                NavBtn { id: newBtn; visible: win.statusH === 0 && !th.qpOn; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(newBtn) }
+                NavBtn { visible: win.statusH === 0 && !th.qpOn; icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
+                NavBtn { visible: win.statusH === 0 && !th.qpOn; icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
+                NavBtn { visible: win.statusH === 0 && !th.qpOn; icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipList.length > 0 && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
+                NavBtn { visible: win.statusH === 0 && !th.qpOn; icon: "trash"; tip: "Move to Trash (Del)"; enabled: win.opsSelection; onClicked: win.trashSelection() }
+                NavBtn { visible: win.statusH === 0 && !th.qpOn; icon: "rename"; tip: "Rename (F2)"; enabled: win.opsSelection; onClicked: win.renameSelection() }
+                NavBtn { id: sortBtn; visible: win.statusH === 0 && !th.qpOn; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(sortBtn) }
+                NavBtn { id: viewBtn; visible: win.statusH === 0 && !th.qpOn; icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(viewBtn) }
+            }
+
+            // ---- Quiet Precision toolbar right end: grid/list segmented toggle, sort, menu ----
+            Row {
+                id: qpRight
+                visible: th.qpOn
+                anchors { top: bar.top; right: parent.right }
+                height: 32; spacing: 6
+                Rectangle {   // segmented grid/list toggle: 2 x 34, radius 8, 1px border
+                    width: 70; height: 32; radius: 8; color: th.surface; border.width: 1; border.color: th.qpDark ? "#6E7E75" : "#8E968E"
+                    Rectangle { x: 1; y: 1; width: 34; height: 30; radius: 7; color: win.fview === "icons" ? th.selection : "transparent" }
+                    Rectangle { x: 35; y: 1; width: 34; height: 30; radius: 7; color: win.fview !== "icons" ? th.selection : "transparent" }
+                    LIcon { th: win.th; x: 9; anchors.verticalCenter: parent.verticalCenter; size: 16; name: "grid"; tint: th.text }
+                    LIcon { th: win.th; x: 44; anchors.verticalCenter: parent.verticalCenter; size: 16; name: "list"; tint: th.text }
+                    MouseArea { x: 0; width: 35; height: parent.height; cursorShape: Qt.PointingHandCursor; onClicked: win.viewMode = "icons" }
+                    MouseArea { x: 35; width: 35; height: parent.height; cursorShape: Qt.PointingHandCursor; onClicked: win.viewMode = "details" }
+                }
+                NavBtn { id: qpSort; icon: "sort"; tip: "Sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(qpSort) }
+                NavBtn { id: qpMenu; icon: "menu"; tip: Lang.t("trail.menu", "Menu"); enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.hamburgerMenu(qpMenu) }
             }
 
             // ---- address bar (soft worlds): full width of the main area, like Explorer's.
@@ -1153,7 +1174,7 @@ FloatingWindow {
             Item {
                 id: addrRow
                 visible: win.statusH === 0
-                anchors { top: bar.bottom; topMargin: 6; left: parent.left; right: parent.right }
+                anchors { top: th.qpOn ? bar.top : bar.bottom; topMargin: th.qpOn ? 0 : 6; left: parent.left; leftMargin: th.qpOn ? 118 : 0; right: th.qpOn ? qpRight.left : parent.right; rightMargin: th.qpOn ? 8 : 0 }
                 height: 32
                 Rectangle {
                     id: addrPill
@@ -1279,8 +1300,9 @@ FloatingWindow {
             }
             Text {
                 id: heading
-                visible: !win.computerMode
-                anchors { top: addrRow.visible ? addrRow.bottom : bar.bottom; topMargin: 14; left: parent.left }
+                visible: !win.computerMode && !th.qpOn
+                height: th.qpOn ? 0 : implicitHeight
+                anchors { top: addrRow.visible ? addrRow.bottom : bar.bottom; topMargin: th.qpOn ? 6 : 14; left: parent.left }
                 text: win.folderTitle; color: th.text
                 font.family: th.cardArt === "paper" ? th.serif : th.cardArt === "term" || th.cardArt === "vapor" ? th.mono : th.sans
                 font.bold: th.cardArt === "w95" || th.cardArt === "pearl" || th.cardArt === "chrome" || th.cardArt === "band"; font.weight: th.cardArt === "plain" || th.cardArt === "aero" ? Font.Light : font.weight
@@ -1590,9 +1612,9 @@ FloatingWindow {
         property string icon
         property string tip: ""
         signal clicked()
-        width: 32; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+        width: 32; height: 32; radius: th.qpOn ? 6 : th.radiusPill; color: th.qpOn ? "transparent" : th.surfaceAlt
         opacity: enabled ? 1 : 0.4
-        Bevel { th: win.th }
+        Bevel { th: win.th; visible: !th.qpOn }
         LIcon { th: win.th; anchors.centerIn: parent; size: 16; name: nb.icon; tint: th.text }
         MouseArea { anchors.fill: parent; enabled: nb.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
             onClicked: nb.clicked(); onEntered: win.showTip(nb, nb.tip); onExited: win.hideTip() }
