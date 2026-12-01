@@ -79,6 +79,9 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme -R elto || echo "plymouth: theme set failed (boot unaffected)"
   command -v grub-mkconfig >/dev/null 2>&1 && [ -d /boot/grub ] && grub-mkconfig -o /boot/grub/grub.cfg 2>&1 | tail -1 || true
 fi
+# plasma-workspace is installed (dependency chain of plasma-integration) but plasmashell must never start: mask its user unit
+install -d /etc/systemd/user; ln -sf /dev/null /etc/systemd/user/plasma-plasmashell.service
+install -m755 "$R/session/check-no-plasmashell.sh" /usr/local/bin/elto-check-no-plasmashell
 bash "$R/elto-core/install.sh"
 echo installed
 # license notices (ElTo is GPL-3.0-or-later; copyright Mostafa Helal; third-party licenses kept)

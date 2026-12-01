@@ -24,6 +24,8 @@ dbus-update-activation-environment WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_CURRENT_
 # optional login splash from the Themes store (no-op unless one is set)
 [ -x "$ROOT/session/elto-splash" ] && "$ROOT/session/elto-splash" &
 quickshell -p "$ROOT/panel-widgets/elto-shell.qml" &
+# clipboard history backend for Win+V (cliphist only stores what wl-paste hands it); skipped when not installed
+command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1 && { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }
 # taskbar backend (Waybar default, falls back to the ElTo dock taskbar if Waybar is missing or fails)
 [ -x "$ROOT/taskbar/elto-taskbar-backend" ] && ( sleep 2; ELTO_ROOT="$ROOT" "$ROOT/taskbar/elto-taskbar-backend" ) &
 # first-run Welcome tour (guard exits unless the version marker is missing)
