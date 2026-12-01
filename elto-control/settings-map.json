@@ -1,0 +1,421 @@
+{
+ "version": 1,
+ "note": "Rows open the real KDE settings modules (kcmshell6). The page greys a row whose module is not installed instead of failing. Source of the page list: the Windows settings catalogue (Cheap tier), mapped to modules that run in the ElTo session.",
+ "groups": [
+  {
+   "id": "display",
+   "label": {
+    "en": "Display",
+    "ar_EG": "الشاشة"
+   },
+   "items": [
+    {
+     "id": "display",
+     "label": {
+      "en": "Display and scale",
+      "ar_EG": "الشاشة والتكبير"
+     },
+     "module": "kcm_kscreen",
+     "package": "kscreen",
+     "desc": {
+      "en": "Resolution, scale, orientation, multi-monitor",
+      "ar_EG": "الدقة والتكبير والاتجاه وتعدد الشاشات"
+     }
+    },
+    {
+     "id": "night",
+     "label": {
+      "en": "Night light",
+      "ar_EG": "الإضاءة الليلية"
+     },
+     "module": "kcm_nighttime",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Warmer colors in the evening",
+      "ar_EG": "ألوان أدفى بالليل"
+     }
+    }
+   ]
+  },
+  {
+   "id": "devices",
+   "label": {
+    "en": "Devices",
+    "ar_EG": "الأجهزة"
+   },
+   "items": [
+    {
+     "id": "mouse",
+     "label": {
+      "en": "Mouse",
+      "ar_EG": "الماوس"
+     },
+     "module": "kcm_mouse",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Pointer speed, buttons, scrolling",
+      "ar_EG": "سرعة المؤشر والأزرار والتمرير"
+     }
+    },
+    {
+     "id": "touchpad",
+     "label": {
+      "en": "Touchpad",
+      "ar_EG": "التتش باد"
+     },
+     "module": "kcm_touchpad",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Tap to click, scroll direction",
+      "ar_EG": "النقر باللمس واتجاه التمرير"
+     }
+    },
+    {
+     "id": "keyboard",
+     "label": {
+      "en": "Keyboard and layouts",
+      "ar_EG": "الكيبورد واللغات"
+     },
+     "module": "kcm_keyboard",
+     "package": "plasma-desktop",
+     "desc": {
+      "en": "Layouts and the switching shortcut",
+      "ar_EG": "تخطيطات الكيبورد واختصار التبديل"
+     }
+    },
+    {
+     "id": "printers",
+     "label": {
+      "en": "Printers",
+      "ar_EG": "الطابعات"
+     },
+     "module": "kcm_printer_manager",
+     "package": "print-manager",
+     "desc": {
+      "en": "Add and manage printers (needs the CUPS service)",
+      "ar_EG": "إضافة الطابعات وإدارتها (محتاجة خدمة CUPS)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "network",
+   "label": {
+    "en": "Network and connections",
+    "ar_EG": "الشبكة والاتصالات"
+   },
+   "items": [
+    {
+     "id": "netadv",
+     "label": {
+      "en": "Connections (advanced)",
+      "ar_EG": "الاتصالات (متقدم)"
+     },
+     "module": "kcm_networkmanagement",
+     "package": "plasma-nm",
+     "desc": {
+      "en": "Wi-Fi list, forget, Ethernet, VPN",
+      "ar_EG": "قائمة الواي فاي والنسيان والإيثرنت وVPN"
+     }
+    },
+    {
+     "id": "proxy",
+     "label": {
+      "en": "Proxy",
+      "ar_EG": "البروكسي"
+     },
+     "module": "kcm_proxy",
+     "package": "kio-extras",
+     "desc": {
+      "en": "Manual or automatic proxy",
+      "ar_EG": "بروكسي يدوي أو تلقائي"
+     }
+    },
+    {
+     "id": "btadv",
+     "label": {
+      "en": "Bluetooth (advanced)",
+      "ar_EG": "البلوتوث (متقدم)"
+     },
+     "module": "kcm_bluetooth",
+     "package": "bluedevil",
+     "desc": {
+      "en": "Pair, remove, file transfer",
+      "ar_EG": "الإقران والإزالة ونقل الملفات"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sound",
+   "label": {
+    "en": "Sound",
+    "ar_EG": "الصوت"
+   },
+   "items": [
+    {
+     "id": "soundadv",
+     "label": {
+      "en": "Devices and per-app volume",
+      "ar_EG": "الأجهزة وصوت كل تطبيق"
+     },
+     "module": "kcm_pulseaudio",
+     "package": "plasma-pa",
+     "desc": {
+      "en": "Output, input, per-app volume",
+      "ar_EG": "الإخراج والإدخال وصوت كل تطبيق"
+     }
+    }
+   ]
+  },
+  {
+   "id": "personal",
+   "label": {
+    "en": "Personalization",
+    "ar_EG": "التخصيص"
+   },
+   "items": [
+    {
+     "id": "colors",
+     "label": {
+      "en": "Colors",
+      "ar_EG": "الألوان"
+     },
+     "module": "kcm_colors",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Light or dark colors for apps",
+      "ar_EG": "ألوان فاتحة أو غامقة للتطبيقات"
+     }
+    },
+    {
+     "id": "cursor",
+     "label": {
+      "en": "Pointer theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     },
+     "module": "kcm_cursortheme",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Cursor theme and size",
+      "ar_EG": "شكل المؤشر وحجمه"
+     }
+    },
+    {
+     "id": "fonts",
+     "label": {
+      "en": "Fonts and text size",
+      "ar_EG": "الخطوط وحجم النص"
+     },
+     "module": "kcm_fonts",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Fonts and forced DPI",
+      "ar_EG": "الخطوط وكثافة العرض"
+     }
+    },
+    {
+     "id": "icons",
+     "label": {
+      "en": "Icons",
+      "ar_EG": "الأيقونات"
+     },
+     "module": "kcm_icons",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Icon theme",
+      "ar_EG": "شكل الأيقونات"
+     }
+    },
+    {
+     "id": "lock",
+     "label": {
+      "en": "Lock screen",
+      "ar_EG": "شاشة القفل"
+     },
+     "module": "kcm_screenlocker",
+     "package": "kscreenlocker",
+     "desc": {
+      "en": "Lock after, wallpaper",
+      "ar_EG": "القفل بعد مدة والخلفية"
+     }
+    }
+   ]
+  },
+  {
+   "id": "windows",
+   "label": {
+    "en": "Windows and desktops",
+    "ar_EG": "النوافذ وسطح المكتب"
+   },
+   "items": [
+    {
+     "id": "vdesk",
+     "label": {
+      "en": "Virtual desktops",
+      "ar_EG": "أسطح المكتب الافتراضية"
+     },
+     "module": "kcm_kwin_virtualdesktops",
+     "package": "kwin",
+     "desc": {
+      "en": "Add, rename, switch desktops",
+      "ar_EG": "إضافة الأسطح وتسميتها والتبديل"
+     }
+    },
+    {
+     "id": "alttab",
+     "label": {
+      "en": "Alt+Tab switcher",
+      "ar_EG": "مبدّل Alt+Tab"
+     },
+     "module": "kcm_kwintabbox",
+     "package": "kwin",
+     "desc": {
+      "en": "Switcher style and scope",
+      "ar_EG": "شكل المبدّل ونطاقه"
+     }
+    },
+    {
+     "id": "winbehav",
+     "label": {
+      "en": "Window behavior",
+      "ar_EG": "سلوك النوافذ"
+     },
+     "module": "kcm_kwinoptions",
+     "package": "kwin",
+     "desc": {
+      "en": "Titlebar actions, focus, snapping",
+      "ar_EG": "إجراءات شريط العنوان والتركيز والالتصاق"
+     }
+    },
+    {
+     "id": "effects",
+     "label": {
+      "en": "Visual effects",
+      "ar_EG": "المؤثرات البصرية"
+     },
+     "module": "kcm_kwin_effects",
+     "package": "kwin",
+     "desc": {
+      "en": "Reduce or turn off animations",
+      "ar_EG": "تقليل الحركات أو إيقافها"
+     }
+    }
+   ]
+  },
+  {
+   "id": "apps",
+   "label": {
+    "en": "Apps",
+    "ar_EG": "التطبيقات"
+   },
+   "items": [
+    {
+     "id": "defaults",
+     "label": {
+      "en": "Default apps",
+      "ar_EG": "التطبيقات الافتراضية"
+     },
+     "module": "kcm_componentchooser",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Browser, mail, file manager, terminal",
+      "ar_EG": "المتصفح والإيميل وملفاتك والترمنال"
+     }
+    },
+    {
+     "id": "startup",
+     "label": {
+      "en": "Startup apps",
+      "ar_EG": "تطبيقات بداية التشغيل"
+     },
+     "module": "kcm_autostart",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Login items",
+      "ar_EG": "التطبيقات اللي بتشتغل مع الدخول"
+     }
+    },
+    {
+     "id": "updates",
+     "label": {
+      "en": "Updates and software",
+      "ar_EG": "التحديثات والبرامج"
+     },
+     "module": "kcm_updates",
+     "package": "discover",
+     "desc": {
+      "en": "Update settings (ElTo Discovery)",
+      "ar_EG": "إعدادات التحديث (متجر ElTo)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "accounts",
+   "label": {
+    "en": "Accounts",
+    "ar_EG": "الحسابات"
+   },
+   "items": [
+    {
+     "id": "users",
+     "label": {
+      "en": "Users",
+      "ar_EG": "المستخدمون"
+     },
+     "module": "kcm_users",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Name, picture, password, other users",
+      "ar_EG": "الاسم والصورة وكلمة السر والمستخدمين التانيين"
+     }
+    }
+   ]
+  },
+  {
+   "id": "language",
+   "label": {
+    "en": "Time and language",
+    "ar_EG": "الوقت واللغة"
+   },
+   "items": [
+    {
+     "id": "region",
+     "label": {
+      "en": "Language and region",
+      "ar_EG": "اللغة والمنطقة"
+     },
+     "module": "kcm_regionandlang",
+     "package": "plasma-workspace",
+     "desc": {
+      "en": "Display language and formats (next login)",
+      "ar_EG": "لغة العرض والتنسيقات (بعد الدخول الجاي)"
+     }
+    }
+   ]
+  },
+  {
+   "id": "about",
+   "label": {
+    "en": "About",
+    "ar_EG": "حول"
+   },
+   "items": [
+    {
+     "id": "aboutdistro",
+     "label": {
+      "en": "About this system",
+      "ar_EG": "عن النظام"
+     },
+     "module": "kcm_about-distro",
+     "package": "kinfocenter",
+     "desc": {
+      "en": "Device, CPU, RAM, build",
+      "ar_EG": "الجهاز والمعالج والرام والإصدار"
+     }
+    }
+   ]
+  }
+ ]
+}

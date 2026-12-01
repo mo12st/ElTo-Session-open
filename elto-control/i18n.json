@@ -93,6 +93,7 @@
     "sysUsers": "Users",
     "sysDefaults": "Default applications",
     "sysFonts": "Fonts",
+    "notInstalled": "Not installed on this system",
     "open": "Open"
   },
   "ar_EG": {
@@ -189,6 +190,7 @@
     "sysUsers": "المستخدمون",
     "sysDefaults": "التطبيقات الافتراضية",
     "sysFonts": "الخطوط",
+    "notInstalled": "مش متسطّبة على النظام ده",
     "open": "فتح"
   }
 }
