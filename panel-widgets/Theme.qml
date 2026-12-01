@@ -75,11 +75,11 @@ Singleton {
     readonly property color borderStrong: qpOn ? qpBorderStrong : role("disabled")
     readonly property color focusRing: qpOn ? qpFocus : role("accent")
     function pillR(h) { return qpOn ? (qpRadii.r6 !== undefined ? qpRadii.r6 : 6) : h / 2 }
-    readonly property int radiusWindow: shapeT.radiusWindow
-    readonly property int radiusCard: shapeT.radiusCard
-    readonly property real shadowAlpha: shapeT.shadowAlpha
-    readonly property int shadowBlur: shapeT.shadowBlur
-    readonly property int shadowOffsetY: shapeT.shadowOffsetY
+    readonly property int radiusWindow: shapeT.radiusWindow !== undefined ? shapeT.radiusWindow : 10
+    readonly property int radiusCard: shapeT.radiusCard !== undefined ? shapeT.radiusCard : 8
+    readonly property real shadowAlpha: shapeT.shadowAlpha !== undefined ? shapeT.shadowAlpha : 0
+    readonly property int shadowBlur: shapeT.shadowBlur !== undefined ? shapeT.shadowBlur : 0
+    readonly property int shadowOffsetY: shapeT.shadowOffsetY !== undefined ? shapeT.shadowOffsetY : 0
 
     readonly property string serif: fontsT.serif !== undefined ? fontsT.serif : ""
     readonly property string serifItalic: fontsT.serifItalic !== undefined ? fontsT.serifItalic : ""

@@ -90,7 +90,7 @@ ShellRoot {
             : ({ band: "desktop", w95: "grid", vapor: "windows", aero: "rows", pearl: "tiles", chrome: "gauge", term: "table", plain: "columns" })[cardArt] || "cards"
         readonly property string folderView: ["icons", "list", "details", "content", "tiles", "cards", "ls", "names"].indexOf(shapeT.folderView) >= 0 ? shapeT.folderView
             : ({ band: "tiles", w95: "list", vapor: "details", aero: "content", pearl: "tiles", chrome: "cards", term: "ls", plain: "names" })[cardArt] || "icons"
-        readonly property string iconArt: ["line", "thin", "bold", "pixel", "gloss", "ascii"].indexOf(shapeT.iconArt) >= 0 ? shapeT.iconArt : (cardKey === "band" ? "gloss" : "line")
+        readonly property string iconArt: qpOn ? "line" : ["line", "thin", "bold", "pixel", "gloss", "ascii"].indexOf(shapeT.iconArt) >= 0 ? shapeT.iconArt : (cardKey === "band" ? "gloss" : "line")
         readonly property string mono: fonts.mono || "DejaVu Sans Mono"
         readonly property string snailStyle: ["solid", "outline", "pixel", "glass"].indexOf(shapeT.snail) >= 0 ? shapeT.snail : "solid"
         readonly property string serif: fonts.serif || "Noto Serif Display"
