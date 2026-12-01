@@ -36,6 +36,7 @@ FloatingWindow {
     property bool compOpen: true
     property bool placesOpen: true
     property bool detailsOpen: true
+    property bool detailsPane: false   // Quiet Precision details pane (off by default)
     readonly property string computerPath: "computer:"
     readonly property bool computerMode: path === computerPath
     property string path: app.start === "computer" ? computerPath : app.home
@@ -1053,9 +1054,55 @@ FloatingWindow {
             }
         }
 
+        // ---- Quiet Precision details pane (264px, toggled from the toolbar, off by default) ----
+        Rectangle {
+            id: qpPane
+            visible: th.qpOn && win.detailsPane && !win.computerMode
+            anchors { right: parent.right; top: parent.top; bottom: parent.bottom; bottomMargin: win.qpBarH }
+            width: 264; color: th.surface
+            readonly property int si: win.selSet.length === 1 ? win.selSet[0] : -1
+            readonly property string fp: si >= 0 ? String(fm.get(si, "filePath")) : win.path
+            readonly property string fn: si >= 0 ? String(fm.get(si, "fileName")) : win.folderTitle
+            readonly property bool isDir: si >= 0 ? fm.get(si, "fileIsDir") === true : true
+            readonly property double sz: si >= 0 ? Number(fm.get(si, "fileSize")) : 0
+            readonly property string ext: fn.lastIndexOf(".") >= 0 ? fn.slice(fn.lastIndexOf(".") + 1).toLowerCase() : ""
+            readonly property bool isImg: !isDir && ["png", "jpg", "jpeg", "gif", "webp", "bmp"].indexOf(ext) >= 0
+            function human(b) { return b < 1024 ? b + " B" : b < 1048576 ? Math.round(b / 1024) + " KB" : (Math.round(b / 104857.6) / 10) + " MB" }
+            Rectangle { width: 1; height: parent.height; color: th.divider }
+            Column {
+                x: 16; y: 16; width: parent.width - 32; spacing: 10
+                Rectangle {   // preview: radius 8, height 150
+                    width: parent.width; height: 150; radius: 8; color: th.surfaceAlt; clip: true
+                    Image { visible: qpPane.isImg; anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true
+                        source: qpPane.isImg ? "file://" + qpPane.fp : ""; sourceSize.width: 512; sourceSize.height: 320 }
+                    FolderArt { th: win.th; visible: !qpPane.isImg && qpPane.isDir; anchors.centerIn: parent; width: 96; height: 96 }
+                    Image { visible: !qpPane.isImg && !qpPane.isDir; anchors.centerIn: parent; width: 96; height: 96
+                        source: visible ? "file://" + Quickshell.shellPath("icons/qp/" + win.qpFileArt(qpPane.fn) + ".svg") : ""
+                        sourceSize.width: 192; sourceSize.height: 192; fillMode: Image.PreserveAspectFit }
+                }
+                Text { width: parent.width; elide: Text.ElideMiddle; text: qpPane.fn; color: th.text; font.family: th.sans; font.pixelSize: 15; font.weight: Font.DemiBold }
+                Text { text: qpPane.isDir ? "Folder" : (qpPane.ext !== "" ? qpPane.ext.toUpperCase() + " file, " : "File, ") + qpPane.human(qpPane.sz); color: th.textMuted; font.family: th.sans; font.pixelSize: 12 }
+                Rectangle { width: parent.width; height: 1; color: th.divider }
+                Row { width: parent.width; visible: qpPane.si >= 0 && !qpPane.isDir
+                    Text { width: parent.width / 2; text: "Modified"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12 }
+                    Text { width: parent.width / 2; horizontalAlignment: Text.AlignRight; text: qpPane.si >= 0 ? Qt.formatDateTime(fm.get(qpPane.si, "fileModified"), "d MMM, hh:mm") : ""; color: th.text; font.family: th.sans; font.pixelSize: 12 } }
+                Row { width: parent.width
+                    Text { width: 70; text: "Location"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12 }
+                    Text { width: parent.width - 70; horizontalAlignment: Text.AlignRight; elide: Text.ElideLeft; text: win.path.replace(app.home, "~"); color: th.text; font.family: th.sans; font.pixelSize: 12 } }
+                Row { spacing: 8; visible: qpPane.si >= 0
+                    Rectangle { width: 108; height: 32; radius: 8; color: th.accent
+                        Text { anchors.centerIn: parent; text: "Open"; color: th.qpDark ? th.surface : "#FFFFFF"; font.family: th.sans; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.openEntry(qpPane.fp, qpPane.isDir) } }
+                    Rectangle { width: 108; height: 32; radius: 8; color: "transparent"; border.width: 1; border.color: th.qpDark ? "#6E7E75" : "#8E968E"; visible: !qpPane.isDir
+                        Text { anchors.centerIn: parent; text: "Open with"; color: th.text; font.family: th.sans; font.pixelSize: 13 }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: fileMenu.askOpenWith(qpPane.fp, qpPane.fn) } }
+                }
+            }
+        }
+
         // ---- main ----
         Item {
-            anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 20; leftMargin: 20; topMargin: 16; bottomMargin: 20 + win.statusH + win.qpBarH }
+            anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 20; leftMargin: 20; topMargin: 16; bottomMargin: 20 + win.statusH + win.qpBarH; rightMargin: 20 + (qpPane.visible ? qpPane.width : 0) }
 
             Row {
                 id: tabBar
@@ -1164,6 +1211,7 @@ FloatingWindow {
                     MouseArea { x: 0; width: 35; height: parent.height; cursorShape: Qt.PointingHandCursor; onClicked: win.viewMode = "icons" }
                     MouseArea { x: 35; width: 35; height: parent.height; cursorShape: Qt.PointingHandCursor; onClicked: win.viewMode = "details" }
                 }
+                NavBtn { id: qpDet; icon: "panel-right"; tip: "Details"; color: win.detailsPane ? th.selection : "transparent"; enabled: !win.computerMode; onClicked: win.detailsPane = !win.detailsPane }
                 NavBtn { id: qpSort; icon: "sort"; tip: "Sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(qpSort) }
                 NavBtn { id: qpMenu; icon: "menu"; tip: Lang.t("trail.menu", "Menu"); enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.hamburgerMenu(qpMenu) }
             }
