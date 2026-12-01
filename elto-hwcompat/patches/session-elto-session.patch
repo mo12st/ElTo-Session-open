@@ -1,0 +1,31 @@
+--- a/session/elto-session
++++ b/session/elto-session
+@@ -5,11 +5,26 @@
+ exec > "$HOME/.local/state/elto-session.log" 2>&1
+ export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE
+ export QT_QPA_PLATFORMTHEME=kde
+-# "ElTo live (safe graphics)" boot entry (kernel arg elto.safe=1): Mesa software rendering (llvmpipe), keeps the display driver on
++# Safe graphics: "ElTo live (safe graphics)" boot entry (kernel arg elto.safe=1) or the
++# "ElTo (safe graphics)" SDDM session entry (env ELTO_SAFE=1, see session/elto-safe.desktop).
++# Mesa software rendering (llvmpipe), keeps the display driver on
+ # (plain nomodeset leaves KWin without any display device and the desktop never starts)
+-if grep -qw 'elto.safe=1' /proc/cmdline 2>/dev/null; then
++if grep -qw 'elto.safe=1' /proc/cmdline 2>/dev/null || [ "${ELTO_SAFE:-0}" = 1 ]; then
+   export LIBGL_ALWAYS_SOFTWARE=1
+ fi
++# Hardware capability detection (hardware compatibility track): pick the effects tier
++# for this device. The probe is cached in ~/.config/elto/hardware.json; a hand-set
++# "effectsTier" in the user theme.json overrides it inside the probe.
++# Safe-graphics boots always run the minimal tier.
++if grep -qw 'elto.safe=1' /proc/cmdline 2>/dev/null || [ "${ELTO_SAFE:-0}" = 1 ]; then
++  export ELTO_FX_TIER=minimal
++elif [ -x "$ROOT/hwcompat/elto-hwprobe" ]; then
++  export ELTO_FX_TIER=$("$ROOT/hwcompat/elto-hwprobe" --tier 2>/dev/null || echo reduced)
++else
++  export ELTO_FX_TIER=reduced
++fi
++# minimal tier: old GPUs with unreliable hardware cursors (G45 among them)
++[ "$ELTO_FX_TIER" = minimal ] && export KWIN_FORCE_SW_CURSOR=1
+ export ELTO_WINDOWLIST=${ELTO_WINDOWLIST:-/usr/local/bin/elto-windowlist}
+ # a user dbus session may be started by logind/pam; fall back to dbus-run-session if there is none
+ if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ ! -S "/run/user/$(id -u)/bus" ]; then

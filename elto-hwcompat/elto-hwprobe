@@ -1,0 +1,121 @@
+#!/bin/sh
+# elto-hwprobe - ElTo hardware capability probe (hardware compatibility track).
+#
+# Detects the GPU/display driver and machine size, picks an effects tier
+# (minimal | reduced | full), writes ~/.config/elto/hardware.json, and prints
+# the tier on stdout. Pure POSIX sh + /sys + /proc: no new dependencies.
+# glxinfo (mesa-utils) is used only if already installed.
+#
+# Tiers (see effects-tiers.md):
+#   minimal - no blur, no animations, no shadows, software cursor hint
+#   reduced - soft motion, no real-time blur, small shadows
+#   full    - everything on
+#
+# A user-set "effectsTier" in ~/.config/elto/theme.json always wins; the probe
+# only writes "detectedTier". The session passes the winner via ELTO_FX_TIER.
+#
+# Testable: ELTO_HWPROBE_SYSROOT points at a fixture root (used by tests/),
+# ELTO_HWPROBE_OUT overrides the output path.
+
+set -u
+SYSROOT=${ELTO_HWPROBE_SYSROOT:-}
+OUT=${ELTO_HWPROBE_OUT:-"$HOME/.config/elto/hardware.json"}
+SYS="${SYSROOT}/sys"
+PROC="${SYSROOT}/proc"
+[ -d "$SYS" ] || SYS=/sys
+[ -d "$PROC" ] || PROC=/proc
+
+say() { printf '%s\n' "$*" >&2; }
+
+readf() { [ -r "$1" ] && cat "$1" 2>/dev/null; }
+
+# --- GPU -----------------------------------------------------------------
+# Take the first DRM card that has a bound driver.
+gpu_vendor= gpu_device= gpu_driver= gpu_boot_vga=
+for card in "$SYS"/class/drm/card[0-9]; do
+  [ -e "$card/device" ] || continue
+  drv=$(basename "$(readlink "$card/device/driver" 2>/dev/null)" 2>/dev/null)
+  [ -n "$drv" ] || continue
+  gpu_driver=$drv
+  gpu_vendor=$(readf "$card/device/vendor"); gpu_vendor=${gpu_vendor#0x}
+  gpu_device=$(readf "$card/device/device"); gpu_device=${gpu_device#0x}
+  gpu_boot_vga=$(readf "$card/device/boot_vga")
+  [ "$gpu_boot_vga" = "1" ] && break
+done
+[ -n "$gpu_driver" ] || gpu_driver=none
+
+# Renderer string from glxinfo when it happens to be installed (optional).
+renderer=
+if command -v glxinfo >/dev/null 2>&1 && [ -z "$SYSROOT" ]; then
+  renderer=$(glxinfo -B 2>/dev/null | sed -n 's/^OpenGL renderer string: //p' | head -1)
+fi
+case "$renderer" in
+  *llvmpipe*|*softpipe*|*swrast*|*llvmpipe\ *) soft_render=1 ;;
+  *) soft_render=0 ;;
+esac
+
+# --- RAM / CPU -------------------------------------------------------------
+ram_kb=$(awk '/^MemTotal:/ {print $2}' "$PROC/meminfo" 2>/dev/null)
+ram_mb=$(( ${ram_kb:-0} / 1024 ))
+cores=$(grep -c '^processor' "$PROC/cpuinfo" 2>/dev/null); cores=${cores:-1}
+
+# --- Tier rules ------------------------------------------------------------
+# Intel generations by PCI ID (i915). gen <= 5: GL2-class, minimal. gen 6-7: reduced.
+intel_gen_min="2a02 2a12 2a42 2e02 2e12 2e22 2e32 2e42 2e92 2592 2772 27a2 27ae 29a2 29b2 29c2 29d2 a001 a011 0042 0046"
+intel_gen_red="0102 0106 010a 0112 0116 0122 0152 0156 015a 0162 0166 016a"
+
+in_list() { case " $2 " in *" $1 "*) return 0;; *) return 1;; esac; }
+
+tier=reduced   # safe middle default for anything unknown
+reason="unknown gpu, safe default"
+case "$gpu_driver" in
+  none)
+    tier=minimal; reason="no DRM driver bound (framebuffer only)";;
+  i915)
+    if in_list "$gpu_device" "$intel_gen_min"; then
+      tier=minimal; reason="intel gen<=5 (incl. G45/GMA 4500): GL2-class"
+    elif in_list "$gpu_device" "$intel_gen_red"; then
+      tier=reduced; reason="intel gen6/7"
+    else
+      tier=full; reason="intel gen8+"
+    fi;;
+  amdgpu) tier=full;  reason="amdgpu (GCN/RDNA)";;
+  radeon) tier=reduced; reason="pre-GCN radeon";;
+  nouveau) tier=reduced; reason="nouveau";;
+  nvidia|nvidia_drm) tier=full; reason="nvidia proprietary";;
+  virtio_gpu|virtio-gpu|qxl|bochs|vmwgfx)
+    tier=reduced; reason="virtual GPU";;
+  mgag200|ast) tier=minimal; reason="server/BMC display chip";;
+esac
+[ "$soft_render" = 1 ] && { tier=minimal; reason="software GL renderer ($renderer)"; }
+[ "$cores" -lt 2 ] 2>/dev/null && { tier=minimal; reason="single-core CPU"; }
+if [ "$tier" = full ] && [ "$ram_mb" -gt 0 ] && [ "$ram_mb" -lt 3584 ]; then
+  tier=reduced; reason="$reason, but RAM ${ram_mb}MB < 3.5GB"
+fi
+
+# --- User override ----------------------------------------------------------
+# A hand-set effectsTier in the user theme overlay always wins.
+user_theme="$HOME/.config/elto/theme.json"
+override=
+[ -r "$user_theme" ] && override=$(sed -n 's/.*"effectsTier" *: *"\([a-z]*\)".*/\1/p' "$user_theme" | head -1)
+case "$override" in minimal|reduced|full) effective=$override ;; *) effective=$tier ;; esac
+
+# --- Write + report ---------------------------------------------------------
+[ "$SYSROOT" ] || mkdir -p "$(dirname "$OUT")" 2>/dev/null
+{
+  printf '{\n'
+  printf '  "detectedTier": "%s",\n' "$tier"
+  printf '  "effectiveTier": "%s",\n' "$effective"
+  printf '  "reason": "%s",\n' "$reason"
+  printf '  "driver": "%s",\n' "$gpu_driver"
+  printf '  "pciId": "%s:%s",\n' "$gpu_vendor" "$gpu_device"
+  printf '  "renderer": "%s",\n' "$renderer"
+  printf '  "softwareRendering": %s,\n' "$([ "$soft_render" = 1 ] && echo true || echo false)"
+  printf '  "ramMB": %s,\n' "$ram_mb"
+  printf '  "cores": %s,\n' "$cores"
+  printf '  "override": "%s"\n' "$override"
+  printf '}\n'
+} > "$OUT"
+
+[ "$1" = "--tier" ] && printf '%s\n' "$effective" || say "elto-hwprobe: tier=$effective (detected $tier: $reason)"
+exit 0

@@ -1,0 +1,29 @@
+#!/bin/sh
+# New file for the ISO profile: airootfs/etc/grub.d/09_elto_safe
+# Adds an "ElTo (safe graphics)" entry to the INSTALLED system's GRUB menu
+# (calamares runs grub-mkconfig during install; efiBootLoader is "grub").
+# Same rescue path as the live ISO's safe entry: kernel arg elto.safe=1.
+# Uses the FALLBACK initramfs deliberately: autodetect on the install host can
+# miss modules, and a rescue entry must not depend on that gamble.
+# If ElTo later ships linux-elto, the vmlinuz/initramfs names below follow it.
+
+set -e
+ROOT_UUID=$(grub-probe --target=fs_uuid / 2>/dev/null) || exit 0
+[ -n "$ROOT_UUID" ] || exit 0
+[ -e /boot/vmlinuz-linux ] || exit 0
+
+cat <<EOF
+menuentry "ElTo (safe graphics)" --class elto --id elto-safe {
+	load_video
+	set gfxpayload=keep
+	insmod gzio
+	insmod part_gpt
+	insmod part_msdos
+	insmod ext2
+	search --no-floppy --fs-uuid --set=root ${ROOT_UUID}
+	echo	'Loading ElTo (safe graphics) ...'
+	linux	/boot/vmlinuz-linux root=UUID=${ROOT_UUID} rw quiet loglevel=3 elto.safe=1
+	echo	'Loading fallback initramfs ...'
+	initrd	/boot/initramfs-linux-fallback.img
+}
+EOF

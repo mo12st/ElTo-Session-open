@@ -1,0 +1,12 @@
+# New file: session/elto-safe.desktop
+# SDDM session entry for the INSTALLED system (the live ISO's safe-graphics
+# boot menu entry only exists on the ISO). Install target:
+# /usr/share/wayland-sessions/elto-safe.desktop
+# Uses ELTO_SAFE=1, which elto-session (patched) treats exactly like the
+# elto.safe=1 kernel arg: llvmpipe + minimal effects tier.
+[Desktop Entry]
+Name=ElTo (safe graphics)
+Comment=ElTo session with software rendering and minimal effects. Use this if the normal session will not start or is unusably slow.
+Exec=env ELTO_SAFE=1 /opt/elto-session/session/elto-session
+Type=Application
+DesktopNames=KDE
