@@ -7,7 +7,8 @@ kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.k
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "$T"
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
 if [ -f "/usr/share/color-schemes/$CS.colors" ]; then
-  kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$CS"
+  # plasma-apply-colorscheme copies the scheme colours into kdeglobals (apps read the colour groups, not just the name)
+  plasma-apply-colorscheme "$CS" >/dev/null 2>&1 || kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$CS"
   # tell running KDE apps the palette changed (KGlobalSettings PaletteChanged)
   dbus-send --session /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 >/dev/null 2>&1 || true
 fi
