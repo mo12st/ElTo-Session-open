@@ -25,7 +25,10 @@ quickshell -p "$ROOT/panel-widgets/elto-shell.qml" &
 # taskbar backend (Waybar default, falls back to the ElTo dock taskbar if Waybar is missing or fails)
 [ -x "$ROOT/taskbar/elto-taskbar-backend" ] && ( sleep 2; ELTO_ROOT="$ROOT" "$ROOT/taskbar/elto-taskbar-backend" ) &
 # first-run Welcome tour (guard exits unless the version marker is missing)
-[ -x "$ROOT/welcome/elto-welcome-autostart.sh" ] && "$ROOT/welcome/elto-welcome-autostart.sh" &
+# (not in the live ISO: there the installer opens first)
+[ -d /run/archiso ] || { [ -x "$ROOT/welcome/elto-welcome-autostart.sh" ] && "$ROOT/welcome/elto-welcome-autostart.sh" & }
 # live ISO only: boot straight into the installer when the kernel arg elto.installer=1 is set (also used by the install test)
-if grep -qw 'elto.installer=1' /proc/cmdline 2>/dev/null && [ -x /usr/local/bin/elto-install ]; then ( sleep 10; /usr/local/bin/elto-install ) & fi
+# The ISO goes straight to the installer. The boot entry "try without installing" (elto.live=1) skips this, and closing the
+# installer window leaves the live desktop, so a failed installer never leaves the user stuck.
+if [ -d /run/archiso ] && ! grep -qw 'elto.live=1' /proc/cmdline 2>/dev/null && [ -x /usr/local/bin/elto-install ]; then ( sleep 10; /usr/local/bin/elto-install ) & fi
 wait $KWIN

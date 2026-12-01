@@ -139,10 +139,16 @@ MENU COLOR tabmsg       31;40   #ff3e6b4f    #00000000   std
 E
 cat > $P/syslinux/archiso_sys-linux.cfg <<'E'
 LABEL elto
-MENU LABEL ElTo live
+MENU LABEL Install ElTo
 LINUX /%INSTALL_DIR%/boot/x86_64/vmlinuz-linux
 INITRD /%INSTALL_DIR%/boot/x86_64/initramfs-linux.img
 APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID%
+
+LABEL elto-live
+MENU LABEL ElTo live (try without installing)
+LINUX /%INSTALL_DIR%/boot/x86_64/vmlinuz-linux
+INITRD /%INSTALL_DIR%/boot/x86_64/initramfs-linux.img
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% elto.live=1
 
 LABEL elto-safe
 MENU LABEL ElTo live (safe graphics)
