@@ -28,7 +28,7 @@ Row {
     // as the preferred route and the plain command as the fallback.
     Rectangle {
         id: settings
-        visible: root.trayStyle === "text"
+        visible: true   // Settings is always reachable, whatever the tray style (compact docks hid it before)
         width: label.implicitWidth + 18; height: 24; radius: 12
         anchors.verticalCenter: parent.verticalCenter
         color: hit.containsMouse ? Theme.selection : "transparent"

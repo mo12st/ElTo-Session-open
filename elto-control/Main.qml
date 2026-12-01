@@ -18,9 +18,10 @@ ShellRoot {
         { id: "network",    icon: "wifi",      iconDir: "../icons/lucide" },
         { id: "bluetooth",  icon: "bluetooth", iconDir: "icons" },
         { id: "power",      icon: "power",     iconDir: "icons" },
+        { id: "system",     icon: "info",      iconDir: "icons" },
         { id: "about",      icon: "info",      iconDir: "icons" }
     ]
-    readonly property var validIds: ["appearance", "themes", "sound", "network", "bluetooth", "power", "about"]
+    readonly property var validIds: ["appearance", "themes", "sound", "network", "bluetooth", "power", "system", "about"]
 
     property string current: {
         var wanted = Quickshell.env("ELTO_CONTROL_PAGE")

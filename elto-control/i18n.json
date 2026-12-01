@@ -88,7 +88,12 @@
     "bundleInstalled": "Installed",
     "bundleFailed": "Install failed",
     "lang.en": "English",
-    "lang.ar_EG": "Egyptian Arabic"
+    "lang.ar_EG": "Egyptian Arabic",
+    "sysLanguage": "Language and region",
+    "sysUsers": "Users",
+    "sysDefaults": "Default applications",
+    "sysFonts": "Fonts",
+    "open": "Open"
   },
   "ar_EG": {
     "appTitle": "تحكم ElTo",
@@ -179,6 +184,11 @@
     "bundleInstalled": "اتسطّب",
     "bundleFailed": "التسطيب فشل",
     "lang.en": "English",
-    "lang.ar_EG": "العربية (مصر)"
+    "lang.ar_EG": "العربية (مصر)",
+    "sysLanguage": "اللغة والمنطقة",
+    "sysUsers": "المستخدمون",
+    "sysDefaults": "التطبيقات الافتراضية",
+    "sysFonts": "الخطوط",
+    "open": "فتح"
   }
 }
