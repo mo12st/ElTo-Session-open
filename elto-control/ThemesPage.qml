@@ -113,9 +113,9 @@ Item {
     Component.onCompleted: refresh()
 
     // ---------- header
-    Text { x: 28; y: 22; text: "Themes"; color: Theme.text; font.family: Theme.serif; font.pixelSize: 38; renderType: Text.NativeRendering }
+    Text { x: 28; y: 22; text: "Themes"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 38; renderType: Text.NativeRendering }
     Text { anchors.right: parent.right; anchors.rightMargin: 30; y: 40; text: pg.status
-        color: Theme.textMuted; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 14; renderType: Text.NativeRendering
+        color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14; renderType: Text.NativeRendering
         width: 560; horizontalAlignment: Text.AlignRight; elide: Text.ElideLeft }
 
     // ---------- left: actions + list
@@ -136,7 +136,7 @@ Item {
                 color: pg.sel === row.index ? Theme.selection : Theme.surfaceAlt
                 border.width: Theme.name === row.modelData.theme.name ? 2 : 0; border.color: Theme.accent
                 Text { x: 14; y: 8; text: pg.labelOf(row.modelData.theme); color: Theme.text; font.family: Theme.sans; font.pixelSize: 15; width: 150; elide: Text.ElideRight }
-                Text { x: 14; y: 32; text: row.modelData.builtin ? "Built-in" : "Yours"; color: Theme.textMuted; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 12 }
+                Text { x: 14; y: 32; text: row.modelData.builtin ? "Built-in" : "Yours"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
                 Row {
                     anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 5
                     Repeater {
@@ -155,17 +155,17 @@ Item {
         visible: pg.installOpen
         x: 28; y: 134; width: 360; height: 168; radius: Theme.radiusCard; z: 5
         color: Theme.surface; border.width: 1; border.color: Theme.divider
-        Text { x: 18; y: 12; text: "Install theme"; color: Theme.text; font.family: Theme.serif; font.pixelSize: 22; renderType: Text.NativeRendering }
+        Text { x: 18; y: 12; text: "Install theme"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 22; renderType: Text.NativeRendering }
         Rectangle {
             id: drop
-            x: 18; y: 50; width: parent.width - 36; height: 52; radius: 10; color: Theme.surfaceAlt
+            x: 18; y: 50; width: parent.width - 36; height: 52; radius: Theme.radiusCard; color: Theme.surfaceAlt
             border.width: dz.containsDrag ? 2 : 1; border.color: dz.containsDrag ? Theme.accent : Theme.divider
-            Text { anchors.centerIn: parent; text: "Drop a theme folder or .zip here"; color: Theme.textMuted; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 14 }
+            Text { anchors.centerIn: parent; text: "Drop a theme folder or .zip here"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
             DropArea { id: dz; anchors.fill: parent
                 onDropped: d => { if (d.hasUrls) pg.doInstall(d.urls[0].toString()) } }
         }
         Rectangle {
-            x: 18; y: 112; width: parent.width - 36 - 76; height: 36; radius: 18; color: Theme.surfaceAlt
+            x: 18; y: 112; width: parent.width - 36 - 76; height: 36; radius: Theme.pillR(36); color: Theme.surfaceAlt
             TextInput {
                 id: pathIn
                 anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; verticalAlignment: TextInput.AlignVCenter
@@ -184,12 +184,12 @@ Item {
         visible: pg.draft !== null
 
         Rectangle {
-            width: 330; height: 38; radius: 19; color: Theme.surfaceAlt
+            width: 330; height: 38; radius: Theme.pillR(38); color: Theme.surfaceAlt
             TextInput {
                 id: nameIn
                 anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
                 text: pg.draft ? pg.labelOf(pg.draft) : ""; readOnly: pg.draftBuiltin; clip: true
-                font.family: Theme.serif; font.pixelSize: 18; color: pg.draftBuiltin ? Theme.textMuted : Theme.text
+                font.family: Theme.sans; font.pixelSize: 18; color: pg.draftBuiltin ? Theme.textMuted : Theme.text
                 onEditingFinished: pg.rename(text)
             }
         }
@@ -199,12 +199,12 @@ Item {
             PillBtn { label: "Apply"; primary: true; onClicked: pg.doApply() }
         }
         Text { y: 46; text: pg.draftBuiltin ? "Built-in, read-only. Use New from copy to edit." : "Editing saves as you go. Apply to use it."
-            color: Theme.textMuted; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 13; renderType: Text.NativeRendering }
+            color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13; renderType: Text.NativeRendering }
 
         // colors
         Rectangle {
             y: 76; width: parent.width; height: 214; radius: Theme.radiusCard; color: Theme.surfaceAlt
-            Text { x: 16; y: 10; text: "Colors"; color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 20; renderType: Text.NativeRendering }
+            Text { x: 16; y: 10; text: "Colors"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 20; renderType: Text.NativeRendering }
             Grid {
                 x: 14; y: 46; columns: 2; spacing: 8
                 Repeater {
@@ -212,7 +212,7 @@ Item {
                     Rectangle {
                         id: cr
                         required property var modelData
-                        width: 269; height: 48; radius: 12; color: Theme.surface
+                        width: 269; height: 48; radius: Theme.radiusCard; color: Theme.surface
                         Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: 14; color: pg.dc(cr.modelData.r); border.width: 1; border.color: Theme.divider }
                         Text { x: 48; y: 6; text: cr.modelData.l; color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
                         TextInput {
@@ -229,7 +229,7 @@ Item {
         // shape
         Rectangle {
             y: 302; width: parent.width; height: 118; radius: Theme.radiusCard; color: Theme.surfaceAlt
-            Text { x: 16; y: 10; text: "Shape"; color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 20; renderType: Text.NativeRendering }
+            Text { x: 16; y: 10; text: "Shape"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 20; renderType: Text.NativeRendering }
             Repeater {
                 model: [{ k: "radiusCard", l: "Corner radius", lo: 0, hi: 28 }, { k: "shadowAlpha", l: "Shadow", lo: 0, hi: 0.5 }]
                 Item {
@@ -263,12 +263,12 @@ Item {
         // live preview (draft colors, not the applied theme)
         Rectangle {
             y: 432; width: parent.width; height: 160; radius: Theme.radiusCard; color: Theme.surfaceAlt
-            Text { x: 16; y: 10; text: "Live preview"; color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 20; renderType: Text.NativeRendering }
+            Text { x: 16; y: 10; text: "Live preview"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 20; renderType: Text.NativeRendering }
             Rectangle {
                 x: 16; y: 46; width: parent.width - 32; height: 100
                 radius: pg.draft && pg.draft.shape && pg.draft.shape.radiusCard !== undefined ? pg.draft.shape.radiusCard : 14
                 color: pg.dc("surface"); border.width: 1; border.color: pg.dc("textMuted")
-                Text { x: 16; y: 10; text: "Apps"; color: pg.dc("text"); font.family: Theme.serif; font.pixelSize: 22 }
+                Text { x: 16; y: 10; text: "Apps"; color: pg.dc("text"); font.family: Theme.sans; font.pixelSize: 22 }
                 Rectangle { x: 16; y: 46; width: 170; height: 36; radius: parent.radius; color: pg.dc("selection")
                     Text { anchors.centerIn: parent; text: "Selected"; color: pg.dc("text"); font.family: Theme.sans; font.pixelSize: 14 } }
                 Rectangle { x: 198; y: 46; width: 170; height: 36; radius: parent.radius; color: pg.dc("surfaceAlt")

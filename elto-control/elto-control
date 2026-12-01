@@ -1,9 +1,14 @@
 #!/bin/bash
 # ElTo Control entry point and deep-link contract:
-#   elto-control            opens the Appearance page
-#   elto-control <page>     opens a page: appearance sound network bluetooth power about
-# Welcome, Guardian and other components use this to open a specific page.
+#   elto-control            opens Home
+#   elto-control <page>     opens a category or page: home system devices network personalization apps accounts language
+#                           accessibility privacy update about, or sound bluetooth power appearance themes network about
+# Welcome, Guardian, the panel and the Win+I shortcut (KWin script, via the session bus) use this.
 ROOT=${ELTO_ROOT:-/opt/elto-session}
+export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0} QT_QPA_PLATFORM=${QT_QPA_PLATFORM:-wayland}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+# one window: when it is already open, a second start (for example Win+I again) does nothing
+if pgrep -u "$(id -u)" -f "quickshell -p $ROOT/elto-control/Main.qml" >/dev/null 2>&1; then exit 0; fi
 if [ -n "$1" ]; then
   export ELTO_CONTROL_PAGE="$1"
 fi

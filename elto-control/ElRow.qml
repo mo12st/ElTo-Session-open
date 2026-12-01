@@ -12,7 +12,8 @@ Rectangle {
 
     height: root.subtitle === "" ? 44 : 62
     radius: Theme.radiusCard
-    color: Theme.surfaceAlt
+    color: Theme.surface
+    border.width: 1; border.color: Theme.border
 
     Column {
         x: 16
@@ -22,7 +23,7 @@ Rectangle {
             text: root.title
             color: Theme.text
             font.family: Theme.sans
-            font.pixelSize: 15
+            font.pixelSize: 14
         }
         Text {
             visible: root.subtitle !== ""

@@ -93,6 +93,16 @@
     "sysUsers": "Users",
     "sysDefaults": "Default applications",
     "sysFonts": "Fonts",
+    "notInstalled": "Not installed on this system",
+    "home": "Home",
+    "searchSettings": "Search settings",
+    "searchResults": "Search",
+    "noResults": "No settings match",
+    "builtIn": "Built in",
+    "advanced": "Advanced",
+    "advancedOpen": "Open advanced",
+    "categories": "Settings",
+    "settingsCount": "settings",
     "open": "Open"
   },
   "ar_EG": {
@@ -189,6 +199,16 @@
     "sysUsers": "المستخدمون",
     "sysDefaults": "التطبيقات الافتراضية",
     "sysFonts": "الخطوط",
+    "notInstalled": "مش متسطّبة على النظام ده",
+    "home": "الرئيسية",
+    "searchSettings": "ابحث في الإعدادات",
+    "searchResults": "بحث",
+    "noResults": "مفيش إعدادات مطابقة",
+    "builtIn": "مدمج",
+    "advanced": "متقدم",
+    "advancedOpen": "افتح المتقدم",
+    "categories": "الإعدادات",
+    "settingsCount": "إعدادات",
     "open": "فتح"
   }
 }

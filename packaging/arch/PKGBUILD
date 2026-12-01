@@ -37,7 +37,7 @@ package_elto-session() {
   cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/apps.json" "$R/welcome/elto-welcome-autostart.sh" "$O/welcome/"
   cp -r "$R/welcome/app-icons" "$O/welcome/app-icons"
   chmod 755 "$O/welcome/elto-welcome-autostart.sh"
-  cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/icons" "$O/elto-control/"
+  cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/settings-map.json" "$R/elto-control/icons" "$O/elto-control/"
   # store (worlds manager) and package discovery helper, launched by `elto-worlds`
   cp -r "$R/elto-worlds" "$O/elto-worlds"; rm -rf "$O/elto-worlds/tests"
   cp -r "$R/elto-discovery" "$O/elto-discovery"; rm -rf "$O/elto-discovery/tests"
@@ -63,6 +63,8 @@ package_elto-session() {
   done
   install -Dm644 "$R/session/elto-customize.desktop" "$pkgdir/usr/share/applications/elto-customize.desktop"
   install -Dm644 "$R/elto-control/elto-control.desktop" "$pkgdir/usr/share/applications/elto-control.desktop"
+  install -Dm644 "$R/elto-control/org.elto.Control.service" "$pkgdir/usr/share/dbus-1/services/org.elto.Control.service"
+  install -d "$pkgdir/usr/share/kwin/scripts/elto-shortcuts"; cp -r "$R/elto-control/kwin-shortcuts/." "$pkgdir/usr/share/kwin/scripts/elto-shortcuts/"
   install -Dm644 "$R/welcome/elto-welcome.desktop" "$pkgdir/usr/share/applications/elto-welcome.desktop"
   install -Dm644 "$R/welcome/elto-welcome-autostart.desktop" "$pkgdir/etc/xdg/autostart/elto-welcome-autostart.desktop"
   # window decoration, SDDM theme, lock screen package

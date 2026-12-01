@@ -70,6 +70,11 @@ Singleton {
     readonly property color divider: qpOn ? qpBorder : role("divider")
     readonly property color disabled: qpOn ? qpBorderStrong : role("disabled")
 
+    // QP border aliases (SPEC-page-border): 1px border, strong border for inputs at rest, 2px focus ring. Pill radius is 6 in QP.
+    readonly property color border: qpOn ? qpBorder : role("divider")
+    readonly property color borderStrong: qpOn ? qpBorderStrong : role("disabled")
+    readonly property color focusRing: qpOn ? qpFocus : role("accent")
+    function pillR(h) { return qpOn ? (qpRadii.r6 !== undefined ? qpRadii.r6 : 6) : h / 2 }
     readonly property int radiusWindow: shapeT.radiusWindow
     readonly property int radiusCard: shapeT.radiusCard
     readonly property real shadowAlpha: shapeT.shadowAlpha

@@ -58,7 +58,7 @@ Item {
 
         Text {
             text: I18n.t("battery")
-            color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 22
+            color: Theme.text; font.family: Theme.sans; font.pixelSize: 22
             renderType: Text.NativeRendering
         }
 
@@ -96,7 +96,7 @@ Item {
         Text {
             y: 8
             text: I18n.t("session")
-            color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 22
+            color: Theme.text; font.family: Theme.sans; font.pixelSize: 22
             renderType: Text.NativeRendering
         }
 

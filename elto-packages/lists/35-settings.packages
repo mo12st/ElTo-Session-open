@@ -1,0 +1,11 @@
+# Settings modules behind ElTo Control's System page (kcmshell6). Package metadata checked in run 46565804789; running not yet proven (see elto-control/SETTINGS-STATUS.md).
+# No Plasma shell is started in the ElTo session. plasma-workspace/plasma-desktop only supply the settings modules (~100 MB installed).
+systemsettings    # kcmshell6 host (1.2 MB installed)
+plasma-workspace  # kcm_colors, kcm_fonts, kcm_cursortheme, kcm_icons, kcm_users, kcm_regionandlang, kcm_componentchooser, kcm_autostart, kcm_nighttime (57 MB installed)
+plasma-desktop    # kcm_mouse, kcm_touchpad, kcm_keyboard (42 MB installed)
+kscreen           # kcm_kscreen
+plasma-pa         # kcm_pulseaudio
+plasma-nm         # kcm_networkmanagement
+bluedevil         # kcm_bluetooth
+print-manager     # kcm_printer_manager
+kinfocenter       # kcm_about-distro

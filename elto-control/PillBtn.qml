@@ -10,7 +10,7 @@ Rectangle {
     signal clicked()
     implicitHeight: 38
     implicitWidth: row.implicitWidth + 32
-    radius: height / 2
+    radius: Theme.pillR(height)
     color: primary ? Theme.accent : (ma.containsMouse && enabledBtn ? Theme.selection : Theme.surfaceAlt)
     border.width: primary ? 0 : 1; border.color: Theme.divider
     opacity: enabledBtn ? 1 : 0.5

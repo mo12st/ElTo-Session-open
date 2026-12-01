@@ -204,7 +204,7 @@ Item {
                             width: parent.width; height: 52; radius: Theme.radiusCard; color: Theme.surfaceAlt
                             Rectangle {
                                 x: 16; anchors.verticalCenter: parent.verticalCenter
-                                width: 260; height: 34; radius: 17; color: Theme.surface
+                                width: 260; height: 34; radius: Theme.pillR(34); color: Theme.surface
                                 border.width: 1; border.color: Theme.divider
                                 clip: true
                                 TextInput {

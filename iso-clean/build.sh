@@ -15,7 +15,7 @@ test -x $CAL/usr/bin/calamares
 if [ -f "$R/iso-clean/calamares/ONLY" ]; then echo "CALAMARES BUILD OK (experiment stop)"; du -sh $CAL; exit 1; fi
 
 # package set = the repo's own lists (session + services + fonts + apps), no windows layer, no AUR
-RUNTIME=$(bash "$R/elto-packages/install.sh" --dry-run --with-apps --with-store | sed -n '/^(dry run/,$p' | tail -n +2 | tr -d '\r' | sed 's/^[ \t]*//;s/[ \t]*$//' | grep -v '^$' | grep -v -x -E 'base|linux|linux-firmware|sudo|git|nano' | sort -u)
+RUNTIME=$(bash "$R/elto-packages/install.sh" --dry-run --with-apps --with-store --with-settings | sed -n '/^(dry run/,$p' | tail -n +2 | tr -d '\r' | sed 's/^[ \t]*//;s/[ \t]*$//' | grep -v '^$' | grep -v -x -E 'base|linux|linux-firmware|sudo|git|nano' | sort -u)
 echo "$RUNTIME" > "$WORK/runtime.pkgs"
 BUILD=$(sed 's/#.*$//' "$R/elto-packages/lists/90-build.packages" | tr -s ' \t' '\n' | grep -v '^$' | sort -u)
 
@@ -76,6 +76,10 @@ rm -rf $P/airootfs/etc/systemd/system/getty@tty1.service.d
 sed -i '/^openssh$/d' $P/packages.x86_64
 sed -i 's/^root:[^:]*:/root:!*:/' $P/airootfs/etc/shadow
 rm -f $P/airootfs/etc/sudoers.d/* 2>/dev/null || true
+# plasma-workspace (settings modules only) ships Plasma sessions: ElTo is the only session. NoExtract at build time, a hook for later pacman updates.
+sed -i '/^\[options\]/a NoExtract = usr/share/wayland-sessions/plasma*.desktop usr/share/xsessions/plasma*.desktop etc/xdg/autostart/org.kde.plasmashell.desktop etc/xdg/autostart/powerdevil.desktop etc/xdg/autostart/kaccess.desktop etc/xdg/autostart/org.kde.discover.notifier.desktop etc/xdg/autostart/org.kde.plasma-fallback-session-restore.desktop etc/xdg/autostart/gmenudbusmenuproxy.desktop etc/xdg/autostart/xembedsniproxy.desktop etc/xdg/autostart/baloo_file.desktop' $P/pacman.conf
+install -d $P/airootfs/etc/pacman.d/hooks
+printf '[Trigger]\nOperation = Install\nOperation = Upgrade\nType = Path\nTarget = usr/share/wayland-sessions/plasma*.desktop\nTarget = usr/share/xsessions/plasma*.desktop\nTarget = etc/xdg/autostart/org.kde.plasmashell.desktop\nTarget = etc/xdg/autostart/powerdevil.desktop\nTarget = etc/xdg/autostart/kaccess.desktop\nTarget = etc/xdg/autostart/baloo_file.desktop\nTarget = etc/xdg/autostart/org.kde.discover.notifier.desktop\nTarget = etc/xdg/autostart/org.kde.plasma-fallback-session-restore.desktop\nTarget = etc/xdg/autostart/gmenudbusmenuproxy.desktop\nTarget = etc/xdg/autostart/xembedsniproxy.desktop etc/xdg/autostart/baloo_file.desktop\n\n[Action]\nDescription = ElTo is the only session: removing Plasma session entries\nWhen = PostTransaction\nExec = /usr/bin/sh -c "rm -f /usr/share/wayland-sessions/plasma*.desktop /usr/share/xsessions/plasma*.desktop /etc/xdg/autostart/org.kde.plasmashell.desktop /etc/xdg/autostart/powerdevil.desktop /etc/xdg/autostart/kaccess.desktop /etc/xdg/autostart/baloo_file.desktop /etc/xdg/autostart/org.kde.discover.notifier.desktop /etc/xdg/autostart/org.kde.plasma-fallback-session-restore.desktop /etc/xdg/autostart/gmenudbusmenuproxy.desktop /etc/xdg/autostart/xembedsniproxy.desktop"\n' > $P/airootfs/etc/pacman.d/hooks/90-elto-no-plasma-session.hook
 # live user, sddm autologin, graphical target
 cat >> $P/airootfs/etc/passwd <<'E'
 elto:x:1000:1000:ElTo live user:/home/elto:/bin/bash

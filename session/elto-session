@@ -19,9 +19,15 @@ kwin_wayland --socket wayland-0 &
 KWIN=$!
 for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.2; done
 export WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland
+# bus-activated apps (Win+I starts elto-control through org.elto.Control) need the compositor environment
+dbus-update-activation-environment WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME LIBGL_ALWAYS_SOFTWARE 2>/dev/null
 # optional login splash from the Themes store (no-op unless one is set)
 [ -x "$ROOT/session/elto-splash" ] && "$ROOT/session/elto-splash" &
 quickshell -p "$ROOT/panel-widgets/elto-shell.qml" &
+# XDG autostart (polkit agent, clipboard watchers and other login items): nothing else reads /etc/xdg/autostart in this session
+command -v dex >/dev/null 2>&1 && dex -a -s /etc/xdg/autostart/:"$HOME/.config/autostart" &
+# clipboard history backend for Win+V (cliphist only stores what wl-paste hands it); skipped when not installed
+command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1 && { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }
 # taskbar backend (Waybar default, falls back to the ElTo dock taskbar if Waybar is missing or fails)
 [ -x "$ROOT/taskbar/elto-taskbar-backend" ] && ( sleep 2; ELTO_ROOT="$ROOT" "$ROOT/taskbar/elto-taskbar-backend" ) &
 # first-run Welcome tour (guard exits unless the version marker is missing)

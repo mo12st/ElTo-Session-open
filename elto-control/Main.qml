@@ -10,23 +10,7 @@ import QtQuick
 
 ShellRoot {
     id: app
-
-    readonly property var pages: [
-        { id: "appearance", icon: "palette",   iconDir: "../icons/lucide" },
-        { id: "themes",     icon: "panel-top", iconDir: "../icons/lucide" },
-        { id: "sound",      icon: "volume-2",  iconDir: "../icons/lucide" },
-        { id: "network",    icon: "wifi",      iconDir: "../icons/lucide" },
-        { id: "bluetooth",  icon: "bluetooth", iconDir: "icons" },
-        { id: "power",      icon: "power",     iconDir: "icons" },
-        { id: "system",     icon: "info",      iconDir: "icons" },
-        { id: "about",      icon: "info",      iconDir: "icons" }
-    ]
-    readonly property var validIds: ["appearance", "themes", "sound", "network", "bluetooth", "power", "system", "about"]
-
-    property string current: {
-        var wanted = Quickshell.env("ELTO_CONTROL_PAGE")
-        return validIds.indexOf(wanted) >= 0 ? wanted : "appearance"
-    }
+    Component.onCompleted: Nav.route(Quickshell.env("ELTO_CONTROL_PAGE") || "home")
 
     // ---- world bundle import (theme-tool install-bundle -> elto-world install, PR #40)
     property string bundleStatus: ""
@@ -49,7 +33,7 @@ ShellRoot {
 
         Rectangle {
             anchors.fill: parent
-            radius: Theme.radiusWindow
+            radius: Theme.radiusCard
             color: Theme.surface
             clip: true
             border.width: 1
@@ -65,7 +49,7 @@ ShellRoot {
                 color: Theme.surfaceAlt
 
                 Text {
-                    x: 20; y: 24
+                    x: 20; y: 20
                     text: I18n.t("appTitle")
                     color: Theme.text
                     font.family: Theme.serif
@@ -73,31 +57,40 @@ ShellRoot {
                     renderType: Text.NativeRendering
                 }
 
+                Rectangle {
+                    x: 12; y: 64; width: side.width - 24; height: 36
+                    radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: query.activeFocus ? Theme.accent : Theme.divider
+                    TextInput {
+                        id: query
+                        text: Nav.query
+                        onTextChanged: if (Nav.query !== text) Nav.query = text
+                        anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+                        verticalAlignment: TextInput.AlignVCenter
+                        font.family: Theme.sans; font.pixelSize: 13; color: Theme.text; clip: true
+                        Text { visible: Nav.query === ""; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("searchSettings"); color: Theme.textMuted; font: query.font }
+                        Keys.onEscapePressed: Nav.query = ""
+                    }
+                }
+                Shortcut { sequence: "Ctrl+K"; onActivated: query.forceActiveFocus() }
+
                 Column {
-                    x: 12; y: 72; spacing: 4
+                    x: 12; y: 112; spacing: 2
                     width: side.width - 24
                     Repeater {
-                        model: app.pages
+                        model: Nav.navItems
                         Rectangle {
                             required property var modelData
-                            readonly property bool cur: app.current === modelData.id
+                            readonly property bool cur: Nav.current === modelData.id
                             width: parent.width
-                            height: 40
-                            radius: 20
+                            height: 34
+                            radius: Theme.radiusCard
                             color: cur ? Theme.selection : "transparent"
                             Row {
                                 x: 14
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 10
-                                ElIcon {
-                                    name: modelData.icon
-                                    dir: modelData.iconDir
-                                    size: 18
-                                    tint: Theme.text
-                                    anchors.verticalCenter: parent.verticalCenter
-                                }
-                                Text {
-                                    text: I18n.t(modelData.id)
+                                                                Text {
+                                    text: modelData.id === "home" ? I18n.t("home") : Nav.catLabel(modelData.id)
                                     color: Theme.text
                                     font.family: Theme.sans
                                     font.pixelSize: 15
@@ -107,7 +100,7 @@ ShellRoot {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: app.current = modelData.id
+                                onClicked: Nav.go(modelData.id, "")
                             }
                         }
                     }
@@ -116,12 +109,12 @@ ShellRoot {
 
             // ---------- header (the themes page draws its own, pixel-identical to Customize)
             Text {
-                visible: app.current !== "themes"
+                visible: Nav.sub !== "themes"
                 x: side.width + 28; y: 22
-                text: I18n.t(app.current)
+                text: Nav.query !== "" ? I18n.t("searchResults") : Nav.title
                 color: Theme.text
                 font.family: Theme.serif
-                font.pixelSize: 38
+                font.pixelSize: 24
                 renderType: Text.NativeRendering
             }
 
@@ -132,8 +125,30 @@ ShellRoot {
                 y: 84
                 width: parent.width - side.width
                 height: parent.height - 84
-                source: app.current === "themes" ? "" : app.current.charAt(0).toUpperCase() + app.current.slice(1) + "Page.qml"
+                visible: Nav.query === ""
+                source: {
+                    if (Nav.sub === "themes") return ""
+                    if (Nav.sub !== "") return Nav.sub.charAt(0).toUpperCase() + Nav.sub.slice(1) + "Page.qml"
+                    return Nav.current === "home" ? "HomePage.qml" : "CategoryPage.qml"
+                }
                 asynchronous: false
+                
+            }
+
+            // back to the category when a native page is open inside it
+            Text {
+                visible: Nav.sub !== "" && Nav.query === ""
+                x: parent.width - width - 28; y: 32
+                text: "\u2190 " + Nav.catLabel(Nav.current)
+                color: Theme.accent; font.family: Theme.sans; font.pixelSize: 13
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Nav.go(Nav.current, "") }
+            }
+
+            SearchResults {
+                visible: Nav.query !== ""
+                x: side.width; y: 84
+                width: parent.width - side.width; height: parent.height - 84
+                results: Nav.results(Nav.query)
             }
 
             // Themes page: the implementer's own component (panel-widgets/ThemesPage.qml,
@@ -144,7 +159,7 @@ ShellRoot {
             // Its UI strings are English-only for now; localizing them means editing the
             // implementer's file, tracked as a follow-up.
             ThemesPage {
-                visible: app.current === "themes"
+                visible: Nav.sub === "themes" && Nav.query === ""
                 x: side.width
                 y: 56
                 width: parent.width - side.width
@@ -186,7 +201,7 @@ ShellRoot {
             }
 
             ElButton {
-                visible: app.current === "themes"
+                visible: Nav.sub === "themes" && Nav.query === ""
                 x: side.width + 28
                 y: 12
                 text: I18n.t("importBundle")
@@ -210,7 +225,7 @@ ShellRoot {
                     x: 14; y: 12
                     width: parent.width - 28 - 118
                     height: 36
-                    radius: 18
+                    radius: Theme.pillR(height)
                     color: Theme.surfaceAlt
                     border.width: 1
                     border.color: Theme.divider
