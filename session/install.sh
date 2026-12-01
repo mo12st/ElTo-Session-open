@@ -25,6 +25,7 @@ cp -r "$R/aurorae/ElToClassic" /usr/share/aurorae/themes/
 # login screen
 install -d /usr/share/sddm/themes
 cp -r "$R/spike/sddm/elto-classic" /usr/share/sddm/themes/
+cp -r "$R/spike/sddm/elto-qp" /usr/share/sddm/themes/   # installed but NOT active; elto.conf stays on elto-classic until VM login proof
 # lock screen greeter (kscreenlocker picks it from plasmashellrc ShellPackage)
 D=/usr/share/plasma/shells/org.elto.shell; install -d $D/contents/lockscreen
 cp "$R/lock/metadata.json" $D/; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/assets" $D/contents/lockscreen/
