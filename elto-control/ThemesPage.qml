@@ -184,7 +184,7 @@ Item {
         visible: pg.draft !== null
 
         Rectangle {
-            width: 330; height: 38; radius: Theme.pillR(38); color: Theme.surfaceAlt
+            width: 330; height: 38; radius: Theme.pillR(38); color: Theme.surfaceAlt; border.width: nameIn.activeFocus ? 2 : 1; border.color: nameIn.activeFocus ? Theme.focusRing : Theme.borderStrong
             TextInput {
                 id: nameIn
                 anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
