@@ -2,7 +2,7 @@
   "name": "quiet-precision",
   "label": "Quiet Precision",
   "version": 1,
-  "shape": { "radiusWindow": 10, "radiusCard": 8, "radiusPill": 6, "shadowAlpha": 0, "shadowBlur": 0, "shadowOffsetY": 0, "paperGrain": 0 },
+  "shape": { "radiusWindow": 10, "radiusCard": 8, "radiusPill": 6, "shadowAlpha": 0, "shadowBlur": 0, "shadowOffsetY": 0, "paperGrain": 0, "cardArt": "plain", "folderArt": "outline", "iconArt": "line" },
   "fonts": { "serif": "IBM Plex Sans", "serifItalic": "IBM Plex Sans", "sans": "IBM Plex Sans", "mono": "IBM Plex Mono" },
   "options": { "qp": "on", "wallpaper": "", "mode": "light", "notchMode": "hidden", "motion": "soft" }
 }

@@ -30,9 +30,12 @@ ShellRoot {
         id: th
         property var base: ({})
         property var user: ({})
+        property var qpw: ({})   // themes/quiet-precision/theme.json: the shipped default look, over soft-paper
+        property var tok: ({})   // themes/quiet-precision/tokens.json
         function section(name) {
-            var out = {}, b = base[name] || {}, u = user[name] || {}
+            var out = {}, b = base[name] || {}, q = qpw[name] || {}, u = user[name] || {}
             for (var k in b) out[k] = b[k]
+            for (var i in q) out[i] = q[i]
             for (var j in u) out[j] = u[j]
             return out
         }
@@ -42,13 +45,16 @@ ShellRoot {
         readonly property var fonts: section("fonts")
         readonly property var options: section("options")
         function role(r) { var n = roles[r]; return colors[n] !== undefined ? colors[n] : (colors[r] !== undefined ? colors[r] : "transparent") }
-        readonly property color surface: role("surface")
-        readonly property color surfaceAlt: role("surfaceAlt")
-        readonly property color text: role("text")
-        readonly property color textMuted: role("textMuted")
-        readonly property color accent: role("accent")
-        readonly property color selection: role("selection")
-        readonly property color divider: role("divider")
+        readonly property bool qpOn: options.qp === "on"
+        readonly property var qpC: (tok[options.mode === "dark" ? "dark" : "light"] || {})
+        function qc(n, fb) { return qpC[n] !== undefined ? qpC[n] : fb }
+        readonly property color surface: qpOn ? qc("surface", "#FFFFFF") : role("surface")
+        readonly property color surfaceAlt: qpOn ? qc("surfaceSecondary", "#E9ECE9") : role("surfaceAlt")
+        readonly property color text: qpOn ? qc("textPrimary", "#202522") : role("text")
+        readonly property color textMuted: qpOn ? qc("textSecondary", "#68716B") : role("textMuted")
+        readonly property color accent: qpOn ? qc("accent", "#356B8C") : role("accent")
+        readonly property color selection: qpOn ? qc("surfaceHover", "#E1E6E2") : role("selection")
+        readonly property color divider: qpOn ? qc("border", "#D9DEDA") : role("divider")
         // Error/danger text (soft-paper's rust); falls back to accent so it is always visible.
         readonly property color danger: colors.rust !== undefined ? colors.rust : accent
         readonly property int radiusWindow: shapeT.radiusWindow !== undefined ? shapeT.radiusWindow : 22
@@ -96,6 +102,16 @@ ShellRoot {
         path: Quickshell.shellPath("../themes/soft-paper/theme.json")
         blockLoading: true
         onLoaded: { try { th.base = JSON.parse(text()) } catch (e) { console.log("TRAIL base theme parse error " + e) } }
+    }
+    FileView {
+        path: Quickshell.shellPath("../themes/quiet-precision/theme.json")
+        blockLoading: true
+        onLoaded: { try { th.qpw = JSON.parse(text()) } catch (e) { console.log("TRAIL qp theme parse error " + e) } }
+    }
+    FileView {
+        path: Quickshell.shellPath("../themes/quiet-precision/tokens.json")
+        blockLoading: true
+        onLoaded: { try { th.tok = JSON.parse(text()) } catch (e) { console.log("TRAIL qp tokens parse error " + e) } }
     }
     FileView {
         path: Quickshell.env("ELTO_THEME") || (Quickshell.env("HOME") + "/.config/elto/theme.json")
