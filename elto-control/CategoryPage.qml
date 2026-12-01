@@ -21,15 +21,16 @@ Item {
                     readonly property bool ok: Nav.ok(modelData)
                     width: col.width; height: 60; radius: Theme.radiusCard; color: Theme.surface
                     border.width: 1; border.color: ma.containsMouse && ok ? Theme.accent : Theme.divider
-                    opacity: ok ? 1 : 0.55
+                    opacity: (ok || modelData.kind === "planned" || modelData.kind === "info") ? 1 : 0.55
                     Column {
                         anchors { left: parent.left; leftMargin: 16; right: btn.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         spacing: 3
                         Text { width: parent.width; elide: Text.ElideRight; text: Nav.tr(row.modelData.label); color: Theme.text; font.family: Theme.sans; font.pixelSize: 14 }
-                        Text { width: parent.width; elide: Text.ElideRight; text: row.ok ? Nav.tr(row.modelData.desc) : I18n.t("notInstalled"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
+                        Text { width: parent.width; elide: Text.ElideRight; text: (row.modelData.kind === "planned" || row.modelData.kind === "info") ? Nav.tr(row.modelData.desc) : (row.ok ? Nav.tr(row.modelData.desc) : I18n.t("notInstalled")); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
                     }
                     Rectangle {
                         id: btn
+                        visible: row.modelData.kind !== "planned" && row.modelData.kind !== "info"
                         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                         width: 118; height: 32; radius: 6
                         color: row.modelData.kind === "page" ? Theme.accent : Theme.surface

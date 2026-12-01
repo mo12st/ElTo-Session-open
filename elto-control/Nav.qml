@@ -51,7 +51,7 @@ Singleton {
         }
         return out
     }
-    function ok(item) { return item.kind !== "kcm" || !listed || available[item.module] === true }
+    function ok(item) { if (item.kind === "planned" || item.kind === "info") return false; return item.kind !== "kcm" || !listed || available[item.module] === true }
     // one way to act on a row: a native page opens inside the app, a KDE panel is launched (and an error is shown if it fails)
     function activate(cat, item) {
         if (item.kind === "page") go(cat, item.page)
