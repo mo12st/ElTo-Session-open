@@ -887,7 +887,7 @@ FloatingWindow {
         { n: "Garden", k: "green", c: th.qpDark ? "#7CC09B" : "#3A7D5C" },
         { n: "Ideas", k: "yellow", c: "#D9B02B" },
         { n: "Later", k: "purple", c: "#8A6FB5" } ]
-    function sbIcon(k, sz) { return Qt.resolvedUrl("../icons/trail-sidebar/png/" + k + "-" + (sz || 32) + ".png") }
+    function sbIcon(k, sz) { return "file://" + Quickshell.shellPath("../icons/trail-sidebar/png/" + k + "-" + (sz || 32) + ".png") }
     property var tagMap: ({})
     function tagsOf(p) { return tagMap[p] || [] }
     function tagCount(n) { var c = 0; for (var k in tagMap) if (tagMap[k].indexOf(n) >= 0) c++; return c }
