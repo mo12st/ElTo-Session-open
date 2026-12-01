@@ -1,6 +1,6 @@
 #!/bin/bash
 # Started by i3.conf. Compositor (picom v12+ needed by zenith on i3), then zenith if installed.
-feh --bg-fill /opt/elto-session/wallpapers/aquarelle-paper.png 2>/dev/null || xsetroot -solid "#356B8C"
+feh --bg-fill /opt/elto-session/elto-i3/wallpaper.png 2>/dev/null || xsetroot -solid "#356B8C"
 pkill -x picom; pkill -f "venv/bin/python main.py"
 picom --config /opt/elto-session/elto-i3/picom.conf -b
 if [ -x /opt/zenith-shell/venv/bin/python ]; then
