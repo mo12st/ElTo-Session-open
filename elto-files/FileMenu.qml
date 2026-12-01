@@ -22,13 +22,13 @@ Item {
     // The confirm dialog has no text field, so the keyboard has to be aimed at it:
     // it takes the focus while open; Return accepts, Escape cancels. Same for the
     // properties panel (read-only, so any of Return/Escape closes it).
-    focus: fx.confirmPath !== "" || fx.props !== null
+    focus: fx.confirmPath !== "" || fx.props !== null || fx.openWithDlg !== null
     function acceptConfirm() {
         if (fx.confirmMode === "empty") { fx.closeAll(); fx.win.emptyTrash() }
         else { var l = fx.confirmPaths; fx.closeAll(); fx.win.runOp("trash", l) }
     }
-    Keys.onReturnPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
-    Keys.onEnterPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
+    Keys.onReturnPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.openWithDlg !== null) fx.submitOpenWith(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
+    Keys.onEnterPressed: { if (fx.confirmPath !== "") fx.acceptConfirm(); else if (fx.openWithDlg !== null) fx.submitOpenWith(); else if (fx.props !== null) { fx.props = null; win.refocusKeys() } }
     Keys.onEscapePressed: fx.closeAll()
 
     // ---- context menu ----
@@ -42,7 +42,7 @@ Item {
     property real subY: 0
     function openMenu(x, y, items) { confirmPath = ""; inputMode = ""; props = null; menuItems = items; menuX = x; menuY = y; subItems = [] }
     function openSub(row) {
-        var items = row.modelData.sub
+        var items = row.modelData.sub !== undefined ? row.modelData.sub : row.modelData.subFn()
         var p = row.mapToItem(fx, 0, 0)
         var x = menuBox.x + menuBox.width + 2
         if (x + 240 > fx.width - 4) x = menuBox.x - 242
@@ -51,7 +51,7 @@ Item {
         subItems = items
     }
     function closeAll() {
-        menuItems = []; subItems = []; confirmPath = ""; inputMode = ""; props = null
+        menuItems = []; subItems = []; confirmPath = ""; inputMode = ""; props = null; openWithDlg = null
         win.refocusKeys()
     }
 
@@ -161,7 +161,7 @@ Item {
                     id: mi
                     required property var modelData
                     readonly property bool off: modelData.off === true
-                    readonly property bool hasSub: modelData.sub !== undefined
+                    readonly property bool hasSub: modelData.sub !== undefined || modelData.subFn !== undefined
                     width: menuCol.width; height: 28; radius: 4
                     opacity: mi.off ? 0.45 : 1
                     color: mma.containsMouse && !mi.off ? Qt.alpha(fx.th.accent, 0.18) : "transparent"
@@ -245,10 +245,32 @@ Item {
         }
     }
 
+    // Open with... dialog: the registered apps for one file's type (win.openWithApps,
+    // filled by the openwith helper command from the xdg registry), a "default" mark on
+    // the current default, and an Always checkbox that writes the same mimeapps.list
+    // default the Settings default-apps page writes.
+    property var openWithDlg: null   // {path, name} while the dialog is up
+    property int openWithSel: -1
+    property bool openWithAlways: false
+    function askOpenWith(path, name) {
+        menuItems = []; subItems = []; confirmPath = ""; inputMode = ""; props = null
+        openWithSel = -1; openWithAlways = false
+        openWithDlg = { path: path, name: name }
+        fx.forceActiveFocus()
+    }
+    function submitOpenWith() {
+        var apps = win.openWithApps
+        if (openWithDlg === null || openWithSel < 0 || openWithSel >= apps.length) return
+        var a = apps[openWithSel]
+        if (openWithAlways && win.openWithMime !== "") win.setDefaultApp(win.openWithMime, a.id)
+        win.launchWith(a.id, openWithDlg.path)
+        closeAll()
+    }
+
     // ---- modal dialogs ----
     Rectangle {   // dim; a click cancels (safe: cancel is the non-destructive side)
         anchors.fill: parent
-        visible: fx.confirmPath !== "" || fx.inputMode !== "" || fx.props !== null
+        visible: fx.confirmPath !== "" || fx.inputMode !== "" || fx.props !== null || fx.openWithDlg !== null
         color: Qt.alpha(fx.th.text, 0.18)
         MouseArea { anchors.fill: parent; onClicked: fx.closeAll() }
     }
@@ -405,6 +427,68 @@ Item {
                 DialogButton { label: fx.inputMode === "rename" ? Lang.t("trail.rename", "Rename") : fx.inputMode === "extractto" ? "Extract"
                     : fx.inputMode === "password" ? "OK" : fx.inputMode === "goto" ? "Go" : fx.inputMode === "compress" ? Lang.t("trail.compress", "Compress") : "Create"; primary: true; onPicked: fx.submitName() }
                 // mkfile shares "Create".
+            }
+        }
+    }
+    Rectangle {
+        id: openWithBox
+        visible: fx.openWithDlg !== null
+        anchors.centerIn: parent
+        width: 370; height: owCol.height + 28
+        radius: fx.th.radiusCard; color: fx.th.surface
+        border.width: 1; border.color: fx.th.divider
+        Bevel { th: fx.th }
+        Column {
+            id: owCol
+            x: 14; y: 14; width: parent.width - 28; spacing: 8
+            Text { text: Lang.t("trail.openwith.title", "Open with"); color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true }
+            Text { width: parent.width; elide: Text.ElideMiddle; text: fx.openWithDlg !== null ? fx.openWithDlg.name : ""; color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12 }
+            Text { visible: fx.win.openWithApps.length === 0; text: Lang.t("trail.openwith.none", "No apps registered"); color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12 }
+            Column {
+                width: parent.width; spacing: 2
+                Repeater {
+                    model: fx.openWithDlg !== null ? fx.win.openWithApps : []
+                    delegate: Rectangle {
+                        id: owRow
+                        required property int index
+                        required property var modelData
+                        width: owCol.width; height: 28; radius: fx.th.radiusCard / 2
+                        color: fx.openWithSel === owRow.index ? Qt.alpha(fx.th.accent, 0.15) : (owMa.containsMouse ? Qt.alpha(fx.th.accent, 0.08) : "transparent")
+                        Rectangle {
+                            x: 6; anchors.verticalCenter: parent.verticalCenter
+                            width: 12; height: 12; radius: 6
+                            color: "transparent"; border.width: 1
+                            border.color: fx.openWithSel === owRow.index ? fx.th.accent : fx.th.textMuted
+                            Rectangle { visible: fx.openWithSel === owRow.index; anchors.centerIn: parent; width: 6; height: 6; radius: 3; color: fx.th.accent }
+                        }
+                        Text { x: 26; width: parent.width - 90; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; text: owRow.modelData.name; color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 12 }
+                        Text { visible: owRow.modelData.id === fx.win.openWithDefault; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } text: Lang.t("trail.openwith.default", "default"); color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 11 }
+                        MouseArea { id: owMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: fx.openWithSel = owRow.index }
+                    }
+                }
+            }
+            Item {
+                width: parent.width; height: 20
+                Row {
+                    spacing: 8; anchors.fill: parent
+                    Rectangle {
+                        width: 14; height: 14; radius: 3; anchors.verticalCenter: parent.verticalCenter
+                        color: fx.openWithAlways ? fx.th.accent : "transparent"
+                        border.width: 1; border.color: fx.openWithAlways ? fx.th.accent : fx.th.textMuted
+                        Text { visible: fx.openWithAlways; anchors.centerIn: parent; text: "\u2713"; color: fx.accentText(); font.pixelSize: 11 }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Lang.t("trail.openwith.always", "Always use this app for this file type")
+                        color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 12
+                    }
+                }
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: fx.openWithAlways = !fx.openWithAlways }
+            }
+            Row {
+                anchors.right: parent.right; spacing: 8
+                DialogButton { label: Lang.t("trail.cancel", "Cancel"); onPicked: fx.closeAll() }
+                DialogButton { label: Lang.t("trail.open", "Open"); primary: true; onPicked: fx.submitOpenWith() }
             }
         }
     }

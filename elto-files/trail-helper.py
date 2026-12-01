@@ -650,6 +650,215 @@ def terminal(path):
                 continue
     return {"ok": False, "error": "no terminal emulator found"}
 
+def _xdg_layout():
+    home = os.path.expanduser("~")
+    data_home = os.environ.get("XDG_DATA_HOME", home + "/.local/share")
+    data_dirs = [d for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
+    config_home = os.environ.get("XDG_CONFIG_HOME", home + "/.config")
+    config_dirs = [d for d in os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg").split(":") if d]
+    app_dirs = [os.path.join(data_home, "applications")] + [os.path.join(d, "applications") for d in data_dirs]
+    return config_home, config_dirs, app_dirs
+
+
+def _read_mimeapps(path):
+    """(defaults, added, removed) from one mimeapps.list; missing file reads as empty."""
+    defaults, added, removed = {}, {}, set()
+    section = None
+    try:
+        with open(path, errors="replace") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.startswith("[") and line.endswith("]"):
+                    section = line[1:-1]
+                    continue
+                if "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                ids = [x for x in v.split(";") if x]
+                if section == "Default Applications":
+                    if ids:
+                        defaults.setdefault(k, ids[0])
+                elif section == "Added Associations":
+                    added.setdefault(k, []).extend(ids)
+                elif section == "Removed Associations":
+                    for x in ids:
+                        removed.add((k, x))
+    except OSError:
+        pass
+    return defaults, added, removed
+
+
+def _desktop_entry(desk_id, app_dirs):
+    """Name and Exec from the first applications dir that has this .desktop id.
+
+    Hidden/NoDisplay entries and ids under a dir that does not ship them return None,
+    matching what a desktop would show.
+    """
+    for d in app_dirs:
+        p = os.path.join(d, desk_id)
+        if not os.path.isfile(p):
+            continue
+        name, exec_line, hidden, nodisplay, in_entry = None, None, False, False, False
+        try:
+            with open(p, errors="replace") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("["):
+                        in_entry = line == "[Desktop Entry]"
+                        continue
+                    if not in_entry or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    if k == "Name" and name is None:
+                        name = v
+                    elif k == "Exec" and exec_line is None:
+                        exec_line = v
+                    elif k == "Hidden" and v == "true":
+                        hidden = True
+                    elif k == "NoDisplay" and v == "true":
+                        nodisplay = True
+        except OSError:
+            continue
+        if hidden or nodisplay or not name:
+            return None
+        return {"id": desk_id, "name": name, "exec": exec_line or "", "desktop": p}
+    return None
+
+
+def _mime_of(path):
+    try:
+        r = subprocess.run(["xdg-mime", "query", "filetype", path],
+                           capture_output=True, text=True, timeout=10)
+        m = r.stdout.strip().splitlines()
+        if r.returncode == 0 and m and "/" in m[0]:
+            return m[0]
+    except Exception:
+        pass
+    import mimetypes
+    return mimetypes.guess_type(path)[0] or "application/octet-stream"
+
+
+def open_with(path):
+    """Registered apps for one file's type from the xdg registry (the same files the
+    Settings default-apps page edits): mimeapps.list defaults/added/removed over
+    mimeinfo.cache, in the spec's precedence order."""
+    mime = _mime_of(path)
+    config_home, config_dirs, app_dirs = _xdg_layout()
+    files = [os.path.join(config_home, "mimeapps.list")]
+    files += [os.path.join(c, "mimeapps.list") for c in config_dirs]
+    files += [os.path.join(d, "mimeapps.list") for d in app_dirs]
+    default, added, removed, seen = None, [], set(), set()
+    for f in files:
+        d, a, r = _read_mimeapps(f)
+        if default is None and mime in d:
+            default = d[mime]
+        for x in a.get(mime, []):
+            if x not in seen:
+                seen.add(x)
+                added.append(x)
+        removed |= r
+    for d in app_dirs:  # mimeinfo.cache: the lowest-precedence source
+        section = None
+        try:
+            with open(os.path.join(d, "mimeinfo.cache"), errors="replace") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if line.startswith("["):
+                        section = line[1:-1]
+                        continue
+                    if section == "MIME Cache" and line.startswith(mime + "="):
+                        for x in line.split("=", 1)[1].split(";"):
+                            if x and x not in seen:
+                                seen.add(x)
+                                added.append(x)
+        except OSError:
+            pass
+    ids = [x for x in added if (mime, x) not in removed]
+    if default and (mime, default) in removed:
+        default = None
+    if default:
+        ids = [default] + [x for x in ids if x != default]
+    apps = []
+    for x in ids:
+        info = _desktop_entry(x, app_dirs)
+        if info:
+            apps.append({"id": x, "name": info["name"]})
+    if default and not any(a["id"] == default for a in apps):
+        default = None
+    return {"mime": mime, "default": default or "", "apps": apps}
+
+
+def open_with_setdefault(mime, desk_id):
+    """Same write the Settings default-apps page makes: xdg-mime default into
+    ~/.config/mimeapps.list, with a direct edit as the fallback."""
+    try:
+        r = subprocess.run(["xdg-mime", "default", desk_id, mime],
+                           capture_output=True, text=True, timeout=10)
+        if r.returncode == 0:
+            return True
+    except Exception:
+        pass
+    config_home, _, _ = _xdg_layout()
+    path = os.path.join(config_home, "mimeapps.list")
+    os.makedirs(config_home, exist_ok=True)
+    try:
+        with open(path, errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        lines = []
+    out, in_defaults, wrote = [], False, False
+    for line in lines:
+        if line.strip() == "[Default Applications]":
+            in_defaults = True
+            out.append(line)
+            continue
+        if in_defaults and line.startswith("[") and not wrote:
+            out.append(mime + "=" + desk_id + ";")
+            wrote = True
+            in_defaults = False
+        if in_defaults and line.startswith(mime + "="):
+            if not wrote:
+                out.append(mime + "=" + desk_id + ";")
+                wrote = True
+            continue
+        out.append(line)
+    if not wrote:
+        if in_defaults or not any(l.strip() == "[Default Applications]" for l in out):
+            if not in_defaults:
+                out.append("[Default Applications]")
+        out.append(mime + "=" + desk_id + ";")
+    with open(path, "w") as f:
+        f.write("\n".join(out) + "\n")
+    return True
+
+
+def open_with_launch(desk_id, path):
+    """Open path with one app: gio launch on its desktop file, Exec expansion as the
+    fallback (single file only). Detached: the helper exits at once."""
+    _, _, app_dirs = _xdg_layout()
+    info = _desktop_entry(desk_id, app_dirs)
+    if not info:
+        raise RuntimeError("unknown desktop id " + desk_id)
+    try:
+        subprocess.Popen(["gio", "launch", info["desktop"], path],
+                         start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except OSError:
+        pass
+    import shlex
+    cmd = info["exec"]
+    url = "file://" + path
+    for tok, rep in (("%f", path), ("%F", path), ("%u", url), ("%U", url)):
+        cmd = cmd.replace(tok, rep)
+    for tok in ("%i", "%c", "%k", "%d", "%D", "%n", "%N", "%v", "%m"):
+        cmd = cmd.replace(tok, "")
+    subprocess.Popen(shlex.split(cmd) + ([] if any(t in info["exec"] for t in ("%f", "%F", "%u", "%U")) else [path]),
+                     start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "drives":
@@ -666,6 +875,12 @@ def main():
         print(json.dumps(ls_dirs(sys.argv[2])))
     elif cmd == "isdir" and len(sys.argv) == 3 and sys.argv[2].startswith("/"):
         print(json.dumps(os.path.isdir(sys.argv[2])))
+    elif cmd == "openwith" and len(sys.argv) == 3 and sys.argv[2].startswith("/"):
+        print(json.dumps(open_with(sys.argv[2])))
+    elif cmd == "openwith-setdefault" and len(sys.argv) == 4:
+        print(json.dumps({"ok": open_with_setdefault(sys.argv[2], sys.argv[3])}))
+    elif cmd == "openwith-launch" and len(sys.argv) == 4 and sys.argv[3].startswith("/"):
+        print(json.dumps({"ok": open_with_launch(sys.argv[2], sys.argv[3])}))
     elif cmd == "archive-list" and len(sys.argv) >= 3:
         password = None
         rest = sys.argv[3:]

@@ -598,6 +598,59 @@ FloatingWindow {
     }
     readonly property string trashDir: app.home + "/.local/share/Trash/files"
     readonly property bool inTrash: path === trashDir
+    // Open with: the apps registered for a file's type, from the same xdg registry
+    // (mimeapps.list + mimeinfo.cache) the Settings default-apps page edits, so the
+    // two can never disagree. Writes go through xdg-mime into ~/.config/mimeapps.list.
+    property var openWithApps: []
+    property string openWithDefault: ""
+    property string openWithMime: ""
+    property string openWithFor: ""
+    property bool openWithBusy: false
+    Process {
+        id: openWithProc
+        stdout: StdioCollector {
+            onStreamFinished: {
+                win.openWithBusy = false
+                try {
+                    var r = JSON.parse(text)
+                    win.openWithApps = r.apps || []
+                    win.openWithDefault = r.default || ""
+                    win.openWithMime = r.mime || ""
+                } catch (e) { win.openWithApps = []; win.openWithDefault = "" }
+            }
+        }
+    }
+    Process { id: openWithLaunchProc }
+    Process {
+        id: openWithSetProc
+        // re-read after a write so the menu's "default" mark follows
+        stdout: StdioCollector { onStreamFinished: { if (win.openWithFor !== "") { win.openWithBusy = true; openWithProc.command = ["python3", app.helper, "openwith", win.openWithFor]; openWithProc.running = true } } }
+    }
+    function openWithItems(path, name) {
+        var items = []
+        if (openWithFor !== path || openWithBusy) {
+            items.push({ label: "\u2026", off: true, act: function () {} })
+            return items
+        }
+        for (var i = 0; i < openWithApps.length; i++) {
+            (function (a) {
+                items.push({ label: a.name, hint: a.id === openWithDefault ? Lang.t("trail.openwith.default", "default") : undefined,
+                             act: function () { win.launchWith(a.id, path) } })
+            })(openWithApps[i])
+        }
+        if (items.length === 0) items.push({ label: Lang.t("trail.openwith.none", "No apps registered"), off: true, act: function () {} })
+        items.push({ label: Lang.t("trail.openwith.choose", "Choose another app..."), act: function () { fileMenu.askOpenWith(path, name) } })
+        return items
+    }
+    function launchWith(id, path) {
+        openWithLaunchProc.command = ["python3", app.helper, "openwith-launch", id, path]
+        openWithLaunchProc.running = true
+    }
+    function setDefaultApp(mime, id) {
+        openWithSetProc.command = ["python3", app.helper, "openwith-setdefault", mime, id]
+        openWithSetProc.running = true
+        statusMsg = Lang.t("trail.openwith.set", "Default app updated")
+    }
     function entryMenu(item, x, y, path, name, isDir) {
         var g = item.mapToItem(fileMenu, x, y)
         if (inTrash) {
@@ -609,6 +662,12 @@ FloatingWindow {
         var items = [
             { label: Lang.t("trail.open", "Open"), hint: "Enter", act: function () { openEntry(path, isDir) } }]
         if (isDir) items.push({ label: Lang.t("trail.opentab", "Open in New Tab"), act: function () { newTab(path) } })
+        if (!isDir && path.charAt(0) === "/") {
+            openWithFor = path; openWithApps = []; openWithDefault = ""; openWithMime = ""; openWithBusy = true
+            openWithProc.command = ["python3", app.helper, "openwith", path]
+            openWithProc.running = true
+            items.push({ label: Lang.t("trail.openwith", "Open with"), subFn: function () { return win.openWithItems(path, name) } })
+        }
         if (!isDir && isArchiveName(name)) {
             items.push({ label: Lang.t("trail.extract.here", "Extract Here"), act: function () { extractHere(path) } })
             items.push({ label: Lang.t("trail.extract.to", "Extract To..."), act: function () { fileMenu.askExtractTo(path) } })
