@@ -75,6 +75,7 @@ package_elto-session() {
   local D="$pkgdir/usr/share/plasma/shells/org.elto.shell"
   install -d "$D/contents/lockscreen"
   cp "$R/lock/metadata.json" "$D/"; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/hijri.js" "$R/lock/assets" "$D/contents/lockscreen/"
+  sh "$R/session/check-lock-files.sh" "$D/contents/lockscreen" || exit 1
   # ElTo defaults + behavior (no identity files)
   local C="$R/elto-core"
   install -Dm644 "$C/defaults/kdeglobals" "$pkgdir/etc/xdg/kdeglobals"

@@ -29,6 +29,7 @@ cp -r "$R/spike/sddm/elto-qp" /usr/share/sddm/themes/   # active greeter (elto.c
 # lock screen greeter (kscreenlocker picks it from plasmashellrc ShellPackage)
 D=/usr/share/plasma/shells/org.elto.shell; install -d $D/contents/lockscreen
 cp "$R/lock/metadata.json" $D/; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/hijri.js" "$R/lock/assets" $D/contents/lockscreen/
+sh "$R/session/check-lock-files.sh" "$D/contents/lockscreen" || { echo "install aborted: lock screen files incomplete"; exit 1; }
 # identity + system defaults (kdeglobals, kwinrc, plasmashellrc, mimeapps, sddm conf) live in elto-core/
 # optional login splash launcher (Themes store splash, ksplashrc); no-op unless set
 install -d /opt/elto-session/session; install -m755 "$R/session/elto-splash" /opt/elto-session/session/elto-splash
