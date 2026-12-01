@@ -21,9 +21,6 @@ FloatingWindow {
     title: "Trail"
     implicitWidth: th.qpOn ? 1120 : 860; implicitHeight: th.qpOn ? 640 : 540
     minimumSize: Qt.size(560, 380)
-    // The theme (qpOn) arrives after the window is created, so resize when it flips to Quiet Precision.
-    Timer { interval: 4000; running: true; onTriggered: console.log("TRAILSIZE " + win.width + "x" + win.height + " qpOn=" + win.th.qpOn + " implicit=" + win.implicitWidth) }
-    Connections { target: win.th; function onQpOnChanged() { if (win.th.qpOn) { win.width = 1120; win.height = 640 } } }
     color: "transparent"
     visible: app.trailVisible
     onVisibleChanged: app.trailVisible = visible
@@ -845,7 +842,6 @@ FloatingWindow {
         function onDrivesChanged() { win.refreshDriveRows() }
     }
     Component.onCompleted: {
-        if (th.qpOn) { width = 1120; height = 640 }
         if (app.start.indexOf("/") === 0) { hist = [app.trailGoto]; path = app.trailGoto }
         tabs = [{ path: path, hist: hist, hi: hi, viewMode: viewMode }]
         win.prefetchRoots()

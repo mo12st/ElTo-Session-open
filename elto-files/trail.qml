@@ -190,5 +190,8 @@ ShellRoot {
     Timer { interval: 5000; repeat: true; running: app.trailVisible; onTriggered: app.refreshDrives() }
     Component.onCompleted: refreshDrives()
 
-    TrailWindow { app: app }
+    // The window is created only after the theme files have loaded, so its first size (QP 1120x640 or 860x540) is right.
+    property bool themeReady: false
+    Timer { interval: 450; running: true; onTriggered: app.themeReady = true }
+    Loader { active: app.themeReady; sourceComponent: TrailWindow { app: app } }
 }
