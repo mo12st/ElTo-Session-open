@@ -100,6 +100,6 @@ for m in light dark; do
   click 700 470; sleep 1; sm s10_trail_${m}_sel2
   click 1085 203; sleep 1.5; sm s10_trail_${m}_det
   click 520 470; sleep 1.5; sm s10_trail_${m}_det2
-  echo "T10 log $m: $($S "grep -a -iE 'warn|error|Cannot|not found' /tmp/trail.log | sort | uniq -c | sort -rn | head -8 | cut -c1-200 | tr '\n' '|'")"
+  echo "T10 log $m: $($S "grep -a -iE 'warn|error|Cannot|not found|TRAILSIZE' /tmp/trail.log | sort | uniq -c | sort -rn | head -8 | cut -c1-200 | tr '\n' '|'")"
   $S 'pkill -f elto-files/trail.qml; true'; sleep 2
 done
