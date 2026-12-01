@@ -68,7 +68,7 @@ Scope {
     }
 
     Variants {
-        model: root.open && Quickshell.screens.length > 0 ? [Quickshell.screens[0]] : []
+        model: root.open && !Theme.qpOn && Quickshell.screens.length > 0 ? [Quickshell.screens[0]] : []
         PanelWindow {
             id: win
             required property var modelData

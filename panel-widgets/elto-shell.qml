@@ -6,7 +6,7 @@ import QtQuick
 ShellRoot {
     Wallpaper {}
     AppDrawer { id: drawer }
-    NotificationPopups {}
+    NotificationPopups { id: notifs }
     Notch { drawer: drawer }
 
     // one stats source for the bar pills and the card; its helper runs only while one of them is shown
@@ -15,6 +15,8 @@ ShellRoot {
     QuickDrawer { id: quick; stats: stats }
     WallpaperPicker {}
     QpPanel { drawer: drawer; quick: quick }
+    QpPowerMenu { id: powermenu }
+    QpQuickSettings { ctl: quick; notifs: notifs; power: powermenu }
     TopBar { drawer: drawer; stats: stats; quick: quick }
     Dock { drawer: drawer }
     PolkitDialog {}

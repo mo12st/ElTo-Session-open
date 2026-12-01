@@ -102,6 +102,14 @@ $S 'grep -a ELTOPERF ~/.local/state/elto-session.log | cut -c1-200'
 # workspace button 2 (x ~ 90) then back
 click 100 20; shot /tmp/q5.ppm q5_workspace2
 click 74 20; sleep 1
+# notifications + quick settings center + power menu
+$S "$U sh -c 'notify-send \"Download complete\" \"ElTo-0.9.iso saved, 2.1 GB\"; notify-send \"New mail\" \"3 messages in Inbox\"; notify-send -u critical \"Disk almost full\" \"Only 2 percent left on /\"'"; sleep 3
+shot /tmp/q7.ppm q7_popups
+sleep 8
+click 1262 20; sleep 2; shot /tmp/q8.ppm q8_qs_center
+key esc; sleep 1
+$S "$U quickshell ipc call powermenu toggle"; sleep 2; shot /tmp/q9.ppm q9_power_menu
+key esc; sleep 1
 # dark mode
 $S 'echo "{\"options\":{\"mode\":\"dark\"}}" > ~/.config/elto/theme.json; sleep 6'
 shot /tmp/q6.ppm q6_dark
