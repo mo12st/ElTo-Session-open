@@ -1,17 +1,11 @@
-# sha256 of every upstream input shipped in upstream/, and of the
-# regeneration script, at the pinned upstream commit.
-#
-# WhiteSur Icon Theme, commit 73d8040da51a9ed74e47c7366e7e9ff437601a5c
-# https://github.com/vinceliuice/WhiteSur-icon-theme
-
-4a70d3d45951a792a27a9f9ab779b68e7d1e13a23f2bf137d078fd2b021e19bf  upstream/src/web-browser.svg   (upstream: src/apps/scalable/web-browser.svg)
-9f5612d0a050f5d315568a17a927bb215d9cbdb188ede0e596802e060c864bf8  upstream/src/gnome-music.svg   (upstream: src/apps/scalable/gnome-music.svg)
-6be35b264380ca9bec88ed12f093115c3a6c27649907deb98d092ad019848cec  upstream/src/calendar.svg   (upstream: src/apps/scalable/calendar.svg)
-ea016797a2f40ad2de21ba20ff3a9d8656ebc901313fb10037039e8b4d30e1ac  upstream/src/terminal.svg   (upstream: src/apps/scalable/terminal.svg)
-6c4baeef7310b85d3b19cbd762126aa945a708cbf1fe0e26affdc0893a722aeb  upstream/alternative/eog.svg   (upstream: alternative/apps/scalable/eog.svg)
-5656f2d6cd8dd4e268521962faeceadbb6d5a0090db80bc56309655abb7abaaf  upstream/alternative/accessories-text-editor.svg   (upstream: alternative/apps/scalable/accessories-text-editor.svg)
-e0e253dbe200b5991c68edcb87a2829a1844cbd278ca45242ba19c7d164b2c85  upstream/alternative/internet-mail.svg   (upstream: alternative/apps/scalable/internet-mail.svg)
-0e0e073bfb88b892c8e90ef9478717da6ecfdaec4d8a3609ea9a814aad5ca35c  upstream/alternative/cheese.svg   (upstream: alternative/apps/scalable/cheese.svg)
+4a70d3d45951a792a27a9f9ab779b68e7d1e13a23f2bf137d078fd2b021e19bf  upstream/src/web-browser.svg
+9f5612d0a050f5d315568a17a927bb215d9cbdb188ede0e596802e060c864bf8  upstream/src/gnome-music.svg
+6be35b264380ca9bec88ed12f093115c3a6c27649907deb98d092ad019848cec  upstream/src/calendar.svg
+ea016797a2f40ad2de21ba20ff3a9d8656ebc901313fb10037039e8b4d30e1ac  upstream/src/terminal.svg
+6c4baeef7310b85d3b19cbd762126aa945a708cbf1fe0e26affdc0893a722aeb  upstream/alternative/eog.svg
+5656f2d6cd8dd4e268521962faeceadbb6d5a0090db80bc56309655abb7abaaf  upstream/alternative/accessories-text-editor.svg
+e0e253dbe200b5991c68edcb87a2829a1844cbd278ca45242ba19c7d164b2c85  upstream/alternative/internet-mail.svg
+0e0e073bfb88b892c8e90ef9478717da6ecfdaec4d8a3609ea9a814aad5ca35c  upstream/alternative/cheese.svg
 a0ab4efa42b711002b090086f692b942c04c1d5c07343d0c838ad7dde83bdfb0  make_all.py
 b3cf976bf748908d0e10d6d3c71de69278c99cf557784984633222e07afb6a41  scripts/appicons6.py
 235a83a29626d454752045f5e012bb1a8aabf95fa7481addd01ac500a8dab4c0  scripts/appicons7.py
@@ -19,3 +13,4 @@ b3cf976bf748908d0e10d6d3c71de69278c99cf557784984633222e07afb6a41  scripts/appico
 64f4498f2c0770978909ed5246d45f13cd946c8cc19e1ff179b967f3bcd2c6f8  scripts/appicons9.py
 12e8261d3b98684954bcc50a31f71ce1dc508a75bf108eefc68c762f49a31514  scripts/appicons10.py
 a494d5a69fa094f7071a9ffbc98e86c85337d1a29f3fc1ff7c2e1c46161ddf27  fonts/IBMPlexSans-Medium.ttf
+7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da  fonts/LICENSE-OFL-1.1.txt

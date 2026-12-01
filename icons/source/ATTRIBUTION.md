@@ -12,7 +12,9 @@ is licensed under GPL-3.0.
 Pinned upstream commit: `73d8040da51a9ed74e47c7366e7e9ff437601a5c`
 (10 September 2026). The eight files used are shipped unmodified in
 `upstream/`, under their real upstream names, and their sha256 are in
-`MANIFEST.sha256`. Modified artwork stays under GPL-3.0.
+`MANIFEST.sha256` (check it with `sha256sum -c MANIFEST.sha256`).
+`UPSTREAM-FILES.md` maps each shipped file to its upstream path.
+Modified artwork stays under GPL-3.0.
 
 ## Which icon comes from which upstream file
 
@@ -61,8 +63,12 @@ pinned commit; the v9 and v10 packages have been rebuilt with this file.
 
 ## Fonts
 
-`fonts/IBMPlexSans-Medium.ttf` — IBM Plex Sans, © IBM, SIL Open Font Licence
-1.1. Used only for the "128" on the calculator screen. It is not part of the
+`fonts/IBMPlexSans-Medium.ttf` — IBM Plex Sans,
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex".
+Licensed under the SIL Open Font Licence 1.1; the full text is in
+`fonts/LICENSE-OFL-1.1.txt`, taken from the upstream project
+(https://github.com/IBM/plex). Used only for the "128" on the calculator
+screen. It is not part of the
 GPL artwork: change the string or the font and the icon still builds.
 
 ## Apple

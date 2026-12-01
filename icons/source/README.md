@@ -17,9 +17,18 @@ calculator uses.
     upstream/src/                  WhiteSur src/apps/scalable files used
     upstream/alternative/          WhiteSur alternative/apps/scalable files used
     fonts/IBMPlexSans-Medium.ttf   the "128" on the calculator screen
-    MANIFEST.sha256                hashes of every input
+    fonts/LICENSE-OFL-1.1.txt      IBM Plex licence (SIL OFL 1.1)
+    MANIFEST.sha256                sha256 of every input, `sha256sum -c` compatible
+    UPSTREAM-FILES.md              which upstream WhiteSur file each input is
     ATTRIBUTION.md                 which icon derives from which upstream file
     LICENSE-GPL-3.0.txt            full licence text
+
+## Verify the inputs
+
+    sha256sum -c MANIFEST.sha256
+
+Every input should print OK. The upstream files' hashes equal the hashes of the
+WhiteSur files at the pinned commit named in UPSTREAM-FILES.md.
 
 ## Rebuild
 
