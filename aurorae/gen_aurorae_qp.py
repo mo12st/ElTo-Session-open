@@ -45,7 +45,7 @@ def decoration_svg(c):
             for ci in range(3):
                 n = names[ri][ci]; w, h, body = pc[n]
                 pid = (gid + '-' + n)
-                out.append('<g id="%s" transform="translate(%d %d)"><rect width="%d" height="%d" fill="#000000" fill-opacity="0"/>%s</g>' % (pid, xs[ci], ys[ri], w, h, body))  # flat id'd groups: Aurorae/QtSvg does not address nested <svg> ids
+                out.append('<g id="%s" transform="translate(%d %d)"><rect width="%d" height="%d" fill="#808080" fill-opacity="0.012"/>%s</g>' % (pid, xs[ci], ys[ri], w, h, body))  # flat id'd groups: Aurorae/QtSvg does not address nested <svg> ids
         out.append('</g>')
     out.append('</svg>'); return '\n'.join(out) + '\n'
 def button_svg(c, kind):
@@ -60,7 +60,7 @@ def button_svg(c, kind):
     o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (BW, BH, BW, BH)]
     states['hover-inactive'] = states['hover']; states['pressed-inactive'] = states['pressed']
     # Aurorae renders only the "<state>-center" element, so the glyph must live inside it
-    for k, v in states.items(): o.append('<g id="%s-center"><rect width="%d" height="%d" fill="#000000" fill-opacity="0"/>%s</g>' % (k, BW, BH, v))
+    for k, v in states.items(): o.append('<g id="%s-center"><rect width="%d" height="%d" fill="#808080" fill-opacity="0.012"/>%s</g>' % (k, BW, BH, v))
     o.append('</svg>'); return '\n'.join(o) + '\n'
 def rgb(h): return '%d,%d,%d,255' % tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 def rc(c):
