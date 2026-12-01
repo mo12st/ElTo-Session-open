@@ -71,6 +71,7 @@ package_elto-session() {
   install -d "$pkgdir/usr/share/aurorae/themes" "$pkgdir/usr/share/sddm/themes"
   cp -r "$R/aurorae/ElToClassic" "$pkgdir/usr/share/aurorae/themes/"
   cp -r "$R/spike/sddm/elto-classic" "$pkgdir/usr/share/sddm/themes/"
+  cp -r "$R/spike/sddm/elto-qp" "$pkgdir/usr/share/sddm/themes/"
   local D="$pkgdir/usr/share/plasma/shells/org.elto.shell"
   install -d "$D/contents/lockscreen"
   cp "$R/lock/metadata.json" "$D/"; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/assets" "$D/contents/lockscreen/"
