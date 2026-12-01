@@ -48,5 +48,19 @@ check snb snb reduced
 check vm vm reduced
 check override g45 full full
 
+# Haswell GT2 (0412), 8GB -> reduced (gen7.5)
+mk_fixture hsw 8086 0412 i915 8192000 4
+check hsw hsw reduced
+# Ironlake (0046), 4GB -> minimal (gen5)
+mk_fixture ilk 8086 0046 i915 4096000 2
+check ilk ilk minimal
+# Unknown/new i915 device (not in pre-gen8 tables) with 16GB -> full
+mk_fixture newgpu 8086 4c8a i915 16777000 8
+check newgpu newgpu full
+# i915 bound but PCI ID unreadable -> reduced (safe middle)
+mk_fixture noid 8086 0000 i915 8192000 4
+rm -f "$T/noid/sys/class/drm/card0/device/device"
+check noid noid reduced
+
 echo "passed: $pass, failed: $fail"
 [ "$fail" = 0 ]

@@ -51,9 +51,9 @@ graphics)" at SDDM or GRUB and gets llvmpipe.
 ## Verification (honest)
 
 - **Functionally tested in sandbox**: `tests/run-tests.sh` builds synthetic
-  `/sys`+`/proc` fixtures and runs the real probe — 7/7 pass (G45→minimal,
+  `/sys`+`/proc` fixtures and runs the real probe — 11/11 pass (G45→minimal,
   amdgpu→full, no-GPU→minimal, modern-iGPU+2GB→reduced, Sandy Bridge→reduced,
-  virtio VM→reduced, user override wins).
+  virtio VM→reduced, user override wins, Haswell→reduced, Ironlake→minimal, unknown i915→full, unreadable PCI ID→reduced).
 - **Shell-syntax checked**: patched elto-session, grub.d script, probe
   (`bash -n` / `sh -n` clean).
 - **NOT tested**: on the G45 machine itself, in the VM, inside a real KWin
