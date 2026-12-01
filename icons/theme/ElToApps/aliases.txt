@@ -30,3 +30,5 @@ office-calendar calendar
 elto-themes themes
 org.elto.themes themes
 preferences-desktop-theme themes
+trail files
+trail-computer files
