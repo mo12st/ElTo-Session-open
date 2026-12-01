@@ -335,19 +335,6 @@
       "en": "Login items",
       "ar_EG": "التطبيقات اللي بتشتغل مع الدخول"
      }
-    },
-    {
-     "id": "updates",
-     "label": {
-      "en": "Updates and software",
-      "ar_EG": "التحديثات والبرامج"
-     },
-     "module": "kcm_updates",
-     "package": "discover",
-     "desc": {
-      "en": "Update settings (ElTo Discovery)",
-      "ar_EG": "إعدادات التحديث (متجر ElTo)"
-     }
     }
    ]
   },

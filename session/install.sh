@@ -42,7 +42,7 @@ install -d /etc/xdg/autostart
 install -m644 "$R/welcome/elto-welcome-autostart.desktop" /etc/xdg/autostart/elto-welcome-autostart.desktop
 # elto-control (settings center)
 install -d /opt/elto-session/elto-control
-cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/icons" /opt/elto-session/elto-control/
+cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/settings-map.json" "$R/elto-control/icons" /opt/elto-session/elto-control/
 install -m755 "$R/elto-control/elto-control" /usr/local/bin/elto-control
 install -m644 "$R/elto-control/elto-control.desktop" /usr/share/applications/elto-control.desktop
 # Trail file browser: app + launchers. elto-core's mimeapps.list makes it the
