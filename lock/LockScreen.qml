@@ -85,7 +85,12 @@ Item {
         timeText = Qt.formatTime(d, "hh:mm")
         dateText = Qt.formatDate(d, "dddd, d MMMM")
     }
-    Timer { interval: 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.tick() }
+    // one wake per minute, aligned to the minute boundary (was a 1 s timer; the lock screen is plain Qt QML, no SystemClock here)
+    Timer {
+        id: clockT
+        interval: 1; running: true; repeat: false
+        onTriggered: { root.tick(); interval = (60 - new Date().getSeconds()) * 1000 + 50; restart() }
+    }
     Column {
         id: center
         anchors.horizontalCenter: parent.horizontalCenter

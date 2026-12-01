@@ -23,18 +23,22 @@ Scope {
     // ---- media via playerctl (MPRIS) ----
     Process {
         id: pc
-        command: ["playerctl", "metadata", "--format", "{{status}}|{{title}}|{{artist}}"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var p = text.trim().split("|")
+        // one long-lived process: playerctl prints a line on every MPRIS change (D-Bus signal), no polling
+        running: true
+        command: ["playerctl", "--follow", "metadata", "--format", "{{status}}|{{title}}|{{artist}}"]
+        stdout: SplitParser {
+            onRead: data => {
+                var p = data.trim().split("|")
                 if (p.length >= 3) { root.npStatus = p[0]; root.npTitle = p[1]; root.npArtist = p.slice(2).join("|") }
                 else { root.npStatus = ""; root.npTitle = ""; root.npArtist = "" }
             }
         }
     }
-    Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!pc.running) pc.running = true }
+    // playerctl --follow exits when the last player goes away; restart it lazily so the notch notices a new player
+    Connections { target: pc; function onRunningChanged() { if (!pc.running) { root.npStatus = ""; root.npTitle = ""; root.npArtist = ""; pcRestart.restart() } } }
+    Timer { id: pcRestart; interval: 5000; onTriggered: pc.running = true }
     Process { id: pcCtl }
-    function media(cmd) { pcCtl.command = ["playerctl", cmd]; pcCtl.running = true; pc.running = true }
+    function media(cmd) { pcCtl.command = ["playerctl", cmd]; pcCtl.running = true }
 
     // ---- volume (Pipewire) ----
     readonly property PwNode sink: Pipewire.defaultAudioSink
