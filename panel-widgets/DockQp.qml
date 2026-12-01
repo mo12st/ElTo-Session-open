@@ -1,4 +1,4 @@
-// Quiet Precision dock ("qp"): one flat bar centred on the bottom edge. Solid Surface, 1 px Border, radius 8,
+// Quiet Precision dock ("qp"): one flat full-width bar on the bottom edge (SPEC-taskbar). Solid Surface, one 1 device-pixel top Border line, square corners,
 // no shadow, no blur, no gradient, one accent. Tiles are radius 6 squares: hover Surface hover (90 ms),
 // active Surface secondary plus a 2 px accent line under the icon. All colors and radii come from the QP tokens
 // in Theme.qml (themes/quiet-precision/tokens.json); nothing here is a literal color. No animation over 150 ms.
@@ -21,27 +21,26 @@ PanelWindow {
 
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "elto-dock"
-    exclusionMode: ExclusionMode.Ignore
+    exclusionMode: ExclusionMode.Normal   // exclusiveZone = bar height: maximized windows stop at the bar
     anchors { left: true; right: true; bottom: true }
-    implicitHeight: win.dockHeight + 16
-    color: "transparent"
-    mask: Region { item: bar }
+    implicitHeight: win.dockHeight
+    color: Theme.qpSurface
     visible: win.dock.style === win.style
 
-    Rectangle {
+    Item {
         id: bar
-        width: contentRow.implicitWidth + 16
-        height: win.dockHeight
-        x: (parent.width - width) / 2
-        y: parent.height - height - 8
-        radius: win.r8
-        color: Theme.qpSurface
-        border.width: 1
-        border.color: Theme.qpBorder
+        anchors.fill: parent
+
+        // the only line: top edge, exactly one device pixel at any scale, on a whole pixel (y 0)
+        Rectangle {
+            x: 0; y: 0; width: parent.width
+            height: 1 / Math.max(1, Screen.devicePixelRatio)
+            color: Theme.qpBorder
+        }
 
         Row {
             id: contentRow
-            anchors.centerIn: parent
+            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
             spacing: 4
 
             // launcher: the ElTo snail, tinted with the text token (DockLogo), opens the app drawer
@@ -58,7 +57,7 @@ PanelWindow {
                 Item { id: logoArea; activeFocusOnTab: true; Keys.onReturnPressed: if (win.dock.drawer) win.dock.drawer.toggle() }
             }
 
-            Rectangle { width: 1; height: 24; color: Theme.qpBorder; anchors.verticalCenter: parent.verticalCenter }
+            Rectangle { width: 1 / Math.max(1, Screen.devicePixelRatio); height: 24; color: Theme.qpBorder; anchors.verticalCenter: parent.verticalCenter }
 
             Repeater {
                 model: win.dock.pinnedItems
@@ -80,9 +79,10 @@ PanelWindow {
                     }
                     Rectangle {   // running mark
                         visible: pin.running
-                        width: 12; height: 2; radius: 1; color: Theme.qpAccent
+                        width: 6; height: 2; radius: 1; color: Theme.qpAccent
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
                     }
+                    DockQpTip { target: pin; text: pin.modelData.entry.name || ""; shown: pinHover.hovered }
                     HoverHandler { id: pinHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: pinPress; onTapped: pin.modelData.entry.execute() }
                 }
@@ -113,6 +113,7 @@ PanelWindow {
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
                         Behavior on width { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutQuad } }
                     }
+                    DockQpTip { target: task; text: task.title; shown: taskHover.hovered }
                     HoverHandler { id: taskHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: win.dock.wl.activate(task.uuid) }
                 }
