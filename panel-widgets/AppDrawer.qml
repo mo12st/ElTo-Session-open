@@ -11,9 +11,13 @@ PanelWindow {
     property bool open: false
     property string query: ""
     readonly property var dr: Theme.drawerT
+    readonly property bool qp: Theme.qpOn
+    property double t0: 0
+    property bool perfLogged: false
 
     function toggle() {
         open = !open
+        if (open) { t0 = Date.now(); perfLogged = false }
         if (open) { query = ""; search.text = ""; grid.currentIndex = 0 }
     }
     onOpenChanged: { Sound.play(open ? "drawer-open" : "drawer-close"); if (open) Qt.callLater(() => search.forceActiveFocus()) }
@@ -53,10 +57,11 @@ PanelWindow {
         id: sheet
         visible: opacity > 0.01
         opacity: win.open ? 1 : 0
-        scale: win.open ? 1 : 0.96
-        Behavior on opacity { NumberAnimation { duration: Theme.ms(win.dr.openMs); easing.type: Easing.OutCubic } }
+        scale: win.qp ? 1 : (win.open ? 1 : 0.96)
+        Behavior on opacity { NumberAnimation { duration: win.qp ? Theme.motionMs(win.open ? "launcherOpen" : "launcherClose") : Theme.ms(win.dr.openMs); easing.type: win.open ? Easing.OutCubic : Easing.InCubic } }
         Behavior on scale { NumberAnimation { duration: Theme.ms(win.dr.openMs); easing.type: Easing.OutCubic } }
-        width: win.dr.width; height: win.dr.height
+        onOpacityChanged: if (win.open && opacity >= 0.999 && !win.perfLogged) { win.perfLogged = true; console.log("ELTOPERF launcher open-to-full-opacity ms=" + (Date.now() - win.t0)) }
+        width: win.qp ? 560 : win.dr.width; height: win.qp ? 440 : win.dr.height
         x: (win.width - width) / 2
         y: (win.height - height) / 2 - 20
 
@@ -64,7 +69,7 @@ PanelWindow {
         MouseArea { anchors.fill: parent; anchors.margins: -24 }
         // soft shadow
         Repeater {
-            model: 6
+            model: win.qp ? 0 : 6
             Rectangle {
                 required property int index
                 x: front.x - index * 3; y: front.y + 10 - index * 1.5
@@ -76,6 +81,7 @@ PanelWindow {
         }
         // second sheet peeking out behind
         Rectangle {
+            visible: !win.qp
             x: 8; y: 10; width: parent.width; height: parent.height; radius: win.dr.radius
             rotation: win.dr.backTilt; clip: true; color: Theme.surfaceAlt
             Image { anchors.fill: parent; source: "file://" + Quickshell.shellPath("../textures/paper.png"); fillMode: Image.Tile; opacity: 0.9 }
@@ -84,29 +90,30 @@ PanelWindow {
         // front sheet
         Rectangle {
             id: front
-            anchors.fill: parent; radius: win.dr.radius; clip: true; color: Theme.surface
-            rotation: win.dr.tilt
-            border.width: 1; border.color: Theme.divider
-            Image { anchors.fill: parent; source: "file://" + Quickshell.shellPath("../textures/paper.png"); fillMode: Image.Tile }
+            anchors.fill: parent; radius: win.qp ? Theme.qpRadii.r12 : win.dr.radius; clip: true; color: Theme.surface
+            rotation: win.qp ? 0 : win.dr.tilt
+            border.width: 1; border.color: win.qp ? Theme.qpBorder : Theme.divider
+            Image { visible: !win.qp; anchors.fill: parent; source: "file://" + Quickshell.shellPath("../textures/paper.png"); fillMode: Image.Tile }
 
             MouseArea { anchors.fill: parent }   // clicks on the sheet do not reach the close area
 
             Text {
-                x: win.dr.pad; y: 12; text: "Apps"
-                color: Theme.text; font.family: Theme.serif; font.pixelSize: 28; renderType: Text.NativeRendering
+                x: win.dr.pad; y: win.qp ? 16 : 12; text: "Apps"
+                color: Theme.text; font.family: win.qp ? Theme.sans : Theme.serif; font.weight: win.qp ? Font.DemiBold : Font.Normal; font.pixelSize: win.qp ? 17 : 28; renderType: Text.NativeRendering
             }
-            Rectangle { x: win.dr.pad; y: 52; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
+            Rectangle { x: win.dr.pad; y: win.qp ? 48 : 52; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
 
             Rectangle {
                 id: box
-                x: win.dr.pad; y: 62; width: parent.width - win.dr.pad * 2; height: 32; radius: 16
+                x: win.dr.pad; y: 60; width: parent.width - win.dr.pad * 2; height: 36; radius: win.qp ? Theme.qpRadii.r8 : 16
                 color: Theme.surfaceAlt
+                border.width: win.qp ? (search.activeFocus ? 2 : 1) : 0; border.color: search.activeFocus ? Theme.qpFocus : Theme.qpBorder
                 LIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 16; tint: Theme.textMuted }
                 TextInput {
                     id: search
                     anchors.fill: parent; anchors.leftMargin: 40; anchors.rightMargin: 16
                     verticalAlignment: TextInput.AlignVCenter
-                    font.family: Theme.sans; font.pixelSize: 15; color: Theme.text
+                    font.family: Theme.sans; font.pixelSize: win.qp ? 14 : 15; color: Theme.text
                     onTextChanged: { win.query = text; grid.currentIndex = 0 }
                     Keys.onEscapePressed: win.open = false
                     Keys.onReturnPressed: { const v = filtered.values; if (v.length > 0) win.launch(v[Math.min(Math.max(0, grid.currentIndex), v.length - 1)]) }
@@ -121,9 +128,9 @@ PanelWindow {
 
             GridView {
                 id: grid
-                x: win.dr.pad; y: 104; width: parent.width - win.dr.pad * 2; height: parent.height - 104 - 36
+                x: win.dr.pad; y: 108; width: parent.width - win.dr.pad * 2; height: parent.height - 108 - 36
                 clip: true; model: filtered; currentIndex: 0
-                cellWidth: width / win.dr.cols; cellHeight: win.dr.cell
+                cellWidth: width / (win.qp ? 5 : win.dr.cols); cellHeight: win.qp ? 92 : win.dr.cell
                 highlightMoveDuration: Theme.ms(120)
                 delegate: Item {
                     id: cell
@@ -132,13 +139,14 @@ PanelWindow {
                     width: grid.cellWidth; height: grid.cellHeight
                     readonly property bool cur: GridView.isCurrentItem
                     Rectangle {
-                        anchors.fill: parent; anchors.margins: 3; radius: Theme.radiusCard
+                        anchors.fill: parent; anchors.margins: 3; radius: win.qp ? Theme.qpRadii.r8 : Theme.radiusCard
                         color: cell.cur || ma.containsMouse ? Theme.selection : "transparent"
-                        Behavior on color { ColorAnimation { duration: Theme.ms(120) } }
+                        border.width: win.qp && cell.cur ? 2 : 0; border.color: Theme.qpFocus
+                        Behavior on color { ColorAnimation { duration: Theme.ms(win.qp ? 90 : 120) } }
                     }
                     Rectangle {
                         id: tile
-                        width: win.dr.tile; height: width; radius: Theme.radiusCard
+                        width: win.dr.tile; height: width; radius: win.qp ? Theme.qpRadii.r8 : Theme.radiusCard
                         anchors.horizontalCenter: parent.horizontalCenter; y: 6
                         color: Theme.surface; border.width: 1; border.color: Theme.divider
                         IconImage {
@@ -162,7 +170,7 @@ PanelWindow {
             }
             Rectangle { x: win.dr.pad; y: parent.height - 32; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
             Text { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 24; text: "Enter to open  \u00b7  Esc to close"
-                color: Theme.textMuted; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 12; renderType: Text.NativeRendering }
+                color: Theme.textMuted; font.family: win.qp ? Theme.sans : Theme.serifItalic; font.italic: !win.qp; font.pixelSize: win.qp ? 11 : 12; renderType: Text.NativeRendering }
         }
     }
 }
