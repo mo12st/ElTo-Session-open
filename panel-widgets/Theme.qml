@@ -82,17 +82,17 @@ Singleton {
     readonly property int shadowOffsetY: shapeT.shadowOffsetY
 
     readonly property string serif: fontsT.serif
-    readonly property string serifItalic: fontsT.serifItalic
+    readonly property string serifItalic: fontsT.serifItalic !== undefined ? fontsT.serifItalic : (fontsT.serif !== undefined ? fontsT.serif : "")
     readonly property string sans: fontsT.sans
     readonly property string mono: fontsT.mono
 
-    readonly property string dockStyle: optionsT.dock
+    readonly property string dockStyle: optionsT.dock !== undefined ? optionsT.dock : ""
     // options.taskbarMode: "show" | "hidden". Raw value; Dock.qml resolves it through DockStyle (unknown warns once, falls back to show).
-    readonly property string taskbarMode: optionsT.taskbarMode
+    readonly property string taskbarMode: optionsT.taskbarMode !== undefined ? optionsT.taskbarMode : "show"
     // width a top-edge taskbar leaves free in the middle for the notch: widest notch (236) + 12 clear each side.
     // Only reserved while the notch is always shown; hidden and auto-hide notches reserve nothing.
     readonly property int notchBand: Theme.notchMode === "show" ? 260 : 0
-    readonly property string wallpaper: optionsT.wallpaper
+    readonly property string wallpaper: optionsT.wallpaper !== undefined ? optionsT.wallpaper : ""
     // options.wallpaperAudio (true to play a video/engine wallpaper's sound). Default muted.
     readonly property bool wallpaperAudio: optionsT.wallpaperAudio === true
     // Notch modes (world.json options.notchMode / notchAutoHideMs / notchRespectFullscreen). Unknown values fall back.

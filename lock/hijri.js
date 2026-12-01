@@ -1,5 +1,5 @@
 .pragma library
-// Umm al-Qura calendar (Saudi civil calendar, years 1365 to 1499 AH, Gregorian 1945 to 2076), generated from the
+// Umm al-Qura calendar (Saudi civil calendar, years 1365 to 1499 AH, Gregorian 1945-12-05 to 2076-11-26; outside that range fromDate returns null and the line is hidden), generated from the
 // hijri-converter package's Umm al-Qura table by theme/gen-hijri.py. Bit i of a year's mask is 1 when month i+1 has 30 days, else 29.
 // Egypt's official date (Dar al-Ifta) can differ by a day: the lock screen names the calendar next to the date.
 var START_YEAR = 1365, START_UTC = Date.UTC(1945, 11, 5)
