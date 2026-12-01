@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Discovery catalog
+Comment=Prepares the app catalog before the store opens
+Exec=/opt/elto-session/store/store-prepare.sh
+OnlyShowIn=KDE;
+NoDisplay=true
