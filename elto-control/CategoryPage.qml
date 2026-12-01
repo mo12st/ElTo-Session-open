@@ -20,7 +20,10 @@ Item {
                     required property var modelData
                     readonly property bool ok: Nav.ok(modelData)
                     width: col.width; height: 60; radius: Theme.radiusCard; color: Theme.surface
-                    border.width: 1; border.color: ma.containsMouse && ok ? Theme.accent : Theme.divider
+                    border.width: row.activeFocus ? 2 : 1; border.color: row.activeFocus ? Theme.focusRing : (ma.containsMouse && ok ? Theme.accent : Theme.border)
+                    activeFocusOnTab: ok
+                    Keys.onReturnPressed: Nav.activate(Nav.current, modelData)
+                    Keys.onSpacePressed: Nav.activate(Nav.current, modelData)
                     opacity: (ok || modelData.kind === "planned" || modelData.kind === "info") ? 1 : 0.55
                     Column {
                         anchors { left: parent.left; leftMargin: 16; right: btn.left; rightMargin: 12; verticalCenter: parent.verticalCenter }

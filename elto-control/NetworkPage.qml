@@ -205,7 +205,7 @@ Item {
                             Rectangle {
                                 x: 16; anchors.verticalCenter: parent.verticalCenter
                                 width: 260; height: 34; radius: Theme.pillR(34); color: Theme.surface
-                                border.width: 1; border.color: Theme.divider
+                                border.width: 1; border.color: Theme.borderStrong
                                 clip: true
                                 TextInput {
                                     anchors.fill: parent

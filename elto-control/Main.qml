@@ -59,7 +59,7 @@ ShellRoot {
 
                 Rectangle {
                     x: 12; y: 64; width: side.width - 24; height: 36
-                    radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: query.activeFocus ? Theme.accent : Theme.divider
+                    radius: Theme.radiusCard; color: Theme.surface; border.width: query.activeFocus ? 2 : 1; border.color: query.activeFocus ? Theme.focusRing : Theme.borderStrong
                     TextInput {
                         id: query
                         text: Nav.query
@@ -228,7 +228,7 @@ ShellRoot {
                     radius: Theme.pillR(height)
                     color: Theme.surfaceAlt
                     border.width: 1
-                    border.color: Theme.divider
+                    border.color: Theme.borderStrong
                     clip: true
                     TextInput {
                         id: bundlePath

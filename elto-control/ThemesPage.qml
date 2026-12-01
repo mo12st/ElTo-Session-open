@@ -165,7 +165,7 @@ Item {
                 onDropped: d => { if (d.hasUrls) pg.doInstall(d.urls[0].toString()) } }
         }
         Rectangle {
-            x: 18; y: 112; width: parent.width - 36 - 76; height: 36; radius: Theme.pillR(36); color: Theme.surfaceAlt
+            x: 18; y: 112; width: parent.width - 36 - 76; height: 36; radius: Theme.pillR(36); color: Theme.surfaceAlt; border.width: pathIn.activeFocus ? 2 : 1; border.color: pathIn.activeFocus ? Theme.focusRing : Theme.borderStrong
             TextInput {
                 id: pathIn
                 anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; verticalAlignment: TextInput.AlignVCenter
