@@ -21,6 +21,9 @@ FloatingWindow {
     title: "Trail"
     implicitWidth: th.qpOn ? 1120 : 860; implicitHeight: th.qpOn ? 640 : 540
     minimumSize: Qt.size(560, 380)
+    // The theme (qpOn) arrives after the window is created, so resize when it flips to Quiet Precision.
+    Connections { target: win.th; function onQpOnChanged() { if (win.th.qpOn) { win.width = 1120; win.height = 640 } } }
+    Component.onCompleted: if (th.qpOn) { width = 1120; height = 640 }
     color: "transparent"
     visible: app.trailVisible
     onVisibleChanged: app.trailVisible = visible
