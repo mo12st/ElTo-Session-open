@@ -97,7 +97,7 @@ click 1262 20; sleep 1
 click 28 20; sleep 2; shot /tmp/q4.ppm q4_launcher_from_elto
 key esc; sleep 1
 echo "== launcher timing: first open, then 3 more, via IPC"
-for i in 1 2 3 4; do $S "$U quickshell ipc call drawer toggle >/dev/null 2>&1; sleep 2; $U quickshell ipc call drawer toggle >/dev/null 2>&1; sleep 1"; done
+for i in 1 2 3 4; do $S "$U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call drawer toggle >/dev/null 2>&1; sleep 2; $U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call drawer toggle >/dev/null 2>&1; sleep 1"; done
 $S 'grep -a ELTOPERF ~/.local/state/elto-session.log | cut -c1-200'
 # workspace button 2 (x ~ 90) then back
 click 100 20; shot /tmp/q5.ppm q5_workspace2
@@ -108,7 +108,7 @@ shot /tmp/q7.ppm q7_popups
 sleep 8
 click 1262 20; sleep 2; shot /tmp/q8.ppm q8_qs_center
 key esc; sleep 1
-$S "$U quickshell ipc call powermenu toggle"; sleep 2; shot /tmp/q9.ppm q9_power_menu
+$S "$U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call powermenu toggle"; sleep 2; shot /tmp/q9.ppm q9_power_menu
 key esc; sleep 1
 # dark mode
 $S 'echo "{\"options\":{\"mode\":\"dark\"}}" > ~/.config/elto/theme.json; sleep 6'

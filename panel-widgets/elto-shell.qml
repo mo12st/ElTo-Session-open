@@ -6,7 +6,7 @@ import QtQuick
 ShellRoot {
     Wallpaper {}
     AppDrawer { id: drawer }
-    NotificationPopups { id: notifs }
+    NotificationPopups { id: notifs; quickOpen: quick.open }
     Notch { drawer: drawer }
 
     // one stats source for the bar pills and the card; its helper runs only while one of them is shown

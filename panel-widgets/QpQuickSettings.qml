@@ -19,14 +19,15 @@ Scope {
     readonly property bool sinkReady: sink !== null && sink.audio !== null
     PwObjectTracker { objects: root.sink ? [root.sink] : [] }
     readonly property var adapter: Bluetooth.defaultAdapter
-    readonly property var list: notifs ? notifs.server.trackedNotifications : null
-    readonly property int count: list ? list.values.length : 0
+    readonly property var list: notifs ? notifs.history : null
+    readonly property int count: list ? list.count : 0
     readonly property color onAccent: Theme.dark ? Theme.qpBackground : "#FFFFFF"
 
     function clearAll() {
-        if (!list) return
-        var v = list.values.slice()
+        if (!notifs) return
+        var v = notifs.server.trackedNotifications.values.slice()
         for (var i = 0; i < v.length; i++) v[i].dismiss()
+        notifs.history.clear()
     }
 
     Variants {
@@ -186,13 +187,14 @@ Scope {
                             delegate: Item {
                                 id: row
                                 required property var modelData
+                                required property int index
                                 width: ListView.view.width; height: 56
                                 Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top } height: 1; color: Theme.qpBorder }
                                 Rectangle {
                                     id: ibox
                                     x: 0; anchors.verticalCenter: parent.verticalCenter
                                     width: 32; height: 32; radius: Theme.qpRadii.r6; color: Theme.qpSurface2
-                                    LIcon { anchors.centerIn: parent; name: row.modelData.urgency === NotificationUrgency.Critical ? "bell" : "bell"; size: 16; tint: row.modelData.urgency === NotificationUrgency.Critical ? Theme.qpDanger : Theme.qpTextSecondary }
+                                    LIcon { anchors.centerIn: parent; name: "bell"; size: 16; tint: row.modelData.critical ? Theme.qpDanger : Theme.qpTextSecondary }
                                 }
                                 Column {
                                     anchors { left: ibox.right; leftMargin: 12; right: xbtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
@@ -200,7 +202,7 @@ Scope {
                                     Text { width: parent.width; text: row.modelData.summary; elide: Text.ElideRight; font.family: Theme.sans; font.pixelSize: 13; font.weight: Font.DemiBold; color: Theme.qpText }
                                     Text { width: parent.width; visible: text !== ""; text: row.modelData.body; elide: Text.ElideRight; maximumLineCount: 1; font.family: Theme.sans; font.pixelSize: 12; color: Theme.qpTextSecondary }
                                 }
-                                QpButton { id: xbtn; anchors { right: parent.right; verticalCenter: parent.verticalCenter } pad: 6; onClicked: row.modelData.dismiss(); LIcon { name: "x"; size: 16; tint: Theme.qpTextSecondary; anchors.verticalCenter: parent.verticalCenter } }
+                                QpButton { id: xbtn; anchors { right: parent.right; verticalCenter: parent.verticalCenter } pad: 6; onClicked: root.list.remove(row.index); LIcon { name: "x"; size: 16; tint: Theme.qpTextSecondary; anchors.verticalCenter: parent.verticalCenter } }
                             }
                         }
                     }

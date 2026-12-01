@@ -32,6 +32,9 @@ PanelWindow {
     }
 
     property alias server: server
+    property alias history: hist
+    property bool quickOpen: false
+    ListModel { id: hist }
 
     NotificationServer {
         id: server
@@ -41,6 +44,8 @@ PanelWindow {
         keepOnReload: false
         onNotification: n => {
             n.tracked = true;
+            hist.insert(0, { summary: n.summary, body: n.body, critical: n.urgency === NotificationUrgency.Critical, ts: Date.now() });
+            if (hist.count > 50) hist.remove(50, hist.count - 50);
             Sound.play("notification");
         }
     }
@@ -48,7 +53,7 @@ PanelWindow {
     ListView {
         id: stack
         // Do Not Disturb (DrawerState.dnd): the popups are not drawn, the notifications stay tracked.
-        visible: !DrawerState.dnd
+        visible: !DrawerState.dnd && !(Theme.qpOn && win.quickOpen)
         anchors {
             left: parent.left
             right: parent.right
