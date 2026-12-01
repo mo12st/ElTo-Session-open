@@ -52,10 +52,10 @@ Item {
     component Head: Item {
         property string label
         property real ruleX
-        width: parent.width; height: 22
+        width: parent.width; height: 24
         readonly property bool bar: page.era === "luna" || page.ca === "vapor"
         Rectangle {
-            visible: parent.bar; anchors.fill: parent; radius: page.ca === "vapor" ? 0 : 6; height: 22
+            visible: parent.bar; anchors.fill: parent; radius: page.ca === "vapor" ? 0 : 6; height: 24
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0; color: page.ca === "vapor" ? th.accent : Qt.lighter(th.accent, 1.25) }
@@ -67,7 +67,7 @@ Item {
             x: parent.bar ? 10 : 0; anchors.verticalCenter: parent.verticalCenter
             text: (page.era === "term" ? "## " : "") + parent.label
             color: parent.bar ? page.accentText : th.text
-            font.family: page.hf; font.italic: page.paper; font.bold: page.boldHead; font.pixelSize: 18
+            font.family: page.hf; font.italic: page.paper; font.bold: page.boldHead; font.pixelSize: 24
             font.capitalization: page.era === "chrome" ? Font.AllUppercase : Font.MixedCase
             font.letterSpacing: page.era === "chrome" ? 2 : 0
         }
@@ -85,13 +85,13 @@ Item {
             Text {
                 id: title
                 text: Lang.t("trail.computer", "This computer"); color: th.text
-                font.family: page.hf; font.pixelSize: page.era === "w95" || page.era === "term" ? 38 : 44; font.bold: page.boldHead
+                font.family: page.hf; font.pixelSize: page.era === "w95" || page.era === "term" ? 38 : 24; font.bold: page.boldHead
                 font.capitalization: page.era === "chrome" ? Font.AllUppercase : Font.MixedCase; font.letterSpacing: page.era === "chrome" ? 2 : 0; renderType: Text.NativeRendering
             }
             Text {
                 anchors { right: parent.right; bottom: title.bottom; bottomMargin: 14 }
                 text: page.word(app.drives.length) + " drive" + (app.drives.length === 1 ? "" : "s") + ", " + page.word(page.folders.length) + " folders"
-                color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 13
+                color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 11
             }
             // hand-drawn rule with a snail at the end
             Canvas {
@@ -145,7 +145,7 @@ Item {
                             anchors { top: parent.top; topMargin: 80; horizontalCenter: parent.horizontalCenter }
                             property int n: app.counts[p] !== undefined ? app.counts[p] : 0
                             text: n + (n === 1 ? " item" : " items"); color: th.textMuted
-                            font.family: page.paper ? th.serif : page.hf; font.italic: page.paper; font.pixelSize: 10
+                            font.family: page.paper ? th.serif : page.hf; font.italic: page.paper; font.pixelSize: 11
                         }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: app.openPath(p) }
                     }
@@ -162,7 +162,7 @@ Item {
                 boundsBehavior: Flickable.StopAtBounds
                 Row {
                     id: dRow
-                    spacing: 14
+                    spacing: 16
                     Repeater {
                         model: app.drives
                         Item {
@@ -206,7 +206,7 @@ Item {
                                 gradient: Gradient { orientation: Gradient.Horizontal
                                     GradientStop { position: 0; color: th.accent }
                                     GradientStop { position: 1; color: th.selection } }
-                                Row { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } spacing: 3
+                                Row { anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter } spacing: 4
                                     Repeater { model: 3; Rectangle { width: 6; height: 6; color: th.surface; border.width: 1; border.color: th.text } } }
                             }
                             Rectangle {       // plain: single top rule
@@ -240,7 +240,7 @@ Item {
                                 font.bold: card.ca === "w95" || card.ca === "chrome" || card.ca === "pearl" || card.ca === "vapor"
                                 font.weight: card.ca === "aero" || card.ca === "plain" ? Font.Light : font.weight
                                 font.letterSpacing: card.ca === "chrome" ? 1 : 0
-                                font.pixelSize: card.ca === "pearl" ? 16 : card.ca === "w95" ? 24 : card.ca === "term" ? 22 : card.ca === "aero" ? 40 : 34
+                                font.pixelSize: card.ca === "pearl" ? 16 : card.ca === "w95" ? 24 : card.ca === "term" ? 22 : card.ca === "aero" ? 40 : 24
                             }
                             Text {
                                 x: 16; y: 56; width: parent.width - 100; elide: Text.ElideRight
@@ -253,13 +253,13 @@ Item {
                             }
                             Text {
                                 x: 16; y: 88; width: parent.width - 32; elide: Text.ElideRight
-                                text: card.modelData.kind; color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 9
+                                text: card.modelData.kind; color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 11
                             }
                             Rectangle {   // Eject (removable drives only), styled per card art
                                 id: ej
                                 visible: card.modelData.removable && card.modelData.dev !== "" && card.modelData.mount !== ""
                                 anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 66 }
-                                width: card.ca === "term" || card.ca === "plain" ? 64 : 64; height: 22
+                                width: card.ca === "term" || card.ca === "plain" ? 64 : 64; height: 24
                                 radius: card.ca === "w95" || card.ca === "vapor" || card.ca === "term" || card.ca === "plain" ? 0 : card.ca === "chrome" ? 2 : th.radiusPill
                                 readonly property bool filled: card.ca === "vapor" || card.ca === "pearl"
                                 color: card.ca === "term" || card.ca === "plain" || card.ca === "chrome" ? "transparent" : filled ? th.accent : th.surface
@@ -273,7 +273,7 @@ Item {
                                     Text {
                                         text: card.ca === "term" ? "[ eject ]" : Lang.t("trail.eject", "Eject")
                                         color: ej.filled ? page.accentText : card.ca === "chrome" ? th.accent : th.text
-                                        font.family: card.ca === "term" || card.ca === "vapor" ? th.mono : th.sans; font.pixelSize: 10
+                                        font.family: card.ca === "term" || card.ca === "vapor" ? th.mono : th.sans; font.pixelSize: 11
                                         font.weight: card.ca === "plain" ? Font.Normal : Font.Medium; font.bold: card.ca === "w95"
                                         font.underline: card.ca === "plain"
                                         font.capitalization: card.ca === "chrome" ? Font.AllUppercase : Font.MixedCase
@@ -326,13 +326,13 @@ Item {
                             Text {
                                 x: 16; y: 124
                                 text: card.modelData.mount === "" ? Lang.t("trail.notmounted", "Not mounted") : page.gb(card.modelData.used) + " of " + page.gb(card.modelData.total) + " used"
-                                color: th.text; font.family: card.ca === "term" || card.ca === "vapor" ? th.mono : th.sans; font.pixelSize: 9; font.weight: Font.Medium
+                                color: th.text; font.family: card.ca === "term" || card.ca === "vapor" ? th.mono : th.sans; font.pixelSize: 11; font.weight: Font.Medium
                             }
                             Text {
                                 anchors { right: parent.right; rightMargin: 16 }
                                 y: 123
                                 text: card.modelData.mount === "" ? Lang.t("trail.notmounted", "Not mounted") : page.gb(card.modelData.free) + " free"
-                                color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 10
+                                color: th.textMuted; font.family: page.hf; font.italic: page.paper; font.pixelSize: 11
                             }
                             MouseArea {
                                 anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor
@@ -373,7 +373,7 @@ Item {
         color: page.th.surface; border.width: 1; border.color: page.th.divider; z: 70
         Column {
             id: dmenuCol
-            x: 4; y: 4; width: parent.width - 8; spacing: 1
+            x: 4; y: 4; width: parent.width - 8; spacing: 2
             Repeater {
                 model: page.menuDrive === null ? [] : [
                     { label: Lang.t("trail.open", "Open"), off: page.menuDrive.mount === "", act: function () { app.openPath(page.menuDrive.mount) } },
@@ -383,7 +383,7 @@ Item {
                 delegate: Rectangle {
                     id: dmi
                     required property var modelData
-                    width: dmenuCol.width; height: 26; radius: 4
+                    width: dmenuCol.width; height: 24; radius: 4
                     opacity: dmi.modelData.off ? 0.45 : 1
                     color: dmima.containsMouse && !dmi.modelData.off ? Qt.alpha(page.th.accent, 0.18) : "transparent"
                     Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: dmi.modelData.label; color: page.th.text; font.family: page.th.sans; font.pixelSize: 12 }
@@ -408,7 +408,7 @@ Item {
         Column {
             id: propsCol
             x: 14; y: 14; width: parent.width - 28; spacing: 8
-            Text { text: page.menuDrive === null ? "" : page.menuDrive.name; color: page.th.text; font.family: page.hf; font.pixelSize: 15; font.bold: page.boldHead }
+            Text { text: page.menuDrive === null ? "" : page.menuDrive.name; color: page.th.text; font.family: page.hf; font.pixelSize: 16; font.bold: page.boldHead }
             Repeater {
                 model: page.menuDrive === null ? [] : [
                     [Lang.t("trail.sort.type", "Type"), page.menuDrive.kind],
@@ -432,7 +432,7 @@ Item {
             Row {
                 anchors.right: parent.right
                 Rectangle {
-                    width: closeText.implicitWidth + 24; height: 28; radius: page.th.radiusCard / 2
+                    width: closeText.implicitWidth + 24; height: 24; radius: page.th.radiusCard / 2
                     color: page.th.accent
                     Text { id: closeText; anchors.centerIn: parent; text: "Close"; color: page.accentText; font.family: page.th.sans; font.pixelSize: 12; font.bold: true }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { page.propsOpen = false; page.menuDrive = null } }

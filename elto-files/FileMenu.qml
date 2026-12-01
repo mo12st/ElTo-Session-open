@@ -154,7 +154,7 @@ Item {
         Bevel { th: fx.th }
         Column {
             id: menuCol
-            x: 4; y: 4; width: parent.width - 8; spacing: 1
+            x: 4; y: 4; width: parent.width - 8; spacing: 2
             Repeater {
                 model: fx.menuItems
                 delegate: Rectangle {
@@ -162,7 +162,7 @@ Item {
                     required property var modelData
                     readonly property bool off: modelData.off === true
                     readonly property bool hasSub: modelData.sub !== undefined
-                    width: menuCol.width; height: 28; radius: 4
+                    width: menuCol.width; height: 24; radius: 4
                     opacity: mi.off ? 0.45 : 1
                     color: mma.containsMouse && !mi.off ? Qt.alpha(fx.th.accent, 0.18) : "transparent"
                     Text {
@@ -211,14 +211,14 @@ Item {
         Bevel { th: fx.th }
         Column {
             id: subCol
-            x: 4; y: 4; width: parent.width - 8; spacing: 1
+            x: 4; y: 4; width: parent.width - 8; spacing: 2
             Repeater {
                 model: fx.subItems
                 delegate: Rectangle {
                     id: si
                     required property var modelData
                     readonly property bool off: modelData.off === true
-                    width: subCol.width; height: 28; radius: 4
+                    width: subCol.width; height: 24; radius: 4
                     opacity: si.off ? 0.45 : 1
                     color: sma.containsMouse && !si.off ? Qt.alpha(fx.th.accent, 0.18) : "transparent"
                     Text {
@@ -262,11 +262,11 @@ Item {
         Bevel { th: fx.th }
         Column {
             id: confirmCol
-            x: 14; y: 14; width: parent.width - 28; spacing: 10
+            x: 14; y: 14; width: parent.width - 28; spacing: 8
             Text {
                 width: parent.width; wrapMode: Text.Wrap
                 text: fx.confirmMode === "empty" ? Lang.t("trail.confirm.empty", "Empty the Trash?") : "Move " + fx.confirmName + " to Trash?"
-                color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
+                color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 16; font.bold: true
             }
             Text {
                 width: parent.width; wrapMode: Text.Wrap
@@ -296,7 +296,7 @@ Item {
             Text {
                 width: parent.width; elide: Text.ElideMiddle
                 text: fx.props !== null ? fx.props.name : ""
-                color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
+                color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 16; font.bold: true
             }
             PropRow { label: "Kind"; value: fx.propsKind() }
             PropRow { label: Lang.t("trail.sort.size", "Size"); value: fx.props !== null && !fx.props.dir ? fx.win.fmtSize(fx.props.size) : "\u2014" }
@@ -328,14 +328,14 @@ Item {
         Bevel { th: fx.th }
         Column {
             id: inputCol
-            x: 14; y: 14; width: parent.width - 28; spacing: 10
+            x: 14; y: 14; width: parent.width - 28; spacing: 8
             Text {
                 text: fx.inputMode === "rename" ? Lang.t("trail.rename", "Rename") : fx.inputMode === "extractto" ? "Extract to..."
                     : fx.inputMode === "password" ? Lang.t("trail.password", "Password required")
                     : fx.inputMode === "mkfile" ? "New text file"
                     : fx.inputMode === "goto" ? "Go to folder"
                     : fx.inputMode === "compress" ? Lang.t("trail.compress", "Compress") : "New folder"
-                color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 14; font.bold: true
+                color: fx.th.text; font.family: fx.th.sans; font.pixelSize: 16; font.bold: true
             }
             Text {
                 visible: fx.inputMode === "password"
@@ -344,7 +344,7 @@ Item {
                 color: fx.th.textMuted; font.family: fx.th.sans; font.pixelSize: 12
             }
             Rectangle {
-                width: parent.width; height: 30; radius: 4
+                width: parent.width; height: 32; radius: 4
                 color: fx.th.surfaceAlt; border.width: 1; border.color: fx.th.divider
                 TextInput {
                     id: nameEdit
@@ -359,14 +359,14 @@ Item {
             }
             Row {
                 visible: fx.inputMode === "compress"
-                spacing: 6
+                spacing: 4
                 Repeater {
                     model: fx.compressExts
                     delegate: Rectangle {
                         id: fmtChip
                         required property int index
                         required property var modelData
-                        width: fmtText.implicitWidth + 16; height: 26; radius: fx.th.radiusPill
+                        width: fmtText.implicitWidth + 16; height: 24; radius: fx.th.radiusPill
                         color: fx.compressFmt === fmtChip.index ? fx.th.accent : fx.th.surfaceAlt
                         border.width: 1; border.color: fx.th.divider
                         Text {
@@ -381,7 +381,7 @@ Item {
             }
             Rectangle {
                 visible: fx.inputMode === "compress"
-                width: parent.width; height: 30; radius: 4
+                width: parent.width; height: 32; radius: 4
                 color: fx.th.surfaceAlt; border.width: 1; border.color: fx.th.divider
                 TextInput {
                     id: pwEdit
@@ -413,7 +413,7 @@ Item {
         property string label
         property bool primary: false
         signal picked()
-        width: dbl.implicitWidth + 24; height: 28; radius: fx.th.radiusCard / 2
+        width: dbl.implicitWidth + 24; height: 24; radius: fx.th.radiusCard / 2
         color: db.primary ? fx.th.accent : fx.th.surfaceAlt
         border.width: db.primary ? 0 : 1; border.color: fx.th.divider
         Text {

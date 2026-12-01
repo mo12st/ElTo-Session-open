@@ -10,7 +10,7 @@ Item {
     id: root
     property string name: ""
     property color tint: "white"
-    property int size: 20
+    property int size: 16
     property var th: null
     readonly property string style: th ? th.iconArt : "line"
     implicitWidth: size

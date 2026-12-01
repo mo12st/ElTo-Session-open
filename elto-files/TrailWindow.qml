@@ -940,7 +940,7 @@ FloatingWindow {
                     Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: th.bandTop }
                     Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: th.bandTop }
                     Column {
-                        x: 10; y: 8; width: parent.width - 20; spacing: 3
+                        x: 10; y: 8; width: parent.width - 20; spacing: 4
                         Text { width: parent.width; elide: Text.ElideRight; text: win.computerMode ? Lang.t("trail.computer", "This computer") : win.folderTitle; color: th.bandBottom; font.family: th.sans; font.bold: true; font.pixelSize: 12 }
                         Text { text: win.computerMode ? "System folder" : "File folder"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                         Text { text: win.computerMode ? app.drives.length + " drives" : fm.count + " objects"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
@@ -969,7 +969,7 @@ FloatingWindow {
 
             Row {
                 id: tabBar
-                width: parent.width; height: 30; spacing: 4
+                width: parent.width; height: 32; spacing: 4
                 Repeater {
                     model: win.tabs
                     delegate: Rectangle {
@@ -977,7 +977,7 @@ FloatingWindow {
                         required property int index
                         required property var modelData
                         readonly property bool active: index === win.cur
-                        width: Math.min(190, tabLab.implicitWidth + 58); height: 28
+                        width: Math.min(190, tabLab.implicitWidth + 58); height: 24
                         radius: th.cardArt === "paper" || th.cardArt === "aero" ? th.radiusCard / 2 : 2
                         color: tabBtn.active ? th.surfaceAlt : (tabMa.containsMouse ? Qt.alpha(th.accent, 0.1) : "transparent")
                         border.width: 1; border.color: tabBtn.active ? th.divider : Qt.alpha(th.divider, 0.5)
@@ -994,7 +994,7 @@ FloatingWindow {
                             anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                             width: 18; height: 18; radius: 9
                             color: tabXMa.containsMouse ? Qt.alpha(th.accent, 0.25) : "transparent"
-                            LIcon { th: win.th; anchors.centerIn: parent; size: 10; name: "close"; tint: th.text }
+                            LIcon { th: win.th; anchors.centerIn: parent; size: 12; name: "close"; tint: th.text }
                             MouseArea { id: tabXMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.closeTab(tabBtn.index) }
                         }
                         MouseArea {
@@ -1011,10 +1011,10 @@ FloatingWindow {
                 }
                 Rectangle {
                     id: plusBtn
-                    width: 30; height: 28; radius: th.radiusPill
+                    width: 24; height: 24; radius: th.radiusPill
                     color: plusMa.containsMouse ? Qt.alpha(th.accent, 0.15) : "transparent"
                     border.width: 1; border.color: th.divider
-                    Text { anchors.centerIn: parent; text: "+"; color: th.text; font.family: th.sans; font.pixelSize: 15 }
+                    Text { anchors.centerIn: parent; text: "+"; color: th.text; font.family: th.sans; font.pixelSize: 16 }
                     MouseArea { id: plusMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: win.newTab(); onEntered: win.showTip(plusBtn, "New tab (Ctrl+T)"); onExited: win.hideTip() }
                 }
@@ -1034,7 +1034,7 @@ FloatingWindow {
             NavBtn {
                 id: menuBtn
                 visible: win.statusH === 0
-                width: 26; height: 26
+                width: 24; height: 24
                 icon: "menu"; tip: Lang.t("trail.menu", "Menu")
                 anchors { right: tabBar.right; verticalCenter: tabBar.verticalCenter }
                 enabled: !win.computerMode && !win.archiveMode && !win.searchMode
@@ -1077,13 +1077,13 @@ FloatingWindow {
                     Row {
                         visible: !addrPill.editing
                         anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
-                        spacing: 6
+                        spacing: 4
                         Repeater {
                             model: win.crumbs
                             Row {
                                 required property int index
                                 required property var modelData
-                                spacing: 6
+                                spacing: 4
                                 Text {
                                     visible: index > 0; text: "/"; color: th.textMuted
                                     font.family: th.sans; font.pixelSize: 12
@@ -1130,22 +1130,22 @@ FloatingWindow {
                         ToolBtn { label: Lang.t("trail.back", "Back"); icon: "chev-left"; tip: "Back (Alt+Left)"; enabled: win.hi > 0; onClicked: win.back() }
                         ToolBtn { label: Lang.t("trail.forward", "Forward"); icon: "chev-right"; tip: "Forward (Alt+Right)"; enabled: win.hi < win.hist.length - 1; onClicked: win.forward() }
                         ToolBtn { label: Lang.t("trail.up", "Up"); icon: "chev-left"; iconRotation: 90; tip: "Up (Alt+Up)"; enabled: !win.computerMode; onClicked: win.up() }
-                        Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
+                        Rectangle { width: 1; height: 24; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { id: bandSortBtn; label: "Sort"; icon: "sort"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.sortMenu(bandSortBtn) }
                         ToolBtn { id: bandViewBtn; label: Lang.t("trail.view", "View"); icon: "docs"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.viewMenu(bandViewBtn) }
                         ToolBtn { id: bandMenuBtn; label: Lang.t("trail.menu", "Menu"); icon: "menu"; enabled: !win.computerMode && !win.archiveMode && !win.searchMode; onClicked: win.hamburgerMenu(bandMenuBtn) }
-                        Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
-                        SearchField { id: bandSearchField; width: 170; height: 26; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
+                        Rectangle { width: 1; height: 24; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
+                        SearchField { id: bandSearchField; width: 170; height: 24; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1 }
                     }
                 }
                 Rectangle {   // operations strip
-                    y: 34; width: parent.width; height: 28; radius: 4
+                    y: 34; width: parent.width; height: 24; radius: 4
                     gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(th.surface, 1.1) } GradientStop { position: 1; color: th.surfaceAlt } }
                     border.width: 1; border.color: th.divider
                     Row {
                         x: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 4
                         ToolBtn { id: bandNewBtn; label: "New"; icon: "folder-new"; enabled: !win.computerMode && !win.archiveMode; onClicked: win.newMenu(bandNewBtn) }
-                        Rectangle { width: 1; height: 20; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
+                        Rectangle { width: 1; height: 24; color: th.divider; anchors.verticalCenter: parent.verticalCenter }
                         ToolBtn { label: Lang.t("trail.cut", "Cut"); icon: "cut"; tip: "Cut (Ctrl+X)"; enabled: win.opsSelection; onClicked: win.clipSelection(true) }
                         ToolBtn { label: Lang.t("trail.copy", "Copy"); icon: "copy"; tip: "Copy (Ctrl+C)"; enabled: win.opsSelection; onClicked: win.clipSelection(false) }
                         ToolBtn { label: Lang.t("trail.paste", "Paste"); icon: "paste"; tip: "Paste (Ctrl+V)"; enabled: win.clipList.length > 0 && !win.computerMode && !win.archiveMode; onClicked: win.paste() }
@@ -1155,7 +1155,7 @@ FloatingWindow {
                 }
                 Text { x: 4; y: 75; text: "Address"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                 Rectangle {
-                    x: 56; y: 70; width: parent.width - 56 - 64; height: 26; color: th.surface; border.width: 1; border.color: th.bandTop
+                    x: 56; y: 70; width: parent.width - 56 - 64; height: 24; color: th.surface; border.width: 1; border.color: th.bandTop
                     TextInput {
                         id: addr
                         anchors { fill: parent; leftMargin: 8; rightMargin: 8 } verticalAlignment: TextInput.AlignVCenter; clip: true
@@ -1165,7 +1165,7 @@ FloatingWindow {
                     }
                 }
                 Rectangle {   // Go: the primary, green action
-                    x: parent.width - 58; y: 70; width: 58; height: 26; radius: 4
+                    x: parent.width - 58; y: 70; width: 58; height: 24; radius: 4
                     gradient: Gradient { GradientStop { position: 0; color: Qt.lighter(th.accent, 1.3) } GradientStop { position: 1; color: Qt.darker(th.accent, 1.15) } }
                     border.width: 1; border.color: Qt.darker(th.accent, 1.5)
                     Rectangle { x: 2; y: 2; width: parent.width - 4; height: parent.height / 2 - 2; radius: 3; color: Qt.alpha("white", 0.28) }
@@ -1193,7 +1193,7 @@ FloatingWindow {
                 text: win.folderTitle; color: th.text
                 font.family: th.cardArt === "paper" ? th.serif : th.cardArt === "term" || th.cardArt === "vapor" ? th.mono : th.sans
                 font.bold: th.cardArt === "w95" || th.cardArt === "pearl" || th.cardArt === "chrome" || th.cardArt === "band"; font.weight: th.cardArt === "plain" || th.cardArt === "aero" ? Font.Light : font.weight
-                font.capitalization: th.cardArt === "chrome" ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 28; renderType: Text.NativeRendering
+                font.capitalization: th.cardArt === "chrome" ? Font.AllUppercase : Font.MixedCase; font.pixelSize: 24; renderType: Text.NativeRendering
             }
             Rectangle { id: rule; visible: !win.computerMode; anchors { top: heading.bottom; topMargin: 4; left: parent.left; right: parent.right } height: 1; color: th.divider }
 
@@ -1202,7 +1202,7 @@ FloatingWindow {
             Rectangle {
                 visible: win.statusH === 0 && win.pathError !== ""
                 z: 150; anchors { top: bar.bottom; topMargin: 6; horizontalCenter: parent.horizontalCenter }
-                width: Math.min(parent.width - 32, pathToastText.implicitWidth + 32); height: 26; radius: th.radiusPill
+                width: Math.min(parent.width - 32, pathToastText.implicitWidth + 32); height: 24; radius: th.radiusPill
                 color: th.surface; border.width: 1; border.color: th.divider
                 Text { id: pathToastText; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 24); elide: Text.ElideRight
                     text: win.pathError; color: th.danger; font.family: th.sans; font.pixelSize: 12 }
@@ -1300,7 +1300,7 @@ FloatingWindow {
             Text {
                 visible: !win.computerMode && fm.count === 0 && fm.status === FolderListModel.Ready
                 anchors.centerIn: grid; text: Lang.t("trail.nothing", "Nothing here"); color: th.textMuted
-                font.family: th.serif; font.italic: true; font.pixelSize: 15
+                font.family: th.serif; font.italic: true; font.pixelSize: 14
             }
         }
         FileMenu { id: fileMenu; win: win }
@@ -1320,7 +1320,7 @@ FloatingWindow {
         property alias edit: sfEdit
         width: 188; height: 32; radius: th.radiusPill; color: th.surfaceAlt
         Bevel { th: win.th; raised: false }
-        LIcon { th: win.th; x: 10; anchors.verticalCenter: parent.verticalCenter; size: 13; name: "search"; tint: th.textMuted }
+        LIcon { th: win.th; x: 10; anchors.verticalCenter: parent.verticalCenter; size: 12; name: "search"; tint: th.textMuted }
         Text {
             visible: sfEdit.text === "" && !sfEdit.activeFocus
             x: 30; anchors.verticalCenter: parent.verticalCenter
@@ -1365,7 +1365,7 @@ FloatingWindow {
             text: parent.ca === "term" ? "# " + parent.label.toLowerCase() : parent.ca === "chrome" ? "// " + parent.label : parent.label
             color: parent.ca === "band" ? th.bandBottom : parent.ca === "pearl" || parent.ca === "vapor" ? page_accentText() : parent.ca === "aero" ? Qt.darker(th.accent, 1.5) : parent.ca === "chrome" ? th.accent : th.textMuted
             font.family: parent.ca === "term" || parent.ca === "vapor" ? th.mono : th.sans
-            font.pixelSize: parent.ca === "aero" || parent.ca === "band" ? 12 : 10
+            font.pixelSize: parent.ca === "aero" || parent.ca === "band" ? 12 : 12
             font.bold: parent.ca === "pearl" || parent.ca === "chrome" || parent.ca === "vapor" || parent.ca === "band"
             font.capitalization: parent.ca === "chrome" || parent.ca === "plain" ? Font.AllUppercase : Font.MixedCase
             font.letterSpacing: parent.ca === "chrome" ? 2 : parent.ca === "plain" ? 1.5 : 0
@@ -1373,7 +1373,7 @@ FloatingWindow {
         Rectangle {   // band: round collapse button with a chevron
             visible: parent.ca === "band"; width: 16; height: 16; radius: 8; x: parent.width - 22; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 5
             color: Qt.lighter(th.selection, 1.25); border.width: 1; border.color: th.bandTop
-            LIcon { th: win.th; anchors.centerIn: parent; size: 9; name: "chev-left"; tint: th.bandBottom; rotation: parent.parent.open ? 90 : -90 }
+            LIcon { th: win.th; anchors.centerIn: parent; size: 12; name: "chev-left"; tint: th.bandBottom; rotation: parent.parent.open ? 90 : -90 }
         }
         MouseArea { anchors.fill: parent; enabled: parent.ca === "band"; cursorShape: Qt.PointingHandCursor; onClicked: parent.toggled() }
         Rectangle {   // aero: fading rule
@@ -1440,7 +1440,7 @@ FloatingWindow {
         LIcon {   // folder tree: expand/collapse arrow, Explorer style
             visible: row.tree && row.hasKids
             th: win.th; x: row.baseX + row.depth * 12 + 2; anchors.verticalCenter: parent.verticalCenter
-            size: 9; name: "chev-left"; tint: row.fg; rotation: row.open ? 90 : -90
+            size: 12; name: "chev-left"; tint: row.fg; rotation: row.open ? 90 : -90
         }
         MouseArea {   // the arrow's own click target, so it does not also open the folder
             visible: row.tree && row.hasKids
@@ -1455,7 +1455,7 @@ FloatingWindow {
         property string tip: ""
         property real iconRotation: 0
         signal clicked()
-        width: lab.width + 38; height: 26; radius: 4
+        width: lab.width + 38; height: 24; radius: 4
         opacity: enabled ? 1 : 0.45
         gradient: Gradient {
             GradientStop { position: 0; color: tbm.pressed ? Qt.darker(th.surface, 1.08) : Qt.lighter(th.surface, 1.25) }
@@ -1476,7 +1476,7 @@ FloatingWindow {
         width: 32; height: 32; radius: th.radiusPill; color: th.surfaceAlt
         opacity: enabled ? 1 : 0.4
         Bevel { th: win.th }
-        LIcon { th: win.th; anchors.centerIn: parent; size: 14; name: nb.icon; tint: th.text }
+        LIcon { th: win.th; anchors.centerIn: parent; size: 16; name: nb.icon; tint: th.text }
         MouseArea { anchors.fill: parent; enabled: nb.enabled; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
             onClicked: nb.clicked(); onEntered: win.showTip(nb, nb.tip); onExited: win.hideTip() }
     }
@@ -1487,7 +1487,7 @@ FloatingWindow {
         id: zs
         property real value: 1
         signal slid(real v)
-        width: 118; height: 26
+        width: 118; height: 24
         opacity: enabled ? 1 : 0.4
         function frac() { return (value - 0.6) / 1.4 }
         function tip(v) { return "Icon size " + Math.round(v * 100) + "%" }
@@ -1497,8 +1497,8 @@ FloatingWindow {
             if (v !== value) zs.slid(v)
             win.showTip(zs, tip(v))
         }
-        Text { anchors { left: parent.left; verticalCenter: parent.verticalCenter } text: "-"; color: th.textMuted; font.family: th.sans; font.pixelSize: 13 }
-        Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "+"; color: th.textMuted; font.family: th.sans; font.pixelSize: 13 }
+        Text { anchors { left: parent.left; verticalCenter: parent.verticalCenter } text: "-"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12 }
+        Text { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "+"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12 }
         Rectangle {
             id: zoomTrack
             anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 14; rightMargin: 14 }

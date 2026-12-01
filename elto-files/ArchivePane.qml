@@ -59,7 +59,7 @@ Item {
             required property int index
             required property var modelData
             readonly property bool sel: arcList.currentIndex === index
-            width: arcList.width; height: 36; radius: 4
+            width: arcList.width; height: 32; radius: 4
             color: row.sel ? th.selection : (rowMa.containsMouse ? Qt.alpha(th.accent, 0.1) : "transparent")
             Item {
                 x: 8; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24
@@ -91,11 +91,11 @@ Item {
     Text {
         visible: win.archiveLoading
         anchors.centerIn: parent; text: Lang.t("trail.archive.reading", "Reading the archive...")
-        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 15
+        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 14
     }
     Text {
         visible: !win.archiveLoading && arcList.count === 0
         anchors.centerIn: parent; text: Lang.t("trail.archive.empty", "Empty archive")
-        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 15
+        color: th.textMuted; font.family: th.serif; font.italic: true; font.pixelSize: 14
     }
 }
