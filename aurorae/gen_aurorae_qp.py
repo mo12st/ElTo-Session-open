@@ -58,7 +58,9 @@ def button_svg(c, kind):
               'pressed': st(c['dg'] if cl else c['bd'], c['ondg'] if cl else c['tx'], .85 if cl else 1),
               'inactive': st(None, c['t2'])}
     o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (BW, BH, BW, BH)]
-    for k, v in states.items(): o.append('<g id="%s"><rect id="%s-center" width="%d" height="%d" fill="none"/>%s</g>' % (k, k, BW, BH, v))
+    states['hover-inactive'] = states['hover']; states['pressed-inactive'] = states['pressed']
+    # Aurorae renders only the "<state>-center" element, so the glyph must live inside it
+    for k, v in states.items(): o.append('<g id="%s-center"><rect width="%d" height="%d" fill="#000000" fill-opacity="0"/>%s</g>' % (k, BW, BH, v))
     o.append('</svg>'); return '\n'.join(o) + '\n'
 def rgb(h): return '%d,%d,%d,255' % tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 def rc(c):
