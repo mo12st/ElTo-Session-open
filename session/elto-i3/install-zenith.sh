@@ -5,7 +5,7 @@ set -e
 PIN=d9284877fa1ae345698754f15ef91ae5e224a464
 D=/opt/zenith-shell
 pacman -S --noconfirm --needed git python python-pip python-gobject gtk3 cairo gobject-introspection libnotify \
-  base-devel meson ninja pkgconf python-setuptools picom i3-wm xterm feh playerctl xorg-server xorg-xinit xorg-xrandr xorg-xsetroot xdotool 2>&1 | tail -3
+  libnm networkmanager libappindicator-gtk3 gtk-layer-shell base-devel meson ninja pkgconf python-setuptools picom i3-wm xterm feh playerctl xorg-server xorg-xinit xorg-xrandr xorg-xsetroot xdotool 2>&1 | tail -3
 [ -d $D/.git ] || git clone https://github.com/amansxcalibur/zenith-shell $D
 git -C $D fetch -q origin "$PIN" 2>/dev/null || git -C $D fetch -q origin
 git -C $D checkout -q "$PIN"
