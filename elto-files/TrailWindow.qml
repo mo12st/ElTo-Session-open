@@ -19,7 +19,7 @@ FloatingWindow {
     required property var app
     readonly property var th: app.theme
     title: "Trail"
-    implicitWidth: th.qpOn ? 1040 : 860; implicitHeight: th.qpOn ? 640 : 540
+    implicitWidth: th.qpOn ? 1120 : 860; implicitHeight: th.qpOn ? 640 : 540
     minimumSize: Qt.size(560, 380)
     color: "transparent"
     visible: app.trailVisible
