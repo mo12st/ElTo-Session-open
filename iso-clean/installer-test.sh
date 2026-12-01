@@ -66,7 +66,9 @@ sleep 4
 pkill -x qemu-system-x86 2>/dev/null || pkill -f qemu-system-x86_64 2>/dev/null; sleep 5
 qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
 sudo mkdir -p /mnt/inst
-sudo mount -o loop,offset=1048576,ro /tmp/disk.raw /mnt/inst && {
+LO=$(sudo losetup -fP --show /tmp/disk.raw); sudo partprobe $LO 2>/dev/null; sleep 2; sudo fdisk -l /tmp/disk.raw | tail -6 | sed 's/^/CHECK part: /'
+ROOTP=$(lsblk -lnpo NAME,SIZE,FSTYPE $LO | awk '$3=="ext4"||$3=="btrfs"||$3=="xfs"{print $1}' | tail -1); echo "CHECK root partition: $ROOTP"
+sudo mount -o ro $ROOTP /mnt/inst && {
   M=/mnt/inst
   echo "CHECK polkit rules dir:"; ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
   for f in etc/polkit-1/rules.d/49-elto-installer.rules usr/local/bin/elto-install usr/local/libexec/elto-install-root etc/sddm.conf.d/zz-live.conf etc/motd etc/mkinitcpio.conf.d/archiso.conf; do
