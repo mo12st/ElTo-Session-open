@@ -19,7 +19,7 @@ Scope {
             WlrLayershell.namespace: "elto-monitor"
             exclusionMode: ExclusionMode.Ignore
             anchors { top: true; right: true }
-            margins { top: Theme.topBarOn ? Theme.barPillHeight + 20 : 12; right: 12 }
+            margins { top: Theme.topBarOn ? Theme.barPillHeight + 20 : Theme.qpOn ? Theme.panelHeight + 12 : 12; right: 12 }
             implicitWidth: 450
             implicitHeight: card.height
             color: "transparent"

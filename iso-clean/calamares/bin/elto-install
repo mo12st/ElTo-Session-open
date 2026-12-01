@@ -1,3 +1,12 @@
 #!/bin/sh
 # ElTo installer launcher (live session only): starts Calamares as root through polkit, with the live Wayland session.
-exec pkexec /usr/local/libexec/elto-install-root
+# Logs to ~/.local/state/elto/installer.log and tells the user when it fails, so a failure is never silent.
+L="$HOME/.local/state/elto"; mkdir -p "$L"; LOG="$L/installer.log"
+{ echo "== $(date) elto-install start"; free -m | head -2; grep -m1 'model name' /proc/cpuinfo; } > "$LOG" 2>&1
+pkexec /usr/local/libexec/elto-install-root >> "$LOG" 2>&1
+rc=$?
+echo "== exit $rc" >> "$LOG"
+if [ "$rc" != 0 ]; then
+  notify-send -a ElTo "ElTo installer did not finish" "It stopped with code $rc. Details: $LOG" 2>/dev/null || true
+fi
+exit $rc

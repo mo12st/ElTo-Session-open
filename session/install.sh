@@ -25,6 +25,7 @@ cp -r "$R/aurorae/ElToClassic" /usr/share/aurorae/themes/
 # login screen
 install -d /usr/share/sddm/themes
 cp -r "$R/spike/sddm/elto-classic" /usr/share/sddm/themes/
+cp -r "$R/spike/sddm/elto-qp" /usr/share/sddm/themes/   # active greeter (elto.conf Current=elto-qp); elto-classic stays installed as the fallback
 # lock screen greeter (kscreenlocker picks it from plasmashellrc ShellPackage)
 D=/usr/share/plasma/shells/org.elto.shell; install -d $D/contents/lockscreen
 cp "$R/lock/metadata.json" $D/; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/assets" $D/contents/lockscreen/
@@ -42,9 +43,11 @@ install -d /etc/xdg/autostart
 install -m644 "$R/welcome/elto-welcome-autostart.desktop" /etc/xdg/autostart/elto-welcome-autostart.desktop
 # elto-control (settings center)
 install -d /opt/elto-session/elto-control
-cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/icons" /opt/elto-session/elto-control/
+cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/i18n.json" "$R/elto-control/settings-map.json" "$R/elto-control/icons" /opt/elto-session/elto-control/
 install -m755 "$R/elto-control/elto-control" /usr/local/bin/elto-control
 install -m644 "$R/elto-control/elto-control.desktop" /usr/share/applications/elto-control.desktop
+install -Dm644 "$R/elto-control/org.elto.Control.service" /usr/share/dbus-1/services/org.elto.Control.service
+install -d /usr/share/kwin/scripts/elto-shortcuts; cp -r "$R/elto-control/kwin-shortcuts/." /usr/share/kwin/scripts/elto-shortcuts/
 # Trail file browser: app + launchers. elto-core's mimeapps.list makes it the
 # default for inode/directory, which only resolves once trail.desktop exists here.
 install -d /opt/elto-session/elto-files
@@ -77,6 +80,9 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme -R elto || echo "plymouth: theme set failed (boot unaffected)"
   command -v grub-mkconfig >/dev/null 2>&1 && [ -d /boot/grub ] && grub-mkconfig -o /boot/grub/grub.cfg 2>&1 | tail -1 || true
 fi
+# plasma-workspace is installed (dependency chain of plasma-integration) but plasmashell must never start: mask its user unit
+install -d /etc/systemd/user; ln -sf /dev/null /etc/systemd/user/plasma-plasmashell.service
+install -m755 "$R/session/check-no-plasmashell.sh" /usr/local/bin/elto-check-no-plasmashell
 bash "$R/elto-core/install.sh"
 echo installed
 # license notices (ElTo is GPL-3.0-or-later; copyright Mostafa Helal; third-party licenses kept)

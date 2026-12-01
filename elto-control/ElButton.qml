@@ -12,7 +12,7 @@ Rectangle {
 
     implicitWidth: label.implicitWidth + 28
     implicitHeight: 34
-    radius: 17
+    radius: Theme.pillR(height)
     color: root.danger ? Theme.color("rust") : ((area.containsMouse || root.active) ? Theme.selection : Theme.surface)
     border.width: 1
     border.color: Theme.divider

@@ -55,7 +55,7 @@ Item {
         Text {
             visible: page.ready
             text: I18n.t("outputDevice")
-            color: Theme.text; font.family: Theme.serifItalic; font.italic: true; font.pixelSize: 22
+            color: Theme.text; font.family: Theme.sans; font.pixelSize: 22
             renderType: Text.NativeRendering
         }
         Repeater {

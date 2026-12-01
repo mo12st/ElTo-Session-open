@@ -8,6 +8,7 @@
 #   ./install.sh --with-windows  plus Windows .exe support (50-windows-compat,
 #                                requires the [multilib] repo)
 #   ./install.sh --with-store    plus ElTo Discovery (60-store: discover, flatpak)
+#   ./install.sh --with-settings plus the KDE settings modules behind ElTo Control (35-settings)
 #   ./install.sh --with-build    plus build-time packages (90-build)
 #   ./install.sh --all           everything above
 #   ./install.sh --dry-run ...   print what would be installed, change nothing
@@ -28,8 +29,9 @@ for arg in "$@"; do
     --with-apps)    LISTS+=("$HERE/lists/40-apps.packages") ;;
     --with-windows) LISTS+=("$HERE/lists/50-windows-compat.packages"); WINDOWS=1 ;;
     --with-store)   LISTS+=("$HERE/lists/60-store.packages") ;;
+    --with-settings) LISTS+=("$HERE/lists/35-settings.packages") ;;
     --with-build)   LISTS+=("$HERE/lists/90-build.packages") ;;
-    --all)          LISTS+=("$HERE/lists/40-apps.packages"
+    --all)          LISTS+=("$HERE/lists/35-settings.packages" "$HERE/lists/40-apps.packages"
                             "$HERE/lists/50-windows-compat.packages"
                             "$HERE/lists/60-store.packages"
                             "$HERE/lists/90-build.packages"); WINDOWS=1 ;;
