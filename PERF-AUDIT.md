@@ -7,7 +7,7 @@
 | lock/LockScreen.qml playerctl | 2 s repeat, spawns `sh` each time | TODO: same `--follow` pattern through Exec.qml (needs a streaming runner) |
 | lock/LockScreen.qml authenticator retry | 1 s while locked | Keep: it is a retry of PAM start, not state polling. Could use onFailed only; behavior risk, VM needed |
 | panel-widgets/Dock.qml backend file | 2 s reload | TODO: the watch fails only when the file is missing. Fix: the session or elto-taskbar-backend creates `$XDG_RUNTIME_DIR/elto-waybar/active` (empty) at start, then drop the timer |
-| panel-widgets/DockSpaces.qml | python3 helper every 2 s (pollMs) | TODO: biggest cost (a python3 spawn per tick). Replace with KWin D-Bus `org.kde.KWin.VirtualDesktopManager` signals (`currentChanged`, `countChanged`) via a long-lived `dbus-monitor` or `gdbus monitor`; or Quickshell has no VD API |
+| panel-widgets/DockSpaces.qml | python3 helper every 2 s | PATCHED (perf-spaces): `dock-desktops.py watch` = one dbus-monitor, one snapshot per KWin signal (coalesced), 10 s retry only while the watcher is dead |
 | elto-control NetworkPage | rescan 1.2 s one-shot after a scan | OK (one-shot) |
 | BluetoothPage 10 s, PowerPage 4 s, Notch closer/kb/hide, Notification expire, Welcome 1.5 s | one-shots, or only while installing | OK |
 | QuickDrawer nmcli radio | check on open only | OK, not a timer |

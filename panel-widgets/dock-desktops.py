@@ -8,6 +8,7 @@ helper reads them with dbus-send, which ships with the dbus package: nothing a P
 not already have.
 
     dock-desktops.py             print the desktops, one record per line
+    dock-desktops.py watch       print the desktops, then again on every KWin change (no polling)
     dock-desktops.py switch N    make desktop N (1-based, as drawn) the current one
 
 Records, parsed by DockDesktops.qml:
@@ -16,8 +17,11 @@ Records, parsed by DockDesktops.qml:
     current <id>
     desktop <position> <id> <name>
     error <text>                 KWin did not answer, so the dock draws no pager
+    end                          closes one snapshot (the dock commits on it)
 
-The dock calls this every two seconds and after every switch. Nothing here changes KWin state
+`watch` keeps one dbus-monitor on the VirtualDesktopManager signals and prints a new snapshot per
+signal, so the dock no longer spawns a process every two seconds. If KWin is not on the bus yet it
+prints an error snapshot and exits; the dock restarts it after a pause. Nothing here changes KWin state
 unless `switch` is asked for, and a switch only sets the `current` property.
 """
 import re
@@ -100,13 +104,43 @@ def print_desktops():
     text, err = get("desktops")
     if err:
         print("error " + err)
+        print("end", flush=True)
         return 1
     rows = parse_desktops(text)
     print("count %d" % len(rows))
     print("current " + read_current())
     for position, desktop_id, name in rows:
         print("desktop %d %s %s" % (position, desktop_id, name))
+    print("end", flush=True)
     return 0
+
+
+def watch():
+    """Snapshot, then one more per KWin VirtualDesktopManager signal. Exits when the monitor ends."""
+    if print_desktops() != 0:
+        return 1
+    rule = "type='signal',sender='%s',path='%s'" % (SERVICE, PATH)
+    try:
+        mon = subprocess.Popen(["dbus-monitor", "--session", rule], stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, text=True)
+    except OSError as exc:
+        print("error " + str(exc))
+        print("end", flush=True)
+        return 1
+    # a desktop switch emits several signals back to back: coalesce them into one snapshot
+    pending = False
+    import select
+    while True:
+        ready, _w, _x = select.select([mon.stdout], [], [], 0.15 if pending else None)
+        if ready:
+            line = mon.stdout.readline()
+            if not line:
+                return 1
+            if line.startswith("signal "):
+                pending = True
+        elif pending:
+            pending = False
+            print_desktops()
 
 
 def switch(target):
@@ -137,6 +171,8 @@ def switch(target):
 def main(argv):
     if len(argv) >= 3 and argv[1] == "switch":
         return switch(argv[2])
+    if len(argv) >= 2 and argv[1] == "watch":
+        return watch()
     return print_desktops()
 
 

@@ -1,8 +1,9 @@
 // Virtual desktops for the taskbar styles, read from KWin over D-Bus by dock-desktops.py.
 // KWin publishes them at org.kde.KWin /VirtualDesktopManager (count, current, desktops) and Quickshell
 // has no D-Bus property binding, so the helper prints one record per line and this file turns that into
-// a model. Polled every two seconds and once after every switch: a taskbar dot that lags a moment is
-// invisible. KWin not answering leaves count at 0 and the dots simply do not draw.
+// a model. One long-lived `dock-desktops.py watch` process prints a snapshot per KWin signal (no polling).
+// KWin not answering leaves count at 0 and the dots simply do not draw; the watcher is retried every 10 s
+// only while it is not running.
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -12,7 +13,7 @@ Item {
     // python3 is already a session dependency: the Themes page runs theme-tool.py the same way
     property string helper: Quickshell.env("ELTO_DESKTOPS") || Quickshell.shellPath("dock-desktops.py")
     property bool enabled: true
-    property int pollMs: 2000
+    property int retryMs: 10000
 
     readonly property var names: _names
     readonly property var ids: _ids
@@ -52,21 +53,17 @@ Item {
 
     Process {
         id: probe
-        command: ["python3", root.helper]
-        stdout: SplitParser { onRead: line => root._lines.push(line) }
-        onExited: root.commit()
+        running: root.enabled
+        command: ["python3", root.helper, "watch"]
+        stdout: SplitParser {
+            onRead: line => { if (line === "end") root.commit(); else root._lines.push(line) }
+        }
+        onExited: { root._lines = []; if (root.enabled) retry.restart() }
     }
     Process {
         id: sw
         command: ["python3", root.helper, "switch", "1"]
-        onExited: tick.restart()
     }
-    Timer {
-        id: tick
-        interval: root.pollMs
-        running: root.enabled
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: if (!probe.running) probe.running = true
-    }
+    // restart the watcher only after it died (KWin not up yet, or restarted)
+    Timer { id: retry; interval: root.retryMs; onTriggered: if (root.enabled && !probe.running) probe.running = true }
 }
