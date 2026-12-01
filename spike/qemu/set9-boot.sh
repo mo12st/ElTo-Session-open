@@ -120,6 +120,7 @@ for sc in 1.25 1.5; do
   $S "$U kscreen-doctor output.$OUT.scale.$sc 2>&1 | head -1"; sleep 6
   setmode light
   $S "$U notify-send -a Kate -i kate 'Kate' 'appIcon check'"; sleep 2
+  $S "$U gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.Notify Kate 0 kate 'gdbus' 'app_icon param kate' '[]' '{}' 5000 2>&1 | head -2"; sleep 2
   sm s9_notif_light_$sc
   smc s9_notifz_light_$sc 440x130+0+30 NorthEast 300
   $S 'sleep 7'
@@ -132,7 +133,7 @@ for sc in 1.25 1.5; do
   smc s9_powerz_light_$sc 460x300+0+30 NorthEast 300
   $S "$U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call powermenu toggle 2>&1 | head -2"; sleep 1
 done
-echo "I2 notif log: $($S "grep -a ELTONOTIF /home/dev/.local/state/elto-session.log 2>/dev/null | tail -4 | cut -c1-260 | tr '\n' '|'")"
+echo "I2 notif log: $($S "grep -a ELTONOTIF /home/dev/.local/state/elto-session.log 2>/dev/null | tail -6 | cut -c1-300 | tr '\n' '|'")"
 # 4. strace attach check
 $S "rm -f /tmp/ft_chk.log; $U strace -f -qq -e trace=openat -o /tmp/ft_chk.log timeout 6 quickshell -p /opt/elto-session/elto-control/Main.qml >/dev/null 2>&1 </dev/null; true"
 echo "FT chk: lines=$($S 'wc -l < /tmp/ft_chk.log') first=$($S 'head -2 /tmp/ft_chk.log | cut -c1-150 | tr "\n" "|"') icons=$($S 'grep -a -c "/usr/share/icons" /tmp/ft_chk.log') own=$($S 'grep -a -c "/opt/elto-session/icons\|elto-control/icons" /tmp/ft_chk.log')"

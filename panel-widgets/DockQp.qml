@@ -26,6 +26,16 @@ PanelWindow {
     implicitHeight: win.dockHeight
     color: Theme.qpSurface
     visible: win.dock.style === win.style
+    // bumped when the window list changes, so pinned tiles re-ask which of their windows are open and focused
+    property int rev: 0
+    Connections {
+        target: win.dock.wl ? win.dock.wl.model : null
+        ignoreUnknownSignals: true
+        function onCountChanged() { win.rev++ }
+        function onDataChanged() { win.rev++ }
+        function onRowsInserted() { win.rev++ }
+        function onRowsRemoved() { win.rev++ }
+    }
 
     Item {
         id: bar
@@ -64,12 +74,14 @@ PanelWindow {
                 Item {
                     id: pin
                     required property var modelData
-                    readonly property bool running: win.dock.openApps[modelData.id] === true || win.dock.openApps[modelData.entry.startupClass] === true
+                    readonly property var wins: { win.rev; return win.dock.windowsForPinned(modelData) }
+                    readonly property bool running: wins.length > 0 || win.dock.openApps[modelData.id] === true || win.dock.openApps[modelData.entry.startupClass] === true
+                    readonly property bool focused: { for (var i = 0; i < wins.length; i++) if (wins[i].isActive) return true; return false }
                     width: win.tileSize; height: win.tileSize
                     anchors.verticalCenter: parent.verticalCenter
                     Rectangle {
                         anchors.fill: parent; radius: win.r6
-                        color: pinPress.pressed ? Theme.qpSurface2 : (pinHover.hovered ? Theme.qpHover : "transparent")
+                        color: (pinPress.pressed || pin.focused) ? Theme.qpSurface2 : (pinHover.hovered ? Theme.qpHover : "transparent")
                         Behavior on color { ColorAnimation { duration: pinPress.pressed ? Theme.ms(70) : Theme.ms(90) } }
                     }
                     IconImage {
@@ -79,12 +91,12 @@ PanelWindow {
                     }
                     Rectangle {   // running mark
                         visible: pin.running
-                        width: 6; height: 2; radius: 1; color: Theme.qpAccent
+                        width: pin.focused ? 16 : 6; height: 2; radius: 1; color: Theme.qpAccent
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
                     }
                     DockQpTip { target: pin; text: pin.modelData.entry.name || ""; shown: pinHover.hovered }
                     HoverHandler { id: pinHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { id: pinPress; onTapped: pin.modelData.entry.execute() }
+                    TapHandler { id: pinPress; onTapped: win.dock.activateOrLaunch(pin.modelData) }
                 }
             }
 
@@ -96,7 +108,10 @@ PanelWindow {
                     required property string title
                     required property string appid
                     required property bool isActive
-                    width: win.tileSize; height: win.tileSize
+                    // a window that belongs to a pinned slot is shown on that tile, not twice
+                    readonly property bool ownedByPin: win.dock.pinnedEntryMatch(win.dock.windowEntry({ appid: task.appid, title: task.title }))
+                    visible: !ownedByPin
+                    width: ownedByPin ? 0 : win.tileSize; height: win.tileSize
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property string appIcon: {
                         var e = win.dock.entryFor(task.appid)
