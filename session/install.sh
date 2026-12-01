@@ -26,6 +26,7 @@ while read -r from to; do
 done < "$R/icons/theme/ElToApps/aliases.txt"
 install -d /usr/share/licenses/elto-session
 cp "$R/icons/theme/ElToApps/ATTRIBUTION.md" /usr/share/licenses/elto-session/ElToApps-ATTRIBUTION.md
+cp "$R/icons/theme/ElToApps/ATTRIBUTION-v10-themes.md" /usr/share/licenses/elto-session/ElToApps-ATTRIBUTION-v10-themes.md
 cp "$R/icons/theme/ElToApps/LICENSE-GPL-3.0.txt" /usr/share/licenses/elto-session/ElToApps-LICENSE-GPL-3.0.txt
 gtk-update-icon-cache -q -t -f /usr/share/icons/ElToApps >/dev/null 2>&1 || true
 install -m644 "$R/elto-worlds/elto-worlds.desktop" /usr/share/applications/elto-worlds.desktop

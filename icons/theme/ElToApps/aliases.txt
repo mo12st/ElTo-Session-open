@@ -27,3 +27,6 @@ org.kde.elisa music
 multimedia-photo-manager photos
 camera-photo camera
 office-calendar calendar
+elto-themes themes
+org.elto.themes themes
+preferences-desktop-theme themes
