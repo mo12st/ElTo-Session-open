@@ -38,6 +38,14 @@ Modified artwork stays under GPL-3.0.
 its plate are sampled to get the gradient, and the interior is then repainted
 flat (`appicons8.flat_plate`). Nothing else of that file survives.
 
+## Trail sidebar icons
+
+Ten place icons (home, computer, demo, docs, downloads, pictures, music,
+videos, trash, usb) and six tag dots, drawn for ElTo in
+`scripts/appicons13.py` (built by `make_sidebar.py`). No WhiteSur, Apple or
+other third-party artwork is used or traced; there is no upstream file to credit.
+They ship under GPL-3.0 with the rest of the theme.
+
 ## Modifications applied to the WhiteSur files
 
 All of them are raster operations in `scripts/appicons6.py` and

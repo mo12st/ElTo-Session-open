@@ -881,9 +881,13 @@ FloatingWindow {
     readonly property string folderTitle: titleFor(path)
     // ---- Quiet Precision tags: sidecar JSON ~/.config/elto/tags.json {"files": {path: [tag, ...]}} ----
     readonly property var tagDefs: [
-        { n: "Work", c: th.qpDark ? "#83B7D3" : "#356B8C" },
-        { n: "Garden", c: th.qpDark ? "#7CC09B" : "#3A7D5C" },
-        { n: "Important", c: th.qpDark ? "#D98080" : "#B74747" } ]
+        { n: "Work", k: "blue", c: th.qpDark ? "#83B7D3" : "#356B8C" },
+        { n: "Important", k: "red", c: th.qpDark ? "#D98080" : "#B74747" },
+        { n: "Personal", k: "orange", c: "#D9822B" },
+        { n: "Garden", k: "green", c: th.qpDark ? "#7CC09B" : "#3A7D5C" },
+        { n: "Ideas", k: "yellow", c: "#D9B02B" },
+        { n: "Later", k: "purple", c: "#8A6FB5" } ]
+    function sbIcon(k, sz) { return Qt.resolvedUrl("../icons/trail-sidebar/png/" + k + "-" + (sz || 32) + ".png") }
     property var tagMap: ({})
     function tagsOf(p) { return tagMap[p] || [] }
     function tagCount(n) { var c = 0; for (var k in tagMap) if (tagMap[k].indexOf(n) >= 0) c++; return c }
@@ -993,7 +997,49 @@ FloatingWindow {
                 visible: side.ca === "aero" || side.ca === "pearl"; width: parent.width; height: parent.height / 3; radius: win.contentRadius
                 gradient: Gradient { GradientStop { position: 0; color: Qt.alpha("white", 0.35) } GradientStop { position: 1; color: "transparent" } }
             }
+            // ---- Quiet Precision sidebar: Places / Devices / Tags, Trash pinned at the bottom ----
             Flickable {
+                visible: th.qpOn
+                anchors { left: parent.left; right: parent.right; top: parent.top; bottom: qpTrash.top; margins: 0 }
+                anchors.leftMargin: 8; anchors.rightMargin: 9; anchors.topMargin: 10
+                contentWidth: width; contentHeight: qpCol.height + 8; clip: true; boundsBehavior: Flickable.StopAtBounds
+                Column {
+                    id: qpCol; width: parent.width; spacing: 1
+                    QpHead { text: "PLACES" }
+                    Repeater {
+                        model: win.places.slice(0, 6)
+                        QpRow { required property var modelData; label: modelData.label; ico: modelData.icon; sel: win.path === modelData.path; onClicked: win.go(modelData.path) }
+                    }
+                    QpHead { text: "DEVICES" }
+                    QpRow { label: Lang.t("trail.computer", "This computer"); ico: "computer"; sel: win.computerMode; onClicked: win.go(win.computerPath) }
+                    Repeater {
+                        model: app.drives
+                        Column {
+                            required property var modelData
+                            width: qpCol.width
+                            visible: modelData.mount !== undefined && modelData.mount !== ""
+                            height: visible ? 30 + (modelData.total > 0 ? 8 : 0) : 0
+                            QpRow { width: parent.width; label: modelData.name; ico: modelData.removable ? "usb" : "computer"; sel: win.path === modelData.mount; onClicked: win.go(modelData.mount) }
+                            Rectangle {
+                                visible: modelData.total > 0; x: 38; width: parent.width - 38 - 12; height: 4; radius: 2; color: th.divider
+                                Rectangle { width: parent.width * Math.min(1, modelData.used / Math.max(1, modelData.total)); height: 4; radius: 2; color: th.accent }
+                            }
+                        }
+                    }
+                    QpHead { text: "TAGS" }
+                    Repeater {
+                        model: win.tagDefs
+                        QpRow { required property var modelData; label: modelData.n; ico: "tag-" + modelData.k; badge: win.tagCount(modelData.n) > 0 ? String(win.tagCount(modelData.n)) : "" }
+                    }
+                }
+            }
+            Rectangle { visible: th.qpOn; anchors { left: parent.left; right: parent.right; bottom: qpTrash.top } anchors.leftMargin: 12; anchors.rightMargin: 13; height: 1; color: th.divider }
+            Item {
+                id: qpTrash; visible: th.qpOn; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: th.qpOn ? 46 : 0
+                QpRow { x: 8; y: 8; width: parent.width - 17; label: Lang.t("trail.trash", "Trash"); ico: "trash"; sel: win.inTrash; onClicked: win.go(win.trashDir) }
+            }
+            Flickable {
+                visible: !th.qpOn
                 anchors.fill: parent; contentWidth: width; contentHeight: sideCol.height + 16
                 clip: true; boundsBehavior: Flickable.StopAtBounds
             Column {
@@ -1133,7 +1179,7 @@ FloatingWindow {
                             readonly property bool on: win.tagsOf(qpPane.fp).indexOf(modelData.n) >= 0
                             height: 22; width: chipT.implicitWidth + 28; radius: 6
                             color: on ? th.surfaceAlt : "transparent"; border.width: on ? 0 : 1; border.color: th.divider
-                            Rectangle { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 8; height: 8; radius: 4; color: on ? modelData.c : "transparent"; border.width: on ? 0 : 1; border.color: modelData.c }
+                            Image { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; source: win.sbIcon("tag-" + modelData.k, 32); opacity: on ? 1 : 0.45; smooth: true }
                             Text { id: chipT; x: 22; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: on ? th.text : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleTag(qpPane.fp, modelData.n) }
                         }
@@ -1629,6 +1675,25 @@ FloatingWindow {
         Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: th.bandTop }
         Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: th.bandTop }
     }
+    component QpRow: Rectangle {
+        id: qr
+        property string label
+        property string ico
+        property bool sel: false
+        property string badge: ""
+        signal clicked()
+        width: parent ? parent.width : 0; height: 30; radius: 6
+        color: sel ? th.selection : (qma.containsMouse ? Qt.alpha(th.selection, 0.6) : "transparent")
+        Image { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 18; height: 18; source: win.sbIcon(qr.ico, 32); smooth: true; mipmap: true }
+        Text { x: 38; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 38 - (qr.badge !== "" ? 28 : 8); elide: Text.ElideRight; text: qr.label; color: th.text; font.family: th.sans; font.pixelSize: 13; font.weight: qr.sel ? Font.Medium : Font.Normal }
+        Text { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: qr.badge; color: th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+        MouseArea { id: qma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: qr.clicked() }
+    }
+    component QpHead: Text {
+        width: parent ? parent.width : 0; height: 26; verticalAlignment: Text.AlignBottom; leftPadding: 10; bottomPadding: 4
+        color: th.textMuted; font.family: th.sans; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.6
+    }
+
     component SideRow: Rectangle {
         id: row
         property string label

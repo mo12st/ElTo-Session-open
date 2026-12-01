@@ -14,6 +14,8 @@ calculator uses.
     scripts/appicons8.py           browser window, photo stack, flat plate, camera pick
     scripts/appicons9.py           files, store, settings, calculator
     scripts/appicons10.py          themes
+    scripts/appicons13.py          Trail sidebar icons (10 places + 6 tag dots)
+    make_sidebar.py                rebuilds the Trail sidebar icons
     upstream/src/                  WhiteSur src/apps/scalable files used
     upstream/alternative/          WhiteSur alternative/apps/scalable files used
     fonts/IBMPlexSans-Medium.ttf   the "128" on the calculator screen
@@ -66,6 +68,17 @@ Each module overrides the one before it, key by key:
 sends what it does not own to `appicons7.icon()`, which falls through to
 `appicons6.icon()`.
 
+## Trail sidebar icons
+
+    python3 make_sidebar.py --out out_sidebar
+
+Writes `png/<key>-<size>.png` (16, 20, 24, 32, 48) and `scalable/<key>.svg`
+for: home computer demo docs downloads pictures music videos trash usb and
+tag-red/orange/yellow/green/blue/purple. Drawn from scratch in
+`scripts/appicons13.py` on a 100 unit grid, no upstream artwork. The SVGs are
+the same wrapper as the app icons (embedded 512 px PNG); the editable source
+is the script. The same artwork is used on light and dark sidebars.
+
 ## Parameters
 
 - `scripts/appicons6.py`, `TINT`: per-icon hue shift, saturation and value
@@ -76,6 +89,8 @@ sends what it does not own to `appicons7.icon()`, which falls through to
   raster at 30% width, 10% and 90% height.
 - `scripts/appicons9.py`, `plate(top, bot, S)`: the drawn plates, as hex
   top/bottom pairs. Also the 4x supersampling factor every drawn glyph uses.
+- `scripts/appicons13.py`: all colours are hex tuples at the top of each
+  function and in `ICONS` / `TAGS`.
 - `scripts/appicons10.py`, `themes_windows()`: the themes plate
   (#B5627E to #662A40) and the four swatch colours.
 
