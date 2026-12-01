@@ -77,7 +77,7 @@ Item {
                             Rectangle {
                                 id: btn
                                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                                width: 84; height: 30; radius: 15; color: ma.containsMouse && row.ok ? Theme.selection : Theme.divider
+                                width: 84; height: 30; radius: Theme.pillR(30); color: ma.containsMouse && row.ok ? Theme.selection : Theme.divider
                                 Text { anchors.centerIn: parent; text: I18n.t("open"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
                                 MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; enabled: row.ok; cursorShape: Qt.PointingHandCursor; onClicked: page.open(row.modelData.module) }
                             }

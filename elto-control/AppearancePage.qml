@@ -73,7 +73,7 @@ Item {
 
         Rectangle {
             id: pickBtn
-            x: 130; y: 148; width: 150; height: 30; radius: 15; color: Theme.surfaceAlt
+            x: 130; y: 148; width: 150; height: 30; radius: Theme.pillR(30); color: Theme.surfaceAlt
             border.width: 1; border.color: Theme.accent
             Text { anchors.centerIn: parent; text: "Choose wallpaper"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
             Process { id: pickRun; command: ["quickshell", "ipc", "-p", Quickshell.shellPath("../panel-widgets/elto-shell.qml"), "call", "wallpaper", "toggle"] }
@@ -94,10 +94,10 @@ Item {
                         readonly property bool cur: Theme.wallpaper === modelData.f
                         width: 144; height: 124
                         Rectangle {
-                            width: parent.width; height: 92; radius: 12; color: Theme.surfaceAlt; clip: true
+                            width: parent.width; height: 92; radius: Theme.radiusCard; color: Theme.surfaceAlt; clip: true
                             Image { anchors.fill: parent; source: "file://" + Quickshell.shellPath("../wallpapers/" + wc.modelData.f)
                                 fillMode: Image.PreserveAspectCrop; sourceSize.width: 320; sourceSize.height: 200; asynchronous: true }
-                            Rectangle { anchors.fill: parent; radius: 12; color: "transparent"; border.width: wc.cur ? 2.5 : 0; border.color: Theme.accent }
+                            Rectangle { anchors.fill: parent; radius: Theme.radiusCard; color: "transparent"; border.width: wc.cur ? 2.5 : 0; border.color: Theme.accent }
                             Rectangle { visible: wc.cur; x: parent.width - 28; y: 6; width: 22; height: 22; radius: 11; color: Theme.accent
                                 Text { anchors.centerIn: parent; text: "✓"; color: Theme.surface; font.pixelSize: 13; font.bold: true } }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: page.setOption("wallpaper", wc.modelData.f) }
@@ -124,7 +124,7 @@ Item {
                     required property var modelData
                     spacing: 6
                     Rectangle {
-                        width: (rightCol.width - 12) / 2; height: 90; radius: 12; clip: true; color: Theme.surfaceAlt
+                        width: (rightCol.width - 12) / 2; height: 90; radius: Theme.radiusCard; clip: true; color: Theme.surfaceAlt
                         Image { anchors.fill: parent; source: "file://" + Quickshell.shellPath("../wallpapers/" + Theme.wallpaper)
                             fillMode: Image.PreserveAspectCrop; sourceSize.width: 320; sourceSize.height: 200; asynchronous: true }
                         Text { visible: pv.modelData.k === "lock"; anchors.horizontalCenter: parent.horizontalCenter; y: 12; text: "10:42"
@@ -135,7 +135,7 @@ Item {
                             Text { anchors.centerIn: parent; text: I18n.t("password"); color: Theme.disabled; font.family: Theme.sans; font.pixelSize: 9 } }
                     }
                     Text { text: pv.modelData.l; color: Theme.text; font.family: Theme.sans; font.pixelSize: 14 }
-                    Rectangle { width: (rightCol.width - 12) / 2; height: 30; radius: 15; color: Theme.surfaceAlt
+                    Rectangle { width: (rightCol.width - 12) / 2; height: 30; radius: Theme.pillR(30); color: Theme.surfaceAlt
                         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("sameAsDesktop"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 } }
                 }
             }
@@ -171,7 +171,7 @@ Item {
                 Rectangle {
                     required property var modelData
                     readonly property bool cur: Theme.notchMode === modelData.id
-                    width: 96; height: 32; radius: 16
+                    width: 96; height: 32; radius: Theme.pillR(32)
                     color: cur ? Theme.selection : Theme.surface
                     border.width: cur ? 2 : 0; border.color: Theme.accent
                     anchors.verticalCenter: parent.verticalCenter

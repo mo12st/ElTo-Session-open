@@ -158,14 +158,14 @@ Item {
         Text { x: 18; y: 12; text: "Install theme"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 22; renderType: Text.NativeRendering }
         Rectangle {
             id: drop
-            x: 18; y: 50; width: parent.width - 36; height: 52; radius: 10; color: Theme.surfaceAlt
+            x: 18; y: 50; width: parent.width - 36; height: 52; radius: Theme.radiusCard; color: Theme.surfaceAlt
             border.width: dz.containsDrag ? 2 : 1; border.color: dz.containsDrag ? Theme.accent : Theme.divider
             Text { anchors.centerIn: parent; text: "Drop a theme folder or .zip here"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
             DropArea { id: dz; anchors.fill: parent
                 onDropped: d => { if (d.hasUrls) pg.doInstall(d.urls[0].toString()) } }
         }
         Rectangle {
-            x: 18; y: 112; width: parent.width - 36 - 76; height: 36; radius: 18; color: Theme.surfaceAlt
+            x: 18; y: 112; width: parent.width - 36 - 76; height: 36; radius: Theme.pillR(36); color: Theme.surfaceAlt
             TextInput {
                 id: pathIn
                 anchors.fill: parent; anchors.leftMargin: 14; anchors.rightMargin: 14; verticalAlignment: TextInput.AlignVCenter
@@ -184,7 +184,7 @@ Item {
         visible: pg.draft !== null
 
         Rectangle {
-            width: 330; height: 38; radius: 19; color: Theme.surfaceAlt
+            width: 330; height: 38; radius: Theme.pillR(38); color: Theme.surfaceAlt
             TextInput {
                 id: nameIn
                 anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; verticalAlignment: TextInput.AlignVCenter
@@ -212,7 +212,7 @@ Item {
                     Rectangle {
                         id: cr
                         required property var modelData
-                        width: 269; height: 48; radius: 12; color: Theme.surface
+                        width: 269; height: 48; radius: Theme.radiusCard; color: Theme.surface
                         Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: 14; color: pg.dc(cr.modelData.r); border.width: 1; border.color: Theme.divider }
                         Text { x: 48; y: 6; text: cr.modelData.l; color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
                         TextInput {

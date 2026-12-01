@@ -225,7 +225,7 @@ ShellRoot {
                     x: 14; y: 12
                     width: parent.width - 28 - 118
                     height: 36
-                    radius: 18
+                    radius: Theme.pillR(height)
                     color: Theme.surfaceAlt
                     border.width: 1
                     border.color: Theme.divider
