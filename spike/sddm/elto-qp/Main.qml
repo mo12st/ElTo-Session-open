@@ -46,8 +46,8 @@ Rectangle {
 
         Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; source: "assets/qp-greeter-" + root.tag + ".svg"; sourceSize.width: 1920; sourceSize.height: 1080 }
         Rectangle { x: 24; y: 24; width: 1872; height: 1032; radius: 10; color: "transparent"; border.color: root.cBorder; border.width: 1 }
-        Rectangle { x: 24; y: 80; width: 1872; height: 1; color: root.cBorder }
-        Rectangle { x: 24; y: 976; width: 1872; height: 1; color: root.cBorder }
+        Rectangle { x: 24; y: 80; width: 1872; height: Math.max(1, Math.round(1 / stage.k)); color: root.cBorder }
+        Rectangle { x: 24; y: 976; width: 1872; height: Math.max(1, Math.round(1 / stage.k)); color: root.cBorder }
         Row {
             x: 48; y: 52 - height / 2; spacing: 10
             Image { source: "assets/snail.png"; width: 28; height: 28; sourceSize.width: 56; sourceSize.height: 56; fillMode: Image.PreserveAspectFit; anchors.verticalCenter: parent.verticalCenter }
