@@ -39,6 +39,8 @@ install -m644 "$R/session/elto.desktop" /usr/share/wayland-sessions/elto.desktop
 # taskbar backend: Waybar (default) or the ElTo dock taskbar; Waybar itself is the distro package (lists/10-session.packages)
 rm -rf /opt/elto-session/taskbar; cp -r "$R/taskbar" /opt/elto-session/taskbar; rm -f /opt/elto-session/taskbar/test_waybar_gen.py; chmod 755 /opt/elto-session/taskbar/elto-taskbar-backend /opt/elto-session/taskbar/bridge.py
 (cd "$R/plugin/windowlist" && make >/dev/null && install -m755 elto-windowlist /usr/local/bin/elto-windowlist)
+install -d /usr/share/color-schemes
+install -m644 "$R/theme/qp-kde/ElToQP.colors" "$R/theme/qp-kde/ElToQPDark.colors" /usr/share/color-schemes/
 install -m755 "$R/session/elto-deco-theme" /usr/local/bin/elto-deco-theme
 install -d /usr/share/aurorae/themes
 cp -r "$R/aurorae/ElToClassic" "$R/aurorae/ElToQP" "$R/aurorae/ElToQPDark" /usr/share/aurorae/themes/

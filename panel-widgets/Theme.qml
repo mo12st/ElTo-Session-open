@@ -97,7 +97,12 @@ Singleton {
     // width a top-edge taskbar leaves free in the middle for the notch: widest notch (236) + 12 clear each side.
     // Only reserved while the notch is always shown; hidden and auto-hide notches reserve nothing.
     readonly property int notchBand: Theme.notchMode === "show" ? 260 : 0
-    readonly property string wallpaper: optionsT.wallpaper !== undefined ? optionsT.wallpaper : ""
+    // The shipped Quiet Precision wallpapers come as a light/dark pair: pick the one that matches the mode.
+    readonly property string wallpaper: {
+        var w = optionsT.wallpaper !== undefined ? optionsT.wallpaper : ""
+        var m = /^(qp-(?:desktop|lock|greeter))-(?:light|dark)\.svg$/.exec(w)
+        return m ? m[1] + (root.dark ? "-dark" : "-light") + ".svg" : w
+    }
     // options.wallpaperAudio (true to play a video/engine wallpaper's sound). Default muted.
     readonly property bool wallpaperAudio: optionsT.wallpaperAudio === true
     // Notch modes (world.json options.notchMode / notchAutoHideMs / notchRespectFullscreen). Unknown values fall back.
