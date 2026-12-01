@@ -141,12 +141,12 @@ Scope {
                             Rectangle {
                                 id: track
                                 anchors { left: vic.right; leftMargin: 12; right: parent.right; verticalCenter: parent.verticalCenter }
-                                height: 4; radius: 2; color: Theme.qpBorder
+                                height: 4; radius: 4; color: Theme.qpBorder
                                 readonly property real v: root.sinkReady ? Math.max(0, Math.min(1, root.sink.audio.volume)) : 0
-                                Rectangle { width: parent.width * track.v; height: parent.height; radius: 2; color: Theme.qpAccent }
+                                Rectangle { width: parent.width * track.v; height: parent.height; radius: 4; color: Theme.qpAccent }
                                 Rectangle {
-                                    x: parent.width * track.v - 7; anchors.verticalCenter: parent.verticalCenter
-                                    width: 14; height: 14; radius: 7; color: Theme.qpSurface; border.width: 2; border.color: Theme.qpAccent
+                                    x: parent.width * track.v - 8; anchors.verticalCenter: parent.verticalCenter
+                                    width: 16; height: 16; radius: 8; color: Theme.qpSurface; border.width: 2; border.color: Theme.qpAccent
                                 }
                                 MouseArea {
                                     anchors { fill: parent; topMargin: -10; bottomMargin: -10 }

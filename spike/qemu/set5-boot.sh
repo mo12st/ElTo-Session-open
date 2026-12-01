@@ -95,6 +95,9 @@ for sc in 1 1.25 1.5; do
   $S "$U sh -c 'nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail_d.log 2>&1 </dev/null &'"; sleep 7
   $S "$U sh -c 'nohup elto-control >/tmp/ctl_d.log 2>&1 </dev/null &'"; sleep 9
   sm s5_deco_$sc
+  $S "$U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call quickdrawer toggle 2>&1 | head -2"; sleep 3
+  sm s5_qs_$sc
+  $S "$U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call quickdrawer toggle 2>&1 | head -2"; sleep 1
   $S 'pkill -f "[q]uickshell -p /opt/elto-session/elto-(files|control)"; pkill -f "[e]lto-control"; pkill -f "[t]rail.qml"; true'; sleep 2
 done
 echo "DECOLOG: $($S "journalctl --user -n 400 --no-pager | grep -aiE 'aurorae|decoration|kdecoration' | tail -6 | cut -c1-200 | tr '\n' '|'")"
