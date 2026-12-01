@@ -14,6 +14,7 @@ Contract: `elto-worlds/HANDOFF.md` section 2 (worlds foundation, PR #36). The ov
 | --- | --- | --- |
 | `island` | `DockWindow.qml` (+ `DockWindowBlur.qml`) | unchanged floating island: rounded, centred, floating margin above the screen edge |
 | `bar` | `DockBar.qml` (+ `DockBarBlur.qml`) | full-width strip pinned to the bottom edge: no floating margin, no island rounding, same contents and behavior otherwise |
+| `segments` | `DockSegments.qml` | the approved n1 concept: three floating pills on the bottom edge - launcher + Settings left, pinned apps and running-window tasks in the centre island, the clock right. Same contents, tokens and behaviour as the island; bottom edge only |
 
 Both variants read the same `dock` section of the theme, so a world needs no second dock block and
 `themes/soft-paper/theme.json` is untouched. Only these keys are used: `height`, `radius` (island
@@ -84,6 +85,7 @@ Switching is live: the overlay is watched by `Theme.qml`, `Dock.qml` reloads the
 | --- | --- | --- | --- |
 | `island` | Island | yes | current default and fallback |
 | `bar` | Bar | yes | new in this PR |
+| `segments` | Segmented Islands | yes | the Classic world's dock (n1 concept, approved) |
 | `rail-dock` | Rail dock | no | reserved id, concept only, resolves to island |
 | `console` | Console | no | reserved id, concept only, resolves to island |
 | `hidden-thread` | Hidden thread | no | concept chip already shown in Customize, resolves to island |
@@ -104,6 +106,32 @@ same idea under two names from the concept art; that naming call belongs to the 
 4. Read look values from the `dock` theme section; only add a new theme key when no existing key can
    carry the meaning, and then it is a `world.schema.json` change owned by the worlds track.
 5. Add the id to the VM plan below.
+
+## Right-click menu (`DockMenu.qml`)
+
+One shared menu component used by every variant: `Open <App>` (launches the desktop entry), the
+entry's own desktop actions (`New Window` and friends, at most three) when it declares any, a
+hairline separator, then `Pin to taskbar` / `Unpin from taskbar`. The item list is built in
+`Dock.qml` (`menuItems`), the variants only position the menu above their bar or pill and keep it
+in the input mask. The island, bar and segments windows grew transparent headroom above the dock
+so the taller menu has room to open; the mask still limits input to the dock and the menu, so
+clicks elsewhere fall through. Pin/Unpin reads the live pin state, not the state at menu open.
+
+## Click to focus / minimize
+
+Clicking a running window's task button focuses it; clicking the button of the window that already
+has focus minimizes it (`focusOrMinimize` in `Dock.qml`, used by the pinned slots, the text pills
+and the icon tiles in every variant). Minimize needs the windowlist helper's `minimize <uuid>`
+command (this PR adds it to `plugin/windowlist/elto-windowlist.c`: it sets `MINIMIZED`; `activate`
+now also clears `MINIMIZED` so clicking a minimized window's button restores it). On an older
+helper binary the minimize line is ignored and the click is a harmless no-op. `WindowList.qml`
+also tracks the `isMinimized` role (state bit 2).
+
+## `trayStyle: "quiet"`
+
+`DockSystemArea.qml` accepts a new `trayStyle` value `quiet`: the Settings entry and the clock
+stay, the volume/network/battery readouts are hidden. The Classic world uses it. Unknown values
+still fall back to `text`.
 
 ## Not changed here (open decisions)
 

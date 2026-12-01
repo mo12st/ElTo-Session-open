@@ -12,17 +12,17 @@ import QtQuick
 Row {
     id: root
     property int textSize: 14
-    property string trayStyle: "text"     // text | compact | none
+    property string trayStyle: "text"     // text | compact | quiet | none; quiet = Settings without the readouts
     property string clockStyle: "text"    // text | pill | none
     property string clockPosition: "end"  // end: drawn here; start: drawn at the dock's leading edge
     readonly property int readoutSize: root.trayStyle === "compact" ? Math.max(10, root.textSize - 3) : root.textSize
     spacing: root.trayStyle === "compact" ? 8 : 12
 
-    Volume { visible: root.trayStyle !== "none"; textColor: Theme.textMuted; pixelSize: root.readoutSize }
-    Network { visible: root.trayStyle !== "none"; textColor: Theme.textMuted; pixelSize: root.readoutSize }
-    Battery { visible: root.trayStyle !== "none"; textColor: Theme.textMuted; pixelSize: root.readoutSize }
+    Volume { visible: root.trayStyle !== "none" && root.trayStyle !== "quiet"; textColor: Theme.textMuted; pixelSize: root.readoutSize }
+    Network { visible: root.trayStyle !== "none" && root.trayStyle !== "quiet"; textColor: Theme.textMuted; pixelSize: root.readoutSize }
+    Battery { visible: root.trayStyle !== "none" && root.trayStyle !== "quiet"; textColor: Theme.textMuted; pixelSize: root.readoutSize }
 
-    Rectangle { visible: root.trayStyle === "text"; width: 1; height: 18; color: Theme.divider; anchors.verticalCenter: parent.verticalCenter }
+    Rectangle { visible: root.trayStyle === "text" || root.trayStyle === "quiet"; width: 1; height: 18; color: Theme.divider; anchors.verticalCenter: parent.verticalCenter }
 
     // Settings: ElTo Control, installed as `elto-control` by session/install.sh, with its desktop entry
     // as the preferred route and the plain command as the fallback.

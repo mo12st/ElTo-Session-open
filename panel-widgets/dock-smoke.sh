@@ -46,6 +46,7 @@ run paper-ribbon paper-ribbon paper-ribbon
 run floating-islands floating-islands floating-islands
 run bottom-dock bottom-dock bottom-dock
 run side-rail side-rail side-rail
+run segments segments segments
 
 echo "== island (absent key)"; cat /tmp/qs-dock-island-absent.log
 echo "== bar"; cat /tmp/qs-dock-bar.log
@@ -54,5 +55,6 @@ echo "== paper ribbon"; cat /tmp/qs-dock-paper-ribbon.log
 echo "== floating islands"; cat /tmp/qs-dock-floating-islands.log
 echo "== bottom dock-bar"; cat /tmp/qs-dock-bottom-dock.log
 echo "== side rail"; cat /tmp/qs-dock-side-rail.log
+echo "== segments"; cat /tmp/qs-dock-segments.log
 if [ "$fail" -eq 0 ]; then echo DOCK-VARIANTS-OK; else echo DOCK-VARIANTS-FAILED; fi
 exit "$fail"

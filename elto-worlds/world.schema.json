@@ -48,7 +48,7 @@
       "additionalProperties": false,
       "properties": {
         "wallpaper": { "$ref": "#/$defs/asset", "description": "Default wallpaper from the world's set." },
-        "dock": { "type": "string", "description": "Dock variant: 'island' (implemented), 'bar' (next), more later. Unknown values fall back to island." },
+        "dock": { "type": "string", "description": "Dock variant. Real in the shell registry: 'island', 'bar', 'segments', 'paper-ribbon', 'floating-islands', 'bottom-dock', 'side-rail'. Unknown or concept values fall back to island." },
         "notch": { "type": "string", "description": "Notch style, e.g. 'clock'." },
         "notchMode": { "type": "string", "description": "Known values: show (default), hidden, auto-hide (collapsed strip that reveals on hover after a short delay). Unknown values warn visibly and fall back to show, per the approved review; they are not hard errors." },
         "notchAutoHideMs": { "type": "integer", "minimum": 0, "maximum": 5000, "description": "Reveal delay for auto-hide, milliseconds." },
