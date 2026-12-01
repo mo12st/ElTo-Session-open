@@ -28,7 +28,9 @@ Item {
         { f: "snail-rock-water.png", l: "Snail rock water" },
         { f: "cezanne-mont-sainte-victoire.jpg", l: "Mont Sainte-Victoire" },
         { f: "kensett-hudson-river-scene.jpg", l: "Hudson River scene" },
-        { f: "cropsey-valley-of-wyoming.jpg", l: "Valley of Wyoming" }
+        { f: "cropsey-valley-of-wyoming.jpg", l: "Valley of Wyoming" },
+        { f: "qp-desktop-light.svg", l: "Quiet Precision light" },
+        { f: "qp-desktop-dark.svg", l: "Quiet Precision dark" }
     ]
     function swatch(c) { return c.charAt(0) === "#" ? c : Theme.color(c) }
 
@@ -243,6 +245,23 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     Text { anchors.centerIn: parent; text: parent.modelData; color: Theme.text; font.family: parent.modelData; font.pixelSize: 13 }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: UserTheme.set("fonts", "sans", parent.modelData) }
+                }
+            }
+        }
+        ElRow {
+            y: 632; width: parent.width
+            title: I18n.t("fontArabic")
+            Repeater {
+                model: ["IBM Plex Sans Arabic", "Noto Sans Arabic"]
+                Rectangle {
+                    required property string modelData
+                    readonly property bool cur: Theme.fontsT.arabic === modelData
+                    width: 168; height: 32; radius: Theme.pillR(32)
+                    color: cur ? Theme.selection : Theme.surface
+                    border.width: cur ? 2 : 0; border.color: Theme.accent
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text { anchors.centerIn: parent; text: parent.modelData; color: Theme.text; font.family: parent.modelData; font.pixelSize: 13 }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: UserTheme.set("fonts", "arabic", parent.modelData) }
                 }
             }
         }
