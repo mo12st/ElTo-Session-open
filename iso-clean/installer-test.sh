@@ -27,10 +27,10 @@ PY
 shot() { rm -f /tmp/s.ppm; Q shot /tmp/s.ppm; convert /tmp/s.ppm /tmp/$1.png 2>&1; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; }
 typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; *) Q key $c;; esac; sleep 0.15; done; }
 echo "== PHASE 1: installer"
-qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -cdrom "$ISO" -drive file=/tmp/disk.qcow2,if=virtio -boot d \
+qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} -cdrom "$ISO" -drive file=/tmp/disk.qcow2,if=virtio -boot d \
   -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial.log \
   -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
-sleep 4; Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret
+sleep 4; if [ -n "${ELTO_NOARG:-}" ]; then shot inst_cmdline; Q key ret; else Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret; fi
 sleep 150; shot inst_a0
 for n in 1 2 3 4; do Q key alt n; sleep 4; shot inst_p$n; done
 # Users page: name, (login follows the name), computer name, password twice
@@ -49,7 +49,7 @@ f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();
 f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
 PY2
 sleep 3
-qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu ${ELTO_CPU:-Conroe} -drive file=/tmp/disk.qcow2,if=virtio -boot c \
+qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} -drive file=/tmp/disk.qcow2,if=virtio -boot c \
   -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial2.log \
   -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
 for t in 20 40 60 90; do sleep $t; shot disk_t$t; done
@@ -63,6 +63,7 @@ f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();
 f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
 PY3
 sleep 4
+pkill -x qemu-system-x86 2>/dev/null || pkill -f qemu-system-x86_64 2>/dev/null; sleep 5
 qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
 sudo mkdir -p /mnt/inst
 sudo mount -o loop,offset=1048576,ro /tmp/disk.raw /mnt/inst && {
