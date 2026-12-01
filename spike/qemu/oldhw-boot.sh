@@ -19,5 +19,6 @@ ID=$(curl -s -H "$H" "https://api.github.com/repos/$REPO/actions/artifacts?name=
 echo "artifact id $ID"; [ -n "$ID" ] && [ "$ID" != null ] || { echo "FAIL FAST: no live elto-iso-clean artifact"; exit 1; }
 mkdir -p /tmp/isodl && curl -sSL -H "$H" -o /tmp/isodl/a.zip "https://api.github.com/repos/$REPO/actions/artifacts/$ID/zip" && cd /tmp/isodl && unzip -q a.zip && rm a.zip && ls -la
 cd "$GITHUB_WORKSPACE"
+mkdir -p /tmp/iso1 && mv /tmp/isodl/*.iso /tmp/iso1/ && ls /tmp/iso1
 export ELTO_CPU=$CPU ELTO_MEM=1024 ELTO_NOARG=1 LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=software
 bash iso-clean/installer-test.sh /tmp/iso1
