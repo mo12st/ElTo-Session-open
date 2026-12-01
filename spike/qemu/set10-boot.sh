@@ -91,7 +91,7 @@ $S 'sudo rm -f /usr/share/wayland-sessions/plasma*.desktop /usr/share/xsessions/
 OUT=$($S "$U kscreen-doctor -o 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -m1 -oE 'Output: [0-9]+ [^ ]+' | awk '{print \$3}'")
 setmode() { $S "mkdir -p ~/.config/elto; printf '{\"options\":{\"mode\":\"$1\"}}' > ~/.config/elto/theme.json; sleep 3"; }
 $S "$U kscreen-doctor output.$OUT.scale.1 2>&1 | head -1"; sleep 5
-$S 'mkdir -p ~/Demo/Projects ~/Demo/Photos ~/Demo/Notes; cd ~/Demo; printf "x" > Notes.txt; printf "# r" > README.md; printf "%%PDF-1.4" > Budget.pdf; printf "PK" > backup.zip; printf "doc" > letter.odt; printf "x" > data.bin; convert -size 320x200 gradient:orange-navy sunrise.png 2>/dev/null; true'
+$S 'mkdir -p ~/Demo/Projects ~/Demo/Photos ~/Demo/Notes; cd ~/Demo; printf "x" > Notes.txt; printf "# r" > README.md; printf "%%PDF-1.4" > Budget.pdf; printf "PK" > backup.zip; printf "doc" > letter.odt; printf "x" > data.bin; convert -size 320x200 gradient:orange-navy sunrise.png 2>/dev/null; mkdir -p ~/.config/elto; printf "{\\"files\\":{\\"/home/dev/Demo/Budget.pdf\\":[\\"Work\\",\\"Important\\"],\\"/home/dev/Demo/Notes.txt\\":[\\"Work\\"]}}" > ~/.config/elto/tags.json; true'
 for m in light dark; do
   setmode $m
   $S "$U sh -c 'TRAIL_START=/home/dev/Demo nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
