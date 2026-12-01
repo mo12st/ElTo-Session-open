@@ -14,6 +14,20 @@ install -m644 "$R"/icons/apps/*.svg /usr/share/icons/hicolor/scalable/apps/
 install -d /usr/share/pixmaps
 install -m644 "$R"/icons/apps/*.svg /usr/share/pixmaps/
 gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+# ElTo app icon theme (v9): theme dir plus alias links so dock/launcher names (kate, foot, firefox, ...) resolve to it
+install -d /usr/share/icons/ElToApps
+cp -r "$R/icons/theme/ElToApps/." /usr/share/icons/ElToApps/
+while read -r from to; do
+  case "$from" in ''|\#*) continue ;; esac
+  for d in /usr/share/icons/ElToApps/*/apps; do
+    ext=png; [ "${d#*/scalable/}" != "$d" ] && ext=svg
+    [ -e "$d/$to.$ext" ] && ln -sf "$to.$ext" "$d/$from.$ext"
+  done
+done < "$R/icons/theme/ElToApps/aliases.txt"
+install -d /usr/share/licenses/elto-session
+cp "$R/icons/theme/ElToApps/ATTRIBUTION.md" /usr/share/licenses/elto-session/ElToApps-ATTRIBUTION.md
+cp "$R/icons/theme/ElToApps/LICENSE-GPL-3.0.txt" /usr/share/licenses/elto-session/ElToApps-LICENSE-GPL-3.0.txt
+gtk-update-icon-cache -q -t -f /usr/share/icons/ElToApps >/dev/null 2>&1 || true
 install -m644 "$R/elto-worlds/elto-worlds.desktop" /usr/share/applications/elto-worlds.desktop
 install -m755 "$R/session/elto-session" /usr/local/bin/elto-session
 install -m644 "$R/session/elto.desktop" /usr/share/wayland-sessions/elto.desktop
