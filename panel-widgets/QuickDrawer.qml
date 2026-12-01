@@ -140,7 +140,7 @@ Scope {
                                         required property var modelData
                                         width: 40; height: 40; radius: 20
                                         color: (modelData.k === "power" && root.powerOpen) ? Theme.barPillText : Qt.rgba(Theme.surfaceAlt.r, Theme.surfaceAlt.g, Theme.surfaceAlt.b, 0.7)
-                                        LIcon { anchors.centerIn: parent; dir: "bar"; name: modelData.ic; size: 18; tint: (modelData.k === "power" && root.powerOpen) ? Theme.surface : Theme.barPillText }
+                                        LIcon { anchors.centerIn: parent; dir: "lucide"; name: modelData.ic; size: 18; tint: (modelData.k === "power" && root.powerOpen) ? Theme.surface : Theme.barPillText }
                                         MouseArea {
                                             anchors.fill: parent
                                             onClicked: {
@@ -169,7 +169,7 @@ Scope {
                                     required property var modelData
                                     width: (col.width - 16) / 3
                                     height: 40
-                                    iconDir: "bar"; icon: "power"
+                                    iconDir: "lucide"; icon: "power"
                                     title: root.confirm === modelData.k ? Lang.t("drawer.tapagain", "Tap again") : modelData.label
                                     active: root.confirm === modelData.k
                                     onClicked: {
@@ -187,7 +187,7 @@ Scope {
                             DrawerSlider { width: (col.width - 12) / 2; icon: "sun"; soon: true; value: 0.5 }
                             DrawerSlider {
                                 width: (col.width - 12) / 2
-                                iconDir: root.sinkReady && root.sink.audio.muted ? "bar" : "lucide"
+                                iconDir: "lucide"
                                 icon: root.sinkReady && root.sink.audio.muted ? "volume-x" : "volume-2"
                                 usable: root.sinkReady
                                 value: root.sinkReady ? root.sink.audio.volume : 0

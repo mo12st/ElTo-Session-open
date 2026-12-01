@@ -149,7 +149,7 @@ Scope {
                     pad: 8
                     active: root.quick !== null && root.quick.open
                     onClicked: if (root.quick) root.quick.toggle()
-                    LIcon { dir: "bar"; name: root.quick && root.quick.open ? "chevron-up" : "chevron-down"; size: 15; tint: (root.quick && root.quick.open) ? Theme.surface : Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
+                    LIcon { dir: (root.quick && root.quick.open) ? "bar" : "lucide"; name: root.quick && root.quick.open ? "chevron-up" : "chevron-down"; size: 15; tint: (root.quick && root.quick.open) ? Theme.surface : Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
                 }
                 BarPill {
                     visible: root.stats !== null && root.stats.ready && !win.narrow
@@ -181,8 +181,8 @@ Scope {
                             root.sink.audio.volume = Math.max(0, Math.min(1, root.sink.audio.volume + (dy > 0 ? 0.05 : -0.05)))
                     }
                     LIcon { name: "wifi"; size: 15; opacity: root.wifiUp ? 1 : 0.4; tint: Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
-                    LIcon { dir: "bar"; name: "bluetooth"; size: 15; opacity: (root.adapter !== null && root.adapter.enabled) ? 1 : 0.4; tint: Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
-                    LIcon { dir: root.muted ? "bar" : "lucide"; name: root.muted ? "volume-x" : "volume-2"; size: 15; tint: Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
+                    LIcon { dir: "lucide"; name: "bluetooth"; size: 15; opacity: (root.adapter !== null && root.adapter.enabled) ? 1 : 0.4; tint: Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
+                    LIcon { dir: "lucide"; name: root.muted ? "volume-x" : "volume-2"; size: 15; tint: Theme.barPillText; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }

@@ -107,7 +107,7 @@ Scope {
                     pad: 6
                     onClicked: if (root.sinkReady) root.sink.audio.muted = !root.sink.audio.muted
                     onWheeled: dy => { if (root.sinkReady) root.sink.audio.volume = Math.max(0, Math.min(1, root.sink.audio.volume + (dy > 0 ? 0.05 : -0.05))) }
-                    LIcon { dir: root.muted ? "bar" : "lucide"; name: root.muted ? "volume-x" : "volume-2"; size: 16; tint: Theme.qpText; anchors.verticalCenter: parent.verticalCenter }
+                    LIcon { dir: "lucide"; name: root.muted ? "volume-x" : "volume-2"; size: 16; tint: Theme.qpText; anchors.verticalCenter: parent.verticalCenter }
                 }
                 QpButton {
                     visible: root.hasBattery
@@ -124,7 +124,7 @@ Scope {
                     pad: 6
                     active: root.quick !== null && root.quick.open
                     onClicked: if (root.quick) root.quick.toggle()
-                    LIcon { dir: "bar"; name: (root.quick && root.quick.open) ? "chevron-down" : "chevron-up"; size: 16; tint: Theme.qpText; anchors.verticalCenter: parent.verticalCenter }
+                    LIcon { dir: (root.quick && root.quick.open) ? "lucide" : "bar"; name: (root.quick && root.quick.open) ? "chevron-down" : "chevron-up"; size: 16; tint: Theme.qpText; anchors.verticalCenter: parent.verticalCenter }
                 }
             }
         }
