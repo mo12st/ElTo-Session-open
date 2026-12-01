@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=ElTo i3
+Comment=Optional ElTo session: i3 on X11 with the zenith-shell panel (third-party, AGPL-3.0, installed separately)
+Exec=/usr/local/bin/elto-i3-session
+TryExec=/usr/local/bin/elto-i3-session
+Type=Application
+DesktopNames=ElTo-i3
+Icon=elto

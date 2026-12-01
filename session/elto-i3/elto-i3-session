@@ -1,0 +1,12 @@
+#!/bin/bash
+# ElTo i3 session (X11). Optional; the default ElTo session (KWin + Quickshell) is untouched.
+# Own files only: this script, i3.conf, picom.conf. zenith-shell is a separate, unmodified
+# third-party program (AGPL-3.0) installed under /opt/zenith-shell by install-zenith.sh.
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/elto-i3-session.log"
+mkdir -p "$(dirname "$LOG")" "$HOME/.config/elto"
+exec >>"$LOG" 2>&1
+echo "== elto-i3 session start $(date -Is)"
+export XDG_CURRENT_DESKTOP=ElTo-i3 XDG_SESSION_TYPE=x11 QT_QPA_PLATFORM=xcb
+CONF="$HOME/.config/elto/i3.conf"
+[ -f "$CONF" ] || CONF=/opt/elto-session/elto-i3/i3.conf
+exec dbus-run-session -- i3 -c "$CONF"
