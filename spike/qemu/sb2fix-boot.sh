@@ -84,16 +84,23 @@ rclick() { move $1 $2
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":true,"button":"right"}}]}}' >/dev/null; sleep 0.3
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"right"}}]}}' >/dev/null; sleep 2; }
 
-# sb2 live fixes: drawer filter, Settings entry, System page, KDE modules, lock without password for one user.
+# normal-user walkthrough on the fix branch (n1 taskbar merged in)
 $S 'pkill -f "[w]elcome.qml"; echo {} > ~/.config/elto/theme.json; python3 /opt/elto-session/elto-worlds/elto-world apply /opt/elto-session/elto-worlds/worlds/classic; sleep 12'
 shot /tmp/f0.ppm f0_desktop
-$S 'sudo pacman -Fy >/dev/null 2>&1; for m in kcm_regionandlang kcm_users kcm_componentchooser kcm_fonts; do pacman -F usr/lib/qt6/plugins/plasma/kcms/systemsettings/$m.so | head -1; done; pacman -Q kcmutils 2>&1'
-$S 'P=$(for m in kcm_regionandlang kcm_users kcm_componentchooser kcm_fonts; do pacman -F usr/lib/qt6/plugins/plasma/kcms/systemsettings/$m.so | head -1 | cut -d/ -f2 | cut -d" " -f1; done | sort -u | tr "\n" " "); echo OWNERS $P; sudo pacman -S --noconfirm --needed kcmutils $P >/tmp/kcm.log 2>&1; tail -2 /tmp/kcm.log; which kcmshell6'
 echo "== drawer"
 $S "$U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call drawer toggle 2>&1 | tail -2"; sleep 3
 shot /tmp/f1.ppm f1_drawer
 $S "$U quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml ipc call drawer toggle 2>&1 | tail -2"; sleep 2
 echo "== Settings button"
-click 163 754; sleep 8
+click 163 754; sleep 10
 shot /tmp/f2.ppm f2_settings
-$S 'pgrep -a quickshell | cut -c1-120'
+$S 'pgrep -a quickshell | cut -c1-120; grep -a "ELTODOCK open\|ERROR\|Error" ~/.local/state/elto-session.log | tail -5 | cut -c1-200'
+echo "== lock without password (live-style override for user dev)"
+$S 'printf "#%%PAM-1.0\nauth sufficient pam_succeed_if.so user = dev quiet\nauth include system-local-login\naccount include system-local-login\npassword include system-local-login\nsession include system-local-login\n" | sudo tee /etc/pam.d/kde >/dev/null'
+lockit
+shot /tmp/f3.ppm f3_locked
+key ret; sleep 6
+shot /tmp/f4.ppm f4_after_empty_enter
+$S 'grep -a "ELTOLOCK" ~/.local/state/elto-session.log | tail -5 | cut -c1-160; sudo rm -f /etc/pam.d/kde'
+echo "== power actions available to a normal user"
+$S 'for a in org.freedesktop.login1.power-off org.freedesktop.login1.reboot org.freedesktop.login1.suspend; do pkcheck --action-id $a --process $$ 2>&1 | head -1; echo $a rc=$?; done; pgrep -a "waybar|pipewire|wireplumber|NetworkManager|bluetoothd" | cut -c1-60; free -m | head -2; uptime'
