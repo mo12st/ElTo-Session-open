@@ -6,7 +6,7 @@ import "hijri.js" as Hijri
 // CONCEPT code, L0: written, not run (no Qt/qmllint where it was written). Flat: no gradients, no shadows, no blur,
 // 1px borders, radii 8, IBM Plex Sans, Lucide icons, one accent. Auth logic, media row and power row are unchanged
 // from the old file (same authenticator calls, same Exec.qml runner), only the look changed.
-// VARIANT B (picked by the owner, Telegram 44013476): hairline frame, snail mark + wordmark, hairline dividers, Hijri line,
+// VARIANT B (detailed lock surface, chosen over the restrained one): hairline frame, snail mark + wordmark, hairline dividers, Hijri line,
 // 48x2 accent rule, labelled power buttons, read-once status row, flat SVG wallpaper. No notification count, no next-event line.
 // ONE-LINE SWITCHES: mode "light" (default) or "dark"; showHijri true/false (Umm al-Qura table, calendar named on screen).
 Item {

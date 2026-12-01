@@ -2,7 +2,7 @@
 // CONCEPT code, L0: written, not run (no Qt/qmllint/SDDM where it was written). Qt6 greeter: no TextConstants, plain strings only.
 // Login logic is the same as the elto-classic theme (sddm.login, userModel, sessionModel, power can* flags); only the look changed.
 // Flat: no gradients/shadows/blur, 1px borders, radii 8, IBM Plex Sans, Lucide icons, one accent.
-// VARIANT B (owner pick, Telegram 44013476): hairline frame, snail mark + wordmark, hairline dividers, Hijri line (Umm al-Qura,
+// VARIANT B (detailed greeter surface, chosen over the restrained one): hairline frame, snail mark + wordmark, hairline dividers, Hijri line (Umm al-Qura,
 // named on screen), 48x2 accent rule, labelled power buttons, flat SVG wallpaper. No notification or event line.
 // ONE-LINE SWITCHES in theme.conf: mode=light|dark, hijri=on|off.
 import QtQuick 2.15
