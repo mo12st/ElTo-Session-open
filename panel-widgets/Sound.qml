@@ -12,7 +12,7 @@ Singleton {
     readonly property bool enabled: cfg.enabled === true
     readonly property string worldId: (Theme.user._world && typeof Theme.user._world.id === "string" && /^[a-z0-9][a-z0-9-]*$/.test(Theme.user._world.id)) ? Theme.user._world.id : ""
     readonly property string dir: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/sounds/" + worldId + "/stereo/"
-    readonly property var events: ["session-start", "session-end", "notification", "drawer-open", "drawer-close", "lock", "unlock"]
+    readonly property var events: ["session-start", "session-end", "notification", "error", "drawer-open", "drawer-close", "lock", "unlock"]
     property var last: ({})
     property bool startPending: false
     property double pendingUntil: 0
