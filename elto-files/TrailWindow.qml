@@ -19,7 +19,7 @@ FloatingWindow {
     required property var app
     readonly property var th: app.theme
     title: "Trail"
-    implicitWidth: 860; implicitHeight: 540
+    implicitWidth: th.qpOn ? 1040 : 860; implicitHeight: th.qpOn ? 640 : 540
     minimumSize: Qt.size(560, 380)
     color: "transparent"
     visible: app.trailVisible
@@ -1227,7 +1227,7 @@ FloatingWindow {
                 Rectangle {
                     id: addrPill
                     property bool editing: false
-                    width: parent.width - searchField.width - 8; height: 32; radius: th.radiusPill; color: th.surfaceAlt
+                    width: parent.width - (searchField.visible ? searchField.width + 8 : 0); height: 32; radius: th.radiusPill; color: th.surfaceAlt
                     clip: true
                     Bevel { th: win.th; raised: false }
                     MouseArea {   // the bar itself: click anywhere off a segment to edit the path
@@ -1271,7 +1271,7 @@ FloatingWindow {
                 SearchField {
                     id: searchField
                     anchors { right: parent.right }
-                    width: parent.width > 1050 ? 188 : 140; enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1
+                    visible: !th.qpOn || parent.width > 520; width: th.qpOn ? (parent.width > 700 ? 188 : 140) : (parent.width > 1050 ? 188 : 140); enabled: !win.computerMode; opacity: win.computerMode ? 0.45 : 1
                 }
             }
 
