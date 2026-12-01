@@ -4,6 +4,7 @@
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
+import Quickshell.Widgets
 import QtQuick
 
 PanelWindow {
@@ -44,7 +45,7 @@ PanelWindow {
         keepOnReload: false
         onNotification: n => {
             n.tracked = true;
-            hist.insert(0, { summary: n.summary, body: n.body, critical: n.urgency === NotificationUrgency.Critical, ts: Date.now() });
+            hist.insert(0, { summary: n.summary, body: n.body, appIcon: n.appIcon || "", appName: n.appName || "", critical: n.urgency === NotificationUrgency.Critical, ts: Date.now() });
             if (hist.count > 50) hist.remove(50, hist.count - 50);
             Sound.play("notification");
         }
@@ -76,6 +77,15 @@ PanelWindow {
             border.width: 1
             border.color: modelData.urgency === NotificationUrgency.Critical ? (Theme.qpOn ? Theme.qpDanger : ElToPalette.rust) : (Theme.qpOn ? Theme.qpBorder : ElToPalette.inactiveBg)
 
+            // sending app's icon from the notification's appIcon (icon theme lookup); Lucide bell when it has none or the theme lacks it
+            readonly property string appIconSrc: (card.modelData.appIcon && card.modelData.appIcon !== "") ? Quickshell.iconPath(card.modelData.appIcon, true) : ""
+            Item {
+                id: iconBox
+                x: 12; y: 12; width: 24; height: 24
+                visible: Theme.qpOn
+                IconImage { anchors.centerIn: parent; implicitSize: 20; visible: card.appIconSrc !== ""; source: card.appIconSrc }
+                LIcon { anchors.centerIn: parent; visible: card.appIconSrc === ""; name: "bell"; size: 16; tint: card.modelData.urgency === NotificationUrgency.Critical ? Theme.qpDanger : Theme.qpTextSecondary }
+            }
             Column {
                 id: col
                 anchors {
@@ -83,6 +93,7 @@ PanelWindow {
                     right: parent.right
                     top: parent.top
                     margins: 12
+                    leftMargin: Theme.qpOn ? 44 : 12
                 }
                 spacing: 4
 

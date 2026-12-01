@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Notifications
 import Quickshell.Bluetooth
+import Quickshell.Widgets
 import QtQuick
 
 Scope {
@@ -194,7 +195,9 @@ Scope {
                                     id: ibox
                                     x: 0; anchors.verticalCenter: parent.verticalCenter
                                     width: 32; height: 32; radius: Theme.qpRadii.r6; color: Theme.qpSurface2
-                                    LIcon { anchors.centerIn: parent; name: "bell"; size: 16; tint: row.modelData.critical ? Theme.qpDanger : Theme.qpTextSecondary }
+                                    readonly property string appIconSrc: (row.modelData.appIcon && row.modelData.appIcon !== "") ? Quickshell.iconPath(row.modelData.appIcon, true) : ""
+                                    IconImage { anchors.centerIn: parent; implicitSize: 20; visible: ibox.appIconSrc !== ""; source: ibox.appIconSrc }
+                                    LIcon { anchors.centerIn: parent; visible: ibox.appIconSrc === ""; name: "bell"; size: 16; tint: row.modelData.critical ? Theme.qpDanger : Theme.qpTextSecondary }
                                 }
                                 Column {
                                     anchors { left: ibox.right; leftMargin: 12; right: xbtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
