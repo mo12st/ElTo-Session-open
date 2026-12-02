@@ -47,10 +47,18 @@ def pick_mount(mps):
     return ""
 
 def drives():
-    out = subprocess.run(["lsblk", "-J", "-b", "-o",
-        "NAME,PATH,PKNAME,LABEL,FSTYPE,MOUNTPOINTS,RM,TRAN,ROTA,TYPE"],
-        capture_output=True, text=True, timeout=8).stdout
-    devs = json.loads(out).get("blockdevices", [])
+    # lsblk may be unavailable in constrained or partially assembled sessions.
+    # Keep the Drives view usable via the root-filesystem fallback below.
+    try:
+        proc = subprocess.run(
+            ["lsblk", "-J", "-b", "-o",
+             "NAME,PATH,PKNAME,LABEL,FSTYPE,MOUNTPOINTS,RM,TRAN,ROTA,TYPE"],
+            capture_output=True, text=True, timeout=8, check=True)
+        devs = json.loads(proc.stdout).get("blockdevices", [])
+        if not isinstance(devs, list):
+            devs = []
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, AttributeError):
+        devs = []
     flat, seen, res = [], set(), []
     def walk(d, parent):
         d["_parent"] = parent
