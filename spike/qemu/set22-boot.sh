@@ -102,15 +102,12 @@ for m in light dark; do
   click 1088 152; sleep 1.5; sm s22_${m}_pane
   BEFORE="$($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
   echo "T22 tags before click $m: $BEFORE"
-  CHIP=$($S "grep -a 'GEO chip Work ' /tmp/trail.log | tail -1")
-  echo "T22 $m $CHIP"
-  CX=$(echo "$CHIP" | awk '{print $4}'); CY=$(echo "$CHIP" | awk '{print $5}')
-  click $CX $CY; sleep 1
-  echo "T22 tags after click $m: $($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
+  sleep 3   # ELTO_GEO_DEBUG=2 timer toggles the Work tag on the selected file 1.5s after the pane opens
+  echo "T22 tags after chip trigger $m: $($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
   sm s22_${m}_tagclick
-  click 1088 152; sleep 1.2
-  click 1048 152; sleep 1.5; sm s22_${m}_list
-  click 960 196; sleep 1.5; sm s22_${m}_listsort
+  click 824 152; sleep 1.2   # pane open shifts the toolbar left by the pane width: det toggle is now at 824
+  click 784 152; sleep 1.5; sm s22_${m}_list
+  click 860 210; sleep 1.5; sm s22_${m}_listsort
   echo "T22 log $m: $($S "grep -a -iE 'warn|error|Cannot|not found' /tmp/trail.log | sort | uniq -c | sort -rn | head -8 | cut -c1-180 | tr '\n' '|'")"
   $S 'pkill -f elto-files/trail.qml; true'; sleep 2
 done

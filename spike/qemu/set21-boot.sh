@@ -94,12 +94,10 @@ for id in org.elto.firewall.change org.elto.antivirus.update org.elto.update.ins
 done
 # Real user flow: Control (a session process) runs pkexec -> the KDE agent registered for the session must draw OUR named prompt.
 $S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'
-$S "$U sh -c 'ELTO_GEO_DEBUG=1 nohup elto-control firewall >/tmp/ctl_firewall.log 2>&1 </dev/null &'"; sleep 9
-GEO=$($S "grep -a 'GEO fwToggle' /tmp/ctl_firewall.log | tail -1")
-echo "S21 $GEO"
-TX=$(echo "$GEO" | awk '{print $3}'); TY=$(echo "$GEO" | awk '{print $4}')
+$S "$U sh -c 'ELTO_GEO_DEBUG=2 nohup elto-control firewall >/tmp/ctl_firewall.log 2>&1 </dev/null &'"; sleep 9
+echo "S21 $($S "grep -a 'GEO fwToggle' /tmp/ctl_firewall.log | tail -1")"
 sm s21_firewall_page
-click $TX $TY; sleep 8
+sleep 6   # the debug timer fires page.root("on") at +2.5s; the agent dialog takes a moment to appear
 sm s21_polkit_dialog
 $S 'pkill -f "[p]kexec /usr/lib/elto"; true'; sleep 1
 echo "S21 agent: $($S 'pgrep -af "polkit" | cut -c1-110')"

@@ -98,5 +98,7 @@ for i in $(seq 1 20); do sleep 2; $S 'pgrep -f "[p]anel-widgets/elto-shell.qml" 
 sleep 4   # let the restarted panel own org.freedesktop.Notifications before sending
 $S "$U notify-send 'Quiet one' 'normal urgency in DND: no popup'"; $S "$U notify-send -u critical 'Critical one' 'critical shows even in DND'"; sleep 3
 sm s19_dnd
+echo "S19 supervise-log: $($S 'tail -6 ~/.local/state/elto-supervise.log 2>&1' | tr '\n' '|')"
+echo "S19 session-log-tail: $($S 'grep -a -iE "panel|error|critical|cannot|failed" ~/.local/state/elto-session.log 2>&1 | tail -12 | cut -c1-160' | tr '\n' '|')"
 echo "S19 hist2: $($S 'python3 -c "import json;print([h[\"summary\"] for h in json.load(open(\"/home/dev/.local/state/elto/notif-history.json\"))])" 2>&1')"
 echo "S19 panel: $($S 'pgrep -af "panel-widgets/elto-shell.qml" | cut -c1-100; tail -2 ~/.local/state/elto-supervise.log')"

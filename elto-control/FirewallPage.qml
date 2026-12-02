@@ -47,6 +47,7 @@ Item {
                 checked: page.enabled; enabled: !page.busy
                 onToggled: page.root(page.enabled ? "off" : "on", "toggle")
                 Component.onCompleted: if (Quickshell.env("ELTO_GEO_DEBUG") === "1") { var p = mapToItem(null, width / 2, height / 2); console.log("GEO fwToggle " + Math.round(p.x) + " " + Math.round(p.y)) }
+                Timer { interval: 2500; running: Quickshell.env("ELTO_GEO_DEBUG") === "2" && page.installed && !page.busy; repeat: false; onTriggered: page.root("on", "toggle") }
             }
         }
         Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: "Could not change it: " + page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }

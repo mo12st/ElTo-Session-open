@@ -1148,6 +1148,7 @@ FloatingWindow {
             readonly property double sz: si >= 0 ? Number(fm.get(si, "fileSize")) : 0
             readonly property string ext: fn.lastIndexOf(".") >= 0 ? fn.slice(fn.lastIndexOf(".") + 1).toLowerCase() : ""
             readonly property bool isImg: !isDir && ["png", "jpg", "jpeg", "gif", "webp", "bmp"].indexOf(ext) >= 0
+            Timer { interval: 1500; running: Quickshell.env("ELTO_GEO_DEBUG") === "2" && qpPane.visible && qpPane.si >= 0; repeat: false; onTriggered: win.toggleTag(qpPane.fp, "Work") }
             function human(b) { return b < 1024 ? b + " B" : b < 1048576 ? Math.round(b / 1024) + " KB" : (Math.round(b / 104857.6) / 10) + " MB" }
             Rectangle { width: 1; height: parent.height; color: th.divider }
             Column {
