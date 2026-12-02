@@ -29,9 +29,14 @@ PNGZ() { stat -c %s /tmp/$1.png 2>/dev/null || echo 0; }
 gui_gate() { # name min-bytes - fail the job when an expected graphical screen is not there
   local z; z=$(PNGZ $1); echo "GATE $1: $z bytes (need >= $2)"
   [ "$z" -ge "$2" ] || { echo "FAIL: $1 does not show the expected graphical screen ($z bytes)"; exit 1; }; }
-text_gate() { # name max-bytes - fail when an expected text console screen still shows the GUI
-  local z; z=$(PNGZ $1); echo "GATE $1: $z bytes (need < $2)"
-  [ "$z" -lt "$2" ] || { echo "FAIL: $1 still shows the graphical session, expected a text console ($z bytes)"; exit 1; }; }
+text_gate() { # name - fail unless the shot is a text console. PNG byte size cannot tell a flat
+  # GUI screen from text (a light flat desktop compresses small), so judge by brightness:
+  # a getty is dark with text (small mean, some variance); the ElTo GUI is bright; a dead screen is pure black.
+  local mean sd
+  read mean sd < <(convert /tmp/$1.png -colorspace Gray -format "%[fx:mean] %[fx:standard_deviation]" info:)
+  echo "GATE $1: mean=$mean sd=$sd (text console: 0.01 < mean < 0.5, sd > 0.01)"
+  python3 -c "import sys; m=float('$mean'); s=float('$sd'); sys.exit(0 if (0.01 < m < 0.5 and s > 0.01) else 1)" \
+    || { echo "FAIL: $1 is not a text console (mean=$mean sd=$sd)"; exit 1; }; }
 stop_qemu() {
   python3 - <<'PYQ' 2>/dev/null || true
 import socket,json
@@ -41,24 +46,24 @@ f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
 PYQ
   sleep 3; pkill -x qemu-system-x86_64 2>/dev/null; sleep 4
 }
-host_edit_grub_multiuser() { # append systemd.unit=multi-user.target to every grub linux line GRUB reads
-  # The installer's default subvolume is the top level (a plain mount shows @, @home, ... as
-  # directories), and GRUB's baked prefix reads /@/boot/grub/grub.cfg - so edit there.
+host_force_text_mode() { # force multi-user.target on the installed disk via a systemd default.target
+  # override. This replaces the old grub.cfg edit: which file GRUB reads depends on its baked prefix
+  # (and can change after a rollback switches the default subvolume), while /etc/systemd/system/
+  # default.target wins no matter how the kernel was booted. The override lives in @, so a snapshot
+  # taken after this point keeps it; the readback below makes a failed edit fail the job loudly.
   qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
   sudo mkdir -p /mnt/inst
-  local LO ROOTP CFG f
+  local LO ROOTP E T
   LO=$(sudo losetup -fP --show /tmp/disk.raw); sleep 2
   ROOTP=$(lsblk -lnpo NAME,FSTYPE $LO | awk '$2=="btrfs"{print $1}' | tail -1); echo "console-boot: btrfs partition $ROOTP"
-  sudo mount "$ROOTP" /mnt/inst || { echo "FAIL: could not mount the installed disk for grub edit"; exit 1; }
-  CFG=/mnt/inst/@/boot/grub/grub.cfg
-  [ -f "$CFG" ] || CFG=/mnt/inst/boot/grub/grub.cfg
-  [ -f "$CFG" ] || { echo "FAIL: grub.cfg not found (tried /@/boot/grub and /boot/grub of the default subvolume)"; sudo ls /mnt/inst 2>&1; sudo umount /mnt/inst; exit 1; }
-  echo "console-boot: editing $CFG"
-  for f in "$CFG" "${CFG%grub.cfg}grub-btrfs.cfg"; do
-    [ -f "$f" ] || continue
-    sudo sed -i -e '/multi-user.target/!{/^ *linux[[:space:]]/ s/$/ systemd.unit=multi-user.target/}' "$f"
-    echo "console-boot: $(basename $f) linux lines with multi-user.target: $(grep -c 'multi-user.target' "$f")"
-  done
+  sudo mount "$ROOTP" /mnt/inst || { echo "FAIL: could not mount the installed disk for text-mode edit"; exit 1; }
+  E=/mnt/inst/@/etc/systemd/system
+  sudo test -d /mnt/inst/@/etc || E=/mnt/inst/etc/systemd/system
+  sudo mkdir -p "$E"
+  sudo ln -sf /usr/lib/systemd/system/multi-user.target "$E/default.target"
+  T=$(sudo readlink "$E/default.target" || true)
+  echo "console-boot: default.target -> $T"
+  [ "$T" = "/usr/lib/systemd/system/multi-user.target" ] || { echo "FAIL: text-mode override did not land"; sudo umount /mnt/inst; sudo losetup -d "$LO"; exit 1; }
   sudo umount /mnt/inst; sudo losetup -d "$LO"
 }
 boot_disk_text() { # shot-name - boot the edited disk, expect a getty
@@ -143,7 +148,7 @@ echo "== PHASE 2b: btrfs rollback on the installed @ layout (text console)"
 # verify the rolled-back system the same way. Evidence files land in @home (excluded from
 # rollback, so they survive it) and are asserted host-side in PHASE 3.
 stop_qemu
-host_edit_grub_multiuser
+host_force_text_mode
 boot_disk_text rb_boot
 tty_login rb_login
 typ "echo RB-CHECK; swapon --show; zramctl; mount | grep btrfs | head -4"; Q key ret; sleep 5; shot rb_zram
@@ -155,10 +160,10 @@ typ "sudo touch /etc/zmark-rb"; Q key ret; sleep 2
 typ "sudo elto-snapshots rollback 1 --yes"; Q key ret; sleep 12; shot rb_rollback
 typ "sudo btrfs subvolume get-default / > /home/elto/rb-default-after.txt 2>&1"; Q key ret; sleep 2
 typ "sudo reboot"; Q key ret; sleep 5
-# after the rollback reboot, grub may read its config from a different default subvolume, so
-# re-apply the console edit to whatever is default now, then boot into the rolled-back system.
+# after the rollback reboot the default subvolume may have switched; the text-mode override lives
+# in @, so re-apply it to whatever is default now, then boot into the rolled-back system.
 sleep 90; shot rb_boot2; stop_qemu
-host_edit_grub_multiuser
+host_force_text_mode
 boot_disk_text rb_boot3
 tty_login rb_login2
 typ "echo RB-RESULT; ls /etc/zmark-rb; sudo elto-snapshots list | head -14"; Q key ret; sleep 6; shot rb_result
@@ -171,7 +176,7 @@ fi
 if [ -n "${ELTO_ZRAM:-}" ]; then
 echo "== PHASE 2c: zram on the installed low-RAM system (text console)"
 stop_qemu
-host_edit_grub_multiuser
+host_force_text_mode
 boot_disk_text lr_boot
 tty_login lr_login
 typ "echo ZRAM-CHECK; zramctl; swapon --show; free -m | head -3"; Q key ret; sleep 5; shot lr_zram
@@ -193,9 +198,9 @@ LO=$(sudo losetup -fP --show /tmp/disk.raw); sudo partprobe $LO 2>/dev/null; sle
 ROOTP=$(lsblk -lnpo NAME,SIZE,FSTYPE $LO | awk '$3=="ext4"||$3=="btrfs"||$3=="xfs"{print $1}' | tail -1); echo "CHECK root partition: $ROOTP"
 sudo mount -o ro,subvol=@ $ROOTP /mnt/inst && {
   M=/mnt/inst
-  echo "CHECK polkit rules dir:"; ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
+  echo "CHECK polkit rules dir:"; sudo ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
   for f in etc/polkit-1/rules.d/49-elto-installer.rules usr/local/bin/elto-install usr/local/libexec/elto-install-root etc/sddm.conf.d/zz-live.conf etc/motd etc/mkinitcpio.conf.d/archiso.conf; do
-    if [ -e $M/$f ]; then echo "CHECK $f: PRESENT"; else echo "CHECK $f: absent"; fi
+    if sudo test -e $M/$f; then echo "CHECK $f: PRESENT"; else echo "CHECK $f: absent"; fi
   done
   echo "CHECK sddm autologin settings:"; sudo grep -rn -i "autologin\|^User=" $M/etc/sddm.conf $M/etc/sddm.conf.d 2>&1 | sed 's/^/  /'
   echo "CHECK users with uid>=1000:"; awk -F: '$3>=1000 && $3<60000 {print "  " $1 " uid=" $3}' $M/etc/passwd
