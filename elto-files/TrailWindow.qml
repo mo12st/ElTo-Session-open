@@ -1518,9 +1518,21 @@ FloatingWindow {
                         width: Math.round(72 * win.zoom); height: width
                         FolderArt { th: win.th; visible: cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: width; nm: cell.fileName }
                         Image {
-                            visible: !cell.fileIsDir; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: width
+                            visible: !cell.fileIsDir && win.qpFileArt(cell.fileName) !== "picture"; anchors.centerIn: parent; width: Math.round(64 * win.zoom); height: width
                             source: visible ? "file://" + Quickshell.shellPath("icons/qp/" + win.qpFileArt(cell.fileName) + ".svg") : ""
                             sourceSize.width: width * 2; sourceSize.height: height * 2; fillMode: Image.PreserveAspectFit; smooth: true
+                        }
+                        Rectangle {   // pictures: real thumbnail in the spec's white 50x40 radius-5 frame, 1px black 14% border
+                            visible: !cell.fileIsDir && win.qpFileArt(cell.fileName) === "picture"
+                            anchors.centerIn: parent; width: Math.round(50 * win.zoom); height: Math.round(40 * win.zoom)
+                            radius: 5; color: "#FFFFFF"
+                            Image {
+                                anchors { fill: parent; margins: 1 }
+                                source: "file://" + cell.filePath; asynchronous: true; smooth: true
+                                sourceSize.width: Math.max(1, Math.round(width * 2)); sourceSize.height: Math.max(1, Math.round(height * 2))
+                                fillMode: Image.PreserveAspectCrop
+                            }
+                            Rectangle { anchors.fill: parent; radius: 5; color: "transparent"; border.width: 1; border.color: Qt.rgba(0, 0, 0, 0.14) }
                         }
                     }
                     Rectangle {

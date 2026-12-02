@@ -144,23 +144,42 @@ Item {
         Text { x: 8; anchors.verticalCenter: parent.verticalCenter; text: fm.count + " object(s)"; color: th.text; font.family: th.sans; font.pixelSize: 11 }
     }
 
-    // ---- details: header strip and columns (retro95 window look) ----
+    // ---- details: header strip and columns (retro95 window look; QP spec list when qpOn) ----
     Item {
         visible: fv.mode === "details"; anchors.fill: parent
+        readonly property bool qp: fv.th.qpOn
+        // QP spec: header 32 (12/600 textSecondary, sort column text + chevron-down 12),
+        // rows 32 padding 0/16, icon 24, columns 1fr / 150 / 80 / 110, selected row radius 6 accent fill.
+        function dSort(k) { if (fv.win.sortKey === k) fv.win.sortDesc = !fv.win.sortDesc; else { fv.win.sortKey = k; fv.win.sortDesc = false } }
+        component DHead: Item {
+            property string label
+            property string k
+            height: parent.height
+            Text { id: dhl; x: 0; anchors.verticalCenter: parent.verticalCenter; text: label
+                color: fv.win.sortKey === k ? fv.th.text : fv.th.textMuted; font.family: fv.th.sans; font.pixelSize: 12; font.weight: Font.DemiBold }
+            LIcon { visible: fv.win.sortKey === k; th: fv.th; size: 12; name: "chev-left"; tint: fv.th.text; rotation: fv.win.sortDesc ? -90 : 90
+                anchors.verticalCenter: parent.verticalCenter; x: Math.min(dhl.contentWidth + 6, parent.width - 14) }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.parent.parent.dSort(k) }
+        }
         Rectangle {
             id: dh
-            width: parent.width; height: 24
+            width: parent.width; height: parent.qp ? 32 : 24
             gradient: Gradient {
                 orientation: fv.bandSel ? Gradient.Vertical : Gradient.Horizontal
-                GradientStop { position: 0; color: fv.bandSel ? Qt.lighter(th.surface, 1.2) : th.accent }
-                GradientStop { position: 1; color: fv.bandSel ? th.surfaceAlt : th.selection } }
-            border.width: fv.bandSel ? 1 : 0; border.color: th.divider
-            Row { visible: !fv.bandSel; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } spacing: 4
+                GradientStop { position: 0; color: parent.qp ? th.surface : (fv.bandSel ? Qt.lighter(th.surface, 1.2) : th.accent) }
+                GradientStop { position: 1; color: parent.qp ? th.surface : (fv.bandSel ? th.surfaceAlt : th.selection) } }
+            border.width: fv.bandSel && !parent.qp ? 1 : 0; border.color: th.divider
+            Rectangle { visible: parent.qp; y: parent.height - 1; width: parent.width; height: 1; color: th.divider }
+            Row { visible: !fv.bandSel && !parent.qp; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } spacing: 4
                 Repeater { model: 3; Rectangle { width: 8; height: 8; color: th.surface; border.width: 1; border.color: th.text } } }
-            Repeater { model: fv.bandSel ? [parent.width - 262, parent.width - 152, 36] : []; Rectangle { required property real modelData; x: modelData - 8; width: 1; height: parent.height - 6; y: 3; color: th.divider } }
-            Text { x: 38; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.name", "Name"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
-            Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.size", "Size"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
-            Text { x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; text: "Modified"; color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Repeater { model: fv.bandSel && !parent.qp ? [parent.width - 262, parent.width - 152, 36] : []; Rectangle { required property real modelData; x: modelData - 8; width: 1; height: parent.height - 6; y: 3; color: th.divider } }
+            DHead { visible: parent.qp; x: 16 + 24 + 10; width: parent.width - 16 - 24 - 10 - 150 - 80 - 110 - 24; label: Lang.t("trail.sort.name", "Name"); k: "name" }
+            DHead { visible: parent.qp; x: parent.width - 150 - 80 - 110 - 16; width: 138; label: Lang.t("trail.sort.type", "Type"); k: "type" }
+            DHead { visible: parent.qp; x: parent.width - 80 - 110 - 16; width: 70; label: Lang.t("trail.sort.size", "Size"); k: "size" }
+            DHead { visible: parent.qp; x: parent.width - 110 - 16; width: 102; label: Lang.t("trail.sort.date", "Modified"); k: "time" }
+            Text { visible: !parent.qp; x: 38; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.name", "Name"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Text { visible: !parent.qp; x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.size", "Size"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Text { visible: !parent.qp; x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; text: "Modified"; color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
         }
         ListView {
             anchors { top: dh.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -171,19 +190,24 @@ Item {
                 required property string fileName
                 required property bool fileIsDir
                 required property double fileSize
+                required property string fileSuffix
                 required property date fileModified
                 required property string filePath
                 opacity: fv.win.isCut(filePath) ? 0.55 : 1
                 readonly property bool sel: fv.win.isSel(index)
                 readonly property string gh: fv.groupLabel(index)
-                width: ListView.view.width; height: Math.round(32 * fv.win.zoom) + (d2.gh !== "" ? 22 : 0)
-                color: sel ? th.selection : (index % 2 ? Qt.alpha(th.text, 0.05) : "transparent")
+                readonly property bool qp: fv.th.qpOn
+                readonly property color onAcc: fv.th.qpDark ? "#171B19" : "#FFFFFF"
+                width: ListView.view.width; height: (d2.qp ? 32 : Math.round(32 * fv.win.zoom)) + (d2.gh !== "" ? 22 : 0)
+                radius: d2.qp ? 6 : 0
+                color: sel ? (d2.qp ? th.accent : th.selection) : (index % 2 && !d2.qp ? Qt.alpha(th.text, 0.05) : (d2hov.hov && d2.qp ? th.selection : "transparent"))
                 GroupHead { g: d2.gh }
-                Ico { x: 10; y: Math.round(8 * fv.win.zoom) + (d2.gh !== "" ? 22 : 0); s: 20; dir: d2.fileIsDir; nm: d2.fileName; sel: d2.sel }
-                Text { x: 18 + Math.round(24 * fv.win.zoom); anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.win.displayName(d2.fileName, d2.fileIsDir); color: d2.sel ? th.onSel() : th.text; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 12 }
-                Text { x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.size(d2.fileSize, d2.fileIsDir); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
-                Text { x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.when(d2.fileModified); color: d2.sel ? th.onSel() : th.textMuted; font.family: fv.bandSel ? th.sans : th.mono; font.pixelSize: 11 }
-                Hit { idx: d2.index }
+                Ico { x: d2.qp ? 16 : 10; y: (d2.qp ? 4 : Math.round(8 * fv.win.zoom)) + (d2.gh !== "" ? 22 : 0); s: d2.qp ? 24 : 20; dir: d2.fileIsDir; nm: d2.fileName; sel: d2.sel }
+                Text { x: d2.qp ? 16 + 24 + 10 : 18 + Math.round(24 * fv.win.zoom); width: d2.qp ? parent.width - 16 - 24 - 10 - 150 - 80 - 110 - 24 : implicitWidth; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.win.displayName(d2.fileName, d2.fileIsDir); color: d2.sel ? (d2.qp ? d2.onAcc : th.onSel()) : th.text; font.family: fv.bandSel && !d2.qp ? th.sans : (d2.qp ? th.sans : th.mono); font.pixelSize: 12 }
+                Text { visible: d2.qp; x: parent.width - 150 - 80 - 110 - 16; width: 138; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.kind(d2.fileIsDir, d2.fileSuffix); color: d2.sel ? d2.onAcc : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
+                Text { x: d2.qp ? parent.width - 80 - 110 - 16 : parent.width - 260; width: d2.qp ? 70 : implicitWidth; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.size(d2.fileSize, d2.fileIsDir); color: d2.sel ? (d2.qp ? d2.onAcc : th.onSel()) : th.textMuted; font.family: fv.bandSel && !d2.qp ? th.sans : (d2.qp ? th.sans : th.mono); font.pixelSize: 11 }
+                Text { x: d2.qp ? parent.width - 110 - 16 : parent.width - 150; width: d2.qp ? 102 : implicitWidth; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: d2.gh !== "" ? 11 : 0; text: fv.when(d2.fileModified); color: d2.sel ? (d2.qp ? d2.onAcc : th.onSel()) : th.textMuted; font.family: fv.bandSel && !d2.qp ? th.sans : (d2.qp ? th.sans : th.mono); font.pixelSize: 11 }
+                Hit { id: d2hov; idx: d2.index }
             }
         }
     }
