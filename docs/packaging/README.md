@@ -74,6 +74,10 @@ If the ElTo session does not start, choose the **recovery** session on the login
 - `unable to satisfy dependency`: run a full `pacman -Syu` first; ElTo targets current Arch, not partial upgrades.
 - Black screen after login: choose the recovery session; check `~/.local/state/elto-session.log`.
 
+## Polkit password dialog
+
+The package does not change `polkit-agent-helper-1`. VM-verified (Arch VM, L2, run by the implementer): the ElTo password dialog authenticates with the helper at both 0755 and 4755; on a booted Arch system the stock mode is 4755 anyway (systemd-tmpfiles sets it at boot and after package transactions). The user must be in group `wheel` (the ElTo installer does this); otherwise the dialog asks for root's password, which is usually locked.
+
 ## Compatibility
 
 Target: x86_64, current Arch, Wayland, Core 2 Duo / Intel G45 class hardware, 8 GB RAM. **No package has been run on real hardware.** `elto-session` pulls `plasma-workspace` and `plasma-desktop` (settings pages), which are large; this is an existing project decision (see `elto-packages/`). The package version of the stack is only as proven as the VM runs listed in VERIFICATION.md.
