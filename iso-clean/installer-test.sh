@@ -47,21 +47,23 @@ qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Co
   -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
 sleep 4
 if [ -n "${ELTO_UEFI:-}" ]; then
-  # grub menu: e to edit, down to the linux line, End, append the args, Ctrl-x to boot
+  # systemd-boot menu (archiso boots UEFI via systemd-boot, not grub): e opens the single
+  # options line in place, typing appends, Enter boots the edited entry. Ctrl-x/F10 are grub
+  # keys and do nothing here.
   sleep 4; shot uefi_menu
   Q key e; sleep 2; shot uefi_edit
-  Q key down; Q key down; Q key end; sleep 1
+  Q key end; sleep 1
   typ " elto.installer=1 console=ttyS0,115200"; shot uefi_cmdline
   booted=""
   for t in 1 2 3; do
-    case $t in 1|3) Q key ctrl x;; 2) Q key f10;; esac
+    Q key ret
     sleep 20; shot uefi_boot$t
     D=$(convert /tmp/uefi_cmdline.png /tmp/uefi_boot$t.png -compose difference -composite -format "%[fx:mean]" info: 2>/dev/null || echo 1)
     echo "UEFI boot try $t: screen diff vs editor = $D"
     python3 -c "import sys; sys.exit(0 if float('$D') > 0.02 else 1)" && { booted=1; break; }
-    echo "still in the grub editor, trying another boot key"
+    echo "still in the systemd-boot editor, pressing Enter again"
   done
-  [ -n "$booted" ] || { echo "FAIL: could not boot the edited UEFI grub entry"; exit 1; }
+  [ -n "$booted" ] || { echo "FAIL: could not boot the edited UEFI systemd-boot entry"; exit 1; }
 elif [ -n "${ELTO_NOARG:-}" ]; then shot inst_cmdline; Q key ret; else Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret; fi
 sleep 150; shot inst_a0
 gui_gate inst_a0 60000
