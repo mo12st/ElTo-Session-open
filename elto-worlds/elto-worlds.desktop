@@ -2,6 +2,6 @@
 Type=Application
 Name=ElTo Worlds
 Comment=Worlds, themes, wallpapers and the store
-Exec=elto-worlds
+Exec=elto-control worlds
 Icon=elto-worlds
 Categories=Settings;

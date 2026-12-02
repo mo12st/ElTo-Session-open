@@ -6,4 +6,5 @@
 [ -n "$XDG_SESSION_DESKTOP" ] && [ "$XDG_SESSION_DESKTOP" != "ElTo" ] && exit 0
 MARKER="${XDG_STATE_HOME:-$HOME/.local/state}/elto/welcome-v1.done"
 [ -f "$MARKER" ] && exit 0
-exec quickshell -p /opt/elto-session/welcome/welcome.qml
+mkdir -p "$(dirname "$MARKER")" && : > "$MARKER"
+exec elto-control welcome

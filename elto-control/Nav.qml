@@ -19,8 +19,12 @@ Singleton {
     readonly property var legacy: ({
         appearance: ["personalization", "appearance"], themes: ["personalization", "themes"], sound: ["system", "sound"],
         network: ["network", "network"], bluetooth: ["devices", "bluetooth"], power: ["system", "power"],
-        advanced: ["about", "system"], about: ["about", "about"]
+        advanced: ["about", "system"], about: ["about", "about"],
+        welcome: ["welcome", ""], worlds: ["worlds", ""]
     })
+    readonly property var navIcons: ({ home: "panels-top-left", welcome: "sparkles", worlds: "globe", system: "monitor", devices: "bluetooth",
+        network: "wifi", personalization: "palette", apps: "layout-grid", accounts: "user", language: "languages",
+        accessibility: "accessibility", privacy: "shield-check", update: "refresh-cw", about: "info" })
     function go(cat, subPage) { nav.current = cat; nav.sub = subPage || "" ; nav.query = "" }
     function route(id) {
         if (id === "" || id === "home") { go("home", ""); return }
@@ -28,7 +32,7 @@ Singleton {
         go(id, "")
     }
     function tr(o) { return o === undefined ? "" : (o[I18n.lang] !== undefined ? o[I18n.lang] : o["en"]) }
-    function catLabel(id) { for (var i = 0; i < categories.length; i++) if (categories[i].id === id) return tr(categories[i].label); return id }
+    function catLabel(id) { if (id === "welcome") return I18n.t("welcome"); if (id === "worlds") return I18n.t("worlds"); for (var i = 0; i < categories.length; i++) if (categories[i].id === id) return tr(categories[i].label); return id }
     function subLabel(pg) {
         for (var i = 0; i < categories.length; i++) for (var j = 0; j < categories[i].items.length; j++)
             if (categories[i].items[j].page === pg) return tr(categories[i].items[j].label)
@@ -37,7 +41,7 @@ Singleton {
     function category(id) { for (var i = 0; i < categories.length; i++) if (categories[i].id === id) return categories[i]; return null }
     readonly property string title: sub !== "" ? catLabel(current) + "  /  " + subLabel(sub) : (current === "home" ? I18n.t("home") : catLabel(current))
     readonly property var navItems: {
-        var a = [{ id: "home" }]
+        var a = [{ id: "welcome" }, { id: "worlds" }, { id: "home" }]
         for (var i = 0; i < categories.length; i++) a.push({ id: categories[i].id })
         return a
     }

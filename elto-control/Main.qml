@@ -74,7 +74,7 @@ ShellRoot {
                 Shortcut { sequence: "Ctrl+K"; onActivated: query.forceActiveFocus() }
 
                 Column {
-                    x: 12; y: 112; spacing: 2
+                    x: 12; y: 112; spacing: 1
                     width: side.width - 24
                     Repeater {
                         model: Nav.navItems
@@ -89,6 +89,7 @@ ShellRoot {
                                 x: 14
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 10
+                                LIcon { name: Nav.navIcons[modelData.id] || "settings"; size: 18; tint: cur ? Theme.accent : Theme.textMuted; anchors.verticalCenter: parent.verticalCenter }
                                                                 Text {
                                     text: modelData.id === "home" ? I18n.t("home") : Nav.catLabel(modelData.id)
                                     color: Theme.text
@@ -129,6 +130,8 @@ ShellRoot {
                 source: {
                     if (Nav.sub === "themes") return ""
                     if (Nav.sub !== "") return Nav.sub.charAt(0).toUpperCase() + Nav.sub.slice(1) + "Page.qml"
+                    if (Nav.current === "welcome") return "WelcomePage.qml"
+                    if (Nav.current === "worlds") return "WorldsPage.qml"
                     return Nav.current === "home" ? "HomePage.qml" : "CategoryPage.qml"
                 }
                 asynchronous: false

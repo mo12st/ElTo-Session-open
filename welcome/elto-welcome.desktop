@@ -2,6 +2,6 @@
 Type=Application
 Name=Welcome
 Comment=Welcome to ElTo: a short first tour
-Exec=quickshell -p /opt/elto-session/welcome/welcome.qml
+Exec=elto-control welcome
 Icon=elto-welcome
 Categories=Settings;

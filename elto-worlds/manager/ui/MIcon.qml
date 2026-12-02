@@ -14,7 +14,7 @@ Item {
     Image {
         id: img
         visible: false; anchors.fill: parent
-        source: root.name ? "file://" + Quickshell.shellPath("icons/" + root.name + ".svg") : ""
+        source: root.name ? "file://" + (Quickshell.env("ELTO_WORLDS_DIR") || Quickshell.shellPath("../..")) + "/manager/ui/icons/" + root.name + ".svg" : ""
         sourceSize.width: root.size * 2; sourceSize.height: root.size * 2
     }
     MultiEffect { anchors.fill: parent; source: img; colorization: 1.0; colorizationColor: root.tint }

@@ -1,0 +1,1 @@
+../elto-worlds/manager/ui/RiceRow.qml

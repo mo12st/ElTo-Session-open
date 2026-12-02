@@ -7,8 +7,33 @@ kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.k
 kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "$T"
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
 if [ -f "/usr/share/color-schemes/$CS.colors" ]; then
-  # plasma-apply-colorscheme copies the scheme colours into kdeglobals (apps read the colour groups, not just the name)
-  plasma-apply-colorscheme "$CS" >/dev/null 2>&1 || kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$CS"
+  # copy the scheme's colour groups into kdeglobals (KDE apps read the groups, not only the scheme name).
+  # plasma-apply-colorscheme does this when plasma-workspace is installed; otherwise the python merge below does it.
+  if ! plasma-apply-colorscheme "$CS" >/dev/null 2>&1; then
+    python3 - "/usr/share/color-schemes/$CS.colors" "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" "$CS" <<'PY' || kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$CS"
+import sys, re, os
+src, dst, name = sys.argv[1:4]
+def parse(t):
+    d, g = {}, None
+    for line in t.splitlines():
+        m = re.match(r'\[(.+)\]\s*$', line)
+        if m: g = m.group(1); d.setdefault(g, {}); continue
+        if g and '=' in line and not line.startswith('#'):
+            k, v = line.split('=', 1); d[g][k] = v
+    return d
+new = parse(open(src, encoding='utf-8').read())
+old = parse(open(dst, encoding='utf-8').read()) if os.path.exists(dst) else {}
+for g, kv in new.items():
+    if g.startswith('Colors:') or g in ('WM',) : old[g] = dict(kv)
+old.setdefault('General', {})['ColorScheme'] = name
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+with open(dst, 'w', encoding='utf-8') as f:
+    for g, kv in old.items():
+        f.write('[%s]\n' % g)
+        for k, v in kv.items(): f.write('%s=%s\n' % (k, v))
+        f.write('\n')
+PY
+  fi
   # tell running KDE apps the palette changed (KGlobalSettings PaletteChanged)
   dbus-send --session /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0 >/dev/null 2>&1 || true
 fi

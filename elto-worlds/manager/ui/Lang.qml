@@ -27,7 +27,7 @@ Singleton {
         onLoadFailed: root.lang = "en"
     }
     FileView {
-        path: Quickshell.shellPath("../../../i18n/ar_EG.json")
+        path: (Quickshell.env("ELTO_WORLDS_DIR") || Quickshell.shellPath("../..")) + "/../i18n/ar_EG.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: { try { root.ar = JSON.parse(text()) } catch (e) { root.ar = ({}) } }

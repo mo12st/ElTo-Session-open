@@ -13,9 +13,9 @@ QtObject {
     // Qt.resolvedUrl inside a QtObject returns the qrc:/qs-blackhole
     // placeholder, not the real file; Quickshell.shellPath resolves
     // against the shell root (the ui/ dir ManagerWindow.qml launches from).
-    readonly property string storePath: Quickshell.shellPath("../store.py")
-    readonly property string eltoWorld: Quickshell.shellPath("../../elto-world")
-    readonly property string worldsDir: Quickshell.shellPath("../../worlds")
+    readonly property string storePath: (Quickshell.env("ELTO_WORLDS_DIR") || Quickshell.shellPath("../..")) + "/manager/store.py"
+    readonly property string eltoWorld: (Quickshell.env("ELTO_WORLDS_DIR") || Quickshell.shellPath("../..")) + "/elto-world"
+    readonly property string worldsDir: (Quickshell.env("ELTO_WORLDS_DIR") || Quickshell.shellPath("../..")) + "/worlds"
 
     property var queue: []
     property bool busy: false

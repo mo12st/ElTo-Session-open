@@ -5,6 +5,7 @@
 #                           accessibility privacy update about, or sound bluetooth power appearance themes network about
 # Welcome, Guardian, the panel and the Win+I shortcut (KWin script, via the session bus) use this.
 ROOT=${ELTO_ROOT:-/opt/elto-session}
+export ELTO_WORLDS_DIR="$ROOT/elto-worlds"
 export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0} QT_QPA_PLATFORM=${QT_QPA_PLATFORM:-wayland}
 export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 # one window: when it is already open, a second start (for example Win+I again) does nothing
