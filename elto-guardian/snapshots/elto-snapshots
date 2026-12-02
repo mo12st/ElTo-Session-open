@@ -46,7 +46,7 @@ have_config() {
 list_snapshots() {
     have snapper || return 1
     have_config || return 1
-    snapper -c "$CONFIG" list 2>/dev/null
+    snapper -c "$CONFIG" list
 }
 
 # rows: number<TAB>type<TAB>pre<TAB>date<TAB>user<TAB>cleanup<TAB>description<TAB>userdata
@@ -133,7 +133,7 @@ cmd_create() {
     local desc="${1:-manual snapshot}"
     local n
     n=$(snapper -c "$CONFIG" create --type single --cleanup-algorithm number \
-        --userdata "elto=manual" --description "$desc" 2>&1) \
+        --userdata "elto=manual" --description "$desc" --print-number 2>&1) \
         || die "snapshot failed: $n"
     say "Created snapshot $n ($desc)."
 }
@@ -286,6 +286,15 @@ cmd_setup() {
             cp -p "/etc/snapper/configs/$CONFIG" "/etc/snapper/configs/$CONFIG.elto-bak"
         install -m640 -o root -g root "$TEMPLATE" "/etc/snapper/configs/$CONFIG"
         say "$PROG setup: ElTo snapshot policy applied (~10 rolling snapshots, no hourly timeline)."
+        # Read-only access for the user who ran setup (the desktop user when it
+        # comes through pkexec): snapperd lets ALLOW_USERS read without a prompt.
+        # SYNC_ACL=yes (template) lets snapper hand them the .snapshots dir ACLs.
+        local elto_user="${SUDO_USER:-}"
+        [ -z "$elto_user" ] && [ -n "${PKEXEC_UID:-}" ] && elto_user=$(id -un "$PKEXEC_UID" 2>/dev/null || true)
+        if [ -n "$elto_user" ] && [ "$elto_user" != "root" ]; then
+            sed -i "s/^ALLOW_USERS=.*/ALLOW_USERS=\"$elto_user\"/" "/etc/snapper/configs/$CONFIG"
+            say "$PROG setup: read-only snapshot access granted to $elto_user."
+        fi
     else
         warn "template $TEMPLATE missing; keeping snapper defaults"
     fi
