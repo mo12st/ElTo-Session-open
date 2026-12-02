@@ -29,7 +29,7 @@ for i in $(seq 1 90); do
   sleep 8
 done
 tail -20 /tmp/serial.log
-S="sshpass -p devpass ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2222 dev@127.0.0.1"
+S="timeout 200 sshpass -p devpass ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2222 dev@127.0.0.1"
 $S 'cat /etc/os-release | head -2; ls /dev/dri; df -h / | tail -1'
 
 shot() { rm -f "$1"; python3 - "$1" <<'PY'
@@ -108,10 +108,3 @@ for w in meadow aero paper signal; do for m in light dark; do
   $S "mkdir -p ~/.config/elto; printf '{\"options\":{\"mode\":\"$m\",\"wallpaper\":\"elto-$w-$m.svg\"}}' > ~/.config/elto/theme.json; sleep 7"; sm s16_wall_${w}_$m
 done; done
 $S "rm -f ~/.config/elto/theme.json; sleep 3"
-# ---- Legacy Hardware Mode: probe as detected in this VM, then force the legacy tier and let the session hand over to i3
-echo "S16 hwprobe: $($S '/opt/elto-session/elto-legacy/elto-hwprobe --json 2>&1 | head -c 600')"
-$S 'sudo pacman -S --noconfirm --needed xorg-server xterm i3-wm picom feh 2>&1 | tail -1'
-$S 'mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo; sudo bash /tmp/repo/session/elto-i3/install-i3.sh 2>&1 | tail -2; sudo bash /tmp/repo/session/elto-i3/install-zenith.sh 2>&1 | tail -3'
-$S "sudo sed -i 's#^Exec=.*#Exec=env ELTO_TIER_FORCE=legacy /usr/local/bin/elto-session#' /usr/share/wayland-sessions/elto.desktop; grep Exec /usr/share/wayland-sessions/elto.desktop; sudo systemctl restart sddm; sleep 45"
-sm s16_legacy_after
-echo "S16 legacy: $($S 'journalctl -b --no-pager 2>/dev/null | grep -a "elto hwprobe\|ElTo legacy mode" | tail -3; cat ~/.config/elto/legacy-mode; grep -E "Backend|blurEnabled" ~/.config/kwinrc; pgrep -a "i3|picom|Xorg|kwin" | cut -c1-100 | head')"
