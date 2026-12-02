@@ -15,5 +15,11 @@
 /etc/mkinitcpio.conf.elto-bak
 /etc/default/grub.elto-bak
 /etc/snapper/*
+/usr/share/icons/ElToApps/icon-theme.cache
 # --- shipped by the package only ---
+# Discovery launcher: install.sh writes it only when plasma-discover is present at install time; the package always ships it,
+# hidden by TryExec until `discover` is installed.
+/usr/share/applications/elto-discovery.desktop
+# Diagnostic CLI used by guardian docs; install.sh (ISO) does not install it. Gap noted in docs/packaging/README.md.
+/usr/bin/elto-doctor
 /usr/share/licenses/elto-plymouth/*

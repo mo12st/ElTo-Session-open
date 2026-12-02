@@ -86,6 +86,6 @@ Target: x86_64, current Arch, Wayland, Core 2 Duo / Intel G45 class hardware, 8 
 
 - Package CI proves build, install, upgrade, downgrade and removal in a container. It does not boot the session.
 - Real hardware and an install-from-package session boot are not verified.
-- The ISO is not yet built from these packages.
+- The ISO is not yet built from these packages. `session/install.sh` (ISO) does not install `elto-doctor`; the package does.
 - Plymouth activation is manual: `sudo plymouth-set-default-theme -R elto` after adding the `plymouth` hook to `mkinitcpio.conf` and `splash` to your kernel arguments.
 - Stable cannot be built until the first release pins `_stable_ver` and `_stable_commit` (see RELEASE.md).

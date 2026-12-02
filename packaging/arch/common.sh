@@ -24,7 +24,6 @@ elto_package_session() {
   chmod 755 "$O/elto-legacy/elto-hwprobe" "$O/elto-legacy/elto-legacy-apply"
   cp -r "$R/taskbar" "$O/taskbar"; rm -f "$O/taskbar/test_waybar_gen.py"
   chmod 755 "$O/taskbar/elto-taskbar-backend" "$O/taskbar/bridge.py"
-  cp -r "$R/elto-discovery" "$O/elto-discovery"; rm -rf "$O/elto-discovery/tests"
   install -m755 "$R/session/elto-splash" "$R/session/elto-supervise" "$O/session/"
   # welcome tour
   cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/apps.json" "$R/welcome/support.json" "$R/welcome/elto-welcome-autostart.sh" "$O/welcome/"
@@ -56,8 +55,6 @@ elto_package_session() {
   install -Dm755 "$R/session/check-no-plasmashell.sh" "$P/usr/bin/elto-check-no-plasmashell"
   install -Dm755 "$R/elto-control/elto-control" "$P/usr/bin/elto-control"
   install -Dm755 "$R/plugin/windowlist/elto-windowlist" "$P/usr/bin/elto-windowlist"
-  printf '#!/bin/sh\nexec quickshell -p /opt/elto-session/elto-worlds/manager/ui/ManagerWindow.qml "$@"\n' > "$P/elto-worlds.tmp"
-  install -Dm755 "$P/elto-worlds.tmp" "$P/usr/bin/elto-worlds"; rm -f "$P/elto-worlds.tmp"
   install -Dm644 "$R/session/elto.desktop" "$P/usr/share/wayland-sessions/elto.desktop"
   install -Dm644 "$R/session/recovery.desktop" "$P/usr/share/wayland-sessions/recovery.desktop"
   # polkit: the ElTo privileged helpers (each action is gated by org.elto.system.policy)
