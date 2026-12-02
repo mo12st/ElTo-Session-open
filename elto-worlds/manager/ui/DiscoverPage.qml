@@ -92,7 +92,7 @@ Item {
         Rectangle {
             visible: false   // the search box lives in the window header now
             width: parent.width; height: 0; radius: 17
-            color: "#ffffff"; border.width: 1
+            color: page.st.cream; border.width: 1
             border.color: searchBox.activeFocus ? page.st.accent : page.st.line
             TextInput {
                 id: searchBox
@@ -119,7 +119,7 @@ Item {
 
         Rectangle {
             visible: page.isKde && page.filteredCount > 0
-            width: parent.width; height: 26; radius: 13; color: "#f3eee4"
+            width: parent.width; height: 26; radius: 13; color: page.st.paper2
             Text {
                 x: 12; anchors.verticalCenter: parent.verticalCenter
                 text: page.filteredCount + (page.filteredCount === 1 ? " junk entry hidden" : " junk entries hidden")
@@ -192,7 +192,7 @@ Item {
             anchors.centerIn: parent
             width: Math.min(parent.width - 48, 560)
             height: Math.min(parent.height - 48, 470)
-            radius: page.st.radius; color: "#ffffff"
+            radius: page.st.radius; color: page.st.cream
             border.width: 1; border.color: page.st.line
             MouseArea { anchors.fill: parent }  // taps inside do not close
 
@@ -293,7 +293,7 @@ Item {
                             visible: page.detailItem && page.detailItem.kind !== "code"
                             width: 92; height: 30; radius: 15
                             color: dinstall.containsMouse ? page.st.accentHi : page.st.accent
-                            Text { anchors.centerIn: parent; text: Lang.t("store.install", "Install"); color: "#ffffff"; font.pixelSize: 12; font.bold: true }
+                            Text { anchors.centerIn: parent; text: Lang.t("store.install", "Install"); color: page.st.cream; font.pixelSize: 12; font.bold: true }
                             MouseArea {
                                 id: dinstall; anchors.fill: parent; hoverEnabled: true
                                 onClicked: {
@@ -335,7 +335,7 @@ Item {
         Rectangle {
             anchors.centerIn: parent
             width: Math.min(parent.width - 48, 580); height: Math.min(parent.height - 40, 520)
-            radius: page.st.radius; color: "#ffffff"; border.width: 1; border.color: page.st.line
+            radius: page.st.radius; color: page.st.cream; border.width: 1; border.color: page.st.line
             MouseArea { anchors.fill: parent }
             Flickable {
                 anchors.fill: parent; anchors.margins: 20
@@ -353,7 +353,7 @@ Item {
                         width: parent.width; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight
                     }
                     Rectangle {
-                        width: parent.width; height: ncol.height + 16; radius: 8; color: "#f8ead6"
+                        width: parent.width; height: ncol.height + 16; radius: 8; color: page.st.paper2
                         Column {
                             id: ncol; x: 10; y: 8; width: parent.width - 20; spacing: 4
                             Text { text: page.extItem ? page.extItem.notice : ""; color: page.st.gold; font.pixelSize: 11; width: parent.width; wrapMode: Text.WordWrap }
@@ -364,7 +364,7 @@ Item {
                         spacing: 10
                         Rectangle {
                             width: gtxt.implicitWidth + 28; height: 30; radius: 15; color: gma.containsMouse ? page.st.accentHi : page.st.accent
-                            Text { id: gtxt; anchors.centerIn: parent; text: "Open on GitHub  ·  افتح على GitHub"; color: "#ffffff"; font.pixelSize: 12; font.bold: true }
+                            Text { id: gtxt; anchors.centerIn: parent; text: "Open on GitHub  ·  افتح على GitHub"; color: page.st.cream; font.pixelSize: 12; font.bold: true }
                             MouseArea { id: gma; anchors.fill: parent; hoverEnabled: true; onClicked: Qt.openUrlExternally(page.extItem.url) }
                         }
                         Rectangle {

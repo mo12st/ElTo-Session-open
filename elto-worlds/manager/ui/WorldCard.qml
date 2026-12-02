@@ -26,7 +26,7 @@ Rectangle {
     }
 
     width: 284; height: 132; radius: st.radius
-    color: isCode ? st.paper2 : "#ffffff"
+    color: isCode ? st.paper2 : card.st.cream
     border.width: 1
     border.color: ma.containsMouse && !isCode ? st.accent : st.line
 
@@ -117,7 +117,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: card.isCode ? "Open page" : "Install"
-            color: card.isCode ? card.st.muted : "#ffffff"; font.pixelSize: 12; font.bold: true
+            color: card.isCode ? card.st.muted : card.st.cream; font.pixelSize: 12; font.bold: true
         }
         MouseArea {
             id: ma; anchors.fill: parent; hoverEnabled: true

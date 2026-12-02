@@ -28,7 +28,7 @@ Item {
             Text { text: "APPLIED WORLD"; color: page.st.gold; font.pixelSize: 10; font.letterSpacing: 2 }
             Rectangle {
                 width: parent.width; height: 52; radius: page.st.radiusSmall
-                color: "#ffffff"; border.width: 1; border.color: page.st.line
+                color: page.st.cream; border.width: 1; border.color: page.st.line
                 Text {
                     x: 14; anchors.verticalCenter: parent.verticalCenter
                     text: page.appliedWorld !== "" ? page.appliedWorld : "no world applied yet"

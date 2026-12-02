@@ -11,7 +11,7 @@ Rectangle {
     signal applyRequested()
 
     width: parent ? parent.width : 600; height: 64; radius: st.radiusSmall
-    color: "#ffffff"; border.width: 1; border.color: st.line
+    color: st.cream; border.width: 1; border.color: st.line
 
     Column {
         x: 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 230
@@ -35,7 +35,7 @@ Rectangle {
         width: 46; height: 26; radius: 13
         color: row.item.enabled ? row.st.accent : row.st.line
         Rectangle {
-            y: 3; width: 20; height: 20; radius: 10; color: "#ffffff"
+            y: 3; width: 20; height: 20; radius: 10; color: st.cream
             x: row.item.enabled ? 23 : 3
             Behavior on x { NumberAnimation { duration: 120 } }
         }

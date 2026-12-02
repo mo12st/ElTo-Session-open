@@ -56,7 +56,7 @@ Column {
 
     Rectangle {
         width: parent.width; height: 64; radius: rice.open ? 0 : st.radiusSmall
-        color: "#ffffff"; border.width: 1; border.color: st.line
+        color: st.cream; border.width: 1; border.color: st.line
 
         Column {
             x: 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 330
@@ -79,7 +79,7 @@ Column {
             width: 46; height: 26; radius: 13
             color: rice.item.enabled ? st.accent : st.line
             Rectangle {
-                y: 3; width: 20; height: 20; radius: 10; color: "#ffffff"
+                y: 3; width: 20; height: 20; radius: 10; color: st.cream
                 x: rice.item.enabled ? 23 : 3
                 Behavior on x { NumberAnimation { duration: 120 } }
             }
@@ -97,7 +97,7 @@ Column {
         visible: rice.open
         width: parent.width
         height: visible ? partsCol.height + 16 : 0
-        color: "#fbfcfd"; border.width: 1; border.color: st.line
+        color: st.cream; border.width: 1; border.color: st.line
         radius: st.radiusSmall
 
         Column {
@@ -127,7 +127,7 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 96; height: 24; radius: 12
                         color: fullMa.containsMouse ? st.accentHi : st.accent
-                        Text { anchors.centerIn: parent; text: "Apply full look"; color: "#ffffff"; font.pixelSize: 11; font.bold: true }
+                        Text { anchors.centerIn: parent; text: "Apply full look"; color: st.cream; font.pixelSize: 11; font.bold: true }
                         MouseArea {
                             id: fullMa; anchors.fill: parent; hoverEnabled: true
                             onClicked: {
@@ -201,7 +201,7 @@ Column {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 64; height: 22; radius: 11
                         color: applyMa.containsMouse ? st.accentHi : st.accent
-                        Text { anchors.centerIn: parent; text: Lang.t("store.apply", "Apply"); color: "#ffffff"; font.pixelSize: 11; font.bold: true }
+                        Text { anchors.centerIn: parent; text: Lang.t("store.apply", "Apply"); color: st.cream; font.pixelSize: 11; font.bold: true }
                         MouseArea {
                             id: applyMa; anchors.fill: parent; hoverEnabled: true
                             onClicked: {

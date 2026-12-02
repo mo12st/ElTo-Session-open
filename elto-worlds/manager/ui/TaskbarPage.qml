@@ -56,14 +56,14 @@ Flickable {
         property bool soon: false
         signal clicked()
         width: Math.max(150, lt.implicitWidth + 28); height: 52; radius: 12
-        color: on ? page.st.accent : (soon ? "transparent" : "#ffffff")
+        color: on ? page.st.accent : (soon ? "transparent" : page.st.cream)
         border.width: 1; border.color: on ? page.st.accent : page.st.line
         Column {
             anchors.centerIn: parent; spacing: 2
             Text { id: lt; anchors.horizontalCenter: parent.horizontalCenter; text: chip.label
-                color: chip.on ? "#ffffff" : (chip.soon ? page.st.muted : page.st.ink); font.pixelSize: 13; font.bold: true }
+                color: chip.on ? page.st.cream : (chip.soon ? page.st.muted : page.st.ink); font.pixelSize: 13; font.bold: true }
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: chip.sub
-                color: chip.on ? "#dcf0ed" : page.st.muted; font.pixelSize: 10 }
+                color: chip.on ? page.st.paper2 : page.st.muted; font.pixelSize: 10 }
         }
         MouseArea { anchors.fill: parent; enabled: !chip.soon; cursorShape: Qt.PointingHandCursor; onClicked: chip.clicked() }
     }
@@ -74,7 +74,7 @@ Flickable {
         signal toggled()
         width: 46; height: 26; radius: 13
         color: on ? page.st.accent : page.st.line
-        Rectangle { width: 20; height: 20; radius: 10; y: 3; x: sw.on ? 23 : 3; color: "#ffffff"
+        Rectangle { width: 20; height: 20; radius: 10; y: 3; x: sw.on ? 23 : 3; color: page.st.cream
             Behavior on x { NumberAnimation { duration: 120 } } }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sw.toggled() }
     }
@@ -105,7 +105,7 @@ Flickable {
         Text { visible: page.waybarOn && page.curPos === ""; text: "Position not set: bottom while the notch is shown, otherwise top."; color: page.st.muted; font.pixelSize: 11 }
         Rectangle {
             visible: page.waybarOn
-            width: parent.width; height: 96; radius: 12; color: "#ffffff"; border.width: 1; border.color: page.st.line
+            width: parent.width; height: 96; radius: 12; color: page.st.cream; border.width: 1; border.color: page.st.line
             Column {
                 x: 16; y: 12; spacing: 12
                 Row {
@@ -125,7 +125,7 @@ Flickable {
         Text { visible: page.waybarOn; text: "The dock settings below are not in use while Waybar is the taskbar."; color: page.st.gold; font.pixelSize: 12 }
         Text { text: "VISIBILITY"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Rectangle {
-            width: parent.width; height: 96; radius: 12; color: "#ffffff"; border.width: 1; border.color: page.st.line
+            width: parent.width; height: 96; radius: 12; color: page.st.cream; border.width: 1; border.color: page.st.line
             Column {
                 x: 16; y: 12; spacing: 12
                 Row {

@@ -61,7 +61,7 @@ Item {
             Rectangle {
                 required property var modelData
                 width: parent.width; height: 64; radius: page.st.radiusSmall
-                color: "#ffffff"; border.width: 1; border.color: page.st.line
+                color: page.st.cream; border.width: 1; border.color: page.st.line
                 Column {
                     x: 14; anchors.verticalCenter: parent.verticalCenter
                     Text { text: modelData.title; color: page.st.ink; font.pixelSize: 14; font.bold: true }

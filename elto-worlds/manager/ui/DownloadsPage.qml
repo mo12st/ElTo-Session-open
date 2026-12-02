@@ -17,7 +17,7 @@ Item {
                 required property string state
                 required property string detail
                 width: parent.width; height: 56; radius: page.st.radiusSmall
-                color: "#ffffff"; border.width: 1; border.color: page.st.line
+                color: page.st.cream; border.width: 1; border.color: page.st.line
                 Column {
                     x: 14; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 100
                     Text { text: title; color: page.st.ink; font.pixelSize: 14; font.bold: true }
@@ -27,7 +27,7 @@ Item {
                     x: parent.width - 88; anchors.verticalCenter: parent.verticalCenter
                     width: 74; height: 24; radius: 12
                     color: state === "done" ? page.st.accent : (state === "failed" ? page.st.gold : page.st.paper2)
-                    Text { anchors.centerIn: parent; text: state; color: state === "running" ? page.st.ink : "#ffffff"; font.pixelSize: 11 }
+                    Text { anchors.centerIn: parent; text: state; color: state === "running" ? page.st.ink : page.st.cream; font.pixelSize: 11 }
                 }
             }
         }

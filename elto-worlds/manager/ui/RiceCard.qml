@@ -13,7 +13,7 @@ Rectangle {
     readonly property bool installable: !!item.curated
 
     width: 304; height: 174; radius: st.radius
-    color: installable ? "#ffffff" : st.paper2
+    color: installable ? card.st.cream : st.paper2
     border.width: 1; border.color: st.line
 
     Column {
@@ -68,7 +68,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             text: card.installable ? "Install" : "GitHub"
-            color: card.installable ? "#ffffff" : card.st.muted; font.pixelSize: 12; font.bold: true
+            color: card.installable ? card.st.cream : card.st.muted; font.pixelSize: 12; font.bold: true
         }
         MouseArea {
             id: ma; anchors.fill: parent; hoverEnabled: true

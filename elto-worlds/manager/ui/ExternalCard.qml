@@ -18,7 +18,7 @@ Rectangle {
         // ElTo's own neutral tile: nothing from the project is shown here
         Rectangle {
             width: 56; height: 56; radius: card.st.radiusSmall
-            color: "#ffffff"; border.width: 1; border.color: card.st.line
+            color: card.st.cream; border.width: 1; border.color: card.st.line
             MIcon { anchors.centerIn: parent; size: 24; name: "functions"; tint: card.st.muted }
         }
         Column {
@@ -28,23 +28,23 @@ Rectangle {
             Row {
                 spacing: 5
                 Rectangle {
-                    width: p1.implicitWidth + 12; height: 18; radius: 9; color: "#ffffff"; border.width: 1; border.color: card.st.line
+                    width: p1.implicitWidth + 12; height: 18; radius: 9; color: card.st.cream; border.width: 1; border.color: card.st.line
                     Text { id: p1; anchors.centerIn: parent; text: Lang.t("store.external", "External project"); color: card.st.ink; font.pixelSize: 9; font.bold: true }
                 }
                 Rectangle {
-                    width: p2.implicitWidth + 12; height: 18; radius: 9; color: "#f8ead6"; border.width: 1; border.color: card.st.gold
+                    width: p2.implicitWidth + 12; height: 18; radius: 9; color: card.st.paper2; border.width: 1; border.color: card.st.gold
                     Text { id: p2; anchors.centerIn: parent; text: Lang.t("store.code", "Contains code"); color: card.st.gold; font.pixelSize: 9; font.bold: true }
                 }
                 Rectangle {
                     id: licPill
-                    width: p3.implicitWidth + 12; height: 18; radius: 9; color: "#ffffff"; border.width: 1; border.color: card.st.line
+                    width: p3.implicitWidth + 12; height: 18; radius: 9; color: card.st.cream; border.width: 1; border.color: card.st.line
                     Text { id: p3; anchors.centerIn: parent; text: card.item.license || ""; color: card.st.muted; font.pixelSize: 9; font.bold: true }
                     MouseArea { id: licMa; anchors.fill: parent; hoverEnabled: true }
                     Rectangle {
                         visible: licMa.containsMouse && (card.item.licenseTip || "") !== ""
                         z: 5; x: 0; y: -24; width: tip.implicitWidth + 12; height: 20; radius: 6
                         color: card.st.ink
-                        Text { id: tip; anchors.centerIn: parent; text: card.item.licenseTip || ""; color: "#ffffff"; font.pixelSize: 10 }
+                        Text { id: tip; anchors.centerIn: parent; text: card.item.licenseTip || ""; color: card.st.cream; font.pixelSize: 10 }
                     }
                 }
             }
