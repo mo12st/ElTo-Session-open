@@ -14,7 +14,7 @@ fi
 [ -r "$ROOT/elto-legacy/elto-legacy-session-hook.sh" ] && . "$ROOT/elto-legacy/elto-legacy-session-hook.sh"
 export ELTO_WINDOWLIST=${ELTO_WINDOWLIST:-/usr/local/bin/elto-windowlist}
 # CI/test hook (absent on real installs): extra environment for supervised children, e.g. ELTO_POLKIT_TEST
-[ -r "$HOME/.config/elto/session-test.env" ] && . "$HOME/.config/elto/session-test.env"
+[ -r "$HOME/.config/elto/session-test.env" ] && { set -a; . "$HOME/.config/elto/session-test.env"; set +a; }
 # a user dbus session may be started by logind/pam; fall back to dbus-run-session if there is none
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ] && [ ! -S "/run/user/$(id -u)/bus" ]; then
   exec dbus-run-session -- "$0" "$@"

@@ -7,7 +7,8 @@ import QtQuick
 ShellRoot {
     // CI/test hook (ELTO_POLKIT_TEST unset on real installs): run one pkexec probe as a session process
     // so the polkit agent dialog can be screenshot-tested end to end.
-    Process { running: Quickshell.env("ELTO_POLKIT_TEST") !== ""; command: ["sh", "-c", "sleep 20; pkexec /usr/lib/elto/" + Quickshell.env("ELTO_POLKIT_TEST") + " >/tmp/elto-polkit-probe.log 2>&1"] }
+    property string polkitTest: Quickshell.env("ELTO_POLKIT_TEST") || ""
+    Process { running: polkitTest !== ""; command: ["sh", "-c", "sleep 20; pkexec /usr/lib/elto/" + polkitTest + " >/tmp/elto-polkit-probe.log 2>&1"] }
     Wallpaper {}
     AppDrawer { id: drawer }
     NotificationPopups { id: notifs; quickOpen: quick.open }
