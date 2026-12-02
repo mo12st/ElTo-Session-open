@@ -62,7 +62,7 @@ systemctl is-active sddm; cat /etc/sddm.conf.d/elto.conf'
 shot /tmp/vm1.ppm full1_greeter
 key() { qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}]}}" >/dev/null; sleep 0.4; }
 $S "mkdir -p ~/.config/elto; echo {} > ~/.config/elto/theme.json"; $S "printf '[Daemon]\\nAutolock=false\\nLockOnResume=false\\n' > ~/.config/kscreenlockerrc"
-$S 'mkdir -p ~/.config/elto; printf "ELTO_POLKIT_TEST=elto-priv-firewall on\n" > ~/.config/elto/session-test.env'  # the panel (a real session process) runs the pkexec probe after login
+$S 'mkdir -p ~/.config/elto; printf '"'"'ELTO_POLKIT_TEST="elto-priv-firewall on"\n'"'"' > ~/.config/elto/session-test.env'  # the panel (a real session process) runs the pkexec probe after login
 echo "== wrong password"
 for k in x x x ret; do key $k; done; sleep 3
 shot /tmp/vm2.ppm full2_wrong
