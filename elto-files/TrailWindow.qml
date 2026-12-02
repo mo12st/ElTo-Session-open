@@ -1182,6 +1182,7 @@ FloatingWindow {
                             Image { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 12; height: 12; source: win.sbIcon("tag-" + modelData.k, 32); opacity: on ? 1 : 0.45; smooth: true }
                             Text { id: chipT; x: 22; anchors.verticalCenter: parent.verticalCenter; text: modelData.n; color: on ? th.text : th.textMuted; font.family: th.sans; font.pixelSize: 11 }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.toggleTag(qpPane.fp, modelData.n) }
+                            Component.onCompleted: if (Quickshell.env("ELTO_GEO_DEBUG") === "1") { var p = mapToItem(null, width / 2, height / 2); console.log("GEO chip " + modelData.n + " " + Math.round(p.x) + " " + Math.round(p.y)) }
                         }
                     }
                 }

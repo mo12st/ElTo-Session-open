@@ -1,5 +1,6 @@
 // Firewall: ufw (GPL-3.0-or-later, Arch extra). On/off and the rule list. Reading the on/off state needs no password
 // (/etc/ufw/ufw.conf is world readable); changing it asks for the admin password (pkexec, sudo as a fallback when no agent runs).
+import Quickshell
 import Quickshell.Io
 import QtQuick
 
@@ -42,8 +43,10 @@ Item {
             visible: page.installed
             title: "Firewall"; subtitle: page.enabled ? "On: unsolicited incoming connections are blocked" : "Off: nothing is blocked"
             ElToggle {
+                id: fwToggle
                 checked: page.enabled; enabled: !page.busy
                 onToggled: page.root(page.enabled ? "off" : "on", "toggle")
+                Component.onCompleted: if (Quickshell.env("ELTO_GEO_DEBUG") === "1") { var p = mapToItem(null, width / 2, height / 2); console.log("GEO fwToggle " + Math.round(p.x) + " " + Math.round(p.y)) }
             }
         }
         Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: "Could not change it: " + page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
