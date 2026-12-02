@@ -27,12 +27,16 @@ Dependency facts below come from the live Arch package metadata
 | `plasma-pa` | Plasma volume applet. ElTo has its own Volume widget on `Quickshell.Services.Pipewire`. |
 | `network-manager-applet` | GTK tray applet; duplicates the Network widget. |
 
-## Kept despite the plasma-* name (verified clean)
+## Kept despite the plasma-* name (checked against current metadata)
 
-These sound like Plasma but do **not** depend on `plasma-workspace` or
-`libplasma`, and are in the VM-proven boot lists:
+These sound like Plasma and are in the VM-proven boot lists. Checked 2026-12-02
+against current package metadata (docs/packaging/DEPENDENCIES.md):
 
 - `plasma-integration` (Qt platform theme, needed for `QT_QPA_PLATFORMTHEME=kde`)
+  **does** pull `plasma-workspace` transitively (`plasma-integration` ->
+  `xdg-desktop-portal-kde` -> `plasma-workspace`). An earlier version of this
+  file called it verified clean; that was wrong. Kept deliberately until a VM
+  test shows the session works without it - dropping it is a UI decision.
 - `plasma5support` (KF6 compatibility engines; exact consumer untraced, see 10-session)
 - `plasma-wayland-protocols` (build-time protocol XML only)
 
