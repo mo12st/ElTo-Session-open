@@ -1005,12 +1005,12 @@ FloatingWindow {
                 contentWidth: width; contentHeight: qpCol.height + 8; clip: true; boundsBehavior: Flickable.StopAtBounds
                 Column {
                     id: qpCol; width: parent.width; spacing: 1
-                    QpHead { text: "PLACES" }
+                    QpHead { text: Lang.t("trail.sec.places", "PLACES") }
                     Repeater {
                         model: win.places.slice(0, 6)
                         QpRow { required property var modelData; label: modelData.label; ico: modelData.icon; sel: win.path === modelData.path; onClicked: win.go(modelData.path) }
                     }
-                    QpHead { text: "DEVICES" }
+                    QpHead { text: Lang.t("trail.sec.devices", "DEVICES") }
                     QpRow { label: Lang.t("trail.computer", "This computer"); ico: "computer"; sel: win.computerMode; onClicked: win.go(win.computerPath) }
                     Repeater {
                         model: app.drives
@@ -1026,7 +1026,7 @@ FloatingWindow {
                             }
                         }
                     }
-                    QpHead { text: "TAGS" }
+                    QpHead { text: Lang.t("trail.sec.tags", "TAGS") }
                     Repeater {
                         model: win.tagDefs
                         QpRow { required property var modelData; label: modelData.n; ico: "tag-" + modelData.k; badge: win.tagCount(modelData.n) > 0 ? String(win.tagCount(modelData.n)) : "" }
@@ -1125,7 +1125,7 @@ FloatingWindow {
             Rectangle { width: parent.width; height: 1; color: th.divider }
             Text {
                 x: 12; anchors.verticalCenter: parent.verticalCenter; color: th.textMuted; font.family: th.sans; font.pixelSize: 12
-                text: win.computerMode ? app.drives.length + " drives" : fm.count + " items" + (win.selSet.length > 0 ? ", " + win.selSet.length + " selected" : "")
+                text: win.computerMode ? Lang.t("trail.status.drives", "{n} drives", { n: app.drives.length }) : Lang.t("trail.status.items", "{n} items", { n: fm.count }) + (win.selSet.length > 0 ? Lang.t("trail.status.selected", ", {n} selected", { n: win.selSet.length }) : "")
             }
             ZoomSlider {
                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -1171,7 +1171,7 @@ FloatingWindow {
                 Row { width: parent.width
                     Text { width: 70; text: "Location"; color: th.textMuted; font.family: th.sans; font.pixelSize: 12 }
                     Text { width: parent.width - 70; horizontalAlignment: Text.AlignRight; elide: Text.ElideLeft; text: win.path.replace(app.home, "~"); color: th.text; font.family: th.sans; font.pixelSize: 12 } }
-                Text { visible: qpPane.si >= 0; text: "TAGS"; color: th.textMuted; font.family: th.sans; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.4 }
+                Text { visible: qpPane.si >= 0; text: Lang.t("trail.sec.tags", "TAGS"); color: th.textMuted; font.family: th.sans; font.pixelSize: 11; font.weight: Font.DemiBold; font.letterSpacing: 0.4 }
                 Flow { width: parent.width; spacing: 6; visible: qpPane.si >= 0
                     Repeater {
                         model: win.tagDefs
