@@ -25,7 +25,14 @@ elif m=='shot': cmd("screendump",{"filename":sys.argv[2]})
 PY
 }
 shot() { rm -f /tmp/s.ppm; Q shot /tmp/s.ppm; convert /tmp/s.ppm /tmp/$1.png 2>&1; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; }
-typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; /) Q key slash;; ";") Q key semicolon;; "'") Q key apostrophe;; :) Q key shift semicolon;; _) Q key shift minus;; ">") Q key shift dot;; "|") Q key shift backslash;; "*") Q key shift 8;; '$') Q key shift 4;; *) Q key $c;; esac; sleep 0.15; done; }
+PNGZ() { stat -c %s /tmp/$1.png 2>/dev/null || echo 0; }
+gui_gate() { # name min-bytes - fail the job when an expected graphical screen is not there
+  local z; z=$(PNGZ $1); echo "GATE $1: $z bytes (need >= $2)"
+  [ "$z" -ge "$2" ] || { echo "FAIL: $1 does not show the expected graphical screen ($z bytes)"; exit 1; }; }
+text_gate() { # name max-bytes - fail when an expected text console screen still shows the GUI
+  local z; z=$(PNGZ $1); echo "GATE $1: $z bytes (need < $2)"
+  [ "$z" -lt "$2" ] || { echo "FAIL: $1 still shows the graphical session, expected a text console ($z bytes)"; exit 1; }; }
+typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; /) Q key slash;; ";") Q key semicolon;; "'") Q key apostrophe;; :) Q key shift semicolon;; _) Q key shift minus;; ">") Q key shift dot;; "|") Q key shift backslash;; "*") Q key shift 8;; '$') Q key shift 4;; ,) Q key comma;; "<") Q key shift comma;; "?") Q key shift slash;; "!") Q key shift 1;; "+") Q key equal;; *) Q key $c;; esac; sleep 0.15; done; }
 echo "== PHASE 1: installer"
 FW=()
 if [ -n "${ELTO_UEFI:-}" ]; then
@@ -45,9 +52,19 @@ if [ -n "${ELTO_UEFI:-}" ]; then
   Q key e; sleep 2; shot uefi_edit
   Q key down; Q key down; Q key end; sleep 1
   typ " elto.installer=1 console=ttyS0,115200"; shot uefi_cmdline
-  Q key ctrl x
+  booted=""
+  for t in 1 2 3; do
+    case $t in 1|3) Q key ctrl x;; 2) Q key f10;; esac
+    sleep 20; shot uefi_boot$t
+    D=$(convert /tmp/uefi_cmdline.png /tmp/uefi_boot$t.png -compose difference -composite -format "%[fx:mean]" info: 2>/dev/null || echo 1)
+    echo "UEFI boot try $t: screen diff vs editor = $D"
+    python3 -c "import sys; sys.exit(0 if float('$D') > 0.02 else 1)" && { booted=1; break; }
+    echo "still in the grub editor, trying another boot key"
+  done
+  [ -n "$booted" ] || { echo "FAIL: could not boot the edited UEFI grub entry"; exit 1; }
 elif [ -n "${ELTO_NOARG:-}" ]; then shot inst_cmdline; Q key ret; else Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret; fi
 sleep 150; shot inst_a0
+gui_gate inst_a0 60000
 for n in 1 2 3 4; do Q key alt n; sleep 4; shot inst_p$n; done
 # Users page: name, (login follows the name), computer name, password twice
 typ "ElTo Tester"; Q key tab; sleep 1; Q key tab; typ "elto"; Q key tab; typ "elto1234"; Q key tab; typ "elto1234"; sleep 2; shot inst_users
@@ -71,11 +88,23 @@ qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Co
 for t in 20 40 60 90; do sleep $t; shot disk_t$t; done
 typ "elto1234"; Q key ret; sleep 60; shot disk_login1; sleep 60; shot disk_login2
 tail -30 /tmp/serial2.log | cut -c1-160
+gui_gate disk_login2 60000
 
 if [ -n "${ELTO_ROLLBACK:-}" ]; then
 echo "== PHASE 2b: btrfs rollback on the installed @ layout (tty2, blind typing)"
 # the desktop session is logged in; switch to tty2 and use the console
 Q key ctrl alt f2; sleep 6; shot rb_tty
+if [ "$(PNGZ rb_tty)" -ge 60000 ]; then
+  echo "QMP send-key VT switch did not take; trying HMP sendkey"
+  python3 - <<'PYH'
+import socket,json
+s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
+f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();f.readline()
+f.write(json.dumps({"execute":"human-monitor-command","arguments":{"command-line":"sendkey ctrl-alt-f2"}})+"\n");f.flush();print(f.readline().strip())
+PYH
+  sleep 6; shot rb_tty
+fi
+text_gate rb_tty 60000
 typ "elto"; Q key ret; sleep 3
 typ "elto1234"; Q key ret; sleep 4; shot rb_login
 typ "echo RB-CHECK; swapon --show; zramctl; mount | grep -E 'btrfs|subvol' | head -6"; Q key ret; sleep 5; shot rb_zram
@@ -90,6 +119,7 @@ Q key ctrl alt f2; sleep 6
 typ "elto"; Q key ret; sleep 3
 typ "elto1234"; Q key ret; sleep 4
 typ "echo RB-RESULT; ls /etc/zmark-rb; ls /.snapshots 2>/dev/null | head; sudo elto-snapshots list"; Q key ret; sleep 6; shot rb_result
+text_gate rb_result 60000
 Q key ctrl alt f1; sleep 4
 fi
 
@@ -116,4 +146,4 @@ sudo mount -o ro $ROOTP /mnt/inst && {
   echo "CHECK users with uid>=1000:"; awk -F: '$3>=1000 && $3<60000 {print "  " $1 " uid=" $3}' $M/etc/passwd
   echo "CHECK root password field:"; sudo awk -F: '$1=="root"{print "  " substr($2,1,2)}' $M/etc/shadow
   sudo umount $M
-} || echo "CHECK could not mount the installed disk"
+} || { echo "FAIL could not mount the installed disk"; exit 1; }
