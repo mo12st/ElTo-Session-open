@@ -101,4 +101,9 @@ for m in light dark; do
   $S "$U sh -c 'nohup kate >/tmp/kate_d.log 2>&1 </dev/null &'"; sleep 7; sm s14_${m}_kate
   $S "$U sh -c 'nohup dolphin >/tmp/dol_d.log 2>&1 </dev/null &'"; sleep 6; sm s14_${m}_dolphin
   $S 'pkill -x kate; pkill -x dolphin; true'; sleep 2
+  if [ $m = dark ]; then
+    echo "S14 styles: $($S 'pacman -Q breeze plasma-integration 2>&1 | tr "\n" " "; ls /usr/lib/qt6/plugins/styles | tr "\n" " "; kreadconfig6 --file kdeglobals --group Icons --key Theme; kreadconfig6 --file kdeglobals --group KDE --key widgetStyle; kreadconfig6 --file kdeglobals --group Colors:View --key BackgroundNormal')"
+    $S "$U sh -c 'QT_STYLE_OVERRIDE=Fusion nohup dolphin >/tmp/dol_f.log 2>&1 </dev/null &'"; sleep 6; sm s14_dark_dolphin_fusion
+    $S 'pkill -x dolphin; true'; sleep 2
+  fi
 done
