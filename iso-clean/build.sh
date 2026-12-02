@@ -24,7 +24,8 @@ S=$WORK/stage; mkdir -p $S
 pacstrap -c $S base $RUNTIME $BUILD
 touch $WORK/marker; sleep 2
 mkdir -p $S/src; rsync -a --exclude .git "$R/" $S/src/
-arch-chroot $S bash -c 'cd /src && bash session/install.sh && bash elto-discovery/store/install.sh'
+# elto-guardian/install.sh too: elto-doctor, persistent journald, capped coredumps belong on the ISO
+arch-chroot $S bash -c 'cd /src && bash session/install.sh && bash elto-discovery/store/install.sh && bash elto-guardian/install.sh'
 (cd $S && find . -newer $WORK/marker \( -type f -o -type l \) ! -path './src/*' ! -path './var/*' ! -path './tmp/*' ! -path './run/*' ! -path './proc/*' ! -path './sys/*' ! -path './dev/*' ! -path './root/*' ! -path './usr/lib/udev/hwdb.bin' | sort) > $WORK/overlay.list
 # drop anything a package owns (os-release, ...): mkarchiso would hit file conflicts, and identity stays Arch's
 : > $WORK/overlay.f
