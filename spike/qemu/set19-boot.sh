@@ -93,7 +93,9 @@ N="$U sh -c"
 $S "$U notify-send 'Hello from ElTo' 'first message, normal urgency'"; sleep 3
 sm s19_popup
 echo "S19 hist1: $($S 'cat ~/.local/state/elto/notif-history.json 2>&1 | head -c 400; echo; cat ~/.local/state/elto/panel-state.json 2>&1')"
-$S 'mkdir -p ~/.local/state/elto; printf "{\"dnd\":true}" > ~/.local/state/elto/panel-state.json; pkill -KILL -f "[p]anel-widgets/elto-shell.qml"; true'; sleep 9
+$S 'mkdir -p ~/.local/state/elto; printf "{\"dnd\":true}" > ~/.local/state/elto/panel-state.json; pkill -KILL -f "[p]anel-widgets/elto-shell.qml"; true'
+for i in $(seq 1 20); do sleep 2; $S 'pgrep -f "[p]anel-widgets/elto-shell.qml" >/dev/null' && break; done
+sleep 4   # let the restarted panel own org.freedesktop.Notifications before sending
 $S "$U notify-send 'Quiet one' 'normal urgency in DND: no popup'"; $S "$U notify-send -u critical 'Critical one' 'critical shows even in DND'"; sleep 3
 sm s19_dnd
 echo "S19 hist2: $($S 'python3 -c "import json;print([h[\"summary\"] for h in json.load(open(\"/home/dev/.local/state/elto/notif-history.json\"))])" 2>&1')"
