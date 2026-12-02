@@ -84,10 +84,11 @@ rclick() { move $1 $2
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":true,"button":"right"}}]}}' >/dev/null; sleep 0.3
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"right"}}]}}' >/dev/null; sleep 2; }
 
+sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"/tmp/s.ppm\"}}" >/dev/null; convert /tmp/s.ppm -resize 1280x800 /tmp/$1.png; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; echo "===== END-SHOT $1 ====="; }
 # ---- Legacy Hardware Mode: probe as detected in this VM, then force the legacy tier and let the session hand over to i3
 echo "S16 hwprobe: $($S '/opt/elto-session/elto-legacy/elto-hwprobe --json 2>&1 | head -c 600')"
 $S 'sudo pacman -S --noconfirm --needed xorg-server xterm i3-wm picom feh 2>&1 | tail -1'
 $S 'mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo; sudo bash /tmp/repo/session/elto-i3/install-i3.sh 2>&1 | tail -2; sudo bash /tmp/repo/session/elto-i3/install-zenith.sh 2>&1 | tail -3'
-$S "sudo sed -i 's#^Exec=.*#Exec=env ELTO_TIER_FORCE=legacy /usr/local/bin/elto-session#' /usr/share/wayland-sessions/elto.desktop; grep Exec /usr/share/wayland-sessions/elto.desktop; sudo systemctl restart sddm; sleep 45"
-sm s16_legacy_after
+$S "sudo sed -i 's#^Exec=.*#Exec=env ELTO_TIER_FORCE=legacy /usr/local/bin/elto-session#' /usr/share/wayland-sessions/elto.desktop; grep Exec /usr/share/wayland-sessions/elto.desktop; sudo loginctl terminate-user dev; sleep 60"
+sm s16_legacy_after; $S "sudo i3-msg -s /run/user/1000/i3/ipc-socket.* -t get_version 2>&1|head -1; true"
 echo "S16 legacy: $($S 'journalctl -b --no-pager 2>/dev/null | grep -a "elto hwprobe\|ElTo legacy mode" | tail -3; cat ~/.config/elto/legacy-mode; grep -E "Backend|blurEnabled" ~/.config/kwinrc; pgrep -a "i3|picom|Xorg|kwin" | cut -c1-100 | head')"
