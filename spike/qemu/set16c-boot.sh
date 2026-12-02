@@ -88,7 +88,8 @@ sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filen
 $S 'sudo rm -f /usr/share/wayland-sessions/plasma*.desktop /usr/share/xsessions/plasma*.desktop; pkill -f "[w]elcome.qml"; sleep 2'
 openc() { $S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'; $S "$U sh -c 'nohup elto-control $1 >/tmp/ctl_$1.log 2>&1 </dev/null &'"; sleep ${2:-9}; }
 # ---- set16c: ClamAV with real numbers (signatures, scan time, peak RAM), firewall state, backup engine
-$S 'sudo ufw allow 22/tcp >/dev/null 2>&1; true'
+echo "S16c install: $($S 'sudo pacman -S --noconfirm --needed ufw clamav rsync 2>&1 | tail -1')"
+$S 'sudo sh -c "ufw allow 22/tcp; ufw default deny incoming; ufw default allow outgoing; ufw --force enable; systemctl enable ufw" >/dev/null 2>&1; true'
 echo "S16c freshclam: $($S 'timeout 150 sudo freshclam 2>&1 | tail -2; du -sh /var/lib/clamav | cut -f1')"
 $S 'mkdir -p ~/Downloads ~/.local/share/elto/quarantine; printf "%s" "X5O!P%@AP[4\\PZX54(P^)7CC)7}\$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!\$H+H*" > ~/Downloads/eicar-test.com; nohup sh -c "/usr/bin/time -v clamscan -r --infected --move=\$HOME/.local/share/elto/quarantine ~/Downloads > /tmp/clam.out 2>&1" >/dev/null 2>&1 &'
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do sleep 30; $S 'grep -q "Elapsed" /tmp/clam.out' && break; done
