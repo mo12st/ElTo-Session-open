@@ -90,9 +90,9 @@ openc() { $S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'; $S "$U sh -c '
 # ---- set18: supervised panel restart
 $S 'pgrep -a quickshell | cut -c1-120; pgrep -af elto-supervise | cut -c1-100'
 sm s18_before
-$S 'pkill -KILL -f "[p]anel-widgets/elto-shell.qml"; true'; sleep 8
+$S 'pkill -KILL -f "^quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml"; true'; sleep 8
 echo "S18 after one kill: $($S 'pgrep -af "panel-widgets/elto-shell.qml" | cut -c1-120; tail -3 ~/.local/state/elto-supervise.log')"
 sm s18_after_one
-for i in 1 2 3 4 5 6; do $S 'pkill -KILL -f "[p]anel-widgets/elto-shell.qml"; true'; sleep 1.5; done; sleep 5
+for i in 1 2 3 4 5 6; do $S 'pkill -KILL -f "^quickshell -p /opt/elto-session/panel-widgets/elto-shell.qml"; true'; sleep 1.5; done; sleep 5
 echo "S18 after crash loop: $($S 'pgrep -af "panel-widgets/elto-shell.qml" | cut -c1-120; tail -8 ~/.local/state/elto-supervise.log; pgrep -af elto-supervise | cut -c1-100')"
 sm s18_after_loop
