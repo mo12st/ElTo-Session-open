@@ -8,6 +8,10 @@ if [ ! -e "$HOME/.config/elto/no-legacy-mode" ] && ! grep -qw 'elto.nolegacy=1' 
   echo "elto hwprobe: tier=$ELTO_TIER $ELTO_REASONS"
   "$L/elto-legacy-apply" "$ELTO_TIER"
   if [ "$ELTO_TIER" = legacy ] && [ -x /usr/local/bin/elto-i3-session ] && [ -z "$ELTO_NO_I3_HANDOVER" ]; then
+    # this session is Wayland (no X server yet): start a rootless Xorg on this VT and run i3 inside it
+    if [ -z "$DISPLAY" ] && command -v xinit >/dev/null 2>&1; then
+      exec xinit /usr/local/bin/elto-i3-session -- /usr/bin/Xorg "vt${XDG_VTNR:-1}" -keeptty -noreset
+    fi
     exec /usr/local/bin/elto-i3-session
   fi
 fi
