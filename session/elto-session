@@ -33,7 +33,9 @@ dbus-update-activation-environment WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_CURRENT_
 mkdir -p "$HOME/.local/state/elto"
 SUP="$ROOT/session/elto-supervise"; [ -x "$SUP" ] || SUP=""
 $SUP panel quickshell -p "$ROOT/panel-widgets/elto-shell.qml" &
-# XDG autostart (polkit agent, clipboard watchers and other login items): nothing else reads /etc/xdg/autostart in this session
+# polkit: KDE's authentication agent, supervised like the panel (our named prompts come from /usr/share/polkit-1/actions/org.elto.*.policy)
+[ -x /usr/lib/polkit-kde-authentication-agent-1 ] && $SUP polkit-agent /usr/lib/polkit-kde-authentication-agent-1 &
+# XDG autostart (clipboard watchers and other login items): nothing else reads /etc/xdg/autostart in this session
 command -v dex >/dev/null 2>&1 && dex -a -s /etc/xdg/autostart/:"$HOME/.config/autostart" &
 # clipboard history backend for Win+V (cliphist only stores what wl-paste hands it); skipped when not installed
 command -v wl-paste >/dev/null 2>&1 && command -v cliphist >/dev/null 2>&1 && { wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store & }
