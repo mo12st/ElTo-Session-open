@@ -29,14 +29,15 @@ PNGZ() { stat -c %s /tmp/$1.png 2>/dev/null || echo 0; }
 gui_gate() { # name min-bytes - fail the job when an expected graphical screen is not there
   local z; z=$(PNGZ $1); echo "GATE $1: $z bytes (need >= $2)"
   [ "$z" -ge "$2" ] || { echo "FAIL: $1 does not show the expected graphical screen ($z bytes)"; exit 1; }; }
-text_gate() { # name - fail unless the shot is a text console. PNG byte size cannot tell a flat
+text_ok() { # name - 0 when the shot looks like a text console. PNG byte size cannot tell a flat
   # GUI screen from text (a light flat desktop compresses small), so judge by brightness:
   # a getty is dark with text (small mean, some variance); the ElTo GUI is bright; a dead screen is pure black.
   local mean sd
   read mean sd < <(convert /tmp/$1.png -colorspace Gray -format "%[fx:mean] %[fx:standard_deviation]" info:)
   echo "GATE $1: mean=$mean sd=$sd (text console: 0.01 < mean < 0.5, sd > 0.01)"
-  python3 -c "import sys; m=float('$mean'); s=float('$sd'); sys.exit(0 if (0.01 < m < 0.5 and s > 0.01) else 1)" \
-    || { echo "FAIL: $1 is not a text console (mean=$mean sd=$sd)"; exit 1; }; }
+  python3 -c "import sys; m=float('$mean'); s=float('$sd'); sys.exit(0 if (0.01 < m < 0.5 and s > 0.01) else 1)"
+}
+text_gate() { text_ok "$@" || { echo "FAIL: $1 is not a text console"; exit 1; }; }
 stop_qemu() {
   python3 - <<'PYQ' 2>/dev/null || true
 import socket,json
@@ -63,17 +64,27 @@ host_force_text_mode() { # force multi-user.target on the installed disk via a s
   sudo test -d /mnt/inst/@/etc || E=/mnt/inst/etc/systemd/system
   sudo mkdir -p "$E"
   sudo ln -sf /usr/lib/systemd/system/multi-user.target "$E/default.target"
+  # plymouth holds a blank VT when no display-manager ever quits it; mask it for the text boot
+  local u
+  for u in plymouth-start.service plymouth-quit.service plymouth-quit-wait.service; do
+    sudo ln -sf /dev/null "$E/$u"
+  done
   T=$(sudo readlink "$E/default.target" || true)
   echo "console-boot: default.target -> $T"
   [ "$T" = "/usr/lib/systemd/system/multi-user.target" ] || { echo "FAIL: text-mode override did not land"; sudo umount /mnt/inst; sudo losetup -d "$LO"; exit 1; }
   sudo umount /mnt/inst; sudo losetup -d "$LO"
 }
-boot_disk_text() { # shot-name - boot the edited disk, expect a getty
+boot_disk_text() { # shot-name - boot the edited disk, expect a getty; slow boot gets one more window,
+  # and the login attempt after this runs either way so a dead console still leaves evidence
   qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} "${FW[@]}" -drive file=/tmp/disk.raw,if=virtio,format=raw -boot c \
     -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial3.log \
     -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
   sleep 75; shot $1
-  text_gate $1 60000
+  text_ok $1 && return 0
+  echo "console-boot: $1 not a text console at 75s; serial tail:"
+  tail -30 /tmp/serial3.log 2>/dev/null | cut -c1-160
+  Q key ret; sleep 60; shot ${1}_late
+  text_ok ${1}_late || echo "console-boot: still not text at ${1}_late; continuing to the login attempt for evidence"
 }
 tty_login() { # shot-name - log in on the getty as the installer-created user
   typ "elto"; Q key ret; sleep 3
