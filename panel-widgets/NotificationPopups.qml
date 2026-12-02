@@ -3,6 +3,7 @@
 // Only one notification daemon can own the bus name: stop any other daemon (for example plasmashell's) before testing.
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Io
 import Quickshell.Services.Notifications
 import Quickshell.Widgets
 import QtQuick
