@@ -1,0 +1,19 @@
+#!/bin/bash
+# Applies the effect level for a tier to the current user. Idempotent. Needs kwriteconfig6 (kde) for KWin keys.
+# normal: nothing changed (user choices stay). reduced/legacy: turn off blur, translucency, animations, wobbly etc.
+tier=${1:-$("$(dirname "$0")/elto-hwprobe" --tier)}
+[ "$tier" = normal ] && { rm -f "$HOME/.config/elto/legacy-mode"; exit 0; }
+mkdir -p "$HOME/.config/elto"; echo "$tier" > "$HOME/.config/elto/legacy-mode"
+KW=$(command -v kwriteconfig6 || command -v kwriteconfig5)
+if [ -n "$KW" ]; then
+  for e in blur contrast slidingpopups fadingpopups login logout maximize minimize squash scale glide fade dimscreen magiclamp wobblywindows translucency; do
+    "$KW" --file kwinrc --group Plugins --key "${e}Enabled" false
+  done
+  "$KW" --file kdeglobals --group KDE --key AnimationDurationFactor 0
+  "$KW" --file kwinrc --group Compositing --key LatencyPolicy ExtremelyLow
+  # legacy: do not use the GL compositor with an old GPU
+  [ "$tier" = legacy ] && "$KW" --file kwinrc --group Compositing --key Backend XRender
+fi
+# baloo file indexer eats disk on HDDs
+command -v balooctl6 >/dev/null && balooctl6 disable >/dev/null 2>&1
+echo "ElTo legacy mode: $tier"
