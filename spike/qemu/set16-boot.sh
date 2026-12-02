@@ -61,7 +61,7 @@ sudo systemctl start sddm; sleep 30
 systemctl is-active sddm; cat /etc/sddm.conf.d/elto.conf'
 shot /tmp/vm1.ppm full1_greeter
 key() { qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}]}}" >/dev/null; sleep 0.4; }
-$S "mkdir -p ~/.config/elto; echo {} > ~/.config/elto/theme.json"
+$S "mkdir -p ~/.config/elto; echo {} > ~/.config/elto/theme.json"; $S "printf '[Daemon]\\nAutolock=false\\nLockOnResume=false\\n' > ~/.config/kscreenlockerrc"
 echo "== wrong password"
 for k in x x x ret; do key $k; done; sleep 3
 shot /tmp/vm2.ppm full2_wrong
