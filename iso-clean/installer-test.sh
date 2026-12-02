@@ -93,10 +93,12 @@ if [ -n "${ELTO_UEFI:-}" ]; then
     sleep 20; shot uefi_boot$t
     D=$(convert /tmp/uefi_cmdline.png /tmp/uefi_boot$t.png -compose difference -composite -format "%[fx:mean]" info: 2>/dev/null || echo 1)
     echo "UEFI boot try $t: screen diff vs editor = $D"
-    python3 -c "import sys; sys.exit(0 if float('$D') > 0.02 else 1)" && { booted=1; break; }
-    echo "still in the systemd-boot editor, pressing Enter again"
+    python3 -c "import sys; sys.exit(0 if float('$D') > 0.002 else 1)" && { booted=1; break; }
+    echo "screen unchanged, pressing Enter again"
   done
-  [ -n "$booted" ] || { echo "FAIL: could not boot the edited UEFI systemd-boot entry"; exit 1; }
+  [ -n "$booted" ] || { echo "FAIL: could not leave the UEFI systemd-boot editor"; exit 1; }
+  # the typed cmdline gives the kernel console=ttyS0 only, so the screen can stay black until
+  # the graphical installer comes up; the inst_a0 GUI gate below is the real boot proof.
 elif [ -n "${ELTO_NOARG:-}" ]; then shot inst_cmdline; Q key ret; else Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret; fi
 sleep 150; shot inst_a0
 gui_gate inst_a0 60000
