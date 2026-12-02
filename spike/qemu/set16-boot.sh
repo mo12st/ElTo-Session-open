@@ -95,10 +95,8 @@ echo "S15 ufw enable: $($S 'sudo sh -c "ufw default deny incoming; ufw default a
 openc firewall 9; sm s15_firewall_on
 $S "$U sh -c 'nohup elto-control firewall >/dev/null 2>&1 </dev/null &'"; 
 # antivirus: update signatures (network), scan a folder containing the standard EICAR test file, show quarantine
-echo "S15 freshclam: $($S 'sudo freshclam 2>&1 | tail -4; ls -l /var/lib/clamav | head')"
-$S 'mkdir -p ~/Downloads; printf "%s" "X5O!P%@AP[4\\PZX54(P^)7CC)7}\$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!\$H+H*" > ~/Downloads/eicar-test.com; /usr/bin/time -v clamscan -r --infected --move=$HOME/.local/share/elto/quarantine ~/Downloads 2>&1 | egrep "FOUND|Infected|Maximum resident|Elapsed|Time:" | head'
-openc antivirus 9; sm s15_antivirus_after
 # ---- update center and backup pages
+$S 'sudo pacman -S --noconfirm --needed pacman-contrib 2>&1 | tail -1'
 for pg in sysupdate backup; do openc $pg 10; sm s16_$pg; echo "S16 $pg log: $($S "grep -ai 'error\|ReferenceError\|TypeError\|not a type' /tmp/ctl_$pg.log | head -4 | cut -c1-200")"; done
 echo "S16 elto-update: $($S 'python3 /opt/elto-session/elto-control/elto-update pending 2>&1 | head -3; python3 /opt/elto-session/elto-control/elto-update news 2 2>&1 | head -c 300; echo; python3 /opt/elto-session/elto-control/elto-update pacnew 2>&1 | head -c 200')"
 echo "S16 backup helper: $($S 'ls /opt/elto-session/elto-control/backup 2>&1 | head; which rsync')"
@@ -108,3 +106,8 @@ for w in meadow aero paper signal; do for m in light dark; do
   $S "mkdir -p ~/.config/elto; printf '{\"options\":{\"mode\":\"$m\",\"wallpaper\":\"elto-$w-$m.svg\"}}' > ~/.config/elto/theme.json; sleep 7"; sm s16_wall_${w}_$m
 done; done
 $S "rm -f ~/.config/elto/theme.json; sleep 3"
+
+# ClamAV last: the signature download is slow and the idle lock can engage during it
+echo "S15 freshclam: $($S 'timeout 90 sudo freshclam 2>&1 | tail -4; ls -l /var/lib/clamav | head')"
+$S 'mkdir -p ~/Downloads; printf "%s" "X5O!P%@AP[4\\PZX54(P^)7CC)7}\$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!\$H+H*" > ~/Downloads/eicar-test.com; /usr/bin/time -v clamscan -r --infected --move=$HOME/.local/share/elto/quarantine ~/Downloads 2>&1 | egrep "FOUND|Infected|Maximum resident|Elapsed|Time:" | head'
+openc antivirus 9; sm s15_antivirus_after
