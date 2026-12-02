@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=ElTo Recovery
+Comment=Minimal session for fixing a broken desktop: a window manager and a terminal with elto-doctor. No panel.
+Exec=/usr/local/bin/elto-recovery
+Type=Application
+DesktopNames=ElTo-Recovery
+Icon=elto
