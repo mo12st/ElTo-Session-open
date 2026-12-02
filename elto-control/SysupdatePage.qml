@@ -59,7 +59,7 @@ Item {
     Process { id: act; onExited: { page.diffText = ""; page.refresh() } }
     function runUpdate() {
         // Full upgrade, interactive, in a terminal. foot first (light), then konsole, then xterm.
-        term.command = ["sh", "-c", "C='pkexec pacman -Syu; echo; echo Done. Press Enter.; read x'; foot -e sh -c \"$C\" || konsole -e sh -c \"$C\" || xterm -e sh -c \"$C\""]
+        term.command = ["sh", "-c", "C='pkexec /usr/lib/elto/elto-priv-update; echo; echo Done. Press Enter.; read x'; foot -e sh -c \"$C\" || konsole -e sh -c \"$C\" || xterm -e sh -c \"$C\""]
         term.running = true
     }
     function showDiff(f) { page.diffFile = f; df.command = [page.helper, "diff", f]; df.running = true }

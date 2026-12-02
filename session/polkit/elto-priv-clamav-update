@@ -1,0 +1,3 @@
+#!/bin/sh
+# Root helper: download the ClamAV signature database (freshclam). GPL-3.0-or-later.
+exec freshclam

@@ -48,7 +48,7 @@ Item {
     }
     function updateDb() {
         page.err = ""; page.result = ""; page.scanning = true
-        upd.command = ["sh", "-c", "pkexec freshclam 2>&1 || sudo -n freshclam 2>&1"]
+        upd.command = ["sh", "-c", "pkexec /usr/lib/elto/elto-priv-clamav-update 2>&1 || sudo -n /usr/lib/elto/elto-priv-clamav-update 2>&1"]
         upd.running = true
     }
     Flickable {

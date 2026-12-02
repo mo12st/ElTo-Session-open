@@ -1,0 +1,8 @@
+#!/bin/sh
+# Root helper for the ElTo Firewall page. Only these two verbs. GPL-3.0-or-later.
+case "$1" in
+  on)  ufw default deny incoming && ufw default allow outgoing && ufw --force enable && systemctl enable ufw ;;
+  off) ufw --force disable ;;
+  rules) ufw status verbose ;;
+  *) echo "usage: elto-priv-firewall on|off|rules" >&2; exit 2 ;;
+esac

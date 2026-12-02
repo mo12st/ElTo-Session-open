@@ -38,6 +38,7 @@ gtk-update-icon-cache -q -t -f /usr/share/icons/ElToApps >/dev/null 2>&1 || true
 install -m644 "$R/elto-worlds/elto-worlds.desktop" /usr/share/applications/elto-worlds.desktop
 install -m755 "$R/session/elto-session" /usr/local/bin/elto-session
 install -m644 "$R/session/elto.desktop" /usr/share/wayland-sessions/elto.desktop
+install -d /usr/lib/elto /usr/share/polkit-1/actions; install -m755 "$R"/session/polkit/elto-priv-* /usr/lib/elto/; install -m644 "$R/session/polkit/org.elto.system.policy" /usr/share/polkit-1/actions/org.elto.system.policy
 install -m755 "$R/session/elto-recovery" /usr/local/bin/elto-recovery
 install -m644 "$R/session/elto-recovery.desktop" /usr/share/wayland-sessions/elto-recovery.desktop
 # taskbar backend: Waybar (default) or the ElTo dock taskbar; Waybar itself is the distro package (lists/10-session.packages)

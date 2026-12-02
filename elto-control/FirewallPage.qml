@@ -32,7 +32,7 @@ Item {
     }
     function root(cmd, mode) {
         page.err = ""; page.busy = true; act.mode = mode
-        act.command = ["sh", "-c", "pkexec sh -c '" + cmd + "' || sudo -n sh -c '" + cmd + "'"]
+        act.command = ["sh", "-c", "pkexec /usr/lib/elto/elto-priv-firewall " + cmd + " || sudo -n /usr/lib/elto/elto-priv-firewall " + cmd]
         act.running = true
     }
     Column {
@@ -43,13 +43,13 @@ Item {
             title: "Firewall"; subtitle: page.enabled ? "On: unsolicited incoming connections are blocked" : "Off: nothing is blocked"
             ElToggle {
                 checked: page.enabled; enabled: !page.busy
-                onToggled: page.root(page.enabled ? "ufw --force disable" : "ufw default deny incoming; ufw default allow outgoing; ufw --force enable; systemctl enable ufw", "toggle")
+                onToggled: page.root(page.enabled ? "off" : "on", "toggle")
             }
         }
         Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: "Could not change it: " + page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
         Row {
             visible: page.installed; spacing: 10
-            PillBtn { label: "Show rules"; icon: "shield-check"; onClicked: page.root("ufw status verbose", "rules") }
+            PillBtn { label: "Show rules"; icon: "shield-check"; onClicked: page.root("rules", "rules") }
         }
         Text { visible: page.rules !== ""; width: parent.width; wrapMode: Text.WrapAnywhere; text: page.rules; color: Theme.textMuted; font.family: "monospace"; font.pixelSize: 12 }
     }
