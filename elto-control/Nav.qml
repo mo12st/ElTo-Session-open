@@ -20,7 +20,9 @@ Singleton {
         appearance: ["personalization", "appearance"], themes: ["personalization", "themes"], sound: ["system", "sound"],
         network: ["network", "network"], bluetooth: ["devices", "bluetooth"], power: ["system", "power"],
         advanced: ["about", "system"], about: ["about", "about"],
-        welcome: ["welcome", ""], worlds: ["worlds", ""]
+        welcome: ["welcome", ""], worlds: ["worlds", ""],
+        firewall: ["privacy", "firewall"], antivirus: ["privacy", "antivirus"], storage: ["system", "storage"],
+        datetime: ["language", "datetime"], defaultapps: ["apps", "defaultapps"], sysupdate: ["update", "sysupdate"]
     })
     readonly property var navIcons: ({ home: "panels-top-left", welcome: "sparkles", worlds: "globe", system: "monitor", devices: "bluetooth",
         network: "wifi", personalization: "palette", apps: "layout-grid", accounts: "user", language: "languages",

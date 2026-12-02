@@ -572,7 +572,7 @@
     },
     {
      "id": "cat-storage",
-     "kind": "planned",
+     "kind": "page",
      "label": {
       "en": "Storage",
       "ar_EG": "التخزين"
@@ -582,7 +582,8 @@
      "desc": {
       "en": "Planned: Filelight for usage; cleanup is a small script over tmp, cache and the pacman cache",
       "ar_EG": "مخطط"
-     }
+     },
+     "page": "storage"
     },
     {
      "id": "cat-clipboard",
@@ -1068,13 +1069,13 @@
       "en": "Default apps",
       "ar_EG": "التطبيقات الافتراضية"
      },
-     "module": "kcm_componentchooser",
      "package": "plasma-workspace",
      "desc": {
       "en": "Browser, mail, file manager, terminal",
       "ar_EG": "المتصفح والإيميل وملفاتك والترمنال"
      },
-     "kind": "kcm"
+     "kind": "page",
+     "page": "defaultapps"
     },
     {
      "id": "startup",
@@ -1145,7 +1146,7 @@
      "id": "cat-cloudsyncwindowsbackup",
      "kind": "info",
      "label": {
-      "en": "Cloud sync (Windows backup)",
+      "en": "Cloud sync and backup",
       "ar_EG": "مزامنة السحابة"
      },
      "catalogue": "Cloud sync (Windows backup)",
@@ -1180,7 +1181,7 @@
     },
     {
      "id": "cat-dateandtime",
-     "kind": "kcm",
+     "kind": "page",
      "label": {
       "en": "Date and time",
       "ar_EG": "التاريخ والوقت"
@@ -1191,7 +1192,7 @@
       "en": "Automatic time, time zone, formats",
       "ar_EG": "التاريخ والوقت"
      },
-     "module": "kcm_clock"
+     "page": "datetime"
     },
     {
      "id": "cat-speech",
@@ -1323,7 +1324,7 @@
      "id": "cat-screenreadernarrator",
      "kind": "planned",
      "label": {
-      "en": "Screen reader (Narrator)",
+      "en": "Screen reader",
       "ar_EG": "قارئ الشاشة"
      },
      "catalogue": "Screen reader (Narrator)",
@@ -1395,7 +1396,7 @@
      "catalogue": "App permissions",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: xdg-desktop-portal where apps use portals; coarser than Windows, note the difference",
+      "en": "Planned: xdg-desktop-portal where apps use portals; coarser than a phone, note the difference",
       "ar_EG": "مخطط"
      }
     },
@@ -1415,7 +1416,7 @@
     },
     {
      "id": "cat-firewall",
-     "kind": "planned",
+     "kind": "page",
      "label": {
       "en": "Firewall",
       "ar_EG": "الجدار الناري"
@@ -1423,23 +1424,25 @@
      "catalogue": "Firewall",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: ufw with a simple toggle front end",
-      "ar_EG": "مخطط"
-     }
+      "en": "ufw: on or off and the rule list",
+      "ar_EG": "جدار ناري"
+     },
+     "page": "firewall"
     },
     {
      "id": "cat-antiviruswindowssecurity",
-     "kind": "info",
+     "kind": "page",
      "label": {
-      "en": "Antivirus (Windows Security)",
-      "ar_EG": "مضاد الفيروسات"
+      "en": "Virus protection",
+      "ar_EG": "الحماية من الفيروسات"
      },
      "catalogue": "Antivirus (Windows Security)",
      "effort": "Cheap",
      "desc": {
-      "en": "Not needed for parity; ClamAV can be added as an optional extra.",
-      "ar_EG": "غير مطلوب"
-     }
+      "en": "ClamAV, scan on demand",
+      "ar_EG": "ClamAV"
+     },
+     "page": "antivirus"
     }
    ]
   },
@@ -1452,7 +1455,7 @@
    "items": [
     {
      "id": "cat-checkforupdatesandinstal",
-     "kind": "planned",
+     "kind": "page",
      "label": {
       "en": "Check for updates and install",
       "ar_EG": "التحقق من التحديثات"
@@ -1462,11 +1465,12 @@
      "desc": {
       "en": "Planned: pacman -Syu through Discover, or a Quickshell updater module with a tray badge",
       "ar_EG": "مخطط"
-     }
+     },
+     "page": "sysupdate"
     },
     {
      "id": "cat-updatehistory",
-     "kind": "planned",
+     "kind": "page",
      "label": {
       "en": "Update history",
       "ar_EG": "سجل التحديثات"
@@ -1476,7 +1480,8 @@
      "desc": {
       "en": "Planned: A small viewer over the pacman log",
       "ar_EG": "مخطط"
-     }
+     },
+     "page": "sysupdate"
     },
     {
      "id": "cat-pauseupdatesandactivehou",
