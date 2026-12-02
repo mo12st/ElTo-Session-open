@@ -1,5 +1,7 @@
 # Release process
 
+**Gate:** no publishing of any channel (including enabling `pkg-testing-publish`) before every item in the "Publishing gates" list in VERIFICATION.md is checked.
+
 **Testing** is automatic: push to `main` -> `pkg-ci` passes -> `pkg-testing-publish` (if enabled) signs with the testing key and pushes `testing/` to `mo12st/elto-repo`.
 
 **Stable** is manual and explicit. A release is two commits because a commit cannot contain its own hash:

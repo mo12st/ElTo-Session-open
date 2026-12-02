@@ -7,10 +7,11 @@ Status: **implemented in this branch, not yet run in CI, not published.** See [V
 | Package | What it is |
 |---|---|
 | `elto-session` | The session: KWin + Quickshell shell, Control, Trail, themes, lock screen, SDDM greeter, snapshots tooling, polkit policies. Registers `elto` and `recovery` Wayland sessions. |
-| `elto` | Metapackage: `elto-session` (same version) plus the default apps (list `40-apps`: dolphin, firefox, foot, ...). |
+| `elto-settings` | The KDE settings modules behind ElTo Control > System (list `35-settings`: plasma-desktop, kscreen, plasma-nm, ...). Optional for the session; its pages are disabled without it. |
+| `elto` | Metapackage: `elto-session` + `elto-settings` (same version) + the light default apps from `40-apps`. Firefox is an optional dependency, not installed by default. |
 | `elto-plymouth` | Boot splash theme files only. It does not edit the initramfs or kernel arguments. |
 
-Runtime dependencies are generated from `elto-packages/lists/` (10-session, 20-services, 30-fonts, 35-settings), the same lists the ISO uses. Snapshots (`snapper`, `btrfs-progs`, `snap-pac`, `grub-btrfs`), the store (`discover`, `flatpak`) and the splash are optional dependencies and are never forced.
+Runtime dependencies are generated from `elto-packages/lists/` (`elto-session`: 10-session, 20-services, 30-fonts; `elto-settings`: 35-settings; `elto`: 40-apps without Firefox), the same lists the ISO uses. What each dependency is for, with evidence and open questions: [DEPENDENCIES.md](DEPENDENCIES.md). Snapshots (`snapper`, `btrfs-progs`, `snap-pac`, `grub-btrfs`), the store (`discover`, `flatpak`) and the splash are optional dependencies and are never forced.
 
 What the packages deliberately do **not** do: change `/usr/lib/os-release`, `/etc/hostname` or `/etc/issue`; change the setuid bit of `polkit-agent-helper-1`; edit `mkinitcpio.conf` or GRUB; enable services; add a Flathub remote; shadow Dolphin; mask `plasma-plasmashell.service`; run `elto-snapshots setup`; touch anything under `$HOME`. The ISO build still uses `session/install.sh`, which does some of these. `packaging/scripts/drift-check.sh` compares the two on every CI run, with the intentional differences in `packaging/arch/drift-allowlist.txt`.
 
@@ -44,7 +45,9 @@ SigLevel = Required DatabaseRequired
 Server = https://mo12st.github.io/elto-repo/stable/$arch
 
 # 3. install and update
-sudo pacman -Syu elto-session      # or: sudo pacman -S elto  for session + default apps
+sudo pacman -Syu elto-session      # minimal session (System settings pages disabled)
+# or: sudo pacman -S elto           # session + settings modules + light default apps
+# optional: sudo pacman -S firefox
 sudo systemctl enable sddm.service # once, if you want the graphical login; then choose "ElTo"
 ```
 
@@ -80,7 +83,7 @@ The package does not change `polkit-agent-helper-1`. VM-verified (Arch VM, L2, r
 
 ## Compatibility
 
-Target: x86_64, current Arch, Wayland, Core 2 Duo / Intel G45 class hardware, 8 GB RAM. **No package has been run on real hardware.** `elto-session` pulls `plasma-workspace` and `plasma-desktop` (settings pages), which are large; this is an existing project decision (see `elto-packages/`). The package version of the stack is only as proven as the VM runs listed in VERIFICATION.md.
+Target: x86_64, current Arch, Wayland, Core 2 Duo / Intel G45 class hardware, 8 GB RAM. **No package has been run on real hardware.** `elto-session` still pulls `plasma-workspace` (60 MB) through `plasma-integration`; `plasma-desktop` and the other settings modules only come with `elto-settings`/`elto`. See DEPENDENCIES.md. The package version of the stack is only as proven as the VM runs listed in VERIFICATION.md.
 
 ## Known limitations
 
