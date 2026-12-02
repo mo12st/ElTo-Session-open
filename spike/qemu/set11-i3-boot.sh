@@ -44,7 +44,7 @@ PY
 sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"/tmp/s.ppm\"}}" >/dev/null; convert /tmp/s.ppm -resize 1280x800 /tmp/$1.png; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; }
 # ---- set11: ElTo i3 session (X11 + zenith-shell pinned, unmodified) on stock Arch, SDDM autologin into elto-i3
 (cd $REPO/pr && tar --exclude=.git -czf /tmp/repo.tgz .) && $SC /tmp/repo.tgz dev@127.0.0.1:/tmp/
-$S 'sudo pacman -Syu --noconfirm --needed sddm foot qt6-wayland ttf-ibm-plex ttf-dejavu xorg-server xterm 2>&1 | tail -2
+$S 'sudo pacman -Syu --noconfirm --needed sddm foot qt6-wayland ttf-ibm-plex ttf-dejavu xorg-server xterm xorg-xhost xorg-xwininfo 2>&1 | tail -2
 mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo
 sudo bash /tmp/repo/session/elto-i3/install-i3.sh
 echo "== install zenith"; sudo bash /tmp/repo/session/elto-i3/install-zenith.sh 2>&1 | tail -25
@@ -58,6 +58,7 @@ sm s11_i3_boot
 $S 'pgrep -a "i3|picom|python|Xorg" | cut -c1-140; echo --- session log; cat ~/.local/state/elto-i3-session.log | tail -10; echo --- zenith log; tail -30 ~/.local/state/zenith.log; loginctl list-sessions --no-legend; for s in $(loginctl list-sessions --no-legend | cut -d" " -f1); do loginctl show-session $s -p Type -p Desktop -p State; done'
 sleep 20; sm s11_i3_later
 U='sudo -u dev DISPLAY=:0 XAUTHORITY=/home/dev/.Xauthority XDG_RUNTIME_DIR=/run/user/1000'
+$S 'A=$(ps -C Xorg -o args= | sed -n "s/.*-auth \([^ ]*\).*/\1/p"); echo AUTH=$A; sudo DISPLAY=:0 XAUTHORITY=$A xhost +local: '
 $S "$U sh -c 'nohup xterm >/tmp/xterm.err 2>&1 </dev/null &'"; sleep 4
 $S "$U sh -c 'cat /tmp/xterm.err | head; pgrep -a xterm; i3-msg -t get_tree | head -c 1500; echo; i3-msg -t get_workspaces; xwininfo -root -tree | head -20; i3 --version'" 2>&1 | cut -c1-400
 sm s11_i3_foot
