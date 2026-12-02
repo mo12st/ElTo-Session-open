@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""elto-update: helper for the Safe Update Center in ElTo Control.
+Read-only commands run as the user. Anything that writes goes through pkexec by the caller.
+Full-system upgrades only: this tool never runs `pacman -Sy` alone and never installs single packages.
+  pending            checkupdates (temp db, no partial sync) -> one 'name old -> new' per line
+  news [N]           last N Arch news items from archlinux.org/feeds/news/ -> JSON; marks items newer than the last applied update
+  mark               record 'now' as last-read time for news (user level)
+  pacnew             list *.pacnew / *.pacsave under /etc, JSON
+  diff FILE          unified diff between a config and its .pacnew
+  keep FILE          (root) delete FILE.pacnew, keep current config
+  use FILE           (root) back up current to FILE.elto-bak, install FILE.pacnew
+ELTO_NEWS_URL / ELTO_ETC override the feed and /etc (tests)."""
+import sys, os, json, subprocess, shutil, urllib.request, xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+import difflib, time
+
+URL = os.environ.get("ELTO_NEWS_URL", "https://archlinux.org/feeds/news/")
+ETC = os.environ.get("ELTO_ETC", "/etc")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")), "elto", "update-news-read")
+
+def last_read():
+    try: return float(open(STATE).read().strip())
+    except Exception: return 0.0
+
+def cmd_pending():
+    exe = shutil.which("checkupdates")
+    if not exe:
+        print("ERR checkupdates missing (install pacman-contrib)", file=sys.stderr); return 2
+    r = subprocess.run([exe], capture_output=True, text=True)
+    if r.returncode == 2: return 0  # no updates
+    sys.stdout.write(r.stdout); return 0 if r.returncode in (0, 2) else r.returncode
+
+def cmd_news(n=8):
+    try:
+        if URL.startswith("file://"): data = open(URL[7:], "rb").read()
+        else: data = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": "elto-update"}), timeout=15).read()
+        root = ET.fromstring(data)
+    except Exception as e:
+        print(json.dumps({"ok": False, "error": "Could not fetch Arch news: %s" % e, "items": []})); return 0
+    seen = last_read(); items = []
+    for it in root.iter("item"):
+        try: ts = parsedate_to_datetime(it.findtext("pubDate")).timestamp()
+        except Exception: ts = 0
+        items.append({"title": (it.findtext("title") or "").strip(), "link": (it.findtext("link") or "").strip(),
+                      "date": time.strftime("%Y-%m-%d", time.gmtime(ts)), "new": ts > seen})
+        if len(items) >= n: break
+    print(json.dumps({"ok": True, "unread": sum(i["new"] for i in items), "items": items})); return 0
+
+def cmd_mark():
+    os.makedirs(os.path.dirname(STATE), exist_ok=True); open(STATE, "w").write(str(time.time())); return 0
+
+def cmd_pacnew():
+    out = []
+    for d, _, fs in os.walk(ETC):
+        for f in fs:
+            for suf in (".pacnew", ".pacsave"):
+                if f.endswith(suf):
+                    p = os.path.join(d, f); base = p[:-len(suf)]
+                    out.append({"file": base, "kind": suf[1:], "exists": os.path.exists(base)})
+    print(json.dumps(sorted(out, key=lambda x: x["file"]))); return 0
+
+def safe(f):
+    f = os.path.realpath(f)
+    if not f.startswith(os.path.realpath(ETC) + os.sep): sys.exit("refusing: path outside " + ETC)
+    return f
+
+def cmd_diff(f):
+    f = safe(f); a = open(f).read().splitlines(1) if os.path.exists(f) else []
+    b = open(f + ".pacnew").read().splitlines(1)
+    sys.stdout.writelines(difflib.unified_diff(a, b, "current", "new (.pacnew)")); return 0
+
+def cmd_keep(f):
+    f = safe(f); os.remove(f + ".pacnew"); return 0
+
+def cmd_use(f):
+    f = safe(f)
+    if os.path.exists(f): shutil.copy2(f, f + ".elto-bak")
+    shutil.copystat(f, f + ".pacnew") if os.path.exists(f) else None
+    os.replace(f + ".pacnew", f); return 0
+
+def main(a):
+    c = a[1] if len(a) > 1 else ""
+    if c == "pending": return cmd_pending()
+    if c == "news": return cmd_news(int(a[2]) if len(a) > 2 else 8)
+    if c == "mark": return cmd_mark()
+    if c == "pacnew": return cmd_pacnew()
+    if c in ("diff", "keep", "use") and len(a) > 2: return {"diff": cmd_diff, "keep": cmd_keep, "use": cmd_use}[c](a[2])
+    print(__doc__); return 1
+sys.exit(main(sys.argv))
