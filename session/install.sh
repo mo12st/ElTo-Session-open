@@ -7,6 +7,8 @@ cp -r "$R/panel-widgets" "$R/wallpaper" "$R/wallpapers" "$R/palette" "$R/themes"
 # worlds manager, world tools and the optional wallpaper-engine bridge (Wallpaper.qml runs elto-worlds/elto-wallpaper-engine)
 rm -rf /opt/elto-session/elto-worlds; cp -r "$R/elto-worlds" /opt/elto-session/elto-worlds; rm -rf /opt/elto-session/elto-worlds/tests
 chmod 755 /opt/elto-session/elto-worlds/elto-wallpaper-engine /opt/elto-session/elto-worlds/elto-world
+# Legacy Hardware Mode (probe + effect reduction + X11 handover), sourced by elto-session
+rm -rf /opt/elto-session/elto-legacy; cp -r "$R/elto-legacy" /opt/elto-session/elto-legacy; rm -rf /opt/elto-session/elto-legacy/tests; chmod 755 /opt/elto-session/elto-legacy/elto-hwprobe /opt/elto-session/elto-legacy/elto-legacy-apply
 install -d /opt/elto-session/lock; cp -r "$R/lock/assets" /opt/elto-session/lock/
 rm -f /usr/share/applications/elto-customize.desktop  # Customize entry removed (owner request)
 install -d /usr/share/icons/hicolor/scalable/apps
