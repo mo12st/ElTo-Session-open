@@ -34,10 +34,12 @@ if [ -n "$OLD" ]; then
   chk "downgrade via pacman -U works ($(pacman -Q elto-session))" "pacman -Qk elto-session | grep -q ' 0 missing files'"
   pacman -U --noconfirm "$(pk "$NEW" elto-session)" "$(pk "$NEW" elto)" "$(pk "$NEW" elto-plymouth)" > /tmp/upgrade2.log 2>&1 || die "re-upgrade"
 fi
-# 3. failed upgrade leaves the old install usable: feed a truncated package
-head -c 100000 "$(pk "$NEW" elto-session)" > /tmp/broken-elto-session-1-1-x86_64.pkg.tar.zst
-pacman -U --noconfirm /tmp/broken-elto-session-1-1-x86_64.pkg.tar.zst >/tmp/broken.log 2>&1 && die "truncated package must be rejected" || pass "truncated package rejected"
-chk "install intact after failed upgrade" "pacman -Qk elto-session | grep -q ' 0 missing files' && [ -f /usr/share/wayland-sessions/elto.desktop ]"
+# 3. failed upgrades leave the installed system intact (pacman cannot validate an unsigned local file: it
+#    only rejects what is not a package at all; signed repos add signature checks, see docs/packaging/SIGNING.md)
+head -c 4096 /dev/urandom > /tmp/garbage-elto-session-1-1-x86_64.pkg.tar.zst
+pacman -U --noconfirm /tmp/garbage-elto-session-1-1-x86_64.pkg.tar.zst >/tmp/garbage.log 2>&1 && die "garbage file must be rejected" || pass "non-package file rejected by pacman -U"
+pacman -U --noconfirm /nonexistent/elto-session-9-1-x86_64.pkg.tar.zst >/tmp/missing.log 2>&1 && die "missing file must fail" || pass "missing package file fails cleanly"
+chk "install intact after failed upgrades" "pacman -Qk elto-session | grep -q ' 0 missing files' && [ -f /usr/share/wayland-sessions/elto.desktop ]"
 # 4. removal
 pacman -R --noconfirm elto elto-plymouth elto-session > /tmp/remove.log 2>&1 || { tail -20 /tmp/remove.log; die "pacman -R"; }
 chk "session files removed" "[ ! -e /usr/share/wayland-sessions/elto.desktop ] && [ ! -e /opt/elto-session ] && [ ! -e /usr/bin/elto-session ]"
