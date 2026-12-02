@@ -14,10 +14,12 @@ Singleton {
     readonly property string lang: (Settings.language === "ar_EG" || Settings.language === "ar") ? "ar_EG" : "en"
     readonly property bool rtl: false
 
-    function t(key) {
+    function t(key, vars) {
         var l = root.strings[root.lang] || {}
         var e = root.strings["en"] || {}
-        return l[key] !== undefined ? l[key] : (e[key] !== undefined ? e[key] : key)
+        var s = l[key] !== undefined ? l[key] : (e[key] !== undefined ? e[key] : key)
+        if (vars) for (var k in vars) s = s.split("{" + k + "}").join(String(vars[k]))
+        return s
     }
 
     FileView {

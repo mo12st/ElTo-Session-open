@@ -77,7 +77,7 @@ Scope {
                         // header
                         Item {
                             width: parent.width; height: 28
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: "Quick settings"; font.family: Theme.sans; font.pixelSize: 16; font.weight: Font.DemiBold; color: Theme.qpText }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: Lang.t("panel.quick_settings", "Quick settings"); font.family: Theme.sans; font.pixelSize: 16; font.weight: Font.DemiBold; color: Theme.qpText }
                             Row {
                                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                 spacing: 4
@@ -96,10 +96,10 @@ Scope {
                             readonly property real tw: (width - spacing) / 2
                             Repeater {
                                 model: [
-                                    { k: "wifi", ic: "wifi", label: "Wi-Fi", on: root.ctl.wifiRadio === "on", sub: root.ctl.wifiRadio === "on" ? "On" : root.ctl.wifiRadio === "off" ? "Off" : "Not available", ok: root.ctl.wifiRadio !== "n/a" },
-                                    { k: "bt", ic: "bluetooth", label: "Bluetooth", on: root.adapter !== null && root.adapter.enabled, sub: root.adapter === null ? "Not available" : (root.adapter.enabled ? "On" : "Off"), ok: root.adapter !== null },
-                                    { k: "dnd", ic: "bell-off", label: "Do not disturb", on: DrawerState.dnd, sub: DrawerState.dnd ? "On" : "Off", ok: true },
-                                    { k: "mute", ic: "volume-x", label: "Mute", on: root.sinkReady && root.sink.audio.muted, sub: root.sinkReady ? (root.sink.audio.muted ? "Muted" : "Sound on") : "Not available", ok: root.sinkReady }
+                                    { k: "wifi", ic: "wifi", label: Lang.t("panel.wifi", "Wi-Fi"), on: root.ctl.wifiRadio === "on", sub: root.ctl.wifiRadio === "on" ? Lang.t("panel.on", "On") : root.ctl.wifiRadio === "off" ? Lang.t("panel.off", "Off") : Lang.t("drawer.na", "Not available"), ok: root.ctl.wifiRadio !== "n/a" },
+                                    { k: "bt", ic: "bluetooth", label: Lang.t("panel.bluetooth", "Bluetooth"), on: root.adapter !== null && root.adapter.enabled, sub: root.adapter === null ? Lang.t("drawer.na", "Not available") : (root.adapter.enabled ? Lang.t("panel.on", "On") : Lang.t("panel.off", "Off")), ok: root.adapter !== null },
+                                    { k: "dnd", ic: "bell-off", label: Lang.t("drawer.dnd", "Do not disturb"), on: DrawerState.dnd, sub: DrawerState.dnd ? Lang.t("panel.on", "On") : Lang.t("panel.off", "Off"), ok: true },
+                                    { k: "mute", ic: "volume-x", label: Lang.t("panel.mute", "Mute"), on: root.sinkReady && root.sink.audio.muted, sub: root.sinkReady ? (root.sink.audio.muted ? Lang.t("panel.muted", "Muted") : Lang.t("panel.sound_on", "Sound on")) : Lang.t("drawer.na", "Not available"), ok: root.sinkReady }
                                 ]
                                 Rectangle {
                                     id: tile
@@ -163,11 +163,11 @@ Scope {
                         // notifications
                         Item {
                             width: parent.width; height: 24
-                            Text { anchors.verticalCenter: parent.verticalCenter; text: "Notifications"; font.family: Theme.sans; font.pixelSize: 16; font.weight: Font.DemiBold; color: Theme.qpText }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: Lang.t("panel.notifications", "Notifications"); font.family: Theme.sans; font.pixelSize: 16; font.weight: Font.DemiBold; color: Theme.qpText }
                             Text {
                                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                 visible: root.count > 0
-                                text: "Clear all"; font.family: Theme.sans; font.pixelSize: 12; color: Theme.qpAccent
+                                text: Lang.t("panel.clear_all", "Clear all"); font.family: Theme.sans; font.pixelSize: 12; color: Theme.qpAccent
                                 MouseArea { anchors { fill: parent; margins: -6 } onClicked: root.clearAll() }
                             }
                         }
@@ -175,7 +175,7 @@ Scope {
                             visible: root.count === 0
                             width: parent.width; height: 40
                             verticalAlignment: Text.AlignVCenter
-                            text: "No notifications"; font.family: Theme.sans; font.pixelSize: 13; color: Theme.qpTextSecondary
+                            text: Lang.t("panel.no_notifications", "No notifications"); font.family: Theme.sans; font.pixelSize: 13; color: Theme.qpTextSecondary
                         }
                         ListView {
                             id: nlist

@@ -38,35 +38,35 @@ Item {
         Column {
             id: col; width: parent.width; spacing: 10
             ElRow {
-                title: page.st.disk === "connected" ? "Backup disk connected" : (page.st.dest ? "Backup disk not connected" : "No backup disk chosen")
-                subtitle: page.st.dest ? (page.st.dest + (page.st.free ? "  \u00b7  " + page.st.free + " free" : "")) : "Plug in an external disk, then choose it below"
+                title: page.st.disk === "connected" ? I18n.t("bkDiskConn") : (page.st.dest ? I18n.t("bkDiskNotConn") : I18n.t("bkNoDiskChosen"))
+                subtitle: page.st.dest ? (page.st.dest + (page.st.free ? "  \u00b7  " + I18n.t("bkFreeOf", { f: page.st.free }) : "")) : I18n.t("bkPlugIn")
             }
-            Text { visible: page.st.tool === "missing"; text: "rsync is not installed."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
-            Text { text: "Choose a disk"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
-            Text { visible: page.disks.length === 0; text: "No external disk is mounted."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+            Text { visible: page.st.tool === "missing"; text: I18n.t("bkRsyncMissing"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+            Text { text: I18n.t("bkChoose"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+            Text { visible: page.disks.length === 0; text: I18n.t("bkNoDisk"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
             Repeater {
                 model: page.disks
                 ElRow {
                     required property var modelData
-                    title: modelData.path; subtitle: modelData.size + " total, " + modelData.free + " free"
-                    PillBtn { label: "Use this disk"; icon: "shield-check"; onClicked: page.run(["prepare", modelData.path], "Setting up") }
+                    title: modelData.path; subtitle: I18n.t("bkDiskInfo", { s: modelData.size, f: modelData.free })
+                    PillBtn { label: I18n.t("bkUseDisk"); icon: "shield-check"; onClicked: page.run(["prepare", modelData.path], I18n.t("bkStSetup")) }
                 }
             }
             ElRow {
-                title: "Automatic backup"; subtitle: "Runs " + (page.st.schedule || "daily") + " in the background when the disk is connected; keeps the last " + (page.st.keep || "7")
+                title: I18n.t("bkAuto"); subtitle: I18n.t("bkAutoSub", { s: page.st.schedule === "weekly" ? I18n.t("bkWeeklyL") : I18n.t("bkDailyL"), k: page.st.keep || "7" })
                 ElToggle { checked: page.st.timer === "enabled"; enabled: !page.busy && !!page.st.dest; onToggled: page.run(["timer", page.st.timer === "enabled" ? "off" : "on"], "Updating schedule") }
             }
             Row {
                 spacing: 10
-                PillBtn { label: "Back up now"; icon: "refresh-cw"; primary: true; onClicked: page.run(["run"], "Backing up") }
-                PillBtn { label: "Test restore"; icon: "shield-check"; onClicked: page.run(["restore-test"], "Testing restore") }
-                PillBtn { label: page.st.schedule === "weekly" ? "Make it daily" : "Make it weekly"; icon: "refresh-cw"; onClicked: page.run(["set", page.st.keep || "7", page.st.schedule === "weekly" ? "daily" : "weekly"], "Saving") }
+                PillBtn { label: I18n.t("bkNow"); icon: "refresh-cw"; primary: true; onClicked: page.run(["run"], I18n.t("bkStBacking")) }
+                PillBtn { label: I18n.t("bkTest"); icon: "shield-check"; onClicked: page.run(["restore-test"], I18n.t("bkStTesting")) }
+                PillBtn { label: page.st.schedule === "weekly" ? I18n.t("bkDaily") : I18n.t("bkWeekly"); icon: "refresh-cw"; onClicked: page.run(["set", page.st.keep || "7", page.st.schedule === "weekly" ? "daily" : "weekly"], I18n.t("bkStSaving")) }
             }
             Text { visible: page.msg !== ""; width: parent.width; wrapMode: Text.WordWrap; text: page.msg; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
-            Text { text: "Backups (newest first)"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
-            Text { visible: page.snaps.length === 0; text: "Nothing backed up yet."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+            Text { text: I18n.t("bkList"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+            Text { visible: page.snaps.length === 0; text: I18n.t("bkEmpty"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
             Repeater { model: page.snaps.slice(0, 15); Text { required property string modelData; text: modelData.replace("|", "   "); color: Theme.textMuted; font.family: "monospace"; font.pixelSize: 12 } }
-            Text { width: parent.width; wrapMode: Text.WordWrap; text: "Not encrypted. Files are copied to the disk as they are. To get a file back, open the snapshot folder on the disk in the file manager, or run: elto-backup restore SNAPSHOT PATH FOLDER."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
+            Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.t("bkNote"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
         }
     }
 }

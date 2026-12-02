@@ -12,6 +12,20 @@ KWIN=$!
 for i in $(seq 1 50); do [ -S "$XDG_RUNTIME_DIR/wayland-0" ] && break; sleep 0.2; done
 export WAYLAND_DISPLAY=wayland-0 QT_QPA_PLATFORM=wayland
 TERM_BIN=foot; command -v foot >/dev/null 2>&1 || TERM_BIN=konsole
+# Language from the Control app's settings file; Egyptian Arabic (ar_EG) or English.
+LANG_PREF="$(sed -n 's/.*"language"[^"]*"\([^"]*\)".*/\1/p' "${XDG_CONFIG_HOME:-$HOME/.config}/elto/control.json" 2>/dev/null | head -1)"
+if [ "$LANG_PREF" = "ar" ] || [ "$LANG_PREF" = "ar_EG" ]; then
+  L1="وضع الإصلاح بتاع ElTo. الديسكتوب العادي مش شغال."
+  L2="بنشغّل elto-doctor..."
+  L3="صلّح اللي هيقوله، وبعدين اعمل خروج واختار ElTo تاني."
+  L4="سجل الجلسة: ~/.local/state/elto-session.log   النسخ: elto-snapshots list"
+else
+  L1="ElTo Recovery. The normal desktop is not running."
+  L2="Running elto-doctor..."
+  L3="Fix what it reports, then log out and choose ElTo again."
+  L4="Session log: ~/.local/state/elto-session.log   Snapshots: elto-snapshots list"
+fi
+export L1 L2 L3 L4
 # Doctor first; the shell stays open afterwards so the user can read the result and run more commands.
-$TERM_BIN sh -c 'echo "ElTo Recovery. The normal desktop is not running."; echo "Running elto-doctor..."; echo; elto-doctor; echo; echo "Fix what it reports, then log out and choose ElTo again."; echo "Session log: ~/.local/state/elto-session.log   Snapshots: elto-snapshots list"; exec "${SHELL:-/bin/bash}"' &
+$TERM_BIN sh -c 'printf "%s\n" "$L1"; printf "%s\n" "$L2"; echo; elto-doctor; echo; printf "%s\n" "$L3"; printf "%s\n" "$L4"; exec "${SHELL:-/bin/bash}"' &
 wait $KWIN

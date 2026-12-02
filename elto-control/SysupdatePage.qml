@@ -71,52 +71,52 @@ Item {
         Column {
             id: col; width: parent.width; spacing: 10
 
-            Text { text: "Arch news"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
-            Text { visible: !page.news.ok; width: parent.width; wrapMode: Text.WordWrap; text: page.news.error ? page.news.error + ". Check archlinux.org/news before updating." : ""; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+            Text { text: I18n.t("upNews"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+            Text { visible: !page.news.ok; width: parent.width; wrapMode: Text.WordWrap; text: page.news.error ? page.news.error + I18n.t("upNewsErrTail") : ""; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
             Repeater {
                 model: page.news.items
                 ElRow {
                     required property var modelData
                     width: col.width
-                    title: (modelData.new ? "NEW  " : "") + modelData.title
+                    title: (modelData.new ? I18n.t("upNewTag") : "") + modelData.title
                     subtitle: modelData.date
-                    PillBtn { label: "Open"; icon: "globe"; onClicked: { opener.command = ["xdg-open", modelData.link]; opener.running = true } }
+                    PillBtn { label: I18n.t("upOpen"); icon: "globe"; onClicked: { opener.command = ["xdg-open", modelData.link]; opener.running = true } }
                 }
             }
             ElRow {
                 visible: page.news.unread > 0 && !page.newsRead
-                title: page.news.unread + " news item(s) since you last checked"
-                subtitle: "Some news needs a manual step before an update. Read it, then continue."
-                PillBtn { label: "I read the news"; icon: "shield-check"; onClicked: mark.running = true }
+                title: I18n.t("upUnread", { n: page.news.unread })
+                subtitle: I18n.t("upNewsSub")
+                PillBtn { label: I18n.t("upReadNews"); icon: "shield-check"; onClicked: mark.running = true }
             }
 
             ElRow {
-                title: page.checking ? "Checking for updates..." : (page.pending.length === 0 ? "No updates waiting" : page.pending.length + " updates waiting")
-                subtitle: page.checkErr !== "" ? page.checkErr : "Always the whole system at once. Partial updates can break Arch."
-                PillBtn { label: "Check again"; icon: "refresh-cw"; onClicked: { page.checking = true; page.refresh() } }
-                PillBtn { label: page.blocked ? "Read the news first" : "Update the whole system"; icon: "refresh-cw"; primary: true
+                title: page.checking ? I18n.t("upChecking") : (page.pending.length === 0 ? I18n.t("upNone") : I18n.t("upWaiting", { n: page.pending.length }))
+                subtitle: page.checkErr !== "" ? page.checkErr : I18n.t("upWholeSub")
+                PillBtn { label: I18n.t("upCheckAgain"); icon: "refresh-cw"; onClicked: { page.checking = true; page.refresh() } }
+                PillBtn { label: page.blocked ? I18n.t("upReadNewsFirst") : I18n.t("upWhole"); icon: "refresh-cw"; primary: true
                     enabledBtn: !page.blocked && page.pending.length > 0; onClicked: page.runUpdate() }
             }
             Repeater { model: page.pending.slice(0, 15); Text { required property string modelData; text: modelData; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 } }
 
-            Text { visible: page.pacnew.length > 0; text: "Config files to review"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+            Text { visible: page.pacnew.length > 0; text: I18n.t("upPacnew"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
             Repeater {
                 model: page.pacnew
                 ElRow {
                     required property var modelData
                     width: col.width
-                    title: modelData.file; subtitle: modelData.kind === "pacnew" ? "A new default came with an update" : "Your old file saved by pacman"
+                    title: modelData.file; subtitle: modelData.kind === "pacnew" ? I18n.t("upPacnewNew") : I18n.t("upPacsaveOld")
                     visible: modelData.kind === "pacnew"
-                    PillBtn { label: "Diff"; icon: "search"; onClicked: page.showDiff(modelData.file) }
-                    PillBtn { label: "Keep mine"; icon: "shield-check"; onClicked: page.resolve("keep", modelData.file) }
-                    PillBtn { label: "Use new"; icon: "refresh-cw"; onClicked: page.resolve("use", modelData.file) }
+                    PillBtn { label: I18n.t("upDiff"); icon: "search"; onClicked: page.showDiff(modelData.file) }
+                    PillBtn { label: I18n.t("upKeepMine"); icon: "shield-check"; onClicked: page.resolve("keep", modelData.file) }
+                    PillBtn { label: I18n.t("upUseNew"); icon: "refresh-cw"; onClicked: page.resolve("use", modelData.file) }
                 }
             }
             Text { visible: page.diffText !== ""; width: parent.width; wrapMode: Text.WrapAnywhere; text: page.diffText; color: Theme.text; font.family: "monospace"; font.pixelSize: 12 }
-            Text { visible: page.diffText !== ""; width: parent.width; wrapMode: Text.WordWrap; text: "Use new keeps a copy of your file as .elto-bak next to it."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
+            Text { visible: page.diffText !== ""; width: parent.width; wrapMode: Text.WordWrap; text: I18n.t("upUseNewNote"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
 
-            Text { text: "Update history"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
-            Text { visible: page.history.length === 0; text: "Nothing recorded yet."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+            Text { text: I18n.t("upHistory"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+            Text { visible: page.history.length === 0; text: I18n.t("upHistEmpty"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
             Repeater { model: page.history; Text { required property string modelData; width: col.width; elide: Text.ElideRight; text: modelData; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 } }
         }
     }

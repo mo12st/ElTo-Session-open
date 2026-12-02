@@ -21,21 +21,21 @@ Item {
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                    Text { text: "Welcome to ElTo"; color: Theme.text; font.family: Theme.serif; font.pixelSize: 30 }
-                    Text { text: "Calm, quick, and yours to change."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
+                    Text { text: I18n.t("wcTitle"); color: Theme.text; font.family: Theme.serif; font.pixelSize: 30 }
+                    Text { text: I18n.t("wcTag"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
                 }
             }
             Text {
                 width: parent.width; wrapMode: Text.WordWrap; lineHeight: 1.3
-                text: "ElTo is a desktop shaped like a small world of its own. Everything you need to set it up is in this one window: Settings on the left, Worlds for looks, and this page for a start."
+                text: I18n.t("wcIntro")
                 color: Theme.text; font.family: Theme.sans; font.pixelSize: 14
             }
-            Text { text: "Three things to know"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
+            Text { text: I18n.t("wcThree"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
             Repeater {
                 model: [
-                    { i: "panels-top-left", h: "The panel", b: "At the top: your workspaces, the clock, and the quick controls for sound, network and battery." },
-                    { i: "layout-grid", h: "The dock", b: "At the bottom: your pinned apps. Every open window appears there too." },
-                    { i: "search", h: "The launcher", b: "Press the Super key to open every installed app in one grid, with search." }
+                    { i: "panels-top-left", h: I18n.t("wcPanelH"), b: I18n.t("wcPanelB") },
+                    { i: "layout-grid", h: I18n.t("wcDockH"), b: I18n.t("wcDockB") },
+                    { i: "search", h: I18n.t("wcLauncherH"), b: I18n.t("wcLauncherB") }
                 ]
                 Rectangle {
                     required property var modelData
@@ -48,14 +48,14 @@ Item {
                     }
                 }
             }
-            Text { text: "Make it yours"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
+            Text { text: I18n.t("wcMake"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
             Row {
                 spacing: 10
-                PillBtn { label: "Open Worlds"; icon: "globe"; primary: true; onClicked: Nav.go("worlds", "") }
-                PillBtn { label: "Appearance"; icon: "palette"; onClicked: Nav.go("personalization", "appearance") }
-                PillBtn { label: "All settings"; icon: "layout-grid"; onClicked: Nav.go("home", "") }
+                PillBtn { label: I18n.t("wcOpenWorlds"); icon: "globe"; primary: true; onClicked: Nav.go("worlds", "") }
+                PillBtn { label: I18n.t("wcAppearance"); icon: "palette"; onClicked: Nav.go("personalization", "appearance") }
+                PillBtn { label: I18n.t("wcAllSettings"); icon: "layout-grid"; onClicked: Nav.go("home", "") }
             }
-            Text { text: "Nothing here is permanent. Try things; ElTo forgives."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+            Text { text: I18n.t("wcNote"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
         }
     }
 }

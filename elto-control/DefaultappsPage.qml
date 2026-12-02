@@ -7,13 +7,13 @@ Item {
     id: page
     anchors.fill: parent
     readonly property var kinds: [
-        { mime: "x-scheme-handler/https", label: "Web browser" },
-        { mime: "inode/directory", label: "Folders (file manager)" },
-        { mime: "text/plain", label: "Text files" },
-        { mime: "image/png", label: "Images" },
-        { mime: "video/mp4", label: "Video" },
-        { mime: "audio/mpeg", label: "Music" },
-        { mime: "application/pdf", label: "PDF documents" }
+        { mime: "x-scheme-handler/https", lk: "daWeb" },
+        { mime: "inode/directory", lk: "daFolders" },
+        { mime: "text/plain", lk: "daText" },
+        { mime: "image/png", lk: "daImages" },
+        { mime: "video/mp4", lk: "daVideo" },
+        { mime: "audio/mpeg", lk: "daMusic" },
+        { mime: "application/pdf", lk: "daPdf" }
     ]
     property var current: ({})
     property var options: ({})
@@ -60,11 +60,11 @@ Item {
                     required property var modelData
                     readonly property var opts: page.options[modelData.mime] || []
                     width: col.width; height: 40 + (opts.length > 0 ? 40 : 28); radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.border
-                    Text { x: 16; y: 10; text: modelData.label; color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 11 } text: page.current[modelData.mime] || "not set"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
+                    Text { x: 16; y: 10; text: I18n.t(modelData.lk); color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
+                    Text { anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 11 } text: page.current[modelData.mime] || I18n.t("daNotSet"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
                     Flow {
                         x: 16; y: 40; width: parent.width - 32; spacing: 6
-                        Text { visible: kcard.opts.length === 0; text: "No installed app declares this type."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
+                        Text { visible: kcard.opts.length === 0; text: I18n.t("daNoApp"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
                         Repeater {
                             model: kcard.opts
                             Rectangle {

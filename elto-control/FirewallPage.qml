@@ -38,10 +38,10 @@ Item {
     }
     Column {
         x: 28; y: 4; width: parent.width - 56; spacing: 10
-        Text { visible: !page.installed; width: parent.width; wrapMode: Text.WordWrap; text: "The firewall (ufw) is not installed on this system."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
+        Text { visible: !page.installed; width: parent.width; wrapMode: Text.WordWrap; text: I18n.t("fwNotInstalled"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
         ElRow {
             visible: page.installed
-            title: "Firewall"; subtitle: page.enabled ? "On: unsolicited incoming connections are blocked" : "Off: nothing is blocked"
+            title: I18n.t("fwTitle"); subtitle: page.enabled ? I18n.t("fwOn") : I18n.t("fwOff")
             ElToggle {
                 id: fwToggle
                 checked: page.enabled; enabled: !page.busy
@@ -50,10 +50,10 @@ Item {
                 Timer { interval: 2500; running: Quickshell.env("ELTO_GEO_DEBUG") === "2" && page.installed && !page.busy; repeat: false; onTriggered: page.root("on", "toggle") }
             }
         }
-        Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: "Could not change it: " + page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+        Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: I18n.t("fwFail") + page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
         Row {
             visible: page.installed; spacing: 10
-            PillBtn { label: "Show rules"; icon: "shield-check"; onClicked: page.root("rules", "rules") }
+            PillBtn { label: I18n.t("fwShowRules"); icon: "shield-check"; onClicked: page.root("rules", "rules") }
         }
         Text { visible: page.rules !== ""; width: parent.width; wrapMode: Text.WrapAnywhere; text: page.rules; color: Theme.textMuted; font.family: "monospace"; font.pixelSize: 12 }
     }

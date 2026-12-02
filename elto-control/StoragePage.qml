@@ -39,7 +39,7 @@ Item {
                     width: col.width; height: 84; radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.border
                     Text { x: 16; y: 12; text: modelData.mount; color: Theme.text; font.family: Theme.sans; font.pixelSize: 15; font.weight: Font.DemiBold }
                     Text { x: 16; y: 34; text: modelData.dev; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
-                    Text { anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 14 } text: page.gb(modelData.used) + " used of " + page.gb(modelData.size) + "  |  " + page.gb(modelData.free) + " free"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+                    Text { anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 14 } text: I18n.t("stUsedOf", { u: page.gb(modelData.used), s: page.gb(modelData.size), f: page.gb(modelData.free) }); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
                     Rectangle { x: 16; y: 58; width: parent.width - 32; height: 8; radius: 4; color: Theme.divider
                         Rectangle { width: parent.width * Math.min(1, modelData.used / Math.max(1, modelData.size)); height: parent.height; radius: 4; color: Theme.accent } }
                 }

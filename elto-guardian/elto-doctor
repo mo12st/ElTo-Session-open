@@ -376,10 +376,13 @@ check_snapshots
 END_TS="$(date +%s)"
 ELAPSED="$((END_TS - START_TS))"
 
+LANG_PREF="$(sed -n 's/.*"language"[^"]*"\([^"]*\)".*/\1/p' "${XDG_CONFIG_HOME:-$HOME/.config}/elto/control.json" 2>/dev/null | head -1)"
+if [ "$LANG_PREF" = "ar" ] || [ "$LANG_PREF" = "ar_EG" ]; then IS_AR=1; else IS_AR=0; fi
+
 print_numbered() {
     local i=1 item
     if [ "$#" -eq 0 ]; then
-        printf '  None found.\n'
+        if [ "$IS_AR" = 1 ]; then printf '  مفيش حاجة.\n'; else printf '  None found.\n'; fi
         return
     fi
     for item in "$@"; do
@@ -389,29 +392,29 @@ print_numbered() {
 }
 
 render() {
-    printf 'ElTo Doctor - system check\n'
+    if [ "$IS_AR" = 1 ]; then printf 'دكتور ElTo - فحص النظام\n'; else printf 'ElTo Doctor - system check\n'; fi
     printf 'ElTo Session · kernel %s · %s\n' "$(uname -r 2>/dev/null || echo unknown)" "$(date '+%a %d %b %Y, %H:%M')"
     printf '%s\n' '============================================================'
-    printf '\nPROBLEMS (things that are broken)\n'
+    if [ "$IS_AR" = 1 ]; then printf '\nمشاكل (حاجات بايظة)\n'; else printf '\nPROBLEMS (things that are broken)\n'; fi
     if [ "${#PROBLEMS[@]}" -eq 0 ]; then print_numbered; else print_numbered "${PROBLEMS[@]}"; fi
     if [ "$MODE_SHORT" = 0 ]; then
-        printf '\nWARNINGS (works now, may bite later)\n'
+        if [ "$IS_AR" = 1 ]; then printf '\nتحذيرات (شغالة دلوقتي، ممكن تضايقك بعدين)\n'; else printf '\nWARNINGS (works now, may bite later)\n'; fi
         if [ "${#WARNINGS[@]}" -eq 0 ]; then print_numbered; else print_numbered "${WARNINGS[@]}"; fi
-        printf '\nOK\n'
-        if [ "${#OKS[@]}" -eq 0 ]; then printf '  (none)\n'; else
+        if [ "$IS_AR" = 1 ]; then printf '\nتمام\n'; else printf '\nOK\n'; fi
+        if [ "${#OKS[@]}" -eq 0 ]; then if [ "$IS_AR" = 1 ]; then printf '  (مفيش)\n'; else printf '  (none)\n'; fi; else
             local line
             for line in "${OKS[@]}"; do printf '  ✓ %s\n' "$line"; done
         fi
         if [ "${#SECTION_NOTE[@]}" -gt 0 ]; then
-            printf '\nNOTES\n'
+            if [ "$IS_AR" = 1 ]; then printf '\nملاحظات\n'; else printf '\nNOTES\n'; fi
             local nline
             for nline in "${SECTION_NOTE[@]}"; do printf '  - %s\n' "$nline"; done
         fi
-        printf '\nSYSTEM\n'
+        if [ "$IS_AR" = 1 ]; then printf '\nالنظام\n'; else printf '\nSYSTEM\n'; fi
         system_block
         printf '\n'
     fi
-    printf '\nChecks run: %d · Time: %ds · Nothing on your system was changed.\n' "$CHECKS_RUN" "$ELAPSED"
+    if [ "$IS_AR" = 1 ]; then printf '\nعدد الفحوصات: %d · الوقت: %ds · متغيّرش أي حاجة على جهازك.\n' "$CHECKS_RUN" "$ELAPSED"; else printf '\nChecks run: %d · Time: %ds · Nothing on your system was changed.\n' "$CHECKS_RUN" "$ELAPSED"; fi
 }
 
 if [ "$MODE_SAVE" = 1 ]; then

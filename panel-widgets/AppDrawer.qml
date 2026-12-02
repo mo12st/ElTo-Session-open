@@ -98,7 +98,7 @@ PanelWindow {
             MouseArea { anchors.fill: parent }   // clicks on the sheet do not reach the close area
 
             Text {
-                x: win.dr.pad; y: win.qp ? 16 : 12; text: "Apps"
+                x: win.dr.pad; y: win.qp ? 16 : 12; text: Lang.t("panel.apps", "Apps")
                 color: Theme.text; font.family: win.qp ? Theme.sans : Theme.serif; font.weight: win.qp ? Font.DemiBold : Font.Normal; font.pixelSize: win.qp ? 17 : 28; renderType: Text.NativeRendering
             }
             Rectangle { x: win.dr.pad; y: win.qp ? 48 : 52; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
@@ -122,7 +122,7 @@ PanelWindow {
                     Keys.onLeftPressed: e => { if (text === "") grid.moveCurrentIndexLeft(); else e.accepted = false }
                     Keys.onRightPressed: e => { if (text === "") grid.moveCurrentIndexRight(); else e.accepted = false }
                 }
-                Text { anchors.fill: search; verticalAlignment: Text.AlignVCenter; text: "Search apps"; visible: search.text === ""
+                Text { anchors.fill: search; verticalAlignment: Text.AlignVCenter; text: Lang.t("panel.search_apps", "Search apps"); visible: search.text === ""
                     font.family: Theme.sans; font.pixelSize: 15; color: Theme.disabled }
             }
 
@@ -169,7 +169,7 @@ PanelWindow {
                 }
             }
             Rectangle { x: win.dr.pad; y: parent.height - 32; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 24; text: "Enter to open  \u00b7  Esc to close"
+            Text { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 24; text: Lang.t("panel.drawer_hint", "Enter to open  \u00b7  Esc to close")
                 color: Theme.textMuted; font.family: win.qp ? Theme.sans : Theme.serifItalic; font.italic: !win.qp; font.pixelSize: win.qp ? 11 : 12; renderType: Text.NativeRendering }
         }
     }

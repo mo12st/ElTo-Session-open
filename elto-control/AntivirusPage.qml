@@ -56,27 +56,27 @@ Item {
         contentHeight: col.implicitHeight + 24; clip: true
         Column {
             id: col; width: parent.width; spacing: 10
-            Text { visible: !page.installed; width: parent.width; wrapMode: Text.WordWrap; text: "ClamAV is not installed on this system."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
+            Text { visible: !page.installed; width: parent.width; wrapMode: Text.WordWrap; text: I18n.t("avNotInstalled"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
             ElRow {
                 visible: page.installed
-                title: "ClamAV, on demand"; subtitle: page.dbInfo !== "" ? "Signatures: " + page.dbInfo.split("\n")[0] : "No signatures yet. Update them first."
-                PillBtn { label: "Update signatures"; icon: "refresh-cw"; enabledBtn: !page.scanning; onClicked: page.updateDb() }
+                title: I18n.t("avTitle"); subtitle: page.dbInfo !== "" ? I18n.t("avSigs") + page.dbInfo.split("\n")[0] : I18n.t("avNoSigs")
+                PillBtn { label: I18n.t("avUpdate"); icon: "refresh-cw"; enabledBtn: !page.scanning; onClicked: page.updateDb() }
             }
             Row {
                 visible: page.installed; spacing: 10
-                PillBtn { label: page.scanning ? "Working..." : "Scan Downloads"; icon: "shield-check"; primary: true; enabledBtn: !page.scanning; onClicked: page.scanDir(Quickshell.env("HOME") + "/Downloads") }
-                PillBtn { label: "Scan home folder"; icon: "shield-check"; enabledBtn: !page.scanning; onClicked: page.scanDir(Quickshell.env("HOME")) }
+                PillBtn { label: page.scanning ? I18n.t("avWorking") : I18n.t("avScanDl"); icon: "shield-check"; primary: true; enabledBtn: !page.scanning; onClicked: page.scanDir(Quickshell.env("HOME") + "/Downloads") }
+                PillBtn { label: I18n.t("avScan"); icon: "shield-check"; enabledBtn: !page.scanning; onClicked: page.scanDir(Quickshell.env("HOME")) }
             }
             Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
             Text { visible: page.result !== ""; width: parent.width; wrapMode: Text.WrapAnywhere; text: page.result; color: Theme.text; font.family: "monospace"; font.pixelSize: 12 }
-            Text { text: "Quarantine"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
-            Text { visible: page.quarantined.length === 0; text: "Nothing in quarantine."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+            Text { text: I18n.t("avQuar"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+            Text { visible: page.quarantined.length === 0; text: I18n.t("avQuarEmpty"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
             Repeater {
                 model: page.quarantined
                 ElRow {
                     required property string modelData
                     width: col.width; title: modelData
-                    PillBtn { label: "Delete"; icon: "x"; onClicked: { del.command = ["rm", "-f", "--", page.qdir + "/" + modelData]; del.running = true } }
+                    PillBtn { label: I18n.t("delete"); icon: "x"; onClicked: { del.command = ["rm", "-f", "--", page.qdir + "/" + modelData]; del.running = true } }
                 }
             }
         }

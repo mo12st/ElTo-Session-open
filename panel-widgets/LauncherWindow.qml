@@ -107,7 +107,7 @@ PanelWindow {
                 Text {
                     anchors.fill: search
                     verticalAlignment: Text.AlignVCenter
-                    text: "Search apps"
+                    text: Lang.t("panel.search_apps", "Search apps")
                     font.pixelSize: 16
                     color: ElToPalette.inactiveFg
                     visible: search.text === ""

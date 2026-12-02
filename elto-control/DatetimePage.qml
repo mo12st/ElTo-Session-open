@@ -47,19 +47,25 @@ Item {
     }
     Column {
         x: 28; y: 4; width: parent.width - 56; spacing: 10
-        ElRow { title: "Current time"; subtitle: page.now; Text { text: page.zone; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 } }
+        Text { text: I18n.t("langTitle"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+        Row { spacing: 8
+            PillBtn { label: "English"; icon: "globe"; primary: Settings.language !== "ar_EG" && Settings.language !== "ar"; onClicked: Settings.set("language", "en") }
+            PillBtn { label: "\u0627\u0644\u0639\u0631\u0628\u064a\u0629 (\u0645\u0635\u0631)"; icon: "globe"; primary: Settings.language === "ar_EG" || Settings.language === "ar"; onClicked: Settings.set("language", "ar_EG") }
+        }
+        Text { width: parent.width; wrapMode: Text.WordWrap; text: I18n.t("langNote"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+        ElRow { title: I18n.t("dtCurrent"); subtitle: page.now; Text { text: page.zone; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 } }
         ElRow {
-            title: "Set time automatically"; subtitle: "Uses network time (systemd-timesyncd)"
+            title: I18n.t("dtAuto"); subtitle: I18n.t("dtAutoSub")
             ElToggle { checked: page.ntp; onToggled: page.run(["timedatectl", "set-ntp", page.ntp ? "false" : "true"]) }
         }
-        Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: "Could not change it: " + page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
-        Text { text: "Time zone"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
+        Text { visible: page.err !== ""; width: parent.width; wrapMode: Text.WordWrap; text: I18n.t("dtFail") + page.err; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
+        Text { text: I18n.t("dtZone"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 16 }
         Rectangle {
             width: parent.width; height: 36; radius: Theme.radiusCard; color: Theme.surface
             border.width: zin.activeFocus ? 2 : 1; border.color: zin.activeFocus ? Theme.focusRing : Theme.borderStrong
             TextInput { id: zin; anchors { fill: parent; leftMargin: 12; rightMargin: 12 } verticalAlignment: TextInput.AlignVCenter; clip: true
                 font.family: Theme.sans; font.pixelSize: 13; color: Theme.text; onTextChanged: page.filter = text
-                Text { visible: zin.text === ""; anchors.verticalCenter: parent.verticalCenter; text: "Search time zones, for example Cairo"; color: Theme.textMuted; font: zin.font } }
+                Text { visible: zin.text === ""; anchors.verticalCenter: parent.verticalCenter; text: I18n.t("dtZoneSearch"); color: Theme.textMuted; font: zin.font } }
         }
         Flow {
             width: parent.width; spacing: 6

@@ -224,9 +224,9 @@ Scope {
                         Repeater {
                             model: [
                                 { key: "wifi", icon: "wifi", label: "Wi-Fi" },
-                                { key: "sound", icon: "volume-2", label: "Sound" },
-                                { key: "night", icon: "moon", label: "Night" },
-                                { key: "quiet", icon: "bell-off", label: "Quiet" }
+                                { key: "sound", icon: "volume-2", label: Lang.t("panel.notch_sound", "Sound") },
+                                { key: "night", icon: "moon", label: Lang.t("panel.notch_night", "Night") },
+                                { key: "quiet", icon: "bell-off", label: Lang.t("panel.notch_quiet", "Quiet") }
                             ]
                             Rectangle {
                                 required property var modelData
