@@ -7,8 +7,8 @@ Item {
     property string tab: "discover"
     property string category: "worlds"
     property string query: ""
-    WorldsStyle { id: st }
-    StoreBridge { id: bridge }
+    WorldsStyle { id: wStyle }
+    StoreBridge { id: wBridge }
 
     readonly property var tabs: [
         { id: "discover", t: Lang.t("store.tab.discover", "Discover") },
@@ -90,10 +90,10 @@ Item {
                 : page.tab === "taskbar" ? taskbarC : customizeC
         }
     }
-    Component { id: discoverC; DiscoverPage { st: st; bridge: bridge; category: page.category; query: page.query } }
-    Component { id: installedC; InstalledPage { st: st; bridge: bridge } }
-    Component { id: updatesC; UpdatesPage { st: st; bridge: bridge } }
-    Component { id: downloadsC; DownloadsPage { st: st; bridge: bridge } }
-    Component { id: taskbarC; TaskbarPage { st: st; bridge: bridge } }
-    Component { id: customizeC; CustomizePage { st: st; bridge: bridge } }
+    Component { id: discoverC; DiscoverPage { st: wStyle; bridge: wBridge; category: page.category; query: page.query } }
+    Component { id: installedC; InstalledPage { st: wStyle; bridge: wBridge } }
+    Component { id: updatesC; UpdatesPage { st: wStyle; bridge: wBridge } }
+    Component { id: downloadsC; DownloadsPage { st: wStyle; bridge: wBridge } }
+    Component { id: taskbarC; TaskbarPage { st: wStyle; bridge: wBridge } }
+    Component { id: customizeC; CustomizePage { st: wStyle; bridge: wBridge } }
 }
