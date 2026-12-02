@@ -19,7 +19,7 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 page.installed = text.indexOf("INST") >= 0
-                page.enabled = text.indexOf("ON") >= 0 && text.indexOf("\nactive") >= 0
+                page.enabled = text.indexOf("ENABLED=yes") >= 0
             }
         }
     }

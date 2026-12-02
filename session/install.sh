@@ -69,6 +69,7 @@ install -m644 "$R/welcome/elto-welcome-autostart.desktop" /etc/xdg/autostart/elt
 # elto-control (settings center)
 install -d /opt/elto-session/elto-control
 cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/elto-update" "$R/elto-control/i18n.json" "$R/elto-control/settings-map.json" "$R/elto-control/icons-manifest.json" "$R/elto-control/icons" /opt/elto-session/elto-control/
+rm -rf /opt/elto-session/elto-control/backup; cp -r "$R/elto-control/backup" /opt/elto-session/elto-control/backup; chmod 755 /opt/elto-session/elto-control/backup/elto-backup
 install -m755 "$R/elto-control/elto-control" /usr/local/bin/elto-control
 install -m644 "$R/elto-control/elto-control.desktop" /usr/share/applications/elto-control.desktop
 install -Dm644 "$R/elto-control/org.elto.Control.service" /usr/share/dbus-1/services/org.elto.Control.service
