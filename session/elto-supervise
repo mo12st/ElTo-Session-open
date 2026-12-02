@@ -1,0 +1,25 @@
+#!/bin/bash
+# ElTo supervise: run a command and start it again if it dies. SPDX-License-Identifier: GPL-3.0-or-later
+# Usage: elto-supervise NAME COMMAND [ARGS...]
+# A short delay between restarts (1s, doubling, up to 15s). Five crashes inside one minute stop the loop and tell the user
+# once, so a broken panel never spins the CPU. Log: ~/.local/state/elto-supervise.log. A clean exit (status 0) is not restarted.
+name=$1; shift
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/elto-supervise.log"
+mkdir -p "$(dirname "$LOG")"
+delay=1; crashes=()
+while :; do
+  start=$(date +%s)
+  "$@"; rc=$?
+  now=$(date +%s)
+  echo "$(date -Is) $name exited rc=$rc after $((now-start))s" >> "$LOG"
+  [ "$rc" -eq 0 ] && exit 0
+  # forget crashes older than 60 s
+  keep=(); for t in "${crashes[@]}"; do [ $((now-t)) -lt 60 ] && keep+=("$t"); done; crashes=("${keep[@]}" "$now")
+  if [ "${#crashes[@]}" -ge 5 ]; then
+    echo "$(date -Is) $name crashed ${#crashes[@]} times in a minute: giving up" >> "$LOG"
+    command -v notify-send >/dev/null 2>&1 && notify-send -u critical "ElTo: $name keeps stopping" "It was stopped after 5 crashes in a minute. Log out and back in to try again. Details: $LOG"
+    exit 1
+  fi
+  [ $((now-start)) -gt 30 ] && delay=1
+  sleep "$delay"; delay=$((delay*2)); [ "$delay" -gt 15 ] && delay=15
+done

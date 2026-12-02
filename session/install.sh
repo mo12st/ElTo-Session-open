@@ -56,7 +56,7 @@ cp "$R/lock/metadata.json" $D/; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml
 sh "$R/session/check-lock-files.sh" "$D/contents/lockscreen" || { echo "install aborted: lock screen files incomplete"; exit 1; }
 # identity + system defaults (kdeglobals, kwinrc, plasmashellrc, mimeapps, sddm conf) live in elto-core/
 # optional login splash launcher (Themes store splash, ksplashrc); no-op unless set
-install -d /opt/elto-session/session; install -m755 "$R/session/elto-splash" /opt/elto-session/session/elto-splash
+install -d /opt/elto-session/session; install -m755 "$R/session/elto-splash" /opt/elto-session/session/elto-splash; install -m755 "$R/session/elto-supervise" /opt/elto-session/session/elto-supervise
 # welcome (first-run tour)
 install -d /opt/elto-session/welcome
 cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/apps.json" "$R/welcome/support.json" "$R/welcome/elto-welcome-autostart.sh" /opt/elto-session/welcome/
