@@ -586,6 +586,22 @@
      "page": "storage"
     },
     {
+     "id": "cat-backup",
+     "kind": "page",
+     "label": {
+      "en": "Backup",
+      "ar_EG": "النسخ الاحتياطي"
+     },
+     "catalogue": "Backup",
+     "effort": "Mid",
+     "desc": {
+      "en": "Snapshots of your files to an external disk with rsync, on a schedule, with a restore test",
+      "ar_EG": "نسخ ملفاتك إلى قرص خارجي بجدول زمني واختبار استعادة"
+     },
+     "keywords": "backup restore snapshot external disk rsync schedule",
+     "page": "backup"
+    },
+    {
      "id": "cat-clipboard",
      "kind": "kcm",
      "label": {

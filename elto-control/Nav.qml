@@ -21,7 +21,7 @@ Singleton {
         network: ["network", "network"], bluetooth: ["devices", "bluetooth"], power: ["system", "power"],
         advanced: ["about", "system"], about: ["about", "about"],
         welcome: ["welcome", ""], worlds: ["worlds", ""],
-        firewall: ["privacy", "firewall"], antivirus: ["privacy", "antivirus"], storage: ["system", "storage"],
+        firewall: ["privacy", "firewall"], antivirus: ["privacy", "antivirus"], storage: ["system", "storage"], backup: ["system", "backup"],
         datetime: ["language", "datetime"], defaultapps: ["apps", "defaultapps"], sysupdate: ["update", "sysupdate"]
     })
     readonly property var navIcons: ({ home: "panels-top-left", welcome: "sparkles", worlds: "globe", system: "monitor", devices: "bluetooth",
