@@ -3,7 +3,7 @@
 Data only: SVG + rc + metadata.desktop. No script, no fonts, no external references.
 Usage: gen_aurorae_qp.py TOKENS.json OUTDIR"""
 import json, os, sys
-P, B, T, TB = 8, 1, 32, 12          # padding (resize only, transparent), hairline, title height, top corner cell width
+P, B, T, TB = 0, 1, 32, 12          # padding (resize only, transparent), hairline, title height, top corner cell width
 R = 10                               # top corner radius (needs R <= TB)
 BW, BH, BSP, BMT = 28, 24, 4, 4     # button w/h, spacing, top margin ((T-BH)/2)
 GL = {  # Lucide (ISC) 24x24 paths, stroke drawn in 24-space
