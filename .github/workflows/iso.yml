@@ -113,7 +113,7 @@ jobs:
     needs: iso
     runs-on: ubuntu-24.04
     timeout-minutes: 115
-    env: { ELTO_MEM: "1536" }
+    env: { ELTO_MEM: "1536", ELTO_ZRAM: "1" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

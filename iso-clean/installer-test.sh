@@ -32,7 +32,40 @@ gui_gate() { # name min-bytes - fail the job when an expected graphical screen i
 text_gate() { # name max-bytes - fail when an expected text console screen still shows the GUI
   local z; z=$(PNGZ $1); echo "GATE $1: $z bytes (need < $2)"
   [ "$z" -lt "$2" ] || { echo "FAIL: $1 still shows the graphical session, expected a text console ($z bytes)"; exit 1; }; }
-typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; /) Q key slash;; ";") Q key semicolon;; "'") Q key apostrophe;; :) Q key shift semicolon;; _) Q key shift minus;; ">") Q key shift dot;; "|") Q key shift backslash;; "*") Q key shift 8;; '$') Q key shift 4;; ,) Q key comma;; "<") Q key shift comma;; "?") Q key shift slash;; "!") Q key shift 1;; "+") Q key equal;; *) Q key $c;; esac; sleep 0.15; done; }
+stop_qemu() {
+  python3 - <<'PYQ' 2>/dev/null || true
+import socket,json
+s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
+f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();f.readline()
+f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
+PYQ
+  sleep 3; pkill -x qemu-system-x86_64 2>/dev/null; sleep 4
+}
+host_edit_grub_multiuser() { # append systemd.unit=multi-user.target to every grub linux line of the DEFAULT subvolume
+  qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
+  sudo mkdir -p /mnt/inst
+  local LO ROOTP
+  LO=$(sudo losetup -fP --show /tmp/disk.raw); sleep 2
+  ROOTP=$(lsblk -lnpo NAME,FSTYPE $LO | awk '$2=="btrfs"{print $1}' | tail -1); echo "console-boot: btrfs partition $ROOTP"
+  sudo mount "$ROOTP" /mnt/inst || { echo "FAIL: could not mount default subvolume for grub edit"; exit 1; }
+  [ -f /mnt/inst/boot/grub/grub.cfg ] || { echo "FAIL: no /boot/grub/grub.cfg in default subvolume"; sudo ls /mnt/inst/boot 2>&1; sudo umount /mnt/inst; exit 1; }
+  sudo sed -i -e '/^ *linux[[:space:]]/ s/$/ systemd.unit=multi-user.target/' /mnt/inst/boot/grub/grub.cfg
+  echo "console-boot: grub.cfg linux lines now carrying multi-user.target: $(grep -c 'multi-user.target' /mnt/inst/boot/grub/grub.cfg)"
+  sudo umount /mnt/inst; sudo losetup -d "$LO"
+}
+boot_disk_text() { # shot-name - boot the edited disk, expect a getty
+  qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} "${FW[@]}" -drive file=/tmp/disk.qcow2,if=virtio -boot c \
+    -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial3.log \
+    -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
+  sleep 75; shot $1
+  text_gate $1 60000
+}
+tty_login() { # shot-name - log in on the getty as the installer-created user
+  typ "elto"; Q key ret; sleep 3
+  typ "elto1234"; Q key ret; sleep 6; shot $1
+  text_gate $1 60000
+}
+typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; /) Q key slash;; ";") Q key semicolon;; "'") Q key apostrophe;; :) Q key shift semicolon;; _) Q key shift minus;; ">") Q key shift dot;; "|") Q key shift backslash;; "*") Q key shift 8;; '$') Q key shift 4;; ,) Q key comma;; "<") Q key shift comma;; "?") Q key shift slash;; "!") Q key shift 1;; "+") Q key equal;; "&") Q key shift 7;; *) Q key $c;; esac; sleep 0.15; done; }
 echo "== PHASE 1: installer"
 FW=()
 if [ -n "${ELTO_UEFI:-}" ]; then
@@ -93,36 +126,46 @@ tail -30 /tmp/serial2.log | cut -c1-160
 gui_gate disk_login2 60000
 
 if [ -n "${ELTO_ROLLBACK:-}" ]; then
-echo "== PHASE 2b: btrfs rollback on the installed @ layout (tty2, blind typing)"
-# the desktop session is logged in; switch to tty2 and use the console
-Q key ctrl alt f2; sleep 6; shot rb_tty
-if [ "$(PNGZ rb_tty)" -ge 60000 ]; then
-  echo "QMP send-key VT switch did not take; trying HMP sendkey"
-  python3 - <<'PYH'
-import socket,json
-s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
-f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();f.readline()
-f.write(json.dumps({"execute":"human-monitor-command","arguments":{"command-line":"sendkey ctrl-alt-f2"}})+"\n");f.flush();print(f.readline().strip())
-PYH
-  sleep 6; shot rb_tty
-fi
-text_gate rb_tty 60000
-typ "elto"; Q key ret; sleep 3
-typ "elto1234"; Q key ret; sleep 4; shot rb_login
-typ "echo RB-CHECK; swapon --show; zramctl; mount | grep -E 'btrfs|subvol' | head -6"; Q key ret; sleep 5; shot rb_zram
+echo "== PHASE 2b: btrfs rollback on the installed @ layout (text console)"
+# The desktop session is Wayland/Quickshell and does not VT-switch on Ctrl+Alt+F2 (seen in the
+# previous run: rb_tty still showed the desktop). Instead of blind VT keys, boot the same disk
+# into multi-user.target via a host-side grub.cfg edit, run the rollback on a real getty, and
+# verify the rolled-back system the same way. Evidence files land in @home (excluded from
+# rollback, so they survive it) and are asserted host-side in PHASE 3.
+stop_qemu
+host_edit_grub_multiuser
+boot_disk_text rb_boot
+tty_login rb_login
+typ "echo RB-CHECK; swapon --show; zramctl; mount | grep btrfs | head -4"; Q key ret; sleep 5; shot rb_zram
+text_gate rb_zram 60000
+typ "sudo btrfs subvolume get-default / > /home/elto/rb-default-before.txt 2>&1"; Q key ret; sleep 2
 typ "sudo elto-snapshots create rollback-test"; Q key ret; sleep 3
 typ "elto1234"; Q key ret; sleep 8; shot rb_create
-typ "sudo touch /etc/zmark-rb"; Q key ret; sleep 3
-typ "sudo elto-snapshots rollback 1 --yes"; Q key ret; sleep 10; shot rb_rollback
+typ "sudo touch /etc/zmark-rb"; Q key ret; sleep 2
+typ "sudo elto-snapshots rollback 1 --yes"; Q key ret; sleep 12; shot rb_rollback
+typ "sudo btrfs subvolume get-default / > /home/elto/rb-default-after.txt 2>&1"; Q key ret; sleep 2
 typ "sudo reboot"; Q key ret; sleep 5
-# after reboot: tty2 again, the marker must be gone and a @pre-rollback snapshot must exist
-sleep 75; shot rb_boot2
-Q key ctrl alt f2; sleep 6
-typ "elto"; Q key ret; sleep 3
-typ "elto1234"; Q key ret; sleep 4
-typ "echo RB-RESULT; ls /etc/zmark-rb; ls /.snapshots 2>/dev/null | head; sudo elto-snapshots list"; Q key ret; sleep 6; shot rb_result
+# after the rollback reboot, grub may read its config from a different default subvolume, so
+# re-apply the console edit to whatever is default now, then boot into the rolled-back system.
+sleep 90; shot rb_boot2; stop_qemu
+host_edit_grub_multiuser
+boot_disk_text rb_boot3
+tty_login rb_login2
+typ "echo RB-RESULT; ls /etc/zmark-rb; sudo elto-snapshots list | head -14"; Q key ret; sleep 6; shot rb_result
 text_gate rb_result 60000
-Q key ctrl alt f1; sleep 4
+typ "echo RB-RESULT > /home/elto/rb-result.txt"; Q key ret; sleep 1
+typ "ls /etc/zmark-rb >> /home/elto/rb-result.txt 2>&1"; Q key ret; sleep 1
+typ "sudo elto-snapshots list >> /home/elto/rb-result.txt 2>&1"; Q key ret; sleep 3
+fi
+
+if [ -n "${ELTO_ZRAM:-}" ]; then
+echo "== PHASE 2c: zram on the installed low-RAM system (text console)"
+stop_qemu
+host_edit_grub_multiuser
+boot_disk_text lr_boot
+tty_login lr_login
+typ "echo ZRAM-CHECK; zramctl; swapon --show; free -m | head -3"; Q key ret; sleep 5; shot lr_zram
+text_gate lr_zram 60000
 fi
 
 echo "== PHASE 3: files of the installed disk (live leftovers must be gone)"
@@ -149,3 +192,19 @@ sudo mount -o ro $ROOTP /mnt/inst && {
   echo "CHECK root password field:"; sudo awk -F: '$1=="root"{print "  " substr($2,1,2)}' $M/etc/shadow
   sudo umount $M
 } || { echo "FAIL could not mount the installed disk"; exit 1; }
+
+if [ -n "${ELTO_ROLLBACK:-}" ]; then
+  echo "== PHASE 3b: host-side rollback assertions (evidence files in @home, excluded from rollback)"
+  sudo mount -o ro,subvol=@home "$ROOTP" /mnt/inst && {
+    for f in elto/rb-result.txt elto/rb-default-before.txt elto/rb-default-after.txt; do
+      echo "CHECK $f:"; sudo cat /mnt/inst/$f 2>&1 | sed 's/^/  /'
+    done
+    sudo grep -q "RB-RESULT" /mnt/inst/elto/rb-result.txt || { echo "FAIL: rb-result.txt missing RB-RESULT (post-rollback check never ran)"; sudo umount /mnt/inst; exit 1; }
+    if sudo grep -q "No such file or directory" /mnt/inst/elto/rb-result.txt; then
+      echo "CHECK rollback: /etc/zmark-rb is GONE in the rolled-back system (expected)"
+    else
+      echo "FAIL: /etc/zmark-rb still present after rollback (or rb-result.txt never saw the check)"; sudo umount /mnt/inst; exit 1
+    fi
+    sudo umount /mnt/inst
+  } || { echo "FAIL could not mount @home for rollback assertions"; exit 1; }
+fi
