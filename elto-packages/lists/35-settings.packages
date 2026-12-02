@@ -9,3 +9,4 @@ plasma-nm         # kcm_networkmanagement
 bluedevil         # kcm_bluetooth
 print-manager     # kcm_printer_manager
 kinfocenter       # kcm_about-distro
+rsync            # elto-backup engine (GPL-3.0-or-later, core)
