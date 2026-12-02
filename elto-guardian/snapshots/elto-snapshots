@@ -297,6 +297,8 @@ cmd_setup() {
     [ -z "$elto_user" ] && [ -n "${PKEXEC_UID:-}" ] && elto_user=$(id -un "$PKEXEC_UID" 2>/dev/null || true)
     if [ -n "$elto_user" ] && [ "$elto_user" != "root" ]; then
         sed -i "s/^ALLOW_USERS=.*/ALLOW_USERS=\"$elto_user\"/" "/etc/snapper/configs/$CONFIG"
+        # snapperd caches configs; restart it so the grant applies at once
+        pkill -x snapperd 2>/dev/null || true
         say "$PROG setup: read-only snapshot access granted to $elto_user."
     fi
 
