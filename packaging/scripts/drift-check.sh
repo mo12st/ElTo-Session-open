@@ -16,7 +16,7 @@ INNER
 chmod +x /tmp/run-install.sh
 if unshare -m true 2>/dev/null; then INSTALL=(unshare -m /tmp/run-install.sh "$R/session/install.sh")
 else echo "WARN: cannot unshare; a /etc/hostname bind mount may make install.sh fail"; INSTALL=(bash "$R/session/install.sh"); fi
-"${INSTALL[@]}" > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; echo "install.sh failed"; exit 1; }
+timeout 600 "${INSTALL[@]}" < /dev/null > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; echo "install.sh failed"; exit 1; }
 snap > /tmp/after.txt
 comm -13 /tmp/before.txt /tmp/after.txt | sed 's|^/usr/local/bin/|/usr/bin/|' | sort -u > /tmp/A.txt   # install.sh created
 # files install.sh overwrote in place (identity files exist on the base image)
