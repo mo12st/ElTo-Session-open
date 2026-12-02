@@ -91,9 +91,8 @@ openc() { $S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'; $S "$U sh -c '
 echo "S15 install: $($S 'sudo pacman -S --noconfirm --needed ufw clamav 2>&1 | tail -3; pacman -Q ufw clamav')"
 for pg in storage datetime defaultapps sysupdate firewall antivirus; do openc $pg 9; sm s15_$pg; echo "S15 $pg log: $($S "grep -ai 'error\|ReferenceError\|TypeError\|not a type' /tmp/ctl_$pg.log | head -4 | cut -c1-200")"; done
 # firewall: enable like the toggle's command, then re-open the page
-echo "S15 ufw enable: $($S 'sudo sh -c "ufw default deny incoming; ufw default allow outgoing; ufw --force enable; systemctl enable ufw" 2>&1 | tail -3; grep ENABLED /etc/ufw/ufw.conf; systemctl is-active ufw')"
+echo "S15 ufw enable: $($S 'sudo sh -c "ufw allow 22/tcp; ufw default deny incoming; ufw default allow outgoing; ufw --force enable; systemctl enable ufw" 2>&1 | tail -3; grep ENABLED /etc/ufw/ufw.conf; systemctl is-active ufw')"
 openc firewall 9; sm s15_firewall_on
-$S "$U sh -c 'nohup elto-control firewall >/dev/null 2>&1 </dev/null &'"; 
 # antivirus: update signatures (network), scan a folder containing the standard EICAR test file, show quarantine
 # ---- update center and backup pages
 $S 'sudo pacman -S --noconfirm --needed pacman-contrib 2>&1 | tail -1'
