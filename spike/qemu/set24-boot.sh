@@ -105,7 +105,7 @@ click 1240 60; sleep 2; sm ar4_power; key esc; sleep 1; key esc; sleep 2
 # Control pages in Arabic
 openc welcome 10; sm ar5_welcome
 openc datetime 10; sm ar6_datetime
-openc updates 10; sm ar7_updates
+openc sysupdate 10; sm ar7_updates
 openc backup 10; sm ar8_backup
 # Trail in Arabic
 $S "$U sh -c 'TRAIL_START=/home/dev nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail_ar.log 2>&1 </dev/null &'"; sleep 9
