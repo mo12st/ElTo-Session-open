@@ -96,7 +96,7 @@ $S "$U kscreen-doctor output.$OUT.scale.1 2>&1 | head -1"; sleep 5
 $S 'mkdir -p ~/Demo/Projects ~/Demo/Photos; cd ~/Demo; printf "x" > Notes.txt; printf "# r" > README.md; printf "%%PDF-1.4" > Budget.pdf; printf "PK" > backup.zip; printf "doc" > letter.odt; printf "x" > data.bin; convert -size 320x200 gradient:orange-navy sunrise.png; convert -size 200x140 plasma:blue-yellow meadow.jpg; ls -la ~/Demo; mkdir -p ~/.config/elto; echo eyJmaWxlcyI6eyIvaG9tZS9kZXYvRGVtby9CdWRnZXQucGRmIjpbIldvcmsiLCJJbXBvcnRhbnQiXSwiL2hvbWUvZGV2L0RlbW8vTm90ZXMudHh0IjpbIldvcmsiXX19 | base64 -d > ~/.config/elto/tags.json; cat ~/.config/elto/tags.json'
 for m in light dark; do
   setmode $m
-  $S "$U sh -c 'TRAIL_START=/home/dev/Demo ELTO_GEO_DEBUG=1 nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
+  $S "$U sh -c 'TRAIL_START=/home/dev/Demo ELTO_GEO_DEBUG=2 nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
   sm s22_${m}_grid
   click 480 360; sleep 1; sm s22_${m}_sel
   click 1088 152; sleep 1.5; sm s22_${m}_pane
@@ -106,13 +106,13 @@ for m in light dark; do
   echo "T22 tags after chip trigger $m: $($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
   sm s22_${m}_tagclick
   click 824 152; sleep 1.2   # pane open shifts the toolbar left by the pane width: det toggle is now at 824
-  click 784 152; sleep 1.5; sm s22_${m}_list
+  click 1048 152; sleep 1.5; sm s22_${m}_list   # pane closed again: toolbar full width, list segment back at 1048
   click 860 210; sleep 1.5; sm s22_${m}_listsort
   echo "T22 log $m: $($S "grep -a -iE 'warn|error|Cannot|not found' /tmp/trail.log | sort | uniq -c | sort -rn | head -8 | cut -c1-180 | tr '\n' '|'")"
   $S 'pkill -f elto-files/trail.qml; true'; sleep 2
 done
 setmode light
-$S "$U sh -c 'TRAIL_START=/home/dev/Demo ELTO_GEO_DEBUG=1 nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
+$S "$U sh -c 'TRAIL_START=/home/dev/Demo ELTO_GEO_DEBUG=2 nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
 click 1048 152; sleep 1.5
 for sc in 1.25 1.5; do
   $S "$U kscreen-doctor output.$OUT.scale.$sc 2>&1 | head -1"; sleep 6

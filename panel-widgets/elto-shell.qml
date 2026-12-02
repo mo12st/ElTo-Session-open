@@ -1,9 +1,13 @@
 // CONCEPT / SPIKE: the ElTo session shell in one Quickshell config: wallpaper, bottom panel, launcher, notifications.
 // Run by session/elto-session: quickshell -p panel-widgets/elto-shell.qml
 import Quickshell
+import Quickshell.Io
 import QtQuick
 
 ShellRoot {
+    // CI/test hook (ELTO_POLKIT_TEST unset on real installs): run one pkexec probe as a session process
+    // so the polkit agent dialog can be screenshot-tested end to end.
+    Process { running: Quickshell.env("ELTO_POLKIT_TEST") !== ""; command: ["sh", "-c", "sleep 5; exec pkexec /usr/lib/elto/" + Quickshell.env("ELTO_POLKIT_TEST")] }
     Wallpaper {}
     AppDrawer { id: drawer }
     NotificationPopups { id: notifs; quickOpen: quick.open }

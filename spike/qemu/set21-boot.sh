@@ -62,6 +62,7 @@ systemctl is-active sddm; cat /etc/sddm.conf.d/elto.conf'
 shot /tmp/vm1.ppm full1_greeter
 key() { qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}]}}" >/dev/null; sleep 0.4; }
 $S "mkdir -p ~/.config/elto; echo {} > ~/.config/elto/theme.json"; $S "printf '[Daemon]\\nAutolock=false\\nLockOnResume=false\\n' > ~/.config/kscreenlockerrc"
+$S 'mkdir -p ~/.config/elto; printf "ELTO_POLKIT_TEST=elto-priv-firewall on\n" > ~/.config/elto/session-test.env'  # the panel (a real session process) runs the pkexec probe after login
 echo "== wrong password"
 for k in x x x ret; do key $k; done; sleep 3
 shot /tmp/vm2.ppm full2_wrong
@@ -92,12 +93,9 @@ $S 'sudo pacman -S --noconfirm --needed ufw clamav 2>&1 | tail -1; ls -l /usr/li
 for id in org.elto.firewall.change org.elto.antivirus.update org.elto.update.install org.elto.update.resolve; do
   echo "S21 pkaction $id: $($S "pkaction --verbose --action-id $id 2>&1 | grep -a -E 'description:|<message>' | head -3 | tr '\n' ' '" | sed 's/  */ /g')"
 done
-# Real user flow: Control (a session process) runs pkexec -> the KDE agent registered for the session must draw OUR named prompt.
-$S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'
-$S "$U sh -c 'ELTO_GEO_DEBUG=2 nohup elto-control firewall >/tmp/ctl_firewall.log 2>&1 </dev/null &'"; sleep 9
-echo "S21 $($S "grep -a 'GEO fwToggle' /tmp/ctl_firewall.log | tail -1")"
-sm s21_firewall_page
-sleep 6   # the debug timer fires page.root("on") at +2.5s; the agent dialog takes a moment to appear
+# The panel probe fires 5s after the panel starts; the KDE agent (registered for THIS session) must draw OUR named prompt.
+sleep 8
 sm s21_polkit_dialog
 $S 'pkill -f "[p]kexec /usr/lib/elto"; true'; sleep 1
-echo "S21 agent: $($S 'pgrep -af "polkit" | cut -c1-110')"
+echo "S21 agent: $($S 'pgrep -af "polkit-kde-authentication" | cut -c1-110')"
+echo "S21 session-log: $($S 'grep -a -iE "polkit|firewall" ~/.local/state/elto-session.log | tail -6 | cut -c1-160' | tr '\n' '|')"
