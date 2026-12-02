@@ -30,6 +30,14 @@ Item {
         { f: "kensett-hudson-river-scene.jpg", l: "Hudson River scene" },
         { f: "cropsey-valley-of-wyoming.jpg", l: "Valley of Wyoming" },
         { f: "qp-desktop-light.svg", l: "Quiet Precision light" },
+        { f: "elto-meadow-light.svg", l: "Meadow light" },
+        { f: "elto-meadow-dark.svg", l: "Meadow dark" },
+        { f: "elto-aero-light.svg", l: "Aero light" },
+        { f: "elto-aero-dark.svg", l: "Aero dark" },
+        { f: "elto-paper-light.svg", l: "Paper light" },
+        { f: "elto-paper-dark.svg", l: "Paper dark" },
+        { f: "elto-signal-light.svg", l: "Signal light" },
+        { f: "elto-signal-dark.svg", l: "Signal dark" },
         { f: "qp-desktop-dark.svg", l: "Quiet Precision dark" }
     ]
     function swatch(c) { return c.charAt(0) === "#" ? c : Theme.color(c) }
