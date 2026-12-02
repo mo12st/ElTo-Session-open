@@ -51,7 +51,9 @@ host_force_text_mode() { # force multi-user.target on the installed disk via a s
   # (and can change after a rollback switches the default subvolume), while /etc/systemd/system/
   # default.target wins no matter how the kernel was booted. The override lives in @, so a snapshot
   # taken after this point keeps it; the readback below makes a failed edit fail the job loudly.
-  qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
+  # one disk file from the first host edit on: the raw is booted and re-edited, never the qcow2
+  # again - re-converting would drop every in-VM change (snapshots, markers, evidence files).
+  [ -f /tmp/disk.raw ] || qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
   sudo mkdir -p /mnt/inst
   local LO ROOTP E T
   LO=$(sudo losetup -fP --show /tmp/disk.raw); sleep 2
@@ -67,7 +69,7 @@ host_force_text_mode() { # force multi-user.target on the installed disk via a s
   sudo umount /mnt/inst; sudo losetup -d "$LO"
 }
 boot_disk_text() { # shot-name - boot the edited disk, expect a getty
-  qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} "${FW[@]}" -drive file=/tmp/disk.qcow2,if=virtio -boot c \
+  qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} "${FW[@]}" -drive file=/tmp/disk.raw,if=virtio,format=raw -boot c \
     -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial3.log \
     -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
   sleep 75; shot $1
@@ -192,7 +194,7 @@ f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
 PY3
 sleep 4
 pkill -x qemu-system-x86 2>/dev/null || pkill -f qemu-system-x86_64 2>/dev/null; sleep 5
-qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
+[ -f /tmp/disk.raw ] || qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
 sudo mkdir -p /mnt/inst
 LO=$(sudo losetup -fP --show /tmp/disk.raw); sudo partprobe $LO 2>/dev/null; sleep 2; sudo fdisk -l /tmp/disk.raw | tail -6 | sed 's/^/CHECK part: /'
 ROOTP=$(lsblk -lnpo NAME,SIZE,FSTYPE $LO | awk '$3=="ext4"||$3=="btrfs"||$3=="xfs"{print $1}' | tail -1); echo "CHECK root partition: $ROOTP"
