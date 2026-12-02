@@ -1,5 +1,5 @@
 // Default apps: for each kind of file, the app that opens it now (xdg-mime) and the installed apps that can replace it.
-// Reads .desktop files in /usr/share/applications and ~/.local/share/applications; sets with `xdg-mime default`.
+// Reads .desktop files in /usr/share/applications, ~/.local/share/applications and the Flatpak export folders (those apps are labelled "(Flatpak)"); sets with `xdg-mime default`.
 import Quickshell.Io
 import QtQuick
 
@@ -22,7 +22,7 @@ Item {
         var script = ""
         for (var i = 0; i < kinds.length; i++) {
             var m = kinds[i].mime
-            script += "echo \"CUR " + m + " $(xdg-mime query default " + m + ")\"; for f in /usr/share/applications/*.desktop $HOME/.local/share/applications/*.desktop; do [ -f \"$f\" ] && grep -q \"^MimeType=.*" + m + "\" \"$f\" && ! grep -q '^NoDisplay=true' \"$f\" && echo \"OPT " + m + " $(basename $f) $(grep -m1 '^Name=' \"$f\" | cut -d= -f2)\"; done; "
+            script += "echo \"CUR " + m + " $(xdg-mime query default " + m + ")\"; for f in /usr/share/applications/*.desktop $HOME/.local/share/applications/*.desktop /var/lib/flatpak/exports/share/applications/*.desktop $HOME/.local/share/flatpak/exports/share/applications/*.desktop; do [ -f \"$f\" ] && grep -q \"^MimeType=.*" + m + "\" \"$f\" && ! grep -q '^NoDisplay=true' \"$f\" && echo \"OPT " + m + " $(basename $f) $(grep -m1 '^Name=' \"$f\" | cut -d= -f2)$(case \"$f\" in *flatpak/exports*) printf ' (Flatpak)';; esac)\"; done; "
         }
         scan.command = ["sh", "-c", script]
         scan.running = true

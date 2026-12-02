@@ -657,6 +657,8 @@ def _xdg_layout():
     config_home = os.environ.get("XDG_CONFIG_HOME", home + "/.config")
     config_dirs = [d for d in os.environ.get("XDG_CONFIG_DIRS", "/etc/xdg").split(":") if d]
     app_dirs = [os.path.join(data_home, "applications")] + [os.path.join(d, "applications") for d in data_dirs]
+    app_dirs += [os.path.join(data_home, "flatpak/exports/share/applications"),
+                 "/var/lib/flatpak/exports/share/applications"]
     return config_home, config_dirs, app_dirs
 
 
@@ -784,7 +786,10 @@ def open_with(path):
     for x in ids:
         info = _desktop_entry(x, app_dirs)
         if info:
-            apps.append({"id": x, "name": info["name"]})
+            name = info["name"]
+            if "/flatpak/exports/" in info["desktop"]:
+                name += " (Flatpak)"
+            apps.append({"id": x, "name": name})
     if default and not any(a["id"] == default for a in apps):
         default = None
     return {"mime": mime, "default": default or "", "apps": apps}
