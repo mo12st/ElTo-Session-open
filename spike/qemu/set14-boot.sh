@@ -69,7 +69,7 @@ echo "== right password"
 for k in d e v p a s s ret; do key $k; done; sleep 30
 $S 'for s in $(loginctl list-sessions --no-legend | cut -d" " -f1); do loginctl show-session $s -p Name -p Type -p Class -p State -p Desktop; done; pgrep -a "kwin|quickshell|elto|foot" | cut -c1-110; echo --- log; tail -15 ~/.local/state/elto-session.log 2>&1; sudo cat /home/dev/.local/state/elto-session.log 2>&1 | tail -12'
 shot /tmp/vm3.ppm full3_session
-U='sudo -u dev WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
+U='sudo -u dev QT_QPA_PLATFORMTHEME=kde WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
 click() { # x y in 1280x800
 qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"abs","data":{"axis":"x","value":'$(($1*32767/1280))'}},{"type":"abs","data":{"axis":"y","value":'$(($2*32767/800))'}}]}}' >/dev/null
 sleep 1
@@ -96,6 +96,7 @@ for m in light dark; do
   echo "S14 deco-theme run: $($S "sh -x /usr/local/bin/elto-deco-theme $m 2>&1 | tail -6 | cut -c1-160; which python3 plasma-apply-colorscheme; grep -c Colors: ~/.config/kdeglobals")"
   echo "S14 $m worlds log:"; $S 'grep -ai "error\|fail\|cannot\|unavailable\|not a type\|is not" /tmp/ctl_worlds.log | head -12 | cut -c1-240'
   echo "S14 env: $($S "pacman -Q plasma-integration plasma-workspace 2>&1 | tr "\n" " "; echo QPA=\$QT_QPA_PLATFORMTHEME; grep -a QPA /etc/environment /etc/profile.d/* 2>/dev/null | head -3")"
+  echo "S14 store worlds: $($S "python3 /opt/elto-session/elto-worlds/manager/store.py --cli worlds 2>&1 | head -c 500")"
   echo "S14 $m kdeglobals: $($S 'kreadconfig6 --file kdeglobals --group General --key ColorScheme; kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal; kreadconfig6 --file kdeglobals --group Colors:View --key BackgroundNormal')"
   $S "$U sh -c 'nohup kate >/tmp/kate_d.log 2>&1 </dev/null &'"; sleep 7; sm s14_${m}_kate
   $S "$U sh -c 'nohup dolphin >/tmp/dol_d.log 2>&1 </dev/null &'"; sleep 6; sm s14_${m}_dolphin
