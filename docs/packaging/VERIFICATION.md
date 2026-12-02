@@ -1,19 +1,21 @@
 # Verification status
 
-Last updated when this branch was authored. Each level is separate; "built" never implies "works".
+Each level is separate. "Built" never implies "works". Environment for every CI row: GitHub Actions `ubuntu-24.04` runner, `docker run --privileged archlinux:latest` (fresh Arch container per run, packages built as an unprivileged user with `makepkg -sCf --nocheck`; not devtools' makechrootpkg). Run of record: `pkg-ci` run 46933859903 on branch `pkg/channels` (fix5, ~2 min), https://github.com/mo12st/ElTo-Session-open/actions/runs/46933859903
 
-| Claim | Level | Evidence |
-|---|---|---|
-| `common.sh` stages a full package tree from the real source (1218 files, 35 MB) | **run locally, no Arch** | `elto_package_session` run on a copy of `run/set7` d57516e with a stub windowlist binary, bash 5 |
-| `check-package.sh` passes on that staged tree (session entries, Exec targets, polkit exec paths, no `/usr/local/bin`, no identity files, no setuid) | **run locally, no Arch** | 0 FAIL |
-| Workflow YAML parses | run locally | PyYAML |
-| `makepkg` builds all three packages | **NOT yet run** | needs `pkg-ci` |
-| namcap output | not yet run | |
-| Install, upgrade, downgrade, failed upgrade, removal, config preservation in a clean container | **NOT yet run** | `install-test.sh` in `pkg-ci` |
-| Drift between `session/install.sh` and the package | **NOT yet run** | `drift-check.sh` in `pkg-ci`; the allowlist is a first guess |
-| ElTo polkit dialog works without any setuid change by the package (helper 0755 and 4755) | **VM (L2)** | implementer rigs set25/set26 on a booted Arch VM; user must be in `wheel` |
-| Session starts from a package-installed system (VM) | **NOT verified** | follow-up: reuse the qemu rig on an image installed from the packages |
-| Real hardware (G45, Core 2 Duo) | **NOT verified** | |
-| Signed repository, user trust flow, Pages hosting | **NOT implemented/published** | repo `elto-repo` does not exist yet |
-
-When `pkg-ci` has run, replace the "NOT yet run" rows with the run URL, the command and the result.
+| Claim | Level | Command / evidence | Result |
+|---|---|---|---|
+| All three packages build (`elto-session`, `elto`, `elto-plymouth`), two pkgrels (0 and 1) | **Built (container)** | `packaging/scripts/ci-container.sh` -> `makepkg` | version `2026.12.0.r<count>.g<sha>`, artifact `elto-testing-packages` |
+| namcap | informational | `namcap` on each package | QML-module and shell warnings only; the python/wayland errors from the first run were fixed by adding depends |
+| Static package checks (session entries and Exec targets, polkit exec paths, D-Bus Exec, no `/usr/local/bin`, no identity files, no setuid/world-writable) | **Clean container** | `packaging/scripts/check-package.sh` | all ok |
+| Clean install, `pacman -Qk`, identity files untouched, optional deps not forced | **Clean container** | `packaging/scripts/install-test.sh` | pass |
+| Upgrade (pkgrel 0 -> 1), local edit of a `backup` file kept, downgrade via `pacman -U` | **Clean container** | same | pass |
+| Failed upgrades: random-bytes file and missing file rejected, installed system intact | **Clean container** | same | pass |
+| Removal: session files gone, edited config kept as `.pacsave`, user data in `$HOME` kept, identity untouched | **Clean container** | same | pass |
+| Package file list equals what `session/install.sh` installs (except the allowlist) | **Clean container** | `packaging/scripts/drift-check.sh` | passed, 1485 install.sh paths vs 1479 packaged |
+| ElTo polkit dialog works without a setuid change by the package (helper 0755 and 4755) | **VM (L2)** | implementer rigs set25/set26 on a booted Arch VM | pass; user must be in `wheel` |
+| Session starts from a package-installed system | **NOT verified** | follow-up: run the qemu rig on an image installed from these packages | |
+| Real hardware (Intel G45, Core 2 Duo, HDD/SATA SSD) | **NOT verified** | | |
+| Signed repository, `pacman-key` trust flow, HTTPS hosting on Pages | **NOT implemented/published** | `elto-repo` does not exist | |
+| Testing publish workflow (signing + push) | **Implemented, never run** | needs a throwaway key and a test repo to dry-run | |
+| Stable build workflow, signing script | **Implemented, never run** | needs the first release pin | |
+| Installing on a non-fresh Arch system with other desktops | **NOT verified** | | |
