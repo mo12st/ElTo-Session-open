@@ -41,16 +41,24 @@ f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
 PYQ
   sleep 3; pkill -x qemu-system-x86_64 2>/dev/null; sleep 4
 }
-host_edit_grub_multiuser() { # append systemd.unit=multi-user.target to every grub linux line of the DEFAULT subvolume
+host_edit_grub_multiuser() { # append systemd.unit=multi-user.target to every grub linux line GRUB reads
+  # The installer's default subvolume is the top level (a plain mount shows @, @home, ... as
+  # directories), and GRUB's baked prefix reads /@/boot/grub/grub.cfg - so edit there.
   qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
   sudo mkdir -p /mnt/inst
-  local LO ROOTP
+  local LO ROOTP CFG f
   LO=$(sudo losetup -fP --show /tmp/disk.raw); sleep 2
   ROOTP=$(lsblk -lnpo NAME,FSTYPE $LO | awk '$2=="btrfs"{print $1}' | tail -1); echo "console-boot: btrfs partition $ROOTP"
-  sudo mount "$ROOTP" /mnt/inst || { echo "FAIL: could not mount default subvolume for grub edit"; exit 1; }
-  [ -f /mnt/inst/boot/grub/grub.cfg ] || { echo "FAIL: no /boot/grub/grub.cfg in default subvolume"; sudo ls /mnt/inst/boot 2>&1; sudo umount /mnt/inst; exit 1; }
-  sudo sed -i -e '/^ *linux[[:space:]]/ s/$/ systemd.unit=multi-user.target/' /mnt/inst/boot/grub/grub.cfg
-  echo "console-boot: grub.cfg linux lines now carrying multi-user.target: $(grep -c 'multi-user.target' /mnt/inst/boot/grub/grub.cfg)"
+  sudo mount "$ROOTP" /mnt/inst || { echo "FAIL: could not mount the installed disk for grub edit"; exit 1; }
+  CFG=/mnt/inst/@/boot/grub/grub.cfg
+  [ -f "$CFG" ] || CFG=/mnt/inst/boot/grub/grub.cfg
+  [ -f "$CFG" ] || { echo "FAIL: grub.cfg not found (tried /@/boot/grub and /boot/grub of the default subvolume)"; sudo ls /mnt/inst 2>&1; sudo umount /mnt/inst; exit 1; }
+  echo "console-boot: editing $CFG"
+  for f in "$CFG" "${CFG%grub.cfg}grub-btrfs.cfg"; do
+    [ -f "$f" ] || continue
+    sudo sed -i -e '/multi-user.target/!{/^ *linux[[:space:]]/ s/$/ systemd.unit=multi-user.target/}' "$f"
+    echo "console-boot: $(basename $f) linux lines with multi-user.target: $(grep -c 'multi-user.target' "$f")"
+  done
   sudo umount /mnt/inst; sudo losetup -d "$LO"
 }
 boot_disk_text() { # shot-name - boot the edited disk, expect a getty
@@ -183,7 +191,7 @@ qemu-img convert -O raw /tmp/disk.qcow2 /tmp/disk.raw
 sudo mkdir -p /mnt/inst
 LO=$(sudo losetup -fP --show /tmp/disk.raw); sudo partprobe $LO 2>/dev/null; sleep 2; sudo fdisk -l /tmp/disk.raw | tail -6 | sed 's/^/CHECK part: /'
 ROOTP=$(lsblk -lnpo NAME,SIZE,FSTYPE $LO | awk '$3=="ext4"||$3=="btrfs"||$3=="xfs"{print $1}' | tail -1); echo "CHECK root partition: $ROOTP"
-sudo mount -o ro $ROOTP /mnt/inst && {
+sudo mount -o ro,subvol=@ $ROOTP /mnt/inst && {
   M=/mnt/inst
   echo "CHECK polkit rules dir:"; ls $M/etc/polkit-1/rules.d 2>&1 | sed 's/^/  /'
   for f in etc/polkit-1/rules.d/49-elto-installer.rules usr/local/bin/elto-install usr/local/libexec/elto-install-root etc/sddm.conf.d/zz-live.conf etc/motd etc/mkinitcpio.conf.d/archiso.conf; do
