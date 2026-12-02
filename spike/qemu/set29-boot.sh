@@ -3,7 +3,7 @@
 # artifact) on a clean Arch cloud VM with sddm, log into the ElTo session, screenshot, then
 # pacman -R everything and screenshot the greeter again. No repo installer involved.
 set -x
-RUN_ID=${SET29_RUN_ID:-46933859903}   # pkg-ci run of record for the packages under test
+RUN_ID=${SET29_RUN_ID:-46944764092}   # pkg-ci run of record for the packages under test (deps1: includes elto-settings)
 cd /tmp
 echo "== download artifact from run $RUN_ID"
 rm -rf /tmp/pkgs && mkdir -p /tmp/pkgs
@@ -56,7 +56,7 @@ echo "== copy packages and install with pacman -U (deps from Arch repos)"
 $SC /tmp/pkgs/new/*.pkg.tar.zst dev@127.0.0.1:/tmp/ 2>&1 | tail -2
 $S 'sudo pacman -Sy --noconfirm 2>&1 | tail -1
 sudo pacman -U --noconfirm /tmp/elto-*-1-*.pkg.tar.zst 2>&1 | tail -4
-echo "--- installed:"; pacman -Q elto elto-session elto-plymouth
+echo "--- installed:"; pacman -Q elto elto-session elto-settings elto-plymouth
 echo "--- session entry:"; ls -la /usr/share/wayland-sessions/ 2>&1
 echo "--- sddm conf:"; cat /etc/sddm.conf.d/elto.conf 2>&1
 echo "--- key files:"; ls -la /usr/bin/elto-session /opt/elto-session 2>&1 | head -5'
@@ -78,8 +78,8 @@ $S 'for s in $(loginctl list-sessions --no-legend | cut -d" " -f1); do loginctl 
 
 echo "== remove the packages, restart sddm"
 $S 'sudo systemctl stop sddm; sleep 3
-sudo pacman -R --noconfirm elto elto-plymouth elto-session 2>&1 | tail -3
-echo "--- after removal:"; ls /usr/share/wayland-sessions/ 2>&1; ls /opt/elto-session 2>&1 | head -2; ls /etc/sddm.conf.d/ 2>&1; pacman -Q elto elto-session elto-plymouth 2>&1
+sudo pacman -R --noconfirm elto elto-plymouth elto-settings elto-session 2>&1 | tail -3
+echo "--- after removal:"; ls /usr/share/wayland-sessions/ 2>&1; ls /opt/elto-session 2>&1 | head -2; ls /etc/sddm.conf.d/ 2>&1; pacman -Q elto elto-session elto-settings elto-plymouth 2>&1
 sudo systemctl start sddm; sleep 25; systemctl is-active sddm'
 sm s29_4_greeter_after_removal
 echo "== set29 done"
