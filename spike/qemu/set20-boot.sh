@@ -88,7 +88,7 @@ sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filen
 $S 'sudo rm -f /usr/share/wayland-sessions/plasma*.desktop /usr/share/xsessions/plasma*.desktop; pkill -f "[w]elcome.qml"; sleep 2'
 openc() { $S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'; $S "$U sh -c 'nohup elto-control $1 >/tmp/ctl_$1.log 2>&1 </dev/null &'"; sleep ${2:-9}; }
 # ---- set20: Recovery session (no Quickshell), reached from the login screen path
-$S 'mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo; sudo bash /tmp/repo/elto-guardian/install.sh 2>&1 | tail -2; ls -l /usr/local/bin/elto-recovery /usr/share/wayland-sessions/elto-recovery.desktop /usr/local/bin/elto-doctor; sudo pacman -S --noconfirm --needed foot 2>&1 | tail -1'
-$S "printf '[Autologin]\nUser=dev\nSession=elto-recovery\nRelogin=true\n' | sudo tee /etc/sddm.conf.d/zz-recovery-test.conf >/dev/null; sudo systemd-run --no-block sh -c 'sleep 2; systemctl stop sddm; pkill -KILL -u dev; sleep 4; systemctl start sddm'" || true; sleep 70
+$S 'mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo; sudo bash /tmp/repo/elto-guardian/install.sh 2>&1 | tail -2; ls -l /usr/local/bin/elto-recovery /usr/share/wayland-sessions/recovery.desktop /usr/local/bin/elto-doctor; sudo pacman -S --noconfirm --needed foot 2>&1 | tail -1'
+$S "printf '[Autologin]\nUser=dev\nSession=recovery\nRelogin=true\n' | sudo tee /etc/sddm.conf.d/zz-recovery-test.conf >/dev/null; sudo systemd-run --no-block sh -c 'sleep 2; systemctl stop sddm; pkill -KILL -u dev; sleep 4; systemctl start sddm'" || true; sleep 70
 sm s20_recovery
 echo "S20 procs: $($S 'pgrep -a "kwin|foot|quickshell|elto" | cut -c1-110; tail -5 ~/.local/state/elto-recovery.log')"

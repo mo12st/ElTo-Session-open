@@ -40,7 +40,7 @@ install -m755 "$R/session/elto-session" /usr/local/bin/elto-session
 install -m644 "$R/session/elto.desktop" /usr/share/wayland-sessions/elto.desktop
 install -d /usr/lib/elto /usr/share/polkit-1/actions; install -m755 "$R"/session/polkit/elto-priv-* /usr/lib/elto/; install -m644 "$R/session/polkit/org.elto.system.policy" /usr/share/polkit-1/actions/org.elto.system.policy
 install -m755 "$R/session/elto-recovery" /usr/local/bin/elto-recovery
-install -m644 "$R/session/elto-recovery.desktop" /usr/share/wayland-sessions/elto-recovery.desktop
+install -m644 "$R/session/recovery.desktop" /usr/share/wayland-sessions/recovery.desktop
 # taskbar backend: Waybar (default) or the ElTo dock taskbar; Waybar itself is the distro package (lists/10-session.packages)
 rm -rf /opt/elto-session/taskbar; cp -r "$R/taskbar" /opt/elto-session/taskbar; rm -f /opt/elto-session/taskbar/test_waybar_gen.py; chmod 755 /opt/elto-session/taskbar/elto-taskbar-backend /opt/elto-session/taskbar/bridge.py
 (cd "$R/plugin/windowlist" && make >/dev/null && install -m755 elto-windowlist /usr/local/bin/elto-windowlist)
