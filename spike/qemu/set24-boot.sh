@@ -101,7 +101,7 @@ click 30 20; sleep 2; sm ar2_launcher; key esc; sleep 2
 # quick settings (chevron, far right of the bar)
 click 1255 20; sleep 2; sm ar3_quick
 # power menu (power icon in the quick-settings header)
-click 1240 60; sleep 2; sm ar4_power; key esc; sleep 1; key esc; sleep 2
+click 1250 78; sleep 3; sm ar4_power; key esc; sleep 1; key esc; sleep 2
 # Control pages in Arabic
 openc welcome 10; sm ar5_welcome
 openc datetime 10; sm ar6_datetime
