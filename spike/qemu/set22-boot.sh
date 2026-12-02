@@ -99,13 +99,19 @@ for m in light dark; do
   $S "$U sh -c 'TRAIL_START=/home/dev/Demo nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
   sm s22_${m}_grid
   click 480 360; sleep 1; sm s22_${m}_sel
-  click 1112 134; sleep 1.5; sm s22_${m}_pane
-  echo "T22 tags before click $m: $($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
-  click 962 400; sleep 1.5; sm s22_${m}_tagclick
-  echo "T22 tags after click $m: $($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
-  click 848 134; sleep 1.2
+  click 1086 134; sleep 1.5; sm s22_${m}_pane
+  BEFORE="$($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
+  echo "T22 tags before click $m: $BEFORE"
+  for cy in 315 335 355 375 395; do
+    click 1060 $cy; sleep 0.8
+    T="$($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
+    echo "T22 tags after click $m y=$cy: $T"
+    [ "$T" != "$BEFORE" ] && break
+  done
+  sm s22_${m}_tagclick
+  click 1086 134; sleep 1.2
   click 1059 134; sleep 1.5; sm s22_${m}_list
-  click 824 178; sleep 1.5; sm s22_${m}_listsort
+  click 960 178; sleep 1.5; sm s22_${m}_listsort
   echo "T22 log $m: $($S "grep -a -iE 'warn|error|Cannot|not found' /tmp/trail.log | sort | uniq -c | sort -rn | head -8 | cut -c1-180 | tr '\n' '|'")"
   $S 'pkill -f elto-files/trail.qml; true'; sleep 2
 done

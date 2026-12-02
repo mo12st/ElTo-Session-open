@@ -146,6 +146,7 @@ Item {
 
     // ---- details: header strip and columns (retro95 window look; QP spec list when qpOn) ----
     Item {
+        id: vd
         visible: fv.mode === "details"; anchors.fill: parent
         readonly property bool qp: fv.th.qpOn
         // QP spec: header 32 (12/600 textSecondary, sort column text + chevron-down 12),
@@ -163,23 +164,23 @@ Item {
         }
         Rectangle {
             id: dh
-            width: parent.width; height: parent.qp ? 32 : 24
+            width: parent.width; height: vd.qp ? 32 : 24
             gradient: Gradient {
                 orientation: fv.bandSel ? Gradient.Vertical : Gradient.Horizontal
-                GradientStop { position: 0; color: parent.qp ? th.surface : (fv.bandSel ? Qt.lighter(th.surface, 1.2) : th.accent) }
-                GradientStop { position: 1; color: parent.qp ? th.surface : (fv.bandSel ? th.surfaceAlt : th.selection) } }
-            border.width: fv.bandSel && !parent.qp ? 1 : 0; border.color: th.divider
-            Rectangle { visible: parent.qp; y: parent.height - 1; width: parent.width; height: 1; color: th.divider }
-            Row { visible: !fv.bandSel && !parent.qp; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } spacing: 4
+                GradientStop { position: 0; color: vd.qp ? th.surface : (fv.bandSel ? Qt.lighter(th.surface, 1.2) : th.accent) }
+                GradientStop { position: 1; color: vd.qp ? th.surface : (fv.bandSel ? th.surfaceAlt : th.selection) } }
+            border.width: fv.bandSel && !vd.qp ? 1 : 0; border.color: th.divider
+            Rectangle { visible: vd.qp; y: parent.height - 1; width: parent.width; height: 1; color: th.divider }
+            Row { visible: !fv.bandSel && !vd.qp; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } spacing: 4
                 Repeater { model: 3; Rectangle { width: 8; height: 8; color: th.surface; border.width: 1; border.color: th.text } } }
-            Repeater { model: fv.bandSel && !parent.qp ? [parent.width - 262, parent.width - 152, 36] : []; Rectangle { required property real modelData; x: modelData - 8; width: 1; height: parent.height - 6; y: 3; color: th.divider } }
-            DHead { visible: parent.qp; x: 16 + 24 + 10; width: parent.width - 16 - 24 - 10 - 150 - 80 - 110 - 24; label: Lang.t("trail.sort.name", "Name"); k: "name" }
-            DHead { visible: parent.qp; x: parent.width - 150 - 80 - 110 - 16; width: 138; label: Lang.t("trail.sort.type", "Type"); k: "type" }
-            DHead { visible: parent.qp; x: parent.width - 80 - 110 - 16; width: 70; label: Lang.t("trail.sort.size", "Size"); k: "size" }
-            DHead { visible: parent.qp; x: parent.width - 110 - 16; width: 102; label: Lang.t("trail.sort.date", "Modified"); k: "time" }
-            Text { visible: !parent.qp; x: 38; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.name", "Name"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
-            Text { visible: !parent.qp; x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.size", "Size"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
-            Text { visible: !parent.qp; x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; text: "Modified"; color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Repeater { model: fv.bandSel && !vd.qp ? [parent.width - 262, parent.width - 152, 36] : []; Rectangle { required property real modelData; x: modelData - 8; width: 1; height: parent.height - 6; y: 3; color: th.divider } }
+            DHead { visible: vd.qp; x: 16 + 24 + 10; width: parent.width - 16 - 24 - 10 - 150 - 80 - 110 - 24; label: Lang.t("trail.sort.name", "Name"); k: "name" }
+            DHead { visible: vd.qp; x: parent.width - 150 - 80 - 110 - 16; width: 138; label: Lang.t("trail.sort.type", "Type"); k: "type" }
+            DHead { visible: vd.qp; x: parent.width - 80 - 110 - 16; width: 70; label: Lang.t("trail.sort.size", "Size"); k: "size" }
+            DHead { visible: vd.qp; x: parent.width - 110 - 16; width: 102; label: Lang.t("trail.sort.date", "Modified"); k: "time" }
+            Text { visible: !vd.qp; x: 38; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.name", "Name"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Text { visible: !vd.qp; x: parent.width - 260; anchors.verticalCenter: parent.verticalCenter; text: Lang.t("trail.sort.size", "Size"); color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
+            Text { visible: !vd.qp; x: parent.width - 150; anchors.verticalCenter: parent.verticalCenter; text: "Modified"; color: fv.bandSel ? th.text : (win.th.lum(th.accent) < 0.5 ? th.surface : th.text); font.family: fv.bandSel ? th.sans : th.mono; font.bold: true; font.pixelSize: 11 }
         }
         ListView {
             anchors { top: dh.bottom; left: parent.left; right: parent.right; bottom: parent.bottom }

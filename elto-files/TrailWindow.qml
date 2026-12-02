@@ -1528,7 +1528,7 @@ FloatingWindow {
                             radius: 5; color: "#FFFFFF"
                             Image {
                                 anchors { fill: parent; margins: 1 }
-                                source: "file://" + cell.filePath; asynchronous: true; smooth: true
+                                source: parent.visible ? "file://" + cell.filePath : ""; asynchronous: true; smooth: true
                                 sourceSize.width: Math.max(1, Math.round(width * 2)); sourceSize.height: Math.max(1, Math.round(height * 2))
                                 fillMode: Image.PreserveAspectCrop
                             }
