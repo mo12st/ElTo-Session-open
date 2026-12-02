@@ -80,14 +80,14 @@ Item {
                     width: col.width
                     title: (modelData.new ? "NEW  " : "") + modelData.title
                     subtitle: modelData.date
-                    PillBtn { label: "Open"; icon: "external-link"; onClicked: { opener.command = ["xdg-open", modelData.link]; opener.running = true } }
+                    PillBtn { label: "Open"; icon: "globe"; onClicked: { opener.command = ["xdg-open", modelData.link]; opener.running = true } }
                 }
             }
             ElRow {
                 visible: page.news.unread > 0 && !page.newsRead
                 title: page.news.unread + " news item(s) since you last checked"
                 subtitle: "Some news needs a manual step before an update. Read it, then continue."
-                PillBtn { label: "I read the news"; icon: "check"; onClicked: mark.running = true }
+                PillBtn { label: "I read the news"; icon: "shield-check"; onClicked: mark.running = true }
             }
 
             ElRow {
@@ -108,7 +108,7 @@ Item {
                     title: modelData.file; subtitle: modelData.kind === "pacnew" ? "A new default came with an update" : "Your old file saved by pacman"
                     visible: modelData.kind === "pacnew"
                     PillBtn { label: "Diff"; icon: "search"; onClicked: page.showDiff(modelData.file) }
-                    PillBtn { label: "Keep mine"; icon: "check"; onClicked: page.resolve("keep", modelData.file) }
+                    PillBtn { label: "Keep mine"; icon: "shield-check"; onClicked: page.resolve("keep", modelData.file) }
                     PillBtn { label: "Use new"; icon: "refresh-cw"; onClicked: page.resolve("use", modelData.file) }
                 }
             }
