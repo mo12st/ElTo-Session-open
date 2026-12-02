@@ -7,9 +7,10 @@ RUN_ID=${SET29_RUN_ID:-46944764092}   # pkg-ci run of record for the packages un
 cd /tmp
 echo "== download artifact from run $RUN_ID"
 rm -rf /tmp/pkgs && mkdir -p /tmp/pkgs
-gh run download "$RUN_ID" -n elto-testing-packages -D /tmp/pkgs
+gh run download "$RUN_ID" -R mo12st/ElTo-Session-open -n elto-testing-packages -D /tmp/pkgs
 find /tmp/pkgs -name "*.pkg.tar.zst" | sort
 ls -la /tmp/pkgs/new/ 2>/dev/null || ls -la /tmp/pkgs/
+[ -n "$(find /tmp/pkgs -name '*.pkg.tar.zst' | head -1)" ] || { echo "FAIL: artifact download gave no packages"; exit 1; }
 
 curl -sSL -o arch.qcow2 https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2; ls -la arch.qcow2
 qemu-img resize arch.qcow2 14G
@@ -53,13 +54,15 @@ sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filen
 key() { qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}]}}" >/dev/null; sleep 0.4; }
 
 echo "== copy packages and install with pacman -U (deps from Arch repos)"
-$SC /tmp/pkgs/new/*.pkg.tar.zst dev@127.0.0.1:/tmp/ 2>&1 | tail -2
+PKGS=(/tmp/pkgs/new/*.pkg.tar.zst); [ -e "${PKGS[0]}" ] || PKGS=(/tmp/pkgs/*.pkg.tar.zst)
+$SC "${PKGS[@]}" dev@127.0.0.1:/tmp/ 2>&1 | tail -2
 $S 'sudo pacman -Sy --noconfirm 2>&1 | tail -1
 sudo pacman -U --noconfirm /tmp/elto-*-1-*.pkg.tar.zst 2>&1 | tail -4
 echo "--- installed:"; pacman -Q elto elto-session elto-settings elto-plymouth
 echo "--- session entry:"; ls -la /usr/share/wayland-sessions/ 2>&1
 echo "--- sddm conf:"; cat /etc/sddm.conf.d/elto.conf 2>&1
 echo "--- key files:"; ls -la /usr/bin/elto-session /opt/elto-session 2>&1 | head -5'
+$S 'pacman -Q elto-session elto-settings >/dev/null' || { echo "FAIL: packages did not install"; exit 1; }
 sm s29_1_installed_boot
 
 echo "== start sddm (elto session is the only wayland entry)"
