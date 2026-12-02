@@ -91,9 +91,9 @@ openc() { $S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'; $S "$U sh -c '
 echo "S16c install: $($S 'sudo pacman -S --noconfirm --needed ufw clamav rsync 2>&1 | tail -1')"
 $S 'sudo sh -c "ufw allow 22/tcp; ufw default deny incoming; ufw default allow outgoing; ufw --force enable; systemctl enable ufw" >/dev/null 2>&1; true'
 echo "S16c freshclam: $($S 'timeout 150 sudo freshclam 2>&1 | tail -2; du -sh /var/lib/clamav | cut -f1')"
-$S 'mkdir -p ~/Downloads ~/.local/share/elto/quarantine; printf "%s" "X5O!P%@AP[4\\PZX54(P^)7CC)7}\$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!\$H+H*" > ~/Downloads/eicar-test.com; nohup sh -c "/usr/bin/time -v clamscan -r --infected --move=\$HOME/.local/share/elto/quarantine ~/Downloads > /tmp/clam.out 2>&1" >/dev/null 2>&1 &'
-for i in $(seq 1 30); do sleep 30; echo "S16c poll $i: $($S 'ps -C clamscan -o rss=,etimes=,pcpu= | head -1; grep -c Elapsed /tmp/clam.out')"; $S 'grep -q Elapsed /tmp/clam.out' && break; done
-echo "S16c clamscan: $($S 'egrep "FOUND|Infected|Scanned|Time:|Maximum resident|Elapsed|Load" /tmp/clam.out | head -12')"
+$S 'mkdir -p ~/Downloads ~/.local/share/elto/quarantine; printf "%s" "X5O!P%@AP[4\\PZX54(P^)7CC)7}\$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!\$H+H*" > ~/Downloads/eicar-test.com; nohup sh -c "S=\$(date +%s); clamscan -r --infected --move=\$HOME/.local/share/elto/quarantine ~/Downloads > /tmp/clam.out 2>&1; echo Elapsed \$((\$(date +%s)-S)) s >> /tmp/clam.out" >/dev/null 2>&1 &'
+for i in $(seq 1 30); do sleep 30; echo "S16c poll $i: $($S 'ps -C clamscan -o rss=,etimes= | head -1; grep -s VmHWM /proc/$(pgrep -x clamscan | head -1)/status; grep -c Elapsed /tmp/clam.out')"; $S 'grep -q Elapsed /tmp/clam.out' && break; done
+echo "S16c clamscan: $($S 'egrep "FOUND|Infected|Scanned|Time:|Elapsed|Engine|Known" /tmp/clam.out | head -12')"
 echo "S16c free: $($S 'free -m | head -2')"
 openc antivirus 12; sm s16c_antivirus_after
 echo "S16c quarantine: $($S 'ls -l ~/.local/share/elto/quarantine')"
