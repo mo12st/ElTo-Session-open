@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Publishes the TESTING channel after pkg-ci succeeded on a push to main. Disabled until the repository variable
+# ELTO_TESTING_PUBLISH is "true" AND the two secrets exist in the "testing-signing" environment.
+# The testing key is a separate low-trust key. It is never the stable key and never leaves GitHub secrets.
+name: pkg-testing-publish
+on:
+  workflow_run:
+    workflows: [pkg-ci]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    if: >-
+      vars.ELTO_TESTING_PUBLISH == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    environment: testing-signing
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha }}", persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with:
+          name: elto-testing-packages
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: Check out the repository that GitHub Pages serves
+        uses: actions/checkout@v4
+        with:
+          repository: mo12st/elto-repo
+          token: ${{ secrets.ELTO_REPO_PUSH_TOKEN }}
+          path: repo
+      - name: Sign and build the testing repository
+        env:
+          ELTO_TESTING_GPG_KEY: ${{ secrets.ELTO_TESTING_GPG_KEY }}
+        run: |
+          set +x
+          docker run --rm -e ELTO_TESTING_GPG_KEY -v "$PWD":/w -w /w archlinux:latest bash -c '
+            set -euo pipefail
+            pacman -Sy --noconfirm --needed pacman gnupg >/dev/null
+            printf "%s" "$ELTO_TESTING_GPG_KEY" | gpg --batch --quiet --import
+            KEY=$(gpg --list-secret-keys --with-colons | awk -F: "/^fpr/{print \$10; exit}")
+            mkdir -p repo/testing
+            ELTO_SIGN_KEY=$KEY bash packaging/scripts/repo-build.sh testing art/new repo/testing >/dev/null
+            gpg --batch --yes --delete-secret-keys "$KEY"'
+      - name: Commit and push
+        run: |
+          cd repo
+          git config user.name "elto-testing-bot"; git config user.email "noreply@users.noreply.github.com"
+          git add -A testing; git commit -m "testing: ${GITHUB_SHA::7}" || exit 0
+          git push

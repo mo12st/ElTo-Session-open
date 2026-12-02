@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+packaging/arch/pkgs/
+packaging/arch/repo/
+packaging/arch/src/
+packaging/arch/pkg/
+packaging/arch/*.pkg.tar.*

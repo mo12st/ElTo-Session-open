@@ -1,0 +1,19 @@
+# Paths where session/install.sh (the ISO's installer, truth for what a session needs) and the pacman package
+# intentionally differ. One glob per line; compared AFTER /usr/local/bin/X is normalised to /usr/bin/X.
+# Anything else that differs fails packaging/scripts/drift-check.sh.
+# --- written by install.sh, deliberately not shipped by the package ---
+/etc/hostname
+/etc/issue
+/etc/issue.net
+/etc/os-release
+/usr/lib/os-release
+/usr/share/icons/hicolor/256x256/apps/elto-logo.png
+/usr/share/pixmaps/elto-logo.png
+/etc/systemd/user/plasma-plasmashell.service
+/usr/local/share/applications/*
+/usr/share/plymouth/themes/elto/*
+/etc/mkinitcpio.conf.elto-bak
+/etc/default/grub.elto-bak
+/etc/snapper/*
+# --- shipped by the package only ---
+/usr/share/licenses/elto-plymouth/*
