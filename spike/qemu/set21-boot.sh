@@ -91,8 +91,9 @@ openc() { $S 'pkill -f "[e]lto-control/Main.qml"; sleep 1; true'; $S "$U sh -c '
 $S 'sudo pacman -S --noconfirm --needed ufw clamav 2>&1 | tail -1; ls -l /usr/lib/elto/ /usr/share/polkit-1/actions/org.elto.system.policy; pkaction --verbose --action-id org.elto.firewall.change 2>&1 | head -6'
 for a in firewall:"elto-priv-firewall rules" clamav-update:"elto-priv-clamav-update" update:"elto-priv-update"; do
   n=${a%%:*}; c=${a#*:}
-  $S "$U sh -c 'nohup pkexec /usr/lib/elto/$c >/tmp/pk_$n.log 2>&1 </dev/null &'"; sleep 6
+  $S "$U sh -c 'pkexec /usr/lib/elto/$c >/tmp/pk_$n.log 2>&1 & sleep 20'" &
+  sleep 6
   sm s21_polkit_$n
-  $S 'pkill -f "[p]kexec /usr/lib/elto" ; true'; sleep 2
+  $S 'pkill -f "[p]kexec /usr/lib/elto" ; true'; wait; sleep 2
 done
 echo "S21 agent: $($S 'cat /tmp/pk_*.log | head -6; pgrep -af "polkit" | cut -c1-100')"
