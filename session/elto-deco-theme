@@ -8,8 +8,8 @@ kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "$T"
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || dbus-send --session --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
 if [ -f "/usr/share/color-schemes/$CS.colors" ]; then
   # copy the scheme's colour groups into kdeglobals (KDE apps read the groups, not only the scheme name).
-  # plasma-apply-colorscheme does this when plasma-workspace is installed; otherwise the python merge below does it.
-  if ! plasma-apply-colorscheme "$CS" >/dev/null 2>&1; then
+  # the python merge below does it (plasma-apply-colorscheme needs plasma-workspace, which ElTo does not ship).
+  if true; then
     python3 - "/usr/share/color-schemes/$CS.colors" "${XDG_CONFIG_HOME:-$HOME/.config}/kdeglobals" "$CS" <<'PY' || kwriteconfig6 --file kdeglobals --group General --key ColorScheme "$CS"
 import sys, re, os
 src, dst, name = sys.argv[1:4]

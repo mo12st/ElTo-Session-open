@@ -93,6 +93,7 @@ for m in light dark; do
   setmode $m
   for pg in welcome worlds home appearance; do openc $pg 9; sm s14_${m}_$pg; done
   $S 'pkill -f "[e]lto-control/Main.qml"; true'
+  echo "S14 deco-theme run: $($S "sh -x /usr/local/bin/elto-deco-theme $m 2>&1 | tail -6 | cut -c1-160; which python3 plasma-apply-colorscheme; grep -c Colors: ~/.config/kdeglobals")"
   echo "S14 $m worlds log:"; $S 'grep -ai "error\|fail\|cannot\|unavailable\|not a type\|is not" /tmp/ctl_worlds.log | head -12 | cut -c1-240'
   echo "S14 env: $($S "pacman -Q plasma-integration plasma-workspace 2>&1 | tr "\n" " "; echo QPA=\$QT_QPA_PLATFORMTHEME; grep -a QPA /etc/environment /etc/profile.d/* 2>/dev/null | head -3")"
   echo "S14 $m kdeglobals: $($S 'kreadconfig6 --file kdeglobals --group General --key ColorScheme; kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal; kreadconfig6 --file kdeglobals --group Colors:View --key BackgroundNormal')"
