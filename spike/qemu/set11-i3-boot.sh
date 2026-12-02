@@ -58,7 +58,9 @@ sm s11_i3_boot
 $S 'pgrep -a "i3|picom|python|Xorg" | cut -c1-140; echo --- session log; cat ~/.local/state/elto-i3-session.log | tail -10; echo --- zenith log; tail -30 ~/.local/state/zenith.log; loginctl list-sessions --no-legend; for s in $(loginctl list-sessions --no-legend | cut -d" " -f1); do loginctl show-session $s -p Type -p Desktop -p State; done'
 sleep 20; sm s11_i3_later
 U='sudo -u dev DISPLAY=:0 XAUTHORITY=/home/dev/.Xauthority XDG_RUNTIME_DIR=/run/user/1000'
-$S "$U sh -c 'nohup xterm >/dev/null 2>&1 </dev/null &'"; sleep 4; sm s11_i3_foot
+$S "$U sh -c 'nohup xterm >/tmp/xterm.err 2>&1 </dev/null &'"; sleep 4
+$S "$U sh -c 'cat /tmp/xterm.err | head; pgrep -a xterm; i3-msg -t get_tree | head -c 1500; echo; i3-msg -t get_workspaces; xwininfo -root -tree | head -20; i3 --version'" 2>&1 | cut -c1-400
+sm s11_i3_foot
 $S "$U sh -c 'nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'" ; sleep 4
 $S 'echo trail log; head -5 /tmp/trail.log; true'
 echo "== black screen check: stop picom"
