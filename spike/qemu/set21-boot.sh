@@ -93,9 +93,11 @@ $S 'sudo pacman -S --noconfirm --needed ufw clamav 2>&1 | tail -1; ls -l /usr/li
 for id in org.elto.firewall.change org.elto.antivirus.update org.elto.update.install org.elto.update.resolve; do
   echo "S21 pkaction $id: $($S "pkaction --verbose --action-id $id 2>&1 | grep -a -E 'description:|<message>' | head -3 | tr '\n' ' '" | sed 's/  */ /g')"
 done
-# The panel probe fires 5s after the panel starts; the KDE agent (registered for THIS session) must draw OUR named prompt.
-sleep 8
+# The panel probe fires 20s after the panel starts (the agent is registered by then); the KDE agent must draw OUR named prompt.
+sleep 5
+echo "S21 probe-so-far: $($S 'cat /tmp/elto-polkit-probe.log 2>&1 | head -3')"
 sm s21_polkit_dialog
+echo "S21 probe-after-shot: $($S 'cat /tmp/elto-polkit-probe.log 2>&1 | head -3')"
 $S 'pkill -f "[p]kexec /usr/lib/elto"; true'; sleep 1
 echo "S21 agent: $($S 'pgrep -af "polkit-kde-authentication" | cut -c1-110')"
 echo "S21 session-log: $($S 'grep -a -iE "polkit|firewall" ~/.local/state/elto-session.log | tail -6 | cut -c1-160' | tr '\n' '|')"
