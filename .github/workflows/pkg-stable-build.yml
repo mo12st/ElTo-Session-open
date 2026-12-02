@@ -35,7 +35,7 @@ jobs:
       - name: Build and test the stable packages (fresh Arch container)
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          docker run --rm -e ELTO_CHANNEL=stable -v "$PWD":/src:ro -v "$RUNNER_TEMP/out":/out archlinux:latest \
+          docker run --rm --privileged -e ELTO_CHANNEL=stable -v "$PWD":/src:ro -v "$RUNNER_TEMP/out":/out archlinux:latest \
             bash /src/packaging/scripts/ci-container.sh
       - name: Upload UNSIGNED packages for local signing
         uses: actions/upload-artifact@v4

@@ -6,7 +6,17 @@ set -euo pipefail
 PK=${1:?package dir}; R=${2:-$(cd "$(dirname "$0")/../.." && pwd)}
 snap() { find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /tmp -o -path /var/cache -o -path /var/lib/pacman -o -path /var/log -o -path "$R" -o -path /build \) -prune -o \( -type f -o -type l \) -print | sort; }
 snap > /tmp/before.txt
-bash "$R/session/install.sh" > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; echo "install.sh failed"; exit 1; }
+# Docker bind-mounts /etc/hostname (and hosts, resolv.conf): install.sh cannot replace a mountpoint. Unmount them in a
+# private mount namespace (needs --privileged, as iso.yml also uses); the host's files are not affected.
+cat > /tmp/run-install.sh <<'INNER'
+#!/bin/bash
+for m in /etc/hostname /etc/hosts /etc/resolv.conf; do mountpoint -q "$m" && umount "$m"; done
+exec bash "$1"
+INNER
+chmod +x /tmp/run-install.sh
+if unshare -m true 2>/dev/null; then INSTALL=(unshare -m /tmp/run-install.sh "$R/session/install.sh")
+else echo "WARN: cannot unshare; a /etc/hostname bind mount may make install.sh fail"; INSTALL=(bash "$R/session/install.sh"); fi
+"${INSTALL[@]}" > /tmp/install.log 2>&1 || { tail -30 /tmp/install.log; echo "install.sh failed"; exit 1; }
 snap > /tmp/after.txt
 comm -13 /tmp/before.txt /tmp/after.txt | sed 's|^/usr/local/bin/|/usr/bin/|' | sort -u > /tmp/A.txt   # install.sh created
 # files install.sh overwrote in place (identity files exist on the base image)

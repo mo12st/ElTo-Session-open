@@ -20,7 +20,7 @@ jobs:
       - name: Build, check, install/upgrade/remove, drift (fresh Arch container)
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          docker run --rm -e ELTO_CHANNEL=testing -v "$PWD":/src:ro -v "$RUNNER_TEMP/out":/out archlinux:latest \
+          docker run --rm --privileged -e ELTO_CHANNEL=testing -v "$PWD":/src:ro -v "$RUNNER_TEMP/out":/out archlinux:latest \
             bash /src/packaging/scripts/ci-container.sh
       - name: Upload packages and logs (3 day retention, no signatures)
         if: always()
