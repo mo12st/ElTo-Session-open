@@ -32,16 +32,14 @@ case "$_channel" in
     source=("elto-src::git+$_repo#commit=$_stable_commit")
     sha256sums=(SKIP) ;;
   testing)
-    pkgver=$_basever
+    # NOT a pkgver() function: makepkg rewrites "pkgver=" and "pkgrel=" lines in the PKGBUILD after pkgver(), which
+    # would reset ELTO_PKGREL to 1 and drop our computed version. A plain assignment is evaluated every time.
+    command -v git >/dev/null && git -C "$_root" rev-parse --git-dir >/dev/null 2>&1 || { echo "testing channel needs a git checkout" >&2; exit 1; }
+    pkgver=$_basever.r$(git -C "$_root" rev-list --count HEAD).g$(git -C "$_root" rev-parse --short=7 HEAD)
     source=()
     sha256sums=() ;;
   *) echo "unknown ELTO_CHANNEL=$_channel (stable|testing)" >&2; exit 1 ;;
 esac
-
-pkgver() {
-  if [ "$_channel" = stable ]; then printf '%s' "$_stable_ver"
-  else printf '%s.r%s.g%s' "$_basever" "$(git -C "$_root" rev-list --count HEAD)" "$(git -C "$_root" rev-parse --short=7 HEAD)"; fi
-}
 
 prepare() {
   rm -rf "$srcdir/tree"; mkdir -p "$srcdir/tree"
@@ -58,7 +56,7 @@ build() { make -C "$srcdir/tree/plugin/windowlist"; }
 package_elto-session() {
   pkgdesc="ElTo desktop session: KWin + Quickshell shell, Control, Trail, themes"
   . "$srcdir/tree/packaging/arch/common.sh"
-  depends=($(elto_list "$srcdir/tree" 10-session 20-services 30-fonts 35-settings))
+  depends=(python wayland $(elto_list "$srcdir/tree" 10-session 20-services 30-fonts 35-settings))
   optdepends=('btrfs-progs: ElTo Snapshots on btrfs' 'snapper: ElTo Snapshots on btrfs' 'snap-pac: automatic snapshots around pacman' \
               'grub-btrfs: snapshot entries in the GRUB menu' 'discover: ElTo Discovery app store' 'flatpak: ElTo Discovery backend' \
               'elto-plymouth: ElTo boot splash theme (activation is manual)')

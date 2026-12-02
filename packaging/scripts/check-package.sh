@@ -37,7 +37,7 @@ for R in "${ROOTS[@]}"; do
   done
   for sh in "$R"/usr/bin/*; do
     [ -f "$sh" ] || continue
-    case "$(head -c 20 "$sh")" in '#!/bin/bash'*|'#!/usr/bin/env bash'*) bash -n "$sh" 2>/dev/null && ok "bash -n $(basename "$sh")" || bad "syntax error in $(basename "$sh")";; esac
+    case "$(head -c 20 "$sh" | tr -d "\\0")" in '#!/bin/bash'*|'#!/usr/bin/env bash'*) bash -n "$sh" 2>/dev/null && ok "bash -n $(basename "$sh")" || bad "syntax error in $(basename "$sh")";; esac
   done
 done
 for f in /opt/elto-session/panel-widgets/elto-shell.qml /usr/share/plasma/shells/org.elto.shell/contents/lockscreen/LockScreen.qml /usr/share/sddm/themes/elto-qp /etc/sddm.conf.d/elto.conf; do
