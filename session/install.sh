@@ -117,6 +117,10 @@ fi
 install -d /etc/systemd/user; ln -sf /dev/null /etc/systemd/user/plasma-plasmashell.service
 install -m755 "$R/session/check-no-plasmashell.sh" /usr/local/bin/elto-check-no-plasmashell
 bash "$R/elto-core/install.sh"
+# ElTo Snapshots (Guardian Phase 3): CLI + GUI + polkit policy. Its setup step
+# no-ops off btrfs, so this is safe in the ISO staging chroot; the real snapper
+# configuration happens in the Calamares post step on the installed system.
+bash "$R/elto-guardian/snapshots/install.sh" || echo "elto-snapshots: skipped"
 echo installed
 # license notices (ElTo is GPL-3.0-or-later; copyright Mostafa Helal; third-party licenses kept)
 install -d /usr/share/licenses/elto-session

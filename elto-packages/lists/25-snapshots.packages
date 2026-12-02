@@ -1,0 +1,18 @@
+# ElTo 25-snapshots: btrfs snapshots, rollback and boot recovery (Guardian
+# Phase 3). All packages verified against the live Arch repos (archlinux.org)
+# on 2026-12-02; all are free software in [core]/[extra]:
+#   btrfs-progs  GPL-2.0-only      core
+#   snapper      GPL-2.0-only      extra
+#   snap-pac     GPL-2.0-only      extra   (3.0.1-3)
+#   grub-btrfs   GPL-3.0-only      extra   (4.14-1)
+#   inotify-tools GPL-2.0-only     extra   (grub-btrfsd's watcher)
+
+btrfs-progs       # btrfs userspace tools; also required by snapper/grub-btrfs.
+snapper           # Snapshot manager (create/list/rollback metadata, cleanup timers).
+snap-pac          # Pacman hooks: automatic pre/post snapshots around every
+                  # pacman transaction (openSUSE-style). Ships its own hooks;
+                  # no config needed, it uses the "root" snapper config.
+grub-btrfs        # Adds the "ElTo snapshots" submenu to GRUB: every snapshot
+                  # becomes a bootable (read-only) recovery entry.
+inotify-tools     # inotifywatch used by grub-btrfsd to refresh the GRUB menu
+                  # the moment a snapshot appears or disappears.

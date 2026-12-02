@@ -9,7 +9,7 @@ standard mechanisms, each independently removable:
 | Log & crash retention | journald `Storage=persistent` (capped at 500M) + systemd-coredump with hard caps. Two config drop-ins. | **1 (this PR)** |
 | Session hardening | Limited Quickshell respawn inside `session/elto-session`. Owned by the session track — see `SESSION-HARDENING.md` (request, not an edit). | **1 (this PR, via session track)** |
 | Recovery session entry | `ElTo Recovery` in the SDDM menu: KWin + foot + Doctor, no Quickshell/QML, so a broken shell can never lock the user out. | 2 |
-| Snapshots & rollback | snapper + snap-pac on btrfs (decided), ~10 rolling snapshots, grub-btrfs bootable snapshot entries (GRUB confirmed). | 3 |
+| Snapshots & rollback | snapper + snap-pac on btrfs, ~10 rolling snapshots, grub-btrfs bootable snapshot entries, ElTo Snapshots GUI — see `snapshots/`. | **3 (this PR)** |
 
 Owner decisions folded in (2026-11-27): direction approved, Doctor merged
 into Guardian, btrfs, GRUB, Doctor is a command first (shell page later,
@@ -55,3 +55,4 @@ networkmanager).
 - `config/coredump-elto.conf` — capped crash collection
 - `SESSION-HARDENING.md` — requested `session/elto-session` changes (session track applies)
 - `VERIFICATION.md` — exactly what is verified and what is not
+- `snapshots/` — Phase 3: btrfs + snapper snapshots, rollback and the GRUB recovery menu, with the ElTo Snapshots GUI (own README and VERIFICATION)

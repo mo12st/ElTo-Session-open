@@ -1,0 +1,42 @@
+{
+  "en": {
+    "appTitle": "ElTo Snapshots",
+    "subtitle": "System snapshots and rollback (btrfs + snapper)",
+    "refresh": "Refresh",
+    "newSnapshot": "New snapshot",
+    "descPlaceholder": "Description (optional)",
+    "create": "Create",
+    "rollback": "Roll back to #%1",
+    "rollbackIdle": "Roll back to a snapshot",
+    "rollbackConfirm": "Confirm rollback to #%1",
+    "cancel": "Cancel",
+    "rebootNow": "Reboot now",
+    "rebootHint": "Rollback is staged. It takes effect after a reboot.",
+    "grubHint": "You can also boot any snapshot read-only: pick \"ElTo snapshots\" in the GRUB boot menu.",
+    "emptyList": "No snapshots yet. They appear automatically around system updates, or create one now.",
+    "current": "current system",
+    "busyWorking": "Working...",
+    "statusOff": "Snapshots are not configured on this installation.",
+    "snapshotsWord": "snapshot(s)"
+  },
+  "ar_EG": {
+    "appTitle": "نقاط استعادة ElTo",
+    "subtitle": "نسخ احتياطية للنظام والرجوع إليها (btrfs + snapper)",
+    "refresh": "تحديث",
+    "newSnapshot": "نسخة جديدة",
+    "descPlaceholder": "الوصف (اختياري)",
+    "create": "إنشاء",
+    "rollback": "ارجع للنسخة #%1",
+    "rollbackIdle": "ارجع لنسخة سابقة",
+    "rollbackConfirm": "تأكيد الرجوع للنسخة #%1",
+    "cancel": "إلغاء",
+    "rebootNow": "إعادة التشغيل الآن",
+    "rebootHint": "الرجوع جاهز. هيتفعل بعد إعادة التشغيل.",
+    "grubHint": "تقدر كمان تشغّل أي نسخة للقراءة فقط: اختر \"ElTo snapshots\" من قائمة GRUB عند الإقلاع.",
+    "emptyList": "لا توجد نسخ بعد. بتظهر تلقائيًا حول تحديثات النظام، أو أنشئ واحدة دلوقتي.",
+    "current": "النظام الحالي",
+    "busyWorking": "جاري العمل...",
+    "statusOff": "النسخ الاحتياطي غير مُعدّ على هذا التثبيت.",
+    "snapshotsWord": "نسخة"
+  }
+}

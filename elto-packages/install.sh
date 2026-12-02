@@ -20,7 +20,8 @@ set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 LISTS=("$HERE/lists/00-base.packages" "$HERE/lists/10-session.packages"
-       "$HERE/lists/20-services.packages" "$HERE/lists/30-fonts.packages")
+       "$HERE/lists/20-services.packages" "$HERE/lists/25-snapshots.packages"
+       "$HERE/lists/30-fonts.packages")
 DRY=0
 WINDOWS=0
 

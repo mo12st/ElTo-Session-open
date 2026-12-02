@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original ElTo artwork (GPL-3.0-or-later, (c) 2026 Mostafa Helal):
+     a layered-stack "snapshot" glyph with a rollback arrow, in the
+     soft-paper palette (green #283a32, rust #a05040, cream #f6f1e4). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#283a32"/>
+  <!-- stacked snapshot layers -->
+  <rect x="34" y="30" width="60" height="14" rx="7" fill="#cfe3d4" opacity="0.55"/>
+  <rect x="30" y="48" width="68" height="14" rx="7" fill="#cfe3d4" opacity="0.8"/>
+  <rect x="26" y="66" width="76" height="14" rx="7" fill="#f6f1e4"/>
+  <!-- rollback arrow circling the layers -->
+  <path d="M 92 88 A 30 30 0 1 0 98 66" fill="none" stroke="#a05040" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 104 56 L 100 72 L 86 62 Z" fill="#a05040"/>
+</svg>

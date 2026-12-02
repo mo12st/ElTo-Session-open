@@ -1,0 +1,9 @@
+#!/bin/bash
+# ElTo Snapshots GUI entry point (same contract as elto-control):
+#   elto-snapshots-gui     opens the snapshots window
+ROOT=${ELTO_ROOT:-/opt/elto-session}
+export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0} QT_QPA_PLATFORM=${QT_QPA_PLATFORM:-wayland}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+# one window: a second start while it is open does nothing
+if pgrep -u "$(id -u)" -f "quickshell -p $ROOT/elto-snapshots/Main.qml" >/dev/null 2>&1; then exit 0; fi
+exec quickshell -p "$ROOT/elto-snapshots/Main.qml"

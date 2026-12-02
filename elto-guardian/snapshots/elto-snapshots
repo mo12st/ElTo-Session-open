@@ -1,0 +1,327 @@
+#!/usr/bin/env bash
+# elto-snapshots — snapshot management for ElTo (Guardian Phase 3).
+#
+# A thin, careful wrapper over snapper + btrfs, tuned for ElTo's @-subvolume
+# layout. Everything privileged goes through pkexec from the GUI, or sudo
+# from a terminal. Read-only subcommands (status, list) work as any user.
+#
+#   elto-snapshots status [--kv]        snapshot system health (read-only)
+#   elto-snapshots list [--tsv]         list snapshots (read-only)
+#   elto-snapshots create [description] new manual snapshot        (root)
+#   elto-snapshots rollback <id> [--yes] make snapshot <id> the system (root, reboot required)
+#   elto-snapshots cleanup-backups [--yes]  remove @pre-rollback-* backup roots (root)
+#   elto-snapshots setup [--quiet]      first-run setup: snapper config, services (root)
+#
+# Design rules (same as Guardian): no daemon of our own, stock tools only
+# (snapper, snap-pac, grub-btrfs from the official Arch repos), graceful
+# failure with plain-language errors.
+set -u
+PROG="elto-snapshots"
+VERSION="0.1.0"
+CONFIG="root"
+TEMPLATE="/usr/share/elto/snapshots/snapper-root.conf"
+
+say()  { printf '%s\n' "$*"; }
+warn() { printf '%s: %s\n' "$PROG" "$*" >&2; }
+die()  { warn "$*"; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+need_root() {
+    [ "$(id -u)" -eq 0 ] || die "must run as root (from the desktop it asks via pkexec; from a terminal use sudo)"
+}
+
+root_is_btrfs() {
+    [ "$(stat -f -c %T / 2>/dev/null)" = "btrfs" ]
+}
+
+root_subvol() {
+    findmnt -n -o OPTIONS / 2>/dev/null | tr ',' '\n' | sed -n 's/^subvol=//p' | head -1
+}
+
+have_config() {
+    [ -f "/etc/snapper/configs/$CONFIG" ]
+}
+
+# list_snapshots: raw `snapper list` table on stdout, or nothing.
+list_snapshots() {
+    have snapper || return 1
+    have_config || return 1
+    snapper -c "$CONFIG" list 2>/dev/null
+}
+
+# rows: number<TAB>type<TAB>pre<TAB>date<TAB>user<TAB>cleanup<TAB>description<TAB>userdata
+snapshot_rows() {
+    list_snapshots | tail -n +3 | while IFS= read -r line; do
+        case "$line" in ''|\#*) continue ;; esac
+        # fields are separated by | with padding; description/userdata may be empty
+        line="${line%$'\r'}"
+        printf '%s\n' "$line" | awk -F'|' '{
+            for (i=1; i<=8; i++) { gsub(/^[ \t]+|[ \t]+$/, "", $i) }
+            printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", $1,$2,$3,$4,$5,$6,$7,$8
+        }'
+    done
+}
+
+snapshot_exists() {
+    snapshot_rows | cut -f1 | grep -qx "$1"
+}
+
+snapshot_count() {
+    # count excluding the current system entry (#0)
+    snapshot_rows | awk -F'\t' '$1 != "0" && $1 != "" { n++ } END { print n+0 }'
+}
+
+# ------------------------------------------------------------- status
+cmd_status() {
+    local kv=0
+    [ "${1:-}" = "--kv" ] && kv=1
+    local btrfs="no" config="no" snaps="0" cleanup_timer="unknown" grubd="unknown" subvol
+    root_is_btrfs && btrfs="yes"
+    have_config && config="yes"
+    [ "$config" = "yes" ] && snaps="$(snapshot_count)"
+    subvol="$(root_subvol)"; subvol="${subvol:-unknown}"
+    if have systemctl; then
+        cleanup_timer=$(systemctl is-enabled snapper-cleanup.timer 2>/dev/null || true)
+        cleanup_timer=${cleanup_timer:-unknown}
+        if [ -f /usr/lib/systemd/system/grub-btrfsd.service ]; then
+            grubd=$(systemctl is-enabled grub-btrfsd.service 2>/dev/null || true)
+            grubd=${grubd:-unknown}
+        else
+            grubd="not-installed"
+        fi
+    fi
+    if [ "$kv" = 1 ]; then
+        printf 'btrfs=%s\nsubvol=%s\nconfig=%s\nsnapshots=%s\ncleanup_timer=%s\ngrub_btrfsd=%s\n' \
+            "$btrfs" "$subvol" "$config" "$snaps" "$cleanup_timer" "$grubd"
+        return 0
+    fi
+    if [ "$btrfs" != "yes" ]; then
+        say "Snapshots: the root filesystem is not btrfs. Snapshots are not available on this installation."
+        return 1
+    fi
+    if [ "$config" != "yes" ]; then
+        say "Snapshots: btrfs detected but snapper is not configured yet. Run: sudo elto-snapshots setup"
+        return 1
+    fi
+    say "Snapshots: $snaps snapshot(s) on the root filesystem ($subvol)."
+    say "  automatic cleanup timer : $cleanup_timer"
+    say "  GRUB snapshot menu      : $grubd (grub-btrfsd)"
+    say "Boot a snapshot from the GRUB menu: 'ElTo snapshots' submenu."
+    return 0
+}
+
+# ------------------------------------------------------------- list
+cmd_list() {
+    local tsv=0
+    [ "${1:-}" = "--tsv" ] && tsv=1
+    if ! have snapper || ! have_config; then
+        [ "$tsv" = 1 ] && return 0   # empty machine output is easier for the GUI
+        die "snapper is not set up. Run: sudo elto-snapshots setup"
+    fi
+    if [ "$tsv" = 1 ]; then
+        snapshot_rows
+    else
+        list_snapshots
+    fi
+}
+
+# ------------------------------------------------------------- create
+cmd_create() {
+    need_root
+    have snapper || die "snapper is not installed"
+    have_config || die "snapper is not configured. Run: sudo elto-snapshots setup"
+    local desc="${1:-manual snapshot}"
+    local n
+    n=$(snapper -c "$CONFIG" create --type single --cleanup-algorithm number \
+        --userdata "elto=manual" --description "$desc" 2>&1) \
+        || die "snapshot failed: $n"
+    say "Created snapshot $n ($desc)."
+}
+
+# ------------------------------------------------------------- rollback
+# Snapper's own `rollback` targets SUSE's flat layout and does not work when
+# GRUB pins rootflags=subvol=@ (Calamares layout). Instead we rotate the @
+# subvolume itself: snapshot the chosen snapshot into a new @, move the
+# .snapshots store across, and rename the old root to @pre-rollback-<date>
+# (a free backup: CoW renames cost no space). All operations are plain
+# renames + one CoW snapshot on the btrfs top level; the running system is
+# unaffected until reboot.
+cmd_rollback() {
+    need_root
+    local id="${1:-}" yes="${2:-}"
+    case "$id" in ''|*[!0-9]*) die "usage: $PROG rollback <snapshot-number> [--yes]" ;; esac
+    [ "$id" = "0" ] && die "snapshot 0 is the running system; nothing to roll back to"
+    root_is_btrfs || die "root filesystem is not btrfs"
+    [ "$(root_subvol)" = "/@" ] || die "unsupported layout: / is not the @ subvolume"
+    have_config || die "snapper is not configured"
+    snapshot_exists "$id" || die "snapshot $id does not exist"
+
+    local src dev
+    src=$(findmnt -n -o SOURCE /) || die "cannot find the root device"
+    dev="${src%%\[*}"
+    [ -b "$dev" ] || die "cannot resolve root device from: $src"
+
+    local mnt ts backup
+    mnt="/run/elto-rollback.$$"
+    ts="$(date +%Y%m%d-%H%M%S)"
+    backup="@pre-rollback-$ts"
+
+    say "Rollback plan:"
+    say "  1. snapshot @/.snapshots/$id/snapshot  ->  new @ (writable copy)"
+    say "  2. keep all snapshot history by moving the .snapshots store into it"
+    say "  3. rename the current system to $backup (kept as a backup)"
+    say "  4. after reboot the system runs snapshot $id"
+    say "Nothing changes until the next reboot, but the old root is only kept as a backup."
+    if [ "$yes" != "--yes" ]; then
+        die "not confirmed; re-run as: $PROG rollback $id --yes"
+    fi
+
+    mkdir -p "$mnt" || die "cannot create $mnt"
+    mount -o subvolid=5 "$dev" "$mnt" || { rmdir "$mnt"; die "cannot mount the btrfs top level on $dev"; }
+
+    local rc=0
+    if [ ! -d "$mnt/@/.snapshots/$id/snapshot" ]; then
+        warn "snapshot files for $id not found under $mnt/@/.snapshots/$id/snapshot"; rc=1
+    elif [ -e "$mnt/$backup" ]; then
+        warn "backup name $backup already exists; try again in a second"; rc=1
+    else
+        say "creating the new root from snapshot $id ..."
+        if ! btrfs subvolume snapshot "$mnt/@/.snapshots/$id/snapshot" "$mnt/@.elto-new" >/dev/null; then
+            warn "btrfs snapshot failed"; rc=1
+        elif ! rmdir "$mnt/@.elto-new/.snapshots" 2>/dev/null; then
+            warn "new root has a non-empty .snapshots; refusing to continue"; btrfs subvolume delete "$mnt/@.elto-new" >/dev/null; rc=1
+        elif ! mv "$mnt/@/.snapshots" "$mnt/@.elto-new/.snapshots"; then
+            warn "moving the snapshot store failed"; btrfs subvolume delete "$mnt/@.elto-new" >/dev/null; rc=1
+        elif ! mv "$mnt/@" "$mnt/$backup"; then
+            warn "renaming the current root failed; moving the snapshot store back"
+            mv "$mnt/@.elto-new/.snapshots" "$mnt/@/.snapshots" || true
+            btrfs subvolume delete "$mnt/@.elto-new" >/dev/null; rc=1
+        elif ! mv "$mnt/@.elto-new" "$mnt/@"; then
+            warn "activating the new root failed; the old root is still at $backup"
+            mv "$mnt/$backup" "$mnt/@" || warn "MANUAL FIX NEEDED: mv $mnt/$backup $mnt/@"
+            rc=1
+        fi
+    fi
+
+    sync
+    umount "$mnt" 2>/dev/null || true
+    rmdir "$mnt" 2>/dev/null || true
+    [ "$rc" -ne 0 ] && die "rollback failed; the running system was left unchanged"
+
+    # best effort: refresh GRUB so the snapshot submenu matches reality
+    if have grub-mkconfig && [ -d /boot/grub ]; then
+        grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || true
+    fi
+
+    say "Rollback to snapshot $id is staged."
+    say "The previous system is kept as $backup (remove later with: sudo $PROG cleanup-backups)."
+    say "REBOOT NOW to run the rolled-back system."
+}
+
+# ------------------------------------------------------------- cleanup-backups
+cmd_cleanup_backups() {
+    need_root
+    local yes="${1:-}"
+    root_is_btrfs || die "root filesystem is not btrfs"
+    local src dev mnt rc=0 found=0
+    src=$(findmnt -n -o SOURCE /) || die "cannot find the root device"
+    dev="${src%%\[*}"
+    mnt="/run/elto-rollback.$$"
+    mkdir -p "$mnt" && mount -o subvolid=5 "$dev" "$mnt" || die "cannot mount the btrfs top level"
+    local b
+    for b in "$mnt"/@pre-rollback-*; do
+        [ -d "$b" ] || continue
+        found=1
+        say "found backup root: $(basename "$b")"
+    done
+    if [ "$found" = 0 ]; then
+        say "No rollback backups to remove."
+    elif [ "$yes" != "--yes" ]; then
+        say "Re-run with --yes to delete them: sudo $PROG cleanup-backups --yes"
+        rc=2
+    else
+        for b in "$mnt"/@pre-rollback-*; do
+            [ -d "$b" ] || continue
+            say "deleting $(basename "$b") ..."
+            # child subvolumes, if any, must go first (btrfs does not recurse)
+            btrfs subvolume list -o "$b" 2>/dev/null | sed -n 's/.* path //p' | while read -r child; do
+                btrfs subvolume delete "$mnt/$child" >/dev/null
+            done
+            btrfs subvolume delete "$b" >/dev/null || { warn "failed to delete $(basename "$b")"; rc=1; }
+        done
+        sync
+    fi
+    umount "$mnt" 2>/dev/null || true
+    rmdir "$mnt" 2>/dev/null || true
+    return "$rc"
+}
+
+# ------------------------------------------------------------- setup
+# First-run configuration. Idempotent. Runs on the installed system (from the
+# Calamares post-install step) or manually. Graceful no-op off btrfs so the
+# ISO staging chroot can call it safely.
+cmd_setup() {
+    need_root
+    local quiet=0
+    [ "${1:-}" = "--quiet" ] && quiet=1
+    if ! root_is_btrfs; then
+        say "$PROG setup: root is not btrfs; snapshots stay unconfigured on this install."
+        return 0
+    fi
+    have snapper || die "snapper is not installed (package list 25-snapshots)"
+
+    if ! have_config; then
+        # snapper create-config refuses when /.snapshots already exists
+        if [ -d /.snapshots ]; then
+            btrfs subvolume delete /.snapshots >/dev/null 2>&1 || rm -rf /.snapshots || \
+                die "cannot clear the existing /.snapshots; remove it and re-run"
+        fi
+        snapper -c "$CONFIG" create-config -f btrfs / >/dev/null \
+            || die "snapper create-config failed"
+        say "$PROG setup: snapper root config created."
+    fi
+
+    if [ -f "$TEMPLATE" ]; then
+        [ -f "/etc/snapper/configs/$CONFIG.elto-bak" ] || \
+            cp -p "/etc/snapper/configs/$CONFIG" "/etc/snapper/configs/$CONFIG.elto-bak"
+        install -m640 -o root -g root "$TEMPLATE" "/etc/snapper/configs/$CONFIG"
+        say "$PROG setup: ElTo snapshot policy applied (~10 rolling snapshots, no hourly timeline)."
+    else
+        warn "template $TEMPLATE missing; keeping snapper defaults"
+    fi
+
+    if have systemctl; then
+        systemctl enable snapper-cleanup.timer >/dev/null 2>&1 || true
+        if [ -f /usr/lib/systemd/system/grub-btrfsd.service ]; then
+            systemctl enable grub-btrfsd.service >/dev/null 2>&1 || true
+        else
+            [ "$quiet" = 0 ] && warn "grub-btrfsd.service not found; is grub-btrfs installed?"
+        fi
+        # start them only on a live system (enable is enough in a chroot)
+        if [ -d /run/systemd/system ]; then
+            systemctl start snapper-cleanup.timer >/dev/null 2>&1 || true
+            systemctl start grub-btrfsd.service >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # make the GRUB snapshot submenu exist from the first boot
+    if have grub-mkconfig && [ -d /boot/grub ]; then
+        grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || true
+    fi
+    say "$PROG setup: done."
+}
+
+# ------------------------------------------------------------- dispatch
+case "${1:-help}" in
+    status)          shift; cmd_status "$@" ;;
+    list)            shift; cmd_list "$@" ;;
+    create)          shift; cmd_create "$@" ;;
+    rollback)        shift; cmd_rollback "$@" ;;
+    cleanup-backups) shift; cmd_cleanup_backups "$@" ;;
+    setup)           shift; cmd_setup "$@" ;;
+    --version|-V)    say "$PROG $VERSION" ;;
+    --help|-h|help)
+        sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+        ;;
+    *) die "unknown command '$1' (try: $PROG --help)" ;;
+esac

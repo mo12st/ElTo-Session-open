@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ElTo Snapshots
+Name[ar]=نقاط استعادة ElTo
+Comment=System snapshots and rollback (btrfs + snapper)
+Comment[ar]=نسخ احتياطية للنظام والرجوع إليها
+Exec=elto-snapshots-gui
+Icon=elto-snapshots
+Categories=Settings;System;
+Keywords=snapshot;rollback;btrfs;snapper;backup;recovery;
+StartupNotify=true
