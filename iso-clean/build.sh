@@ -58,6 +58,10 @@ install -m644 $CC/49-elto-installer.rules $P/airootfs/etc/polkit-1/rules.d/49-el
 install -m644 $CC/elto-install.desktop $P/airootfs/usr/share/applications/elto-install.desktop
 install -m644 $CC/branding/elto/icon.png $P/airootfs/usr/share/icons/hicolor/128x128/apps/elto-install.png
 echo "kpmcore yaml-cpp libpwquality qt6-svg qt6-declarative qt6-wayland kcoreaddons ki18n polkit-qt6 python boost-libs icu grub efibootmgr dosfstools e2fsprogs parted gptfdisk rsync mtools" | tr ' ' '\n' >> $P/packages.x86_64
+# zram swap (approved scope): half of RAM, zstd, high priority. unpackfs copies it to the installed system too.
+echo zram-generator >> $P/packages.x86_64
+install -d $P/airootfs/etc/systemd
+printf '[zram0]\nzram-size = ram / 2\ncompression-algorithm = zstd\nswap-priority = 100\nfs-type = swap\n' > $P/airootfs/etc/systemd/zram-generator.conf
 ls -la $P/airootfs/usr/lib/os-release $P/airootfs/etc/os-release 2>&1 || true
 grep -n 'os-release' $WORK/overlay.list || true
 rm -rf $P/airootfs/usr/lib/os-release $P/airootfs/etc/os-release

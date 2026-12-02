@@ -56,3 +56,79 @@ jobs:
             /mnt/work/out/SHA256SUMS
           retention-days: 1
           compression-level: 0
+
+  # Approved scope (Mostafa, 2026-12-02): BIOS install + btrfs rollback on the @ layout, UEFI install, low-RAM install.
+  # Each job downloads the ISO artifact from the build job and runs iso-clean/installer-test.sh with its knobs.
+  install-bios:
+    needs: iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    env: { ELTO_ROLLBACK: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: elto-iso-clean, path: /tmp/out }
+      - name: Install Calamares and reboot through the installed system (BIOS, btrfs default, rollback test)
+        run: |
+          sudo chmod 666 /dev/kvm || true
+          sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick qemu-system-x86 >/dev/null
+          bash iso-clean/installer-test.sh /tmp/out
+      - name: Upload install screenshots
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-bios-screenshots
+          path: |
+            /tmp/inst_*.png
+            /tmp/disk_*.png
+            /tmp/rb_*.png
+          retention-days: 3
+
+  install-uefi:
+    needs: iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    env: { ELTO_UEFI: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: elto-iso-clean, path: /tmp/out }
+      - name: Install under OVMF (UEFI) and boot the installed disk
+        run: |
+          sudo chmod 666 /dev/kvm || true
+          sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick qemu-system-x86 ovmf >/dev/null
+          bash iso-clean/installer-test.sh /tmp/out
+      - name: Upload install screenshots
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-uefi-screenshots
+          path: |
+            /tmp/inst_*.png
+            /tmp/uefi_*.png
+            /tmp/disk_*.png
+          retention-days: 3
+
+  install-lowram:
+    needs: iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    env: { ELTO_MEM: "1536" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: elto-iso-clean, path: /tmp/out }
+      - name: Install with 1.5 GB RAM (zram on the installed system) and boot it
+        run: |
+          sudo chmod 666 /dev/kvm || true
+          sudo apt-get update -qq; sudo apt-get install -y -qq imagemagick qemu-system-x86 >/dev/null
+          bash iso-clean/installer-test.sh /tmp/out
+      - name: Upload install screenshots
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: install-lowram-screenshots
+          path: |
+            /tmp/inst_*.png
+            /tmp/disk_*.png
+          retention-days: 3

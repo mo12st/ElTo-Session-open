@@ -25,12 +25,28 @@ elif m=='shot': cmd("screendump",{"filename":sys.argv[2]})
 PY
 }
 shot() { rm -f /tmp/s.ppm; Q shot /tmp/s.ppm; convert /tmp/s.ppm /tmp/$1.png 2>&1; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; }
-typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; *) Q key $c;; esac; sleep 0.15; done; }
+typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; /) Q key slash;; ";") Q key semicolon;; "'") Q key apostrophe;; :) Q key shift semicolon;; _) Q key shift minus;; ">") Q key shift dot;; "|") Q key shift backslash;; "*") Q key shift 8;; '$') Q key shift 4;; *) Q key $c;; esac; sleep 0.15; done; }
 echo "== PHASE 1: installer"
-qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} -cdrom "$ISO" -drive file=/tmp/disk.qcow2,if=virtio -boot d \
+FW=()
+if [ -n "${ELTO_UEFI:-}" ]; then
+  OVMF_CODE=$(ls /usr/share/OVMF/OVMF_CODE*.fd /usr/share/ovmf/OVMF_CODE*.fd 2>/dev/null | head -1)
+  OVMF_VARS=$(ls /usr/share/OVMF/OVMF_VARS*.fd /usr/share/ovmf/OVMF_VARS*.fd 2>/dev/null | head -1)
+  cp "$OVMF_VARS" /tmp/vars.fd
+  FW=(-drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" -drive if=pflash,format=raw,file=/tmp/vars.fd)
+  echo "UEFI firmware: $OVMF_CODE"
+fi
+qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} "${FW[@]}" -cdrom "$ISO" -drive file=/tmp/disk.qcow2,if=virtio -boot d \
   -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial.log \
   -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
-sleep 4; if [ -n "${ELTO_NOARG:-}" ]; then shot inst_cmdline; Q key ret; else Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret; fi
+sleep 4
+if [ -n "${ELTO_UEFI:-}" ]; then
+  # grub menu: e to edit, down to the linux line, End, append the args, Ctrl-x to boot
+  sleep 4; shot uefi_menu
+  Q key e; sleep 2; shot uefi_edit
+  Q key down; Q key down; Q key end; sleep 1
+  typ " elto.installer=1 console=ttyS0,115200"; shot uefi_cmdline
+  Q key ctrl x
+elif [ -n "${ELTO_NOARG:-}" ]; then shot inst_cmdline; Q key ret; else Q key tab; sleep 1; typ " elto.installer=1 console=ttyS0,115200"; shot inst_cmdline; Q key ret; fi
 sleep 150; shot inst_a0
 for n in 1 2 3 4; do Q key alt n; sleep 4; shot inst_p$n; done
 # Users page: name, (login follows the name), computer name, password twice
@@ -49,12 +65,34 @@ f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();
 f.write(json.dumps({"execute":"quit"})+"\n");f.flush()
 PY2
 sleep 3
-qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} -drive file=/tmp/disk.qcow2,if=virtio -boot c \
+qemu-system-x86_64 -accel $ACCEL -m ${ELTO_MEM:-4096} -smp 2 -cpu ${ELTO_CPU:-Conroe} "${FW[@]}" -drive file=/tmp/disk.qcow2,if=virtio -boot c \
   -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial2.log \
   -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
 for t in 20 40 60 90; do sleep $t; shot disk_t$t; done
 typ "elto1234"; Q key ret; sleep 60; shot disk_login1; sleep 60; shot disk_login2
 tail -30 /tmp/serial2.log | cut -c1-160
+
+if [ -n "${ELTO_ROLLBACK:-}" ]; then
+echo "== PHASE 2b: btrfs rollback on the installed @ layout (tty2, blind typing)"
+# the desktop session is logged in; switch to tty2 and use the console
+Q key ctrl alt f2; sleep 6; shot rb_tty
+typ "elto"; Q key ret; sleep 3
+typ "elto1234"; Q key ret; sleep 4; shot rb_login
+typ "echo RB-CHECK; swapon --show; zramctl; mount | grep -E 'btrfs|subvol' | head -6"; Q key ret; sleep 5; shot rb_zram
+typ "sudo elto-snapshots create rollback-test"; Q key ret; sleep 3
+typ "elto1234"; Q key ret; sleep 8; shot rb_create
+typ "sudo touch /etc/zmark-rb"; Q key ret; sleep 3
+typ "sudo elto-snapshots rollback 1 --yes"; Q key ret; sleep 10; shot rb_rollback
+typ "sudo reboot"; Q key ret; sleep 5
+# after reboot: tty2 again, the marker must be gone and a @pre-rollback snapshot must exist
+sleep 75; shot rb_boot2
+Q key ctrl alt f2; sleep 6
+typ "elto"; Q key ret; sleep 3
+typ "elto1234"; Q key ret; sleep 4
+typ "echo RB-RESULT; ls /etc/zmark-rb; ls /.snapshots 2>/dev/null | head; sudo elto-snapshots list"; Q key ret; sleep 6; shot rb_result
+Q key ctrl alt f1; sleep 4
+fi
+
 echo "== PHASE 3: files of the installed disk (live leftovers must be gone)"
 Q quit 2>/dev/null; python3 - <<'PY3'
 import socket,json
