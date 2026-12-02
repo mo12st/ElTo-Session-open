@@ -28,7 +28,7 @@ Scope {
         if (!notifs) return
         var v = notifs.server.trackedNotifications.values.slice()
         for (var i = 0; i < v.length; i++) v[i].dismiss()
-        notifs.history.clear()
+        notifs.history.clear(); notifs.saveHistory()
     }
 
     Variants {

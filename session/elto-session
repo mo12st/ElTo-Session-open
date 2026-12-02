@@ -30,6 +30,7 @@ done
 dbus-update-activation-environment WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME LIBGL_ALWAYS_SOFTWARE 2>/dev/null
 # optional login splash from the Themes store (no-op unless one is set)
 [ -x "$ROOT/session/elto-splash" ] && "$ROOT/session/elto-splash" &
+mkdir -p "$HOME/.local/state/elto"
 SUP="$ROOT/session/elto-supervise"; [ -x "$SUP" ] || SUP=""
 $SUP panel quickshell -p "$ROOT/panel-widgets/elto-shell.qml" &
 # XDG autostart (polkit agent, clipboard watchers and other login items): nothing else reads /etc/xdg/autostart in this session

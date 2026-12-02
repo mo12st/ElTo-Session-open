@@ -36,6 +36,23 @@ PanelWindow {
     property alias history: hist
     property bool quickOpen: false
     ListModel { id: hist }
+    // The history survives a panel restart: it is kept in ~/.local/state/elto/notif-history.json (last 50, text only).
+    property bool histLoaded: false
+    function saveHistory() {
+        if (!histLoaded) return
+        var a = []
+        for (var i = 0; i < hist.count; i++) { var h = hist.get(i); a.push({ summary: h.summary, body: h.body, appIcon: h.appIcon, appName: h.appName, critical: h.critical, ts: h.ts }) }
+        histFile.setText(JSON.stringify(a))
+    }
+    FileView {
+        id: histFile
+        path: Quickshell.env("HOME") + "/.local/state/elto/notif-history.json"
+        onLoaded: {
+            try { var a = JSON.parse(text()); for (var i = 0; i < a.length && i < 50; i++) hist.append(a[i]) } catch (e) {}
+            win.histLoaded = true
+        }
+        onLoadFailed: win.histLoaded = true
+    }
 
     NotificationServer {
         id: server
@@ -48,6 +65,7 @@ PanelWindow {
             console.log("ELTONOTIF desktopEntry=[" + n.desktopEntry + "] image=[" + n.image + "] appIcon=[" + n.appIcon + "] appName=[" + n.appName + "] path=[" + (n.appIcon ? Quickshell.iconPath(n.appIcon, true) : "") + "] raw=[" + (n.appIcon ? Quickshell.iconPath(n.appIcon) : "") + "]");
             hist.insert(0, { summary: n.summary, body: n.body, appIcon: n.appIcon || n.desktopEntry || "", appName: n.appName || "", critical: n.urgency === NotificationUrgency.Critical, ts: Date.now() });
             if (hist.count > 50) hist.remove(50, hist.count - 50);
+            win.saveHistory();
             Sound.play("notification");
         }
     }
@@ -55,7 +73,8 @@ PanelWindow {
     ListView {
         id: stack
         // Do Not Disturb (DrawerState.dnd): the popups are not drawn, the notifications stay tracked.
-        visible: !DrawerState.dnd && !(Theme.qpOn && win.quickOpen)
+        // Critical notifications still show in Do Not Disturb (cards of other urgency collapse to zero height)
+        visible: !(Theme.qpOn && win.quickOpen)
         anchors {
             left: parent.left
             right: parent.right
@@ -70,9 +89,11 @@ PanelWindow {
             id: card
             required property var modelData
 
+            readonly property bool shown: !DrawerState.dnd || modelData.urgency === NotificationUrgency.Critical
+            visible: shown
             width: ListView.view.width
             implicitHeight: col.implicitHeight + 24
-            height: implicitHeight
+            height: shown ? implicitHeight : 0
             radius: Theme.qpOn ? Theme.qpRadii.r8 : 14
             color: Theme.qpOn ? Theme.qpSurface : ElToPalette.cream
             border.width: 1
