@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """elto-taskbar-backend waybar|elto|status|reload   (L2 VM verified only)
-Picks which taskbar runs: Waybar (default) or the ElTo dock taskbar. Idempotent. If Waybar is missing or does not stay up
+Picks which taskbar runs: the ElTo dock (default) or Waybar. Idempotent. If Waybar is missing or does not stay up
 for 5 s, it falls back to the ElTo taskbar and exits 1, so a broken Waybar never leaves the desktop without a taskbar.
 The shell hides its dock while $XDG_RUNTIME_DIR/elto-waybar/active says "waybar"; a missing file means the dock shows."""
 import os, signal, subprocess, sys, time

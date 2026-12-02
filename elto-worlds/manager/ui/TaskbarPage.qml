@@ -30,8 +30,8 @@ Flickable {
     readonly property string curMode: (opts.notchMode || "show")
     readonly property int curDelay: (typeof opts.notchAutoHideMs === "number" ? opts.notchAutoHideMs : 400)
     readonly property bool curFs: opts.notchRespectFullscreen === true
-    // taskbar backend: Waybar unless the overlay says "elto" (same rule as taskbar/elto-taskbar-backend)
-    readonly property bool waybarOn: opts.taskbarBackend !== "elto"
+    // taskbar backend: ElTo dock unless the overlay says "waybar" (same rule as taskbar/elto-taskbar-backend)
+    readonly property bool waybarOn: opts.taskbarBackend === "waybar"
     readonly property string curPos: (typeof opts.waybarPosition === "string" ? opts.waybarPosition : "")
     readonly property bool wbFs: opts.waybarHideOnFullscreen !== false
     readonly property bool wbButtons: opts.waybarWindowButtons !== false
@@ -86,8 +86,8 @@ Flickable {
         Text { text: "TASKBAR BACKEND"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Flow {
             width: parent.width; spacing: 10
-            Chip { label: "Waybar"; sub: "default bar with window buttons"; on: page.waybarOn; onClicked: page.set("taskbarBackend", "waybar") }
-            Chip { label: "ElTo dock"; sub: "the Quickshell dock styles"; on: !page.waybarOn; onClicked: page.set("taskbarBackend", "elto") }
+            Chip { label: "Waybar"; sub: "bar with window buttons"; on: page.waybarOn; onClicked: page.set("taskbarBackend", "waybar") }
+            Chip { label: "ElTo dock"; sub: "the Quickshell dock styles (default)"; on: !page.waybarOn; onClicked: page.set("taskbarBackend", "elto") }
         }
         Text { visible: page.waybarOn; text: "WAYBAR POSITION"; color: page.st.muted; font.pixelSize: 10; font.bold: true; font.letterSpacing: 1.2 }
         Flow {
