@@ -56,6 +56,7 @@ Item {
             Repeater {
                 model: page.kinds
                 Rectangle {
+                    id: kcard
                     required property var modelData
                     readonly property var opts: page.options[modelData.mime] || []
                     width: col.width; height: 40 + (opts.length > 0 ? 40 : 28); radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.border
@@ -63,17 +64,17 @@ Item {
                     Text { anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 11 } text: page.current[modelData.mime] || "not set"; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
                     Flow {
                         x: 16; y: 40; width: parent.width - 32; spacing: 6
-                        Text { visible: parent.parent.opts.length === 0; text: "No installed app declares this type."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
+                        Text { visible: kcard.opts.length === 0; text: "No installed app declares this type."; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12 }
                         Repeater {
-                            model: parent.parent.opts
+                            model: kcard.opts
                             Rectangle {
                                 required property var modelData
-                                readonly property bool cur: modelData.id === page.current[parent.parent.parent.modelData.mime]
+                                readonly property bool cur: modelData.id === page.current[kcard.modelData.mime]
                                 height: 28; width: nt.implicitWidth + 20; radius: 14
                                 color: cur ? Theme.accent : "transparent"; border.width: cur ? 0 : 1; border.color: Theme.divider
                                 Text { id: nt; anchors.centerIn: parent; text: modelData.name; color: cur ? Theme.surface : Theme.text; font.family: Theme.sans; font.pixelSize: 12 }
                                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-                                    onClicked: { page.err = ""; setter.command = ["xdg-mime", "default", modelData.id, parent.parent.parent.parent.modelData.mime]; setter.running = true } }
+                                    onClicked: { page.err = ""; setter.command = ["xdg-mime", "default", modelData.id, kcard.modelData.mime]; setter.running = true } }
                             }
                         }
                     }

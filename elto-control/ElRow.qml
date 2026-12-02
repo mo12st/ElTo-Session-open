@@ -10,6 +10,7 @@ Rectangle {
     property string subtitle: ""
     default property alias content: payload.children
 
+    width: parent ? parent.width : 300
     height: root.subtitle === "" ? 44 : 62
     radius: Theme.radiusCard
     color: Theme.surface
