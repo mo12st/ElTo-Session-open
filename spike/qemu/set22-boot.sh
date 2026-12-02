@@ -99,19 +99,19 @@ for m in light dark; do
   $S "$U sh -c 'TRAIL_START=/home/dev/Demo nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
   sm s22_${m}_grid
   click 480 360; sleep 1; sm s22_${m}_sel
-  click 1088 157; sleep 1.5; sm s22_${m}_pane
+  click 1112 134; sleep 1.5; sm s22_${m}_pane
   echo "T22 tags before click $m: $($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
   click 962 400; sleep 1.5; sm s22_${m}_tagclick
   echo "T22 tags after click $m: $($S 'cat ~/.config/elto/tags.json' | tr -d '\n')"
-  click 824 157; sleep 1.2
-  click 1048 157; sleep 1.5; sm s22_${m}_list
-  click 824 207; sleep 1.5; sm s22_${m}_listsort
+  click 848 134; sleep 1.2
+  click 1059 134; sleep 1.5; sm s22_${m}_list
+  click 824 178; sleep 1.5; sm s22_${m}_listsort
   echo "T22 log $m: $($S "grep -a -iE 'warn|error|Cannot|not found' /tmp/trail.log | sort | uniq -c | sort -rn | head -8 | cut -c1-180 | tr '\n' '|'")"
   $S 'pkill -f elto-files/trail.qml; true'; sleep 2
 done
 setmode light
 $S "$U sh -c 'TRAIL_START=/home/dev/Demo nohup quickshell -p /opt/elto-session/elto-files/trail.qml >/tmp/trail.log 2>&1 </dev/null &'"; sleep 9
-click 1048 157; sleep 1.5
+click 1059 134; sleep 1.5
 for sc in 1.25 1.5; do
   $S "$U kscreen-doctor output.$OUT.scale.$sc 2>&1 | head -1"; sleep 6
   sm s22_scale_$sc
