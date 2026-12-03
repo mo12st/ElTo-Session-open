@@ -31,11 +31,14 @@ gui_gate() { # name min-bytes - fail the job when an expected graphical screen i
   [ "$z" -ge "$2" ] || { echo "FAIL: $1 does not show the expected graphical screen ($z bytes)"; exit 1; }; }
 text_ok() { # name - 0 when the shot looks like a text console. PNG byte size cannot tell a flat
   # GUI screen from text (a light flat desktop compresses small), so judge by brightness:
-  # a getty is dark with text (small mean, some variance); the ElTo GUI is bright; a dead screen is pure black.
+  # a getty is nearly black with a few text lines (tiny mean, real variance); the ElTo GUI is
+  # bright; a dead screen is pure black (sd ~ 0). A getty's mean can be as low as 0.0006 -
+  # the 0.01 lower bound from the first version rejected real gettys. The boot splash also
+  # passes these thresholds; the gate_changed liveness checks after login are what catch it.
   local mean sd
   read mean sd < <(convert /tmp/$1.png -colorspace Gray -format "%[fx:mean] %[fx:standard_deviation]" info:)
-  echo "GATE $1: mean=$mean sd=$sd (text console: 0.01 < mean < 0.5, sd > 0.01)"
-  python3 -c "import sys; m=float('$mean'); s=float('$sd'); sys.exit(0 if (0.01 < m < 0.5 and s > 0.01) else 1)"
+  echo "GATE $1: mean=$mean sd=$sd (text console: mean < 0.5, sd > 0.005)"
+  python3 -c "import sys; m=float('$mean'); s=float('$sd'); sys.exit(0 if (m < 0.5 and s > 0.005) else 1)"
 }
 text_gate() { text_ok "$@" || { echo "FAIL: $1 is not a text console"; exit 1; }; }
 stop_qemu() {
@@ -75,11 +78,10 @@ boot_disk_text() { # shot-name - boot the edited disk, expect a getty; slow boot
     -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial3.log \
     -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
   sleep 75; shot $1
-  # plymouth owns tty1 with the boot splash (it never quits without a display-manager), so the
-  # console work happens on tty2: the VT switch makes logind's autovt spawn a getty there.
-  Q key ctrl alt f2; sleep 8; shot ${1}_tty2
-  text_ok ${1}_tty2 && return 0
-  echo "console-boot: ${1}_tty2 not a text console; serial tail:"
+  # in multi-user mode getty@tty1 comes up on tty1 itself - do NOT VT-switch away from it
+  # (an earlier version switched to tty2, which is a black VT with no getty here).
+  text_ok $1 && return 0
+  echo "console-boot: $1 not a text console at 75s; serial tail:"
   tail -30 /tmp/serial3.log 2>/dev/null | cut -c1-160
   Q key ret; sleep 45; shot ${1}_late
   text_ok ${1}_late || echo "console-boot: still not text at ${1}_late; continuing to the login attempt for evidence"
@@ -171,7 +173,7 @@ echo "== PHASE 2b: btrfs rollback on the installed @ layout (text console)"
 stop_qemu
 host_force_text_mode
 boot_disk_text rb_boot
-tty_login rb_login rb_boot_tty2
+tty_login rb_login rb_boot
 typ "echo RB-CHECK; swapon --show; zramctl; mount | grep btrfs | head -4"; Q key ret; sleep 5; shot rb_zram
 text_gate rb_zram
 gate_changed rb_login rb_zram
@@ -187,7 +189,7 @@ typ "sudo reboot"; Q key ret; sleep 5
 sleep 90; shot rb_boot2; stop_qemu
 host_force_text_mode
 boot_disk_text rb_boot3
-tty_login rb_login2 rb_boot3_tty2
+tty_login rb_login2 rb_boot3
 typ "echo RB-RESULT; ls /etc/zmark-rb; sudo elto-snapshots list | head -14"; Q key ret; sleep 6; shot rb_result
 text_gate rb_result
 gate_changed rb_login2 rb_result
@@ -201,7 +203,7 @@ echo "== PHASE 2c: zram on the installed low-RAM system (text console)"
 stop_qemu
 host_force_text_mode
 boot_disk_text lr_boot
-tty_login lr_login lr_boot_tty2
+tty_login lr_login lr_boot
 typ "echo ZRAM-CHECK; zramctl; swapon --show; free -m | head -3"; Q key ret; sleep 5; shot lr_zram
 text_gate lr_zram
 gate_changed lr_login lr_zram
