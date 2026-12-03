@@ -178,12 +178,15 @@ stop_qemu
 host_force_text_mode
 boot_disk_text rb_boot
 tty_login rb_login rb_boot
+# prime sudo once per boot before ANY sudo command. An unprimed sudo prints its lecture and
+# a password prompt that swallows the next typed lines - in run 47046456889 that ate the
+# snapshot create, so the rollback then failed with "snapshot 1 does not exist".
+typ "sudo true"; Q key ret; sleep 2; typ "elto1234"; Q key ret; sleep 4
 typ "echo RB-CHECK; swapon --show; zramctl; mount | grep btrfs | head -4"; Q key ret; sleep 5; shot rb_zram
 text_gate rb_zram
 gate_changed rb_login rb_zram
 typ "sudo btrfs subvolume get-default / > /home/elto/rb-default-before.txt 2>&1"; Q key ret; sleep 2
-typ "sudo elto-snapshots create rollback-test"; Q key ret; sleep 3
-typ "elto1234"; Q key ret; sleep 8; shot rb_create
+typ "sudo elto-snapshots create rollback-test"; Q key ret; sleep 10; shot rb_create
 typ "sudo touch /etc/zmark-rb"; Q key ret; sleep 2
 typ "sudo elto-snapshots rollback 1 --yes"; Q key ret; sleep 12; shot rb_rollback
 typ "sudo btrfs subvolume get-default / > /home/elto/rb-default-after.txt 2>&1"; Q key ret; sleep 2
@@ -194,12 +197,14 @@ sleep 90; shot rb_boot2; stop_qemu
 host_force_text_mode
 boot_disk_text rb_boot3
 tty_login rb_login2 rb_boot3
+typ "sudo true"; Q key ret; sleep 2; typ "elto1234"; Q key ret; sleep 4
 typ "echo RB-RESULT; ls /etc/zmark-rb; sudo elto-snapshots list | head -14"; Q key ret; sleep 6; shot rb_result
 text_gate rb_result
 gate_changed rb_login2 rb_result
 typ "echo RB-RESULT > /home/elto/rb-result.txt"; Q key ret; sleep 1
 typ "ls /etc/zmark-rb >> /home/elto/rb-result.txt 2>&1"; Q key ret; sleep 1
 typ "sudo elto-snapshots list >> /home/elto/rb-result.txt 2>&1"; Q key ret; sleep 3
+typ "sync"; Q key ret; sleep 2; shot rb_files
 fi
 
 if [ -n "${ELTO_ZRAM:-}" ]; then
@@ -213,9 +218,11 @@ text_gate lr_zram
 gate_changed lr_login lr_zram
 # evidence file in @home (asserted host-side in PHASE 3c): it can only exist when the
 # login and the shell really worked - a screen full of text is not proof of either.
-typ "zramctl > /home/elto/lr-zram.txt 2>&1"; Q key ret; sleep 1
+typ "findmnt -no SOURCE /home > /home/elto/lr-zram.txt 2>&1"; Q key ret; sleep 1
+typ "zramctl >> /home/elto/lr-zram.txt 2>&1"; Q key ret; sleep 1
 typ "swapon --show >> /home/elto/lr-zram.txt 2>&1"; Q key ret; sleep 1
 typ "echo ZRAM-RESULT >> /home/elto/lr-zram.txt"; Q key ret; sleep 1
+typ "sync"; Q key ret; sleep 2; shot lr_files
 fi
 
 echo "== PHASE 3: files of the installed disk (live leftovers must be gone)"
@@ -246,25 +253,37 @@ sudo mount -o ro,subvol=@ $ROOTP /mnt/inst && {
 if [ -n "${ELTO_ROLLBACK:-}" ]; then
   echo "== PHASE 3b: host-side rollback assertions (evidence files in @home, excluded from rollback)"
   sudo mount -o ro,subvol=@home "$ROOTP" /mnt/inst && {
-    for f in elto/rb-result.txt elto/rb-default-before.txt elto/rb-default-after.txt; do
-      echo "CHECK $f:"; sudo cat /mnt/inst/$f 2>&1 | sed 's/^/  /'
+    EVDIR=elto
+    if ! sudo test -f /mnt/inst/elto/rb-result.txt; then
+      sudo umount /mnt/inst
+      sudo mount -o ro,subvol=@ "$ROOTP" /mnt/inst && EVDIR=home/elto
+      echo "CHECK: evidence not in @home, trying @/home (EVDIR=$EVDIR)"
+    fi
+    for f in rb-result.txt rb-default-before.txt rb-default-after.txt; do
+      echo "CHECK $EVDIR/$f:"; sudo cat /mnt/inst/$EVDIR/$f 2>&1 | sed 's/^/  /'
     done
-    sudo grep -q "RB-RESULT" /mnt/inst/elto/rb-result.txt || { echo "FAIL: rb-result.txt missing RB-RESULT (post-rollback check never ran)"; sudo umount /mnt/inst; exit 1; }
-    if sudo grep -q "No such file or directory" /mnt/inst/elto/rb-result.txt; then
+    sudo grep -q "RB-RESULT" /mnt/inst/$EVDIR/rb-result.txt || { echo "FAIL: rb-result.txt missing RB-RESULT (post-rollback check never ran)"; sudo umount /mnt/inst; exit 1; }
+    if sudo grep -q "No such file or directory" /mnt/inst/$EVDIR/rb-result.txt; then
       echo "CHECK rollback: /etc/zmark-rb is GONE in the rolled-back system (expected)"
     else
       echo "FAIL: /etc/zmark-rb still present after rollback (or rb-result.txt never saw the check)"; sudo umount /mnt/inst; exit 1
     fi
     sudo umount /mnt/inst
-  } || { echo "FAIL could not mount @home for rollback assertions"; exit 1; }
+  } || { echo "FAIL could not mount the disk for rollback assertions"; exit 1; }
 fi
 
 if [ -n "${ELTO_ZRAM:-}" ]; then
   echo "== PHASE 3c: host-side zram assertions (evidence file in @home)"
   sudo mount -o ro,subvol=@home "$ROOTP" /mnt/inst && {
-    echo "CHECK elto/lr-zram.txt:"; sudo cat /mnt/inst/elto/lr-zram.txt 2>&1 | sed 's/^/  /'
-    sudo grep -q "ZRAM-RESULT" /mnt/inst/elto/lr-zram.txt || { echo "FAIL: lr-zram.txt missing ZRAM-RESULT (zram check never ran - login or shell failed)"; sudo umount /mnt/inst; exit 1; }
-    sudo grep -q "/dev/zram" /mnt/inst/elto/lr-zram.txt || { echo "FAIL: no /dev/zram swap device in swapon output (zram not active on the low-RAM install)"; sudo umount /mnt/inst; exit 1; }
+    EVDIR=elto
+    if ! sudo test -f /mnt/inst/elto/lr-zram.txt; then
+      sudo umount /mnt/inst
+      sudo mount -o ro,subvol=@ "$ROOTP" /mnt/inst && EVDIR=home/elto
+      echo "CHECK: evidence not in @home, trying @/home (EVDIR=$EVDIR)"
+    fi
+    echo "CHECK $EVDIR/lr-zram.txt:"; sudo cat /mnt/inst/$EVDIR/lr-zram.txt 2>&1 | sed 's/^/  /'
+    sudo grep -q "ZRAM-RESULT" /mnt/inst/$EVDIR/lr-zram.txt || { echo "FAIL: lr-zram.txt missing ZRAM-RESULT (zram check never ran - login or shell failed)"; sudo umount /mnt/inst; exit 1; }
+    sudo grep -q "/dev/zram" /mnt/inst/$EVDIR/lr-zram.txt || { echo "FAIL: no /dev/zram swap device in swapon output (zram not active on the low-RAM install)"; sudo umount /mnt/inst; exit 1; }
     sudo umount /mnt/inst
-  } || { echo "FAIL could not mount @home for zram assertions"; exit 1; }
+  } || { echo "FAIL could not mount the disk for zram assertions"; exit 1; }
 fi
