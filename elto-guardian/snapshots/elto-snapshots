@@ -46,7 +46,11 @@ have_config() {
 list_snapshots() {
     have snapper || return 1
     have_config || return 1
-    snapper -c "$CONFIG" list
+    # LC_ALL=C: under a UTF-8 locale (e.g. ar_EG numbers/dates) snapper draws its
+    # table with U+2502 box characters, and the field parsing below never matches,
+    # so snapshot_exists says every snapshot "does not exist" and rollback always
+    # dies. Force the ASCII table. (Caught by the installer VM test.)
+    LC_ALL=C snapper -c "$CONFIG" list
 }
 
 # rows: number<TAB>type<TAB>pre<TAB>date<TAB>user<TAB>cleanup<TAB>description<TAB>userdata
@@ -55,7 +59,7 @@ snapshot_rows() {
         case "$line" in ''|\#*) continue ;; esac
         # fields are separated by | with padding; description/userdata may be empty
         line="${line%$'\r'}"
-        printf '%s\n' "$line" | awk -F'|' '{
+        printf '%s\n' "$line" | awk -F'[|\xe2\x94\x82]' '{
             for (i=1; i<=8; i++) { gsub(/^[ \t]+|[ \t]+$/, "", $i) }
             printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", $1,$2,$3,$4,$5,$6,$7,$8
         }'
@@ -276,9 +280,28 @@ cmd_setup() {
             btrfs subvolume delete /.snapshots >/dev/null 2>&1 || rm -rf /.snapshots || \
                 die "cannot clear the existing /.snapshots; remove it and re-run"
         fi
-        snapper -c "$CONFIG" create-config -f btrfs / >/dev/null \
-            || die "snapper create-config failed"
-        say "$PROG setup: snapper root config created."
+        if snapper -c "$CONFIG" create-config -f btrfs / >/dev/null 2>&1; then
+            say "$PROG setup: snapper root config created."
+        else
+            # snapperd is dbus-activated; in an install chroot (Calamares) there is no
+            # dbus, so write by hand what create-config would write.
+            warn "snapper create-config needs dbus (unavailable in a chroot); writing the config directly"
+            local tmpl=""
+            for tmpl in /usr/share/snapper/config-templates/default /etc/snapper/config-templates/default; do
+                [ -f "$tmpl" ] && break
+            done
+            [ -f "$tmpl" ] || die "no snapper config template found"
+            install -D -m644 "$tmpl" "/etc/snapper/configs/$CONFIG"
+            if [ -f /etc/conf.d/snapper ]; then
+                sed -i "s|^SNAPPER_CONFIGS=.*|SNAPPER_CONFIGS=\"$CONFIG\"|" /etc/conf.d/snapper
+            else
+                printf 'SNAPPER_CONFIGS="%s"\n' "$CONFIG" > /etc/conf.d/snapper
+            fi
+            btrfs subvolume create /.snapshots >/dev/null 2>&1 || true
+            chmod 750 /.snapshots 2>/dev/null || true
+            have_config || die "snapper config still missing after the direct write"
+            say "$PROG setup: snapper root config written directly (no dbus)."
+        fi
     fi
 
     if [ -f "$TEMPLATE" ]; then
