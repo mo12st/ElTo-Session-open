@@ -91,7 +91,7 @@ Scope {
                 anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter }
                 spacing: 8
                 Text { text: Qt.formatDateTime(clk.date, "HH:mm"); font.family: Theme.sans; font.pixelSize: 13; font.weight: Font.DemiBold; color: Theme.qpText; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: Qt.formatDateTime(clk.date, "ddd d MMM"); font.family: Theme.sans; font.pixelSize: 12; color: Theme.qpTextSecondary; anchors.verticalCenter: parent.verticalCenter }
+                Text { text: Lang.shortDate(clk.date); font.family: Theme.sans; font.pixelSize: 12; color: Theme.qpTextSecondary; anchors.verticalCenter: parent.verticalCenter }
             }
 
             // right

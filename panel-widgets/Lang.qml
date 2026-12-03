@@ -19,6 +19,14 @@ Singleton {
         return s
     }
 
+    // Short date for the panel clock: "Thu 3 Dec" or Arabic day and month names; digits stay Western
+    readonly property var arDays: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+    readonly property var arMonths: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+    function shortDate(d) {
+        if (!root.on) return Qt.formatDateTime(d, "ddd d MMM")
+        return root.arDays[d.getDay()] + " " + d.getDate() + " " + root.arMonths[d.getMonth()]
+    }
+
     FileView {
         path: Quickshell.env("HOME") + "/.config/elto/control.json"
         watchChanges: true

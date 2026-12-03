@@ -580,8 +580,8 @@
      "catalogue": "Storage",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: Filelight for usage; cleanup is a small script over tmp, cache and the pacman cache",
-      "ar_EG": "مخطط"
+      "en": "Not available yet. Disk usage and cleanup are coming.",
+      "ar_EG": "لسه مش متاح"
      },
      "page": "storage"
     },
@@ -641,8 +641,8 @@
      "catalogue": "Optional features",
      "effort": "Cheap",
      "desc": {
-      "en": "Planned: pacman through Discover; Arch has no feature store, map the page to package management",
-      "ar_EG": "مخطط"
+      "en": "Not available yet. Add or remove apps from the app store.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -655,8 +655,8 @@
      "catalogue": "Recovery and troubleshooters",
      "effort": "Expensive",
      "desc": {
-      "en": "Planned: Reset options have no Arch equivalent; a snapshot tool such as Timeshift is the honest mapping",
-      "ar_EG": "مخطط"
+      "en": "Use ElTo Snapshots to roll back to an earlier state.",
+      "ar_EG": "لسه مش متاح"
      }
     }
    ]
@@ -756,10 +756,10 @@
      "id": "cat-autoplay",
      "kind": "kcm",
      "label": {
-      "en": "AutoPlay",
-      "ar_EG": "التشغيل التلقائي"
+      "en": "Removable media",
+      "ar_EG": "الوسائط الخارجية"
      },
-     "catalogue": "AutoPlay",
+     "catalogue": "Removable media",
      "effort": "Cheap",
      "desc": {
       "en": "What happens when media or USB is inserted",
@@ -873,8 +873,8 @@
      "catalogue": "Airplane mode",
      "effort": "Cheap",
      "desc": {
-      "en": "Planned: plasma-nm rfkill toggle",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -902,8 +902,8 @@
      "catalogue": "Data usage",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: Not built in; vnstat plus a Quickshell readout",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      }
     }
    ]
@@ -1038,8 +1038,8 @@
      "catalogue": "Start",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: Kickoff settings now, the Quickshell launcher later",
-      "ar_EG": "مخطط"
+      "en": "Not available yet. The launcher opens with the Super key.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -1052,8 +1052,8 @@
      "catalogue": "Taskbar",
      "effort": "Cheap",
      "desc": {
-      "en": "Planned: Plasma panel settings",
-      "ar_EG": "مخطط"
+      "en": "Not available yet. Dock and panel options are under Personalization.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -1117,8 +1117,8 @@
      "catalogue": "Installed apps",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: Discover or pacman; a Quickshell list matches the Settings page exactly",
-      "ar_EG": "مخطط"
+      "en": "Not available yet. Open the launcher to see every installed app.",
+      "ar_EG": "لسه مش متاح"
      }
     }
    ]
@@ -1154,8 +1154,8 @@
      "catalogue": "Sign-in options",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: A PIN is just a password on SDDM; passwd plus the SDDM theme",
-      "ar_EG": "مخطط"
+      "en": "Not available yet. Sign in with your account password.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -1346,8 +1346,8 @@
      "catalogue": "Screen reader (Narrator)",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: Orca",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -1375,8 +1375,8 @@
      "catalogue": "On-screen keyboard",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: Maliit virtual keyboard",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      }
     }
    ]
@@ -1412,8 +1412,8 @@
      "catalogue": "App permissions",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: xdg-desktop-portal where apps use portals; coarser than a phone, note the difference",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -1426,8 +1426,8 @@
      "catalogue": "Device encryption",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: LUKS full-disk encryption at install time",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      }
     },
     {
@@ -1479,8 +1479,8 @@
      "catalogue": "Check for updates and install",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: pacman -Syu through Discover, or a Quickshell updater module with a tray badge",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      },
      "page": "sysupdate"
     },
@@ -1494,8 +1494,8 @@
      "catalogue": "Update history",
      "effort": "Cheap",
      "desc": {
-      "en": "Planned: A small viewer over the pacman log",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      },
      "page": "sysupdate"
     },
@@ -1509,8 +1509,8 @@
      "catalogue": "Pause updates and active hours",
      "effort": "Mid",
      "desc": {
-      "en": "Planned: Scheduling inside the updater module",
-      "ar_EG": "مخطط"
+      "en": "Not available yet.",
+      "ar_EG": "لسه مش متاح"
      }
     }
    ]
