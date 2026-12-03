@@ -65,7 +65,7 @@ sm ui_02_welcome_first_run
 echo "== fonts available to the session (review: IBM Plex? Arabic coverage?)"
 $S 'fc-list | grep -i -e plex -e nunito -e arab -e noto | cut -c1-90 | head -14'
 echo "== close the welcome window, plain desktop + dock"
-$S "pkill -f welcome.qml; pkill -f elto-control/Main.qml; sleep 3"
+$S "pkill -f 'welcome[.]qml'; pkill -f 'elto-control/Main[.]qml'; sleep 3"
 sm ui_03_desktop
 echo "== app drawer via quickshell ipc"
 U='sudo -u dev HOME=/home/dev WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
