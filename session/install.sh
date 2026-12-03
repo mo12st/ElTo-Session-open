@@ -43,7 +43,11 @@ install -m755 "$R/session/elto-recovery" /usr/local/bin/elto-recovery
 install -m644 "$R/session/recovery.desktop" /usr/share/wayland-sessions/recovery.desktop
 # taskbar backend: Waybar (default) or the ElTo dock taskbar; Waybar itself is the distro package (lists/10-session.packages)
 rm -rf /opt/elto-session/taskbar; cp -r "$R/taskbar" /opt/elto-session/taskbar; rm -f /opt/elto-session/taskbar/test_waybar_gen.py; chmod 755 /opt/elto-session/taskbar/elto-taskbar-backend /opt/elto-session/taskbar/bridge.py
-(cd "$R/plugin/windowlist" && make >/dev/null && install -m755 elto-windowlist /usr/local/bin/elto-windowlist)
+if command -v make >/dev/null 2>&1; then
+  (cd "$R/plugin/windowlist" && make >/dev/null && install -m755 elto-windowlist /usr/local/bin/elto-windowlist)
+else
+  echo "install.sh: 'make' not found - skipping elto-windowlist build (install base-devel to build it)"
+fi
 install -d /usr/share/color-schemes
 install -m644 "$R/theme/qp-kde/ElToQP.colors" "$R/theme/qp-kde/ElToQPDark.colors" /usr/share/color-schemes/
 install -m755 "$R/session/elto-deco-theme" /usr/local/bin/elto-deco-theme

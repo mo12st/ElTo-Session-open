@@ -42,15 +42,15 @@ for a in sys.argv[1:]:
     f.write(a+"\n");f.flush();print(f.readline().strip())
 PY
 }
-sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"/tmp/s.ppm\"}}" >/dev/null; convert /tmp/s.ppm /tmp/$1.png; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; }
+sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"/tmp/s.ppm\"}}" >/dev/null; if [ ! -s /tmp/s.ppm ]; then echo "SM-FAIL $1: screendump produced no /tmp/s.ppm"; else convert /tmp/s.ppm /tmp/$1.png; fi; echo "===== BEGIN-SHOT $1 ====="; [ -s /tmp/$1.png ] && base64 -w0 /tmp/$1.png; echo; echo "===== END-SHOT $1 ====="; }
 key() { qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}]}}" >/dev/null; sleep 0.4; }
 
 echo "== provision the session from ./pr (the dispatched ref)"
 (cd $REPO/pr && tar --exclude=.git -czf /tmp/repo.tgz .) && $SC /tmp/repo.tgz dev@127.0.0.1:/tmp/ 2>&1 | tail -1
-$S 'sudo pacman -Syu --noconfirm --needed sddm kwin quickshell foot qt6-wayland qt6-svg qt6-declarative mesa libglvnd ttf-dejavu noto-fonts noto-fonts-extra ttf-nunito wayland plasma-wayland-protocols wayland-protocols libnotify kcalc dolphin kate gwenview okular konsole plasma-integration breeze kscreenlocker playerctl python >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log
+$S 'sudo pacman -Syu --noconfirm --needed sddm kwin quickshell foot qt6-wayland qt6-svg qt6-declarative mesa libglvnd ttf-dejavu noto-fonts noto-fonts-extra ttf-nunito ttf-ibm-plex make gcc wayland plasma-wayland-protocols wayland-protocols libnotify kcalc dolphin kate gwenview okular konsole plasma-integration breeze kscreenlocker playerctl python >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log
 sudo pacman -S --noconfirm --needed plasma5support 2>&1 | tail -2
 mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo && sudo bash /tmp/repo/session/install.sh 2>&1 | tail -5
-ls -la /usr/local/bin/elto-session /usr/local/bin/elto-control /usr/share/wayland-sessions/elto.desktop
+ls -la /usr/local/bin/elto-session /usr/local/bin/elto-control /usr/share/wayland-sessions/elto.desktop /opt/elto-session/session/elto-supervise /usr/local/bin/elto-windowlist
 grep -n "backend" /opt/elto-session/taskbar/waybar_gen.py | head -3
 sudo systemctl disable --now getty@tty1 2>&1 | tail -1
 sudo systemctl enable sddm 2>&1 | tail -1
