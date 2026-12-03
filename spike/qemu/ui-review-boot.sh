@@ -98,4 +98,14 @@ sm ui_ar_desktop2
 echo "== back to English"
 $S 'printf "{\"language\":\"en\"}" > ~/.config/elto/control.json; sleep 6'
 sm ui_06_back_en
+echo "== worlds manager + appearance/themes pages"
+$S "bash /tmp/runctl.sh worlds"; sm ui_c_worlds
+$S "bash /tmp/runctl.sh appearance"; sm ui_c_appearance
+$S "bash /tmp/runctl.sh themes"; sm ui_c_themes
+echo "== lock screen (kscreenlocker picks org.elto.shell from plasmashellrc)"
+$S "mkdir -p ~/.config && printf '[Shell]\nShellPackage=org.elto.shell\n' > ~/.config/plasmashellrc"
+$S "loginctl lock-session 2>&1; sleep 6"
+sm ui_07_lockscreen
+$S "loginctl unlock-session 2>&1; pkill -f 'kscreenlocker_greet'; sleep 3"
+sm ui_08_unlocked
 echo "== ui-review done"
