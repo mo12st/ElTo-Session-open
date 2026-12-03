@@ -108,8 +108,19 @@ $S "loginctl list-sessions --no-legend; sudo loginctl lock-sessions 2>&1; sleep 
 sm ui_07_lockscreen
 $S "sudo loginctl unlock-sessions 2>&1; pkill -f 'kscreenlocker_greet'; sleep 3"
 sm ui_08_unlocked
+echo "== desktop widgets: clock, calendar, note, plugin (light), then Arabic, then the Widgets page"
+$S 'mkdir -p ~/.config/elto/plugins/demo; printf "Buy milk\nCall Sara at 5" > ~/.config/elto/note.txt
+printf "{\"name\":\"Demo\",\"file\":\"widget.qml\",\"height\":90}" > ~/.config/elto/plugins/demo/plugin.json
+printf "import QtQuick\nItem { Text { anchors.centerIn: parent; text: \"Plugin demo\"; font.pixelSize: 18; color: \"#202522\" } }\n" > ~/.config/elto/plugins/demo/widget.qml
+printf "{\"options\":{\"mode\":\"light\",\"qp\":\"on\",\"widgetClock\":\"on\",\"widgetCalendar\":\"on\",\"widgetNote\":\"on\",\"widgetPlugins\":\"on\"}}" > ~/.config/elto/theme.json; sleep 8'
+sm ui_13_widgets
+$S 'printf "{\"language\":\"ar_EG\"}" > ~/.config/elto/control.json; sleep 6'
+sm ui_14_widgets_ar
+$S 'printf "{\"language\":\"en\"}" > ~/.config/elto/control.json; sleep 4'
+$S "bash /tmp/runctl.sh widgets"; sm ui_15_widgets_page
+$S "pkill -f 'elto-control/Main[.]qml'; sleep 1"
 echo "== dark mode (options.mode=dark in theme.json)"
-$S 'mkdir -p ~/.config/elto; printf "{\"options\":{\"mode\":\"dark\",\"qp\":\"on\"}}" > ~/.config/elto/theme.json; sleep 6'
+$S 'mkdir -p ~/.config/elto; printf "{\"options\":{\"mode\":\"dark\",\"qp\":\"on\",\"widgetClock\":\"on\",\"widgetCalendar\":\"on\",\"widgetNote\":\"on\",\"widgetPlugins\":\"on\"}}" > ~/.config/elto/theme.json; sleep 6'
 sm ui_09_dark_desktop
 $S "bash /tmp/runctl.sh appearance"; sm ui_10_dark_appearance
 $S "bash /tmp/runctl.sh home"; sm ui_11_dark_home

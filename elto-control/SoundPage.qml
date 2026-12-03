@@ -96,7 +96,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 Rectangle { y: 10; width: parent.width; height: 6; radius: 3; color: Theme.divider }
                 Rectangle {
-                    y: 10; radius: 3; height: 6; color: Theme.color("midGreen")
+                    y: 10; radius: 3; height: 6; color: Theme.accent
                     width: page.ready ? parent.width * Math.min(1, page.sink.audio.volume) : 0
                 }
                 Rectangle {

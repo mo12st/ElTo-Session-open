@@ -243,5 +243,7 @@
  "trail.sec.tags": "الوسوم",
  "trail.status.items": "{n} عنصر",
  "trail.status.drives": "{n} قرص",
- "trail.status.selected": "، {n} مختار"
+ "trail.status.selected": "، {n} مختار",
+ "widgets.note": "ملاحظة",
+ "widgets.noteHint": "اكتب في ‎~/.config/elto/note.txt"
 }

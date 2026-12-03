@@ -230,7 +230,7 @@ Item {
                 width: 200; height: 26
                 anchors.verticalCenter: parent.verticalCenter
                 Rectangle { y: 10; width: parent.width; height: 6; radius: 3; color: Theme.divider }
-                Rectangle { y: 10; width: parent.width * Theme.dockT.opacity; height: 6; radius: 3; color: Theme.color("midGreen") }
+                Rectangle { y: 10; width: parent.width * Theme.dockT.opacity; height: 6; radius: 3; color: Theme.accent }
                 Rectangle { x: parent.width * Theme.dockT.opacity - 7; y: 6; width: 14; height: 14; radius: 7; color: Theme.accent }
                 MouseArea {
                     anchors.fill: parent

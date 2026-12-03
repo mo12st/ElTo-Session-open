@@ -17,7 +17,7 @@ Singleton {
     property string lastError: ""
 
     readonly property var legacy: ({
-        appearance: ["personalization", "appearance"], themes: ["personalization", "themes"], sound: ["system", "sound"],
+        appearance: ["personalization", "appearance"], widgets: ["personalization", "widgets"], themes: ["personalization", "themes"], sound: ["system", "sound"],
         network: ["network", "network"], bluetooth: ["devices", "bluetooth"], power: ["system", "power"],
         advanced: ["about", "system"], about: ["about", "about"],
         welcome: ["welcome", ""], worlds: ["worlds", ""],

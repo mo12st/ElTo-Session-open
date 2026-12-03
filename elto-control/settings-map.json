@@ -1058,7 +1058,8 @@
     },
     {
      "id": "cat-widgets",
-     "kind": "info",
+     "kind": "page",
+     "page": "widgets",
      "label": {
       "en": "Widgets",
       "ar_EG": "الودجات"
@@ -1066,8 +1067,8 @@
      "catalogue": "Widgets",
      "effort": "Cheap",
      "desc": {
-      "en": "No desktop widgets: ElTo runs Quickshell, not plasmashell.",
-      "ar_EG": "غير مطلوب"
+      "en": "Clock, calendar, note and your own plugins on the desktop",
+      "ar_EG": "ساعة وتقويم وملاحظة وإضافاتك على سطح المكتب"
      }
     }
    ]

@@ -82,7 +82,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 Rectangle { anchors.fill: parent; radius: 11; color: Theme.divider }
                 Rectangle {
-                    y: 0; height: parent.height; radius: 11; color: Theme.color("midGreen")
+                    y: 0; height: parent.height; radius: 11; color: Theme.accent
                     width: page.hasBattery ? parent.width * page.battery.percentage : 0
                 }
                 Text {

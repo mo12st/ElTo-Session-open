@@ -17,6 +17,7 @@ ShellRoot {
     // one stats source for the bar pills and the card; its helper runs only while one of them is shown
     SysStats { id: stats; enabled: Theme.topBarOn || Theme.monitorCard || quick.open }
     MonitorCard { stats: stats }
+    DesktopWidgets {}
     QuickDrawer { id: quick; stats: stats }
     WallpaperPicker {}
     QpPanel { drawer: drawer; quick: quick }
