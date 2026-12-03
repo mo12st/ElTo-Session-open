@@ -203,16 +203,17 @@ Item {
 
         // colors
         Rectangle {
-            y: 76; width: parent.width; height: 214; radius: Theme.radiusCard; color: Theme.surfaceAlt
+            y: 76; width: parent.width; height: 214; radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.divider
             Text { x: 16; y: 10; text: "Colors"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 20; renderType: Text.NativeRendering }
             Grid {
-                x: 14; y: 46; columns: 2; spacing: 8
+                id: cgrid
+                x: 14; y: 46; width: parent.width - 28; columns: 2; spacing: 8
                 Repeater {
                     model: pg.roleRows
                     Rectangle {
                         id: cr
                         required property var modelData
-                        width: 269; height: 48; radius: Theme.radiusCard; color: Theme.surface
+                        width: Math.floor((cgrid.width - 8) / 2); height: 48; radius: Theme.radiusCard; color: Theme.surfaceAlt
                         Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; radius: 14; color: pg.dc(cr.modelData.r); border.width: 1; border.color: Theme.divider }
                         Text { x: 48; y: 6; text: cr.modelData.l; color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
                         TextInput {
@@ -228,7 +229,7 @@ Item {
 
         // shape
         Rectangle {
-            y: 302; width: parent.width; height: 118; radius: Theme.radiusCard; color: Theme.surfaceAlt
+            y: 302; width: parent.width; height: 118; radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.divider
             Text { x: 16; y: 10; text: "Shape"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 20; renderType: Text.NativeRendering }
             Repeater {
                 model: [{ k: "radiusCard", l: "Corner radius", lo: 0, hi: 28 }, { k: "shadowAlpha", l: "Shadow", lo: 0, hi: 0.5 }]
@@ -242,8 +243,8 @@ Item {
                     Text { text: sr.modelData.l; anchors.verticalCenter: parent.verticalCenter; color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
                     Item {
                         x: 130; width: parent.width - 130; height: parent.height
-                        Rectangle { y: 11; width: parent.width; height: 6; radius: 3; color: Theme.surface }
-                        Rectangle { y: 11; width: parent.width * sr.frac; height: 6; radius: 3; color: Theme.color("midGreen") }
+                        Rectangle { y: 11; width: parent.width; height: 6; radius: 3; color: Theme.divider }
+                        Rectangle { y: 11; width: parent.width * sr.frac; height: 6; radius: 3; color: Theme.accent }
                         Rectangle { x: parent.width * sr.frac - 7; y: 7; width: 14; height: 14; radius: 7; color: pg.draftBuiltin ? Theme.disabled : Theme.accent }
                         MouseArea {
                             anchors.fill: parent; enabled: !pg.draftBuiltin
@@ -262,7 +263,7 @@ Item {
 
         // live preview (draft colors, not the applied theme)
         Rectangle {
-            y: 432; width: parent.width; height: 160; radius: Theme.radiusCard; color: Theme.surfaceAlt
+            y: 432; width: parent.width; height: 160; radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.divider
             Text { x: 16; y: 10; text: "Live preview"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 20; renderType: Text.NativeRendering }
             Rectangle {
                 x: 16; y: 46; width: parent.width - 32; height: 100
