@@ -111,7 +111,7 @@ sm ui_08_unlocked
 echo "== desktop widgets: clock, calendar, note, plugin (light), then Arabic, then the Widgets page"
 $S 'mkdir -p ~/.config/elto/plugins/demo; printf "Buy milk\nCall Sara at 5" > ~/.config/elto/note.txt
 printf "{\"name\":\"Demo\",\"file\":\"widget.qml\",\"height\":90}" > ~/.config/elto/plugins/demo/plugin.json
-printf "import QtQuick\nItem { Text { anchors.centerIn: parent; text: \"Plugin demo\"; font.pixelSize: 18; color: \"#202522\" } }\n" > ~/.config/elto/plugins/demo/widget.qml
+printf "import QtQuick\nItem { Text { anchors.centerIn: parent; text: \"Plugin demo\"; font.pixelSize: 18; color: \"#356B8C\" } }\n" > ~/.config/elto/plugins/demo/widget.qml
 printf "{\"options\":{\"mode\":\"light\",\"qp\":\"on\",\"widgetClock\":\"on\",\"widgetCalendar\":\"on\",\"widgetNote\":\"on\",\"widgetPlugins\":\"on\"}}" > ~/.config/elto/theme.json; sleep 8'
 sm ui_13_widgets
 $S 'printf "{\"language\":\"ar_EG\"}" > ~/.config/elto/control.json; sleep 6'
