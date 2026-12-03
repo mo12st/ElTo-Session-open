@@ -46,8 +46,8 @@ class T(unittest.TestCase):
         for o in ({"waybarPosition": "bottom"}, {"waybarPosition": "left"}, {"waybarPosition": "top", "notchMode": "hidden"}, {"waybarPosition": "top", "notchMode": "auto-hide"}):
             self.assertNotIn("margin-top", G.build_config(theme(o)), o)
     def test_backend_default_and_unknown(self):
-        self.assertEqual(G.options(theme())["backend"], "waybar")
-        self.assertEqual(G.options(theme({"taskbarBackend": "x"}))["backend"], "waybar")
+        self.assertEqual(G.options(theme())["backend"], "elto")
+        self.assertEqual(G.options(theme({"taskbarBackend": "x"}))["backend"], "elto")
         self.assertEqual(G.options(theme({"taskbarBackend": "elto"}))["backend"], "elto")
     def test_buttons_modules(self):
         c = G.build_config(theme(), [(i, "u%d" % i) for i in range(3)], 4)

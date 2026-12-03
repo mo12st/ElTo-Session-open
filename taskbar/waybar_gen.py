@@ -77,7 +77,7 @@ def options(theme):
     if pos not in POSITIONS:
         pos = "bottom" if notch == "show" else "top"
     return {
-        "backend": o.get("taskbarBackend") if o.get("taskbarBackend") in ("waybar", "elto") else "waybar",
+        "backend": o.get("taskbarBackend") if o.get("taskbarBackend") in ("waybar", "elto") else "elto",
         "position": pos,
         "notch": notch,
         "hideFullscreen": o.get("waybarHideOnFullscreen") is not False,
