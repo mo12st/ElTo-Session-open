@@ -64,11 +64,6 @@ host_force_text_mode() { # force multi-user.target on the installed disk via a s
   sudo test -d /mnt/inst/@/etc || E=/mnt/inst/etc/systemd/system
   sudo mkdir -p "$E"
   sudo ln -sf /usr/lib/systemd/system/multi-user.target "$E/default.target"
-  # plymouth holds a blank VT when no display-manager ever quits it; mask it for the text boot
-  local u
-  for u in plymouth-start.service plymouth-quit.service plymouth-quit-wait.service; do
-    sudo ln -sf /dev/null "$E/$u"
-  done
   T=$(sudo readlink "$E/default.target" || true)
   echo "console-boot: default.target -> $T"
   [ "$T" = "/usr/lib/systemd/system/multi-user.target" ] || { echo "FAIL: text-mode override did not land"; sudo umount /mnt/inst; sudo losetup -d "$LO"; exit 1; }
@@ -80,16 +75,29 @@ boot_disk_text() { # shot-name - boot the edited disk, expect a getty; slow boot
     -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial3.log \
     -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
   sleep 75; shot $1
-  text_ok $1 && return 0
-  echo "console-boot: $1 not a text console at 75s; serial tail:"
+  # plymouth owns tty1 with the boot splash (it never quits without a display-manager), so the
+  # console work happens on tty2: the VT switch makes logind's autovt spawn a getty there.
+  Q key ctrl alt f2; sleep 8; shot ${1}_tty2
+  text_ok ${1}_tty2 && return 0
+  echo "console-boot: ${1}_tty2 not a text console; serial tail:"
   tail -30 /tmp/serial3.log 2>/dev/null | cut -c1-160
-  Q key ret; sleep 60; shot ${1}_late
+  Q key ret; sleep 45; shot ${1}_late
   text_ok ${1}_late || echo "console-boot: still not text at ${1}_late; continuing to the login attempt for evidence"
 }
-tty_login() { # shot-name - log in on the getty as the installer-created user
+
+gate_changed() { # older newer - fail when typing changed nothing on screen (we are not at a shell)
+  local d
+  d=$(convert /tmp/$1.png /tmp/$2.png -compose difference -composite -format "%[fx:mean]" info: 2>/dev/null || echo 0)
+  echo "GATE change $1 -> $2: diff=$d (need > 0.0005)"
+  python3 -c "import sys; sys.exit(0 if float('$d') > 0.0005 else 1)" \
+    || { echo "FAIL: screen did not change from $1 to $2 - keystrokes went nowhere"; exit 1; }
+}
+tty_login() { # shot-name previous-shot - log in on the getty as the installer-created user;
+  # the screen must change twice: at the login echo and at the shell prompt
   typ "elto"; Q key ret; sleep 3
   typ "elto1234"; Q key ret; sleep 6; shot $1
-  text_gate $1 60000
+  text_gate $1
+  [ -n "$2" ] && gate_changed $2 $1
 }
 typ() { local i c; for ((i=0;i<${#1};i++)); do c=${1:i:1}; case $c in [A-Z]) Q key shift $(echo $c|tr A-Z a-z);; .) Q key dot;; =) Q key equal;; -) Q key minus;; " ") Q key spc;; @) Q key shift 2;; /) Q key slash;; ";") Q key semicolon;; "'") Q key apostrophe;; :) Q key shift semicolon;; _) Q key shift minus;; ">") Q key shift dot;; "|") Q key shift backslash;; "*") Q key shift 8;; '$') Q key shift 4;; ,) Q key comma;; "<") Q key shift comma;; "?") Q key shift slash;; "!") Q key shift 1;; "+") Q key equal;; "&") Q key shift 7;; *) Q key $c;; esac; sleep 0.15; done; }
 echo "== PHASE 1: installer"
@@ -163,9 +171,10 @@ echo "== PHASE 2b: btrfs rollback on the installed @ layout (text console)"
 stop_qemu
 host_force_text_mode
 boot_disk_text rb_boot
-tty_login rb_login
+tty_login rb_login rb_boot_tty2
 typ "echo RB-CHECK; swapon --show; zramctl; mount | grep btrfs | head -4"; Q key ret; sleep 5; shot rb_zram
-text_gate rb_zram 60000
+text_gate rb_zram
+gate_changed rb_login rb_zram
 typ "sudo btrfs subvolume get-default / > /home/elto/rb-default-before.txt 2>&1"; Q key ret; sleep 2
 typ "sudo elto-snapshots create rollback-test"; Q key ret; sleep 3
 typ "elto1234"; Q key ret; sleep 8; shot rb_create
@@ -178,9 +187,10 @@ typ "sudo reboot"; Q key ret; sleep 5
 sleep 90; shot rb_boot2; stop_qemu
 host_force_text_mode
 boot_disk_text rb_boot3
-tty_login rb_login2
+tty_login rb_login2 rb_boot3_tty2
 typ "echo RB-RESULT; ls /etc/zmark-rb; sudo elto-snapshots list | head -14"; Q key ret; sleep 6; shot rb_result
-text_gate rb_result 60000
+text_gate rb_result
+gate_changed rb_login2 rb_result
 typ "echo RB-RESULT > /home/elto/rb-result.txt"; Q key ret; sleep 1
 typ "ls /etc/zmark-rb >> /home/elto/rb-result.txt 2>&1"; Q key ret; sleep 1
 typ "sudo elto-snapshots list >> /home/elto/rb-result.txt 2>&1"; Q key ret; sleep 3
@@ -191,9 +201,10 @@ echo "== PHASE 2c: zram on the installed low-RAM system (text console)"
 stop_qemu
 host_force_text_mode
 boot_disk_text lr_boot
-tty_login lr_login
+tty_login lr_login lr_boot_tty2
 typ "echo ZRAM-CHECK; zramctl; swapon --show; free -m | head -3"; Q key ret; sleep 5; shot lr_zram
-text_gate lr_zram 60000
+text_gate lr_zram
+gate_changed lr_login lr_zram
 fi
 
 echo "== PHASE 3: files of the installed disk (live leftovers must be gone)"
