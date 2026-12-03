@@ -1,0 +1,99 @@
+#!/bin/bash
+# ui-review: install the ElTo session from the dispatched ref (./pr) on a clean Arch cloud VM,
+# log in over SDDM, and take a full set of interface screenshots for the interface pass:
+# first-run welcome, desktop + dock, drawer, quick settings, every Control page, then the
+# same again in Arabic (ar_EG). All shots go to the log as BEGIN-SHOT base64; nothing here
+# gates - the human (agent) reads the shots and reports what looks off.
+set -x
+REPO=$PWD; cd /tmp
+curl -sSL -o arch.qcow2 https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2; ls -la arch.qcow2
+qemu-img resize arch.qcow2 14G
+cat > user-data <<'UD'
+#cloud-config
+ssh_pwauth: true
+chpasswd:
+  expire: false
+  users:
+    - {name: dev, password: devpass, type: text}
+users:
+  - {name: dev, sudo: "ALL=(ALL) NOPASSWD:ALL", shell: /bin/bash, lock_passwd: false}
+UD
+echo "instance-id: uireview" > meta-data
+cloud-localds seed.img user-data meta-data
+ACCEL=tcg; [ -w /dev/kvm ] && ACCEL=kvm
+echo "ACCEL=$ACCEL"
+qemu-system-x86_64 -accel $ACCEL -m 4096 -smp 2 -cpu max \
+  -drive file=arch.qcow2,if=virtio -drive file=seed.img,if=virtio,format=raw \
+  -device virtio-vga -device qemu-xhci -device usb-tablet -display none -serial file:/tmp/serial.log \
+  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=n0 \
+  -qmp unix:/tmp/qmp.sock,server,nowait -daemonize
+START=$(date +%s)
+for i in $(seq 1 90); do
+  if sshpass -p devpass ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -p 2222 dev@127.0.0.1 'echo SSH-UP' 2>/dev/null; then echo "booted in $(( $(date +%s) - START ))s"; break; fi
+  sleep 8
+done
+S="timeout 200 sshpass -p devpass ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2222 dev@127.0.0.1"
+SC="sshpass -p devpass scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -P 2222"
+qmp() { python3 - "$@" <<'PY'
+import socket,json,sys
+s=socket.socket(socket.AF_UNIX);s.connect('/tmp/qmp.sock');f=s.makefile('rw')
+f.readline();f.write(json.dumps({"execute":"qmp_capabilities"})+"\n");f.flush();f.readline()
+for a in sys.argv[1:]:
+    f.write(a+"\n");f.flush();print(f.readline().strip())
+PY
+}
+sm() { rm -f /tmp/s.ppm; qmp "{\"execute\":\"screendump\",\"arguments\":{\"filename\":\"/tmp/s.ppm\"}}" >/dev/null; convert /tmp/s.ppm /tmp/$1.png; echo "===== BEGIN-SHOT $1 ====="; base64 -w0 /tmp/$1.png; echo; }
+key() { qmp "{\"execute\":\"send-key\",\"arguments\":{\"keys\":[{\"type\":\"qcode\",\"data\":\"$1\"}]}}" >/dev/null; sleep 0.4; }
+
+echo "== provision the session from ./pr (the dispatched ref)"
+(cd $REPO/pr && tar --exclude=.git -czf /tmp/repo.tgz .) && $SC /tmp/repo.tgz dev@127.0.0.1:/tmp/ 2>&1 | tail -1
+$S 'sudo pacman -Syu --noconfirm --needed sddm kwin quickshell foot qt6-wayland qt6-svg qt6-declarative mesa libglvnd ttf-dejavu noto-fonts noto-fonts-extra ttf-nunito wayland plasma-wayland-protocols wayland-protocols libnotify kcalc dolphin kate gwenview okular konsole plasma-integration breeze kscreenlocker playerctl python >/tmp/pacman.log 2>&1; tail -2 /tmp/pacman.log
+sudo pacman -S --noconfirm --needed plasma5support 2>&1 | tail -2
+mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo && sudo bash /tmp/repo/session/install.sh 2>&1 | tail -5
+ls -la /usr/local/bin/elto-session /usr/local/bin/elto-control /usr/share/wayland-sessions/elto.desktop
+grep -n "backend" /opt/elto-session/taskbar/waybar_gen.py | head -3
+sudo systemctl disable --now getty@tty1 2>&1 | tail -1
+sudo systemctl enable sddm 2>&1 | tail -1
+sudo systemctl start sddm; sleep 30; systemctl is-active sddm'
+sm ui_01_greeter
+$S "mkdir -p ~/.config; printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > ~/.config/kscreenlockerrc"
+for k in d e v p a s s ret; do key $k; done; sleep 35
+$S 'pgrep -a "kwin|quickshell" | cut -c1-100 | head -6; tail -6 ~/.local/state/elto-session.log 2>&1'
+sm ui_02_welcome_first_run
+echo "== fonts available to the session (review: IBM Plex? Arabic coverage?)"
+$S 'fc-list | grep -i -e plex -e nunito -e arab -e noto | cut -c1-90 | head -14'
+echo "== close the welcome window, plain desktop + dock"
+$S 'pkill -f welcome.qml; sleep 3'
+sm ui_03_desktop
+echo "== app drawer via quickshell ipc"
+U='sudo -u dev WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
+$S "$U quickshell ipc call drawer toggle 2>&1 || $U qs ipc call drawer toggle 2>&1; sleep 3"
+sm ui_04_drawer
+$S "$U quickshell ipc call drawer toggle 2>&1 || $U qs ipc call drawer toggle 2>&1; sleep 2"
+echo "== quick settings drawer"
+$S "$U quickshell ipc call quickdrawer toggle 2>&1 || $U qs ipc call quickdrawer toggle 2>&1; sleep 3"
+sm ui_05_quicksettings
+$S "$U quickshell ipc call quickdrawer toggle 2>&1 || $U qs ipc call quickdrawer toggle 2>&1; sleep 2"
+echo "== Control pages"
+cat > /tmp/runctl.sh <<'EOS'
+#!/bin/bash
+pkill -f elto-control/Main.qml; sleep 1; rm -f /tmp/ctl.log
+sudo -u dev WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus sh -c "setsid /usr/local/bin/elto-control $1 >/tmp/ctl.log 2>&1 </dev/null &"
+sleep 7
+grep -i -e error -e unavailable -e "not a type" /tmp/ctl.log | cut -c1-200 | head -4
+EOS
+$SC /tmp/runctl.sh dev@127.0.0.1:/tmp/ >/dev/null 2>&1
+for p in home system devices network personalization apps accounts language; do
+  echo "== page $p"; $S "bash /tmp/runctl.sh $p"; sm ui_c_$p
+done
+echo "== Arabic (ar_EG): control.json is watched, applies live"
+$S 'mkdir -p ~/.config/elto; printf "{\"language\":\"ar_EG\"}" > ~/.config/elto/control.json; sleep 6'
+sm ui_ar_desktop
+$S "bash /tmp/runctl.sh home"; sm ui_ar_home
+$S "bash /tmp/runctl.sh language"; sm ui_ar_language
+$S 'pkill -f elto-control/Main.qml; sleep 2'
+sm ui_ar_desktop2
+echo "== back to English"
+$S 'printf "{\"language\":\"en\"}" > ~/.config/elto/control.json; sleep 6'
+sm ui_06_back_en
+echo "== ui-review done"
