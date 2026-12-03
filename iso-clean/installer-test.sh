@@ -140,7 +140,9 @@ sleep 150; shot inst_a0
 gui_gate inst_a0 60000
 for n in 1 2 3 4; do Q key alt n; sleep 4; shot inst_p$n; done
 # Users page: name, (login follows the name), computer name, password twice
-typ "ElTo Tester"; Q key tab; sleep 1; Q key tab; typ "elto"; Q key tab; typ "elto1234"; Q key tab; typ "elto1234"; sleep 2; shot inst_users
+# The login field auto-fills from the full name ("ElTo Tester" -> "eltot"), and every later
+  # phase logs in as "elto" - select-all + retype so the login is exactly what the phases use.
+  typ "ElTo Tester"; Q key tab; Q key ctrl a; typ "elto"; Q key tab; Q key ctrl a; typ "elto"; Q key tab; typ "elto1234"; Q key tab; typ "elto1234"; sleep 2; shot inst_users
 Q key alt n; sleep 4; shot inst_summary
 Q key alt i; sleep 3; shot inst_confirm
 Q key alt i; sleep 3; shot inst_go
@@ -207,6 +209,11 @@ tty_login lr_login lr_boot
 typ "echo ZRAM-CHECK; zramctl; swapon --show; free -m | head -3"; Q key ret; sleep 5; shot lr_zram
 text_gate lr_zram
 gate_changed lr_login lr_zram
+# evidence file in @home (asserted host-side in PHASE 3c): it can only exist when the
+# login and the shell really worked - a screen full of text is not proof of either.
+typ "zramctl > /home/elto/lr-zram.txt 2>&1"; Q key ret; sleep 1
+typ "swapon --show >> /home/elto/lr-zram.txt 2>&1"; Q key ret; sleep 1
+typ "echo ZRAM-RESULT >> /home/elto/lr-zram.txt"; Q key ret; sleep 1
 fi
 
 echo "== PHASE 3: files of the installed disk (live leftovers must be gone)"
@@ -248,4 +255,14 @@ if [ -n "${ELTO_ROLLBACK:-}" ]; then
     fi
     sudo umount /mnt/inst
   } || { echo "FAIL could not mount @home for rollback assertions"; exit 1; }
+fi
+
+if [ -n "${ELTO_ZRAM:-}" ]; then
+  echo "== PHASE 3c: host-side zram assertions (evidence file in @home)"
+  sudo mount -o ro,subvol=@home "$ROOTP" /mnt/inst && {
+    echo "CHECK elto/lr-zram.txt:"; sudo cat /mnt/inst/elto/lr-zram.txt 2>&1 | sed 's/^/  /'
+    sudo grep -q "ZRAM-RESULT" /mnt/inst/elto/lr-zram.txt || { echo "FAIL: lr-zram.txt missing ZRAM-RESULT (zram check never ran - login or shell failed)"; sudo umount /mnt/inst; exit 1; }
+    sudo grep -q "/dev/zram" /mnt/inst/elto/lr-zram.txt || { echo "FAIL: no /dev/zram swap device in swapon output (zram not active on the low-RAM install)"; sudo umount /mnt/inst; exit 1; }
+    sudo umount /mnt/inst
+  } || { echo "FAIL could not mount @home for zram assertions"; exit 1; }
 fi
