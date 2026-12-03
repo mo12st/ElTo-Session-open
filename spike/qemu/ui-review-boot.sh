@@ -52,8 +52,8 @@ sudo pacman -S --noconfirm --needed plasma5support 2>&1 | tail -2
 mkdir -p /tmp/repo && tar -xzf /tmp/repo.tgz -C /tmp/repo && sudo bash /tmp/repo/session/install.sh 2>&1 | tail -5
 ls -la /usr/local/bin/elto-session /usr/local/bin/elto-control /usr/share/wayland-sessions/elto.desktop /opt/elto-session/session/elto-supervise /usr/local/bin/elto-windowlist
 grep -n "backend" /opt/elto-session/taskbar/waybar_gen.py | head -3
-sudo mkdir -p /etc/sddm.conf.d && printf '[Theme]\nCurrent=elto-qp\n' | sudo tee /etc/sddm.conf.d/elto.conf
-pacman -Q ttf-ibm-plex; fc-list | grep -ci plex; fc-match 'IBM Plex Sans'; fc-match 'IBM Plex Sans Arabic'; fc-match 'sans:lang=ar'
+sudo mkdir -p /etc/sddm.conf.d && printf "[Theme]\nCurrent=elto-qp\n" | sudo tee /etc/sddm.conf.d/elto.conf
+pacman -Q ttf-ibm-plex; fc-list | grep -ci plex; fc-match IBM\ Plex\ Sans; fc-match IBM\ Plex\ Sans\ Arabic; fc-match 'sans:lang=ar'
 sudo systemctl disable --now getty@tty1 2>&1 | tail -1
 sudo systemctl enable sddm 2>&1 | tail -1
 sudo systemctl start sddm; sleep 30; systemctl is-active sddm'
@@ -65,17 +65,17 @@ sm ui_02_welcome_first_run
 echo "== fonts available to the session (review: IBM Plex? Arabic coverage?)"
 $S 'fc-list | grep -i -e plex -e nunito -e arab -e noto | cut -c1-90 | head -14'
 echo "== close the welcome window, plain desktop + dock"
-$S 'pkill -f welcome.qml; sleep 3'
+$S "pkill -f welcome.qml; pkill -f elto-control/Main.qml; sleep 3"
 sm ui_03_desktop
 echo "== app drawer via quickshell ipc"
 U='sudo -u dev HOME=/home/dev WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus'
-$S "$U quickshell ipc call drawer toggle 2>&1 || $U qs ipc call drawer toggle 2>&1; sleep 3"
+$S "$U quickshell ipc -p /opt/elto-session/panel-widgets/elto-shell.qml call drawer toggle 2>&1; sleep 3"
 sm ui_04_drawer
-$S "$U quickshell ipc call drawer toggle 2>&1 || $U qs ipc call drawer toggle 2>&1; sleep 2"
+$S "$U quickshell ipc -p /opt/elto-session/panel-widgets/elto-shell.qml call drawer toggle 2>&1; sleep 2"
 echo "== quick settings drawer"
-$S "$U quickshell ipc call quickdrawer toggle 2>&1 || $U qs ipc call quickdrawer toggle 2>&1; sleep 3"
+$S "$U quickshell ipc -p /opt/elto-session/panel-widgets/elto-shell.qml call quickdrawer toggle 2>&1; sleep 3"
 sm ui_05_quicksettings
-$S "$U quickshell ipc call quickdrawer toggle 2>&1 || $U qs ipc call quickdrawer toggle 2>&1; sleep 2"
+$S "$U quickshell ipc -p /opt/elto-session/panel-widgets/elto-shell.qml call quickdrawer toggle 2>&1; sleep 2"
 echo "== Control pages"
 cat > /tmp/runctl.sh <<'EOS'
 #!/bin/bash
