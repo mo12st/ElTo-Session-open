@@ -46,7 +46,7 @@ prepare() {
   if [ "$_channel" = stable ]; then
     git -C "$srcdir/elto-src" archive --format=tar HEAD | tar -xf - -C "$srcdir/tree"
   else
-    (cd "$_root" && tar --exclude=.git --exclude=spike/qemu -cf - .) | tar -xf - -C "$srcdir/tree"
+    (cd "$_root" && tar --exclude=.git --exclude=spike/qemu --exclude=packaging/arch/src --exclude=packaging/arch/pkg -cf - .) | tar -xf - -C "$srcdir/tree"
   fi
   [ -f "$srcdir/tree/packaging/arch/common.sh" ] || { echo "common.sh missing in source tree" >&2; return 1; }
 }
