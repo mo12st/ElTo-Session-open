@@ -90,8 +90,10 @@ boot_disk_text() { # shot-name - boot the edited disk, expect a getty; slow boot
 gate_changed() { # older newer - fail when typing changed nothing on screen (we are not at a shell)
   local d
   d=$(convert /tmp/$1.png /tmp/$2.png -compose difference -composite -format "%[fx:mean]" info: 2>/dev/null || echo 0)
-  echo "GATE change $1 -> $2: diff=$d (need > 0.0005)"
-  python3 -c "import sys; sys.exit(0 if float('$d') > 0.0005 else 1)" \
+  echo "GATE change $1 -> $2: diff=$d (need > 0.0003)"
+  # a successful getty login only adds a few short text lines (diff ~0.00047); a dead
+  # console or a stuck splash changes nothing (~1e-6). The old 0.0005 rejected real logins.
+  python3 -c "import sys; sys.exit(0 if float('$d') > 0.0003 else 1)" \
     || { echo "FAIL: screen did not change from $1 to $2 - keystrokes went nowhere"; exit 1; }
 }
 tty_login() { # shot-name previous-shot - log in on the getty as the installer-created user;
