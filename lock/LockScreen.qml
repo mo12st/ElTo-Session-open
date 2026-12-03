@@ -181,7 +181,7 @@ Item {
     Rectangle {
         id: media
         x: 48; y: root.height - 104 + (80 - height) / 2
-        width: 340; height: 64; radius: root.r8
+        width: 340; height: 84; radius: root.r8
         color: root.cSurface; border.color: root.cBorder; border.width: 1
         Rectangle {
             id: art
@@ -203,7 +203,7 @@ Item {
             }
         }
         Row {
-            x: 64; y: parent.height - 28; spacing: 8
+            x: 64; y: parent.height - 34; spacing: 8
             opacity: root.hasPlayer ? 1 : 0.4
             Repeater {
                 model: ["prev", "play", "next"]

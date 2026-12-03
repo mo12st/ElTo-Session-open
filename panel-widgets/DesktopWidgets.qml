@@ -100,7 +100,7 @@ Scope {
                 Rectangle {
                     id: cal
                     visible: root.calOn
-                    width: parent.width; height: visible ? 36 + 22 + 6 * 30 + 16 : 0
+                    width: parent.width; height: visible ? 36 + 22 + Math.ceil((first + days) / 7) * 30 + 16 : 0
                     radius: Theme.radiusCard; color: Theme.surface
                     border.width: 1; border.color: Theme.divider
                     readonly property date now: clk.date
