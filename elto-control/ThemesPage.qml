@@ -180,7 +180,7 @@ Item {
     // ---------- right column
     Item {
         id: rc
-        x: 408; y: 84; width: 570; height: parent.height - 100
+        x: 408; y: 84; width: Math.min(570, parent.width - 408 - 24); height: parent.height - 100
         visible: pg.draft !== null
 
         Rectangle {

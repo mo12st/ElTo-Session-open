@@ -43,11 +43,11 @@ Item {
     function swatch(c) { return c.charAt(0) === "#" ? c : Theme.color(c) }
 
     Text {
-        anchors.right: parent.right; anchors.rightMargin: 30; y: -44
+        anchors.right: parent.right; anchors.rightMargin: 30; y: -24
         text: I18n.t("changesApply")
         color: Theme.textMuted
         font.family: Theme.sans
-        font.pixelSize: 16
+        font.pixelSize: 13
         renderType: Text.NativeRendering
     }
 
@@ -76,14 +76,14 @@ Item {
                     Text { x: 14; y: 56; text: tc.modelData.label; color: Theme.text; font.family: Theme.sans; font.pixelSize: 15 }
                     Rectangle { visible: tc.cur; x: parent.width - 34; y: parent.height - 34; width: 24; height: 24; radius: 12; color: Theme.accent
                         Text { anchors.centerIn: parent; text: "✓"; color: Theme.surface; font.pixelSize: 15; font.bold: true } }
-                    Text { visible: !tc.modelData.real; x: 92; y: 58; text: I18n.t("concept"); color: Theme.disabled; font.family: Theme.sans; font.pixelSize: 12 }
+                    Text { visible: !tc.modelData.real; x: 14; y: 74; text: I18n.t("concept"); color: Theme.disabled; font.family: Theme.sans; font.pixelSize: 12 }
                 }
             }
         }
 
         Rectangle {
             id: pickBtn
-            x: 130; y: 148; width: 150; height: 30; radius: Theme.pillR(30); color: Theme.surfaceAlt
+            x: 250; y: 148; width: 150; height: 30; radius: Theme.pillR(30); color: Theme.surfaceAlt
             border.width: 1; border.color: Theme.accent
             Text { anchors.centerIn: parent; text: "Choose wallpaper"; color: Theme.text; font.family: Theme.sans; font.pixelSize: 13 }
             Process { id: pickRun; command: ["quickshell", "ipc", "-p", Quickshell.shellPath("../panel-widgets/elto-shell.qml"), "call", "wallpaper", "toggle"] }

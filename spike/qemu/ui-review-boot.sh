@@ -104,8 +104,8 @@ $S "bash /tmp/runctl.sh appearance"; sm ui_c_appearance
 $S "bash /tmp/runctl.sh themes"; sm ui_c_themes
 echo "== lock screen (kscreenlocker picks org.elto.shell from plasmashellrc)"
 $S "mkdir -p ~/.config && printf '[Shell]\nShellPackage=org.elto.shell\n' > ~/.config/plasmashellrc"
-$S "loginctl lock-session 2>&1; sleep 6"
+$S "loginctl lock-sessions 2>&1; sleep 6"
 sm ui_07_lockscreen
-$S "loginctl unlock-session 2>&1; pkill -f 'kscreenlocker_greet'; sleep 3"
+$S "loginctl unlock-sessions 2>&1; pkill -f 'kscreenlocker_greet'; sleep 3"
 sm ui_08_unlocked
 echo "== ui-review done"
