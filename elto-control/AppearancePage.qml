@@ -13,10 +13,10 @@ Item {
 
     function setOption(key, value) { UserTheme.set("options", key, value) }
 
+    // Quiet Precision, light and dark (themes/quiet-precision/tokens.json). Choosing one writes options.mode; the shell and the window frames follow live.
     readonly property var themes: [
-        { id: "soft-paper", label: "Soft paper", real: true, sw: ["cream", "lightGreen", "midGreen", "green", "rust"] },
-        { id: "night-paper", label: "Night paper", real: false, sw: ["#1d2a24", "#2d4038", "#4c7860", "#d8cfb4", "#a05040"] },
-        { id: "moss", label: "Moss", real: false, sw: ["#e6efe0", "#a5c8aa", "#4c7860", "#1c3a2a", "#cf8a3c"] }
+        { id: "light", label: "Light", real: true, sw: ["#F3F4F2", "#FFFFFF", "#E9ECE9", "#202522", "#356B8C"] },
+        { id: "dark", label: "Dark", real: true, sw: ["#171B19", "#202623", "#29312C", "#E9EEE9", "#83B7D3"] }
     ]
     readonly property var walls: [
         { f: "dusk-hills.png", l: "Dusk hills" },
@@ -64,7 +64,7 @@ Item {
                 Rectangle {
                     id: tc
                     required property var modelData
-                    readonly property bool cur: modelData.real && Theme.name === modelData.id
+                    readonly property bool cur: Theme.dark === (modelData.id === "dark")
                     width: 146; height: 92; radius: Theme.radiusCard
                     color: Theme.surfaceAlt
                     border.width: cur ? 2 : 0; border.color: Theme.accent
@@ -73,9 +73,10 @@ Item {
                         Repeater { model: tc.modelData.sw
                             Rectangle { required property string modelData; width: 20; height: 20; radius: 10; color: page.swatch(modelData)
                                 border.width: 1; border.color: Theme.divider } } }
-                    Text { x: 14; y: 56; text: tc.modelData.label; color: Theme.text; font.family: Theme.sans; font.pixelSize: 15 }
+                    Text { x: 14; y: 56; text: I18n.t(tc.modelData.id === "dark" ? "themeDark" : "themeLight"); color: Theme.text; font.family: Theme.sans; font.pixelSize: 15 }
                     Rectangle { visible: tc.cur; x: parent.width - 34; y: parent.height - 34; width: 24; height: 24; radius: 12; color: Theme.accent
                         Text { anchors.centerIn: parent; text: "✓"; color: Theme.surface; font.pixelSize: 15; font.bold: true } }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: page.setOption("mode", tc.modelData.id) }
                     Text { visible: !tc.modelData.real; x: 14; y: 74; text: I18n.t("concept"); color: Theme.disabled; font.family: Theme.sans; font.pixelSize: 12 }
                 }
             }

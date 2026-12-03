@@ -104,8 +104,16 @@ $S "bash /tmp/runctl.sh appearance"; sm ui_c_appearance
 $S "bash /tmp/runctl.sh themes"; sm ui_c_themes
 echo "== lock screen (kscreenlocker picks org.elto.shell from plasmashellrc)"
 $S "mkdir -p ~/.config && printf '[Shell]\nShellPackage=org.elto.shell\n' > ~/.config/plasmashellrc"
-$S "loginctl lock-sessions 2>&1; sleep 6"
+$S "loginctl list-sessions --no-legend; sudo loginctl lock-sessions 2>&1; sleep 8; pgrep -a kscreenlocker | cut -c1-120; tail -5 ~/.local/state/elto-session.log | cut -c1-160"
 sm ui_07_lockscreen
-$S "loginctl unlock-sessions 2>&1; pkill -f 'kscreenlocker_greet'; sleep 3"
+$S "sudo loginctl unlock-sessions 2>&1; pkill -f 'kscreenlocker_greet'; sleep 3"
 sm ui_08_unlocked
+echo "== dark mode (options.mode=dark in theme.json)"
+$S 'mkdir -p ~/.config/elto; printf "{\"options\":{\"mode\":\"dark\",\"qp\":\"on\"}}" > ~/.config/elto/theme.json; sleep 6'
+sm ui_09_dark_desktop
+$S "bash /tmp/runctl.sh appearance"; sm ui_10_dark_appearance
+$S "bash /tmp/runctl.sh home"; sm ui_11_dark_home
+$S 'pkill -f elto-control/Main[.]qml; sleep 1'
+$S "$U quickshell ipc -p /opt/elto-session/panel-widgets/elto-shell.qml call drawer toggle 2>&1; sleep 3"
+sm ui_12_dark_drawer
 echo "== ui-review done"
