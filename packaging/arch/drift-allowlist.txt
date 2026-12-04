@@ -1,0 +1,25 @@
+# Paths where session/install.sh (the ISO's installer, truth for what a session needs) and the pacman package
+# intentionally differ. One glob per line; compared AFTER /usr/local/bin/X is normalised to /usr/bin/X.
+# Anything else that differs fails packaging/scripts/drift-check.sh.
+# --- written by install.sh, deliberately not shipped by the package ---
+/etc/hostname
+/etc/issue
+/etc/issue.net
+/etc/os-release
+/usr/lib/os-release
+/usr/share/icons/hicolor/256x256/apps/elto-logo.png
+/usr/share/pixmaps/elto-logo.png
+/etc/systemd/user/plasma-plasmashell.service
+/usr/local/share/applications/*
+/usr/share/plymouth/themes/elto/*
+/etc/mkinitcpio.conf.elto-bak
+/etc/default/grub.elto-bak
+/etc/snapper/*
+/usr/share/icons/ElToApps/icon-theme.cache
+# --- shipped by the package only ---
+# Discovery launcher: install.sh writes it only when plasma-discover is present at install time; the package always ships it,
+# hidden by TryExec until `discover` is installed.
+/usr/share/applications/elto-discovery.desktop
+# Diagnostic CLI used by guardian docs; install.sh (ISO) does not install it. Gap noted in docs/packaging/README.md.
+/usr/bin/elto-doctor
+/usr/share/licenses/elto-plymouth/*

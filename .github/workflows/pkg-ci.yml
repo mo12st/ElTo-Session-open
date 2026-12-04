@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Package CI: build the ElTo pacman packages in a fresh Arch container and test them.
+# No secrets, no signing, no publishing here. Safe on pull requests.
+name: pkg-ci
+on:
+  pull_request:
+    paths: ["packaging/**", ".github/workflows/pkg-*.yml", "session/**", "elto-packages/**", "elto-core/**", "elto-control/**", "elto-guardian/**"]
+  push:
+    branches: [main, "pkg/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testing-packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Build, check, install/upgrade/remove, drift (fresh Arch container)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm --privileged -e ELTO_CHANNEL=testing -v "$PWD":/src:ro -v "$RUNNER_TEMP/out":/out archlinux:latest \
+            bash /src/packaging/scripts/ci-container.sh
+      - name: Upload packages and logs (3 day retention, no signatures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-testing-packages
+          path: ${{ runner.temp }}/out
+          retention-days: 3

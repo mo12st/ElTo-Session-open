@@ -1,8 +1,8 @@
 #!/bin/bash
-# Builds the packages and a local pacman repo (repo-add). Run as a normal user on Arch (makepkg refuses root).
+# Local helper: build the packages and an UNSIGNED local repo for a channel on an Arch machine (not root).
+# Usage: build-repo.sh [testing|stable]   -> packaging/arch/repo/  (CI uses packaging/scripts/ci-container.sh instead)
 set -euo pipefail
 cd "$(dirname "$0")"
-makepkg -f --noconfirm --nocheck ${SKIPDEPS:+--nodeps}
-mkdir -p repo; cp -f *.pkg.tar.zst repo/
-(cd repo && repo-add -n elto.db.tar.gz *.pkg.tar.zst)
-ls -la repo
+CH=${1:-testing}
+rm -rf pkgs; ELTO_CHANNEL=$CH PKGDEST="$PWD/pkgs" makepkg -sCf --noconfirm --nocheck
+../scripts/repo-build.sh "$CH" pkgs repo

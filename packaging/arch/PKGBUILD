@@ -1,98 +1,90 @@
-# Maintainer: mo12st
-# ElTo session as a pacman package. CONCEPT / TEST BUILD. Free, no AUR, no network at build.
-# Build from the repo checkout:  cd packaging/arch && makepkg -f      (or: bash packaging/arch/build-repo.sh)
-# Install:                       sudo pacman -U elto-session-*.pkg.tar.zst elto-2*.pkg.tar.zst
-# Update path: bump pkgver/pkgrel, rebuild, repo-add into the repo, then `pacman -Syu` picks it up.
-# Does NOT touch /usr/lib/os-release, /etc/hostname or /etc/issue (identity stays the host's).
+# Maintainer: Mostafa Helal (mo12st)
+# ElTo session as pacman packages, two release channels. See docs/packaging/.
+#
+#   testing:  ELTO_CHANNEL=testing makepkg   (default; packages the checkout this file sits in, pinned by CI to one commit)
+#   stable:   ELTO_CHANNEL=stable  makepkg   (packages exactly the commit pinned below, fetched from GitHub; refuses to run unpinned)
+#
+# Stable release = a commit that sets _stable_ver and _stable_commit (see docs/packaging/RELEASE.md).
+# The commit hash is the immutable source pin: git objects are content-addressed, a changed tree changes the hash.
+# Packaging logic comes from packaging/arch/common.sh INSIDE the packaged tree, so each tag packages itself.
 pkgbase=elto
-pkgname=(elto-session elto)
-pkgver=2026.11.28
-pkgrel=1
-pkgdesc="ElTo desktop session: KWin + Quickshell shell, store, themes (test build)"
-arch=(x86_64)
+pkgname=(elto-session elto-settings elto elto-plymouth)
+pkgrel=${ELTO_PKGREL:-1}
 url="https://github.com/mo12st/ElTo-Session-open"
-license=(custom:all-rights-reserved)
-options=(!strip !debug)
+license=(GPL-3.0-or-later)
+arch=(x86_64)
+options=(!debug)
+makedepends=(git make gcc wayland wayland-protocols plasma-wayland-protocols)
+
+_channel=${ELTO_CHANNEL:-testing}
+_basever=2026.12.0           # base version of the testing channel; bump when a release is cut
+_stable_ver=''               # RELEASE COMMIT SETS THESE TWO (empty = stable build refused)
+_stable_commit=''
+_repo=https://github.com/mo12st/ElTo-Session-open.git
 _root=$(cd "$startdir/../.." && pwd)
-_lists() { sed 's/#.*$//' "$_root"/elto-packages/lists/{10-session,20-services,30-fonts,40-apps}.packages | tr -s ' \t' '\n' | grep -v '^$' | sort -u; }
-makedepends=($(sed 's/#.*$//' "$_root"/elto-packages/lists/90-build.packages | tr -s ' \t' '\n' | grep -v '^$' | sort -u))
+
+case "$_channel" in
+  stable)
+    if [ -z "$_stable_ver" ] || [ -z "$_stable_commit" ]; then
+      echo "stable channel refused: _stable_ver/_stable_commit are not set (release process)" >&2; exit 1
+    fi
+    pkgver=$_stable_ver
+    source=("elto-src::git+$_repo#commit=$_stable_commit")
+    sha256sums=(SKIP) ;;
+  testing)
+    # NOT a pkgver() function: makepkg rewrites "pkgver=" and "pkgrel=" lines in the PKGBUILD after pkgver(), which
+    # would reset ELTO_PKGREL to 1 and drop our computed version. A plain assignment is evaluated every time.
+    command -v git >/dev/null && git -C "$_root" rev-parse --git-dir >/dev/null 2>&1 || { echo "testing channel needs a git checkout" >&2; exit 1; }
+    pkgver=$_basever.r$(git -C "$_root" rev-list --count HEAD).g$(git -C "$_root" rev-parse --short=7 HEAD)
+    source=()
+    sha256sums=() ;;
+  *) echo "unknown ELTO_CHANNEL=$_channel (stable|testing)" >&2; exit 1 ;;
+esac
 
 prepare() {
   rm -rf "$srcdir/tree"; mkdir -p "$srcdir/tree"
-  (cd "$_root" && tar --exclude=.git --exclude=spike/qemu --exclude=packaging --exclude=iso -cf - .) | tar -xf - -C "$srcdir/tree"
+  if [ "$_channel" = stable ]; then
+    git -C "$srcdir/elto-src" archive --format=tar HEAD | tar -xf - -C "$srcdir/tree"
+  else
+    (cd "$_root" && tar --exclude=.git --exclude=spike/qemu --exclude=packaging/arch/src --exclude=packaging/arch/pkg -cf - .) | tar -xf - -C "$srcdir/tree"
+  fi
+  [ -f "$srcdir/tree/packaging/arch/common.sh" ] || { echo "common.sh missing in source tree" >&2; return 1; }
 }
 
-build() {
-  cd "$srcdir/tree/plugin/windowlist" && make
-}
+build() { make -C "$srcdir/tree/plugin/windowlist"; }
 
 package_elto-session() {
-  depends=($(_lists))
+  pkgdesc="ElTo desktop session: KWin + Quickshell shell, Control, Trail, themes"
+  . "$srcdir/tree/packaging/arch/common.sh"
+  # runtime core only: 10-session, 20-services, 30-fonts. The KDE settings modules (35-settings) are the separate elto-settings package.
+  depends=(python wayland $(elto_list "$srcdir/tree" 10-session 20-services 30-fonts))
+  optdepends=('elto-settings: the System pages of ElTo Control (KDE settings modules; pages stay disabled without it)' 'btrfs-progs: ElTo Snapshots on btrfs' 'snapper: ElTo Snapshots on btrfs' 'snap-pac: automatic snapshots around pacman' \
+              'grub-btrfs: snapshot entries in the GRUB menu' 'discover: ElTo Discovery app store' 'flatpak: ElTo Discovery backend' \
+              'elto-plymouth: ElTo boot splash theme (activation is manual)')
   install=elto-session.install
-  local R="$srcdir/tree" O="$pkgdir/opt/elto-session"
-  install -d "$O" "$O/lock"
-  cp -r "$R/panel-widgets" "$R/wallpaper" "$R/wallpapers" "$R/palette" "$R/themes" "$R/icons" "$R/textures" "$O/"
-  cp -r "$R/lock/assets" "$O/lock/"
-  install -d "$O/welcome" "$O/elto-control"
-  cp "$R/welcome/welcome.qml" "$R/welcome/LIcon.qml" "$R/welcome/apps.json" "$R/welcome/elto-welcome-autostart.sh" "$O/welcome/"
-  cp -r "$R/welcome/app-icons" "$O/welcome/app-icons"
-  chmod 755 "$O/welcome/elto-welcome-autostart.sh"
-  cp -rL "$R"/elto-control/*.qml "$R/elto-control/theme-tool.py" "$R/elto-control/elto-update" "$R/elto-control/i18n.json" "$R/elto-control/settings-map.json" "$R/elto-control/icons" "$O/elto-control/"
-  # store (worlds manager) and package discovery helper, launched by `elto-worlds`
-  cp -r "$R/elto-worlds" "$O/elto-worlds"; rm -rf "$O/elto-worlds/tests"
-  cp -r "$R/elto-discovery" "$O/elto-discovery"; rm -rf "$O/elto-discovery/tests"
-  cp -r "$R/elto-files" "$O/elto-files"
-  cp -r "$R/taskbar" "$O/taskbar"; rm -f "$O/taskbar/test_waybar_gen.py"; chmod 755 "$O/taskbar/elto-taskbar-backend" "$O/taskbar/bridge.py"
-  install -Dm644 "$R/elto-files/trail.desktop" "$pkgdir/usr/share/applications/trail.desktop"
-  install -Dm644 "$R/elto-files/trail-computer.desktop" "$pkgdir/usr/share/applications/trail-computer.desktop"
-  # executables in /usr/bin (never /usr/local)
-  install -Dm755 "$R/session/elto-session" "$pkgdir/usr/bin/elto-session"
-  sed -i 's|/usr/local/bin/elto-windowlist|/usr/bin/elto-windowlist|' "$pkgdir/usr/bin/elto-session"
-  install -Dm755 "$R/plugin/windowlist/elto-windowlist" "$pkgdir/usr/bin/elto-windowlist"
-  install -Dm755 "$R/elto-control/elto-control" "$pkgdir/usr/bin/elto-control"
-  printf '#!/bin/sh\nexec quickshell -p /opt/elto-session/elto-worlds/manager/ui/ManagerWindow.qml "$@"\n' > "$srcdir/elto-worlds"
-  install -Dm755 "$srcdir/elto-worlds" "$pkgdir/usr/bin/elto-worlds"
-  install -Dm644 "$R/session/elto.desktop" "$pkgdir/usr/share/wayland-sessions/elto.desktop"
-  sed -i 's|/usr/local/bin/elto-session|/usr/bin/elto-session|' "$pkgdir/usr/share/wayland-sessions/elto.desktop"
-  install -Dm644 "$R/elto-worlds/elto-worlds.desktop" "$pkgdir/usr/share/applications/elto-worlds.desktop"
-  # app icons by name, so the launcher, taskbar and file manager find them through hicolor
-  # also in /usr/share/pixmaps: Qt's QIcon::fromTheme falls back to it when the hicolor lookup fails
-  for i in "$R"/icons/apps/*.svg; do
-    install -Dm644 "$i" "$pkgdir/usr/share/icons/hicolor/scalable/apps/$(basename "$i")"
-    install -Dm644 "$i" "$pkgdir/usr/share/pixmaps/$(basename "$i")"
-  done
-  install -Dm644 "$R/elto-control/elto-control.desktop" "$pkgdir/usr/share/applications/elto-control.desktop"
-  install -Dm644 "$R/elto-control/org.elto.Control.service" "$pkgdir/usr/share/dbus-1/services/org.elto.Control.service"
-  install -d "$pkgdir/usr/share/kwin/scripts/elto-shortcuts"; cp -r "$R/elto-control/kwin-shortcuts/." "$pkgdir/usr/share/kwin/scripts/elto-shortcuts/"
-  install -Dm644 "$R/welcome/elto-welcome.desktop" "$pkgdir/usr/share/applications/elto-welcome.desktop"
-  install -Dm644 "$R/welcome/elto-welcome-autostart.desktop" "$pkgdir/etc/xdg/autostart/elto-welcome-autostart.desktop"
-  # window decoration, SDDM theme, lock screen package
-  install -d "$pkgdir/usr/share/aurorae/themes" "$pkgdir/usr/share/sddm/themes"
-  cp -r "$R/aurorae/ElToClassic" "$R/aurorae/ElToQP" "$R/aurorae/ElToQPDark" "$pkgdir/usr/share/aurorae/themes/"
-  cp -r "$R/spike/sddm/elto-classic" "$pkgdir/usr/share/sddm/themes/"
-  cp -r "$R/spike/sddm/elto-qp" "$pkgdir/usr/share/sddm/themes/"
-  local D="$pkgdir/usr/share/plasma/shells/org.elto.shell"
-  install -d "$D/contents/lockscreen"
-  cp "$R/lock/metadata.json" "$D/"; cp -r "$R/lock/LockScreen.qml" "$R/lock/Exec.qml" "$R/lock/hijri.js" "$R/lock/assets" "$D/contents/lockscreen/"
-  sh "$R/session/check-lock-files.sh" "$D/contents/lockscreen" || exit 1
-  # ElTo defaults + behavior (no identity files)
-  local C="$R/elto-core"
-  install -Dm644 "$C/defaults/kdeglobals" "$pkgdir/etc/xdg/kdeglobals"
-  install -Dm644 "$C/defaults/kwinrc" "$pkgdir/etc/xdg/kwinrc"
-  install -Dm644 "$C/defaults/plasmashellrc" "$pkgdir/etc/xdg/plasmashellrc"
-  install -Dm644 "$C/defaults/mimeapps.list" "$pkgdir/etc/xdg/mimeapps.list"
-  install -Dm644 "$C/defaults/sddm.conf.d/elto.conf" "$pkgdir/etc/sddm.conf.d/elto.conf"
-  install -Dm644 "$C/behavior/00-elto.preset" "$pkgdir/usr/lib/systemd/system-preset/00-elto.preset"
-  install -Dm644 "$C/behavior/90-elto.conf" "$pkgdir/usr/lib/environment.d/90-elto.conf"
-  install -Dm644 "$R/LICENSE" "$pkgdir/usr/share/licenses/elto-session/LICENSE"
-  [ -f "$R/THIRD-PARTY-LICENSES.md" ] && install -Dm644 "$R/THIRD-PARTY-LICENSES.md" "$pkgdir/usr/share/licenses/elto-session/THIRD-PARTY-LICENSES.md"
-  [ -f "$R/NOTICE" ] && install -Dm644 "$R/NOTICE" "$pkgdir/usr/share/licenses/elto-session/NOTICE"
-  [ -f "$R/CREDITS.md" ] && install -Dm644 "$R/CREDITS.md" "$pkgdir/usr/share/licenses/elto-session/CREDITS.md"
-  true
+  backup=(etc/xdg/kdeglobals etc/xdg/kwinrc etc/xdg/plasmashellrc etc/xdg/mimeapps.list etc/sddm.conf.d/elto.conf etc/xdg/autostart/elto-welcome-autostart.desktop)
+  elto_package_session "$srcdir/tree" "$pkgdir"
+}
+
+package_elto-settings() {
+  pkgdesc="ElTo settings modules: the KDE kcm pages behind ElTo Control > System (pulls plasma-desktop and friends)"
+  arch=(any)
+  . "$srcdir/tree/packaging/arch/common.sh"
+  depends=("elto-session=$pkgver-$pkgrel" $(elto_list "$srcdir/tree" 35-settings))
 }
 
 package_elto() {
-  pkgdesc="ElTo desktop (meta-package): pulls in elto-session"
-  depends=("elto-session=$pkgver-$pkgrel")
+  pkgdesc="ElTo desktop (meta-package): session, settings modules and a light default app set; Firefox is optional"
   arch=(any)
+  . "$srcdir/tree/packaging/arch/common.sh"
+  depends=("elto-session=$pkgver-$pkgrel" "elto-settings=$pkgver-$pkgrel" $(elto_list "$srcdir/tree" 40-apps | grep -vx firefox))
+  optdepends=('firefox: web browser (about 322 MB installed)')
+}
+
+package_elto-plymouth() {
+  pkgdesc="ElTo Plymouth boot splash theme files (does not change the initramfs or kernel arguments)"
+  arch=(any)
+  depends=(plymouth)
+  . "$srcdir/tree/packaging/arch/common.sh"
+  elto_package_plymouth "$srcdir/tree" "$pkgdir"
 }

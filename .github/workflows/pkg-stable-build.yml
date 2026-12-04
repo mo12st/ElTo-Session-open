@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# STABLE: builds the pinned release and hands over UNSIGNED packages. It uses no signing key and publishes nothing.
+# The maintainer downloads the artifact, signs on his own machine (packaging/scripts/sign-and-publish-stable.sh) and pushes.
+# Runs only through the protected "stable-release" environment (configure required reviewers there).
+name: pkg-stable-build
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, must equal _stable_ver in packaging/arch/PKGBUILD (e.g. 2026.12.0)"
+        required: true
+permissions:
+  contents: read
+jobs:
+  stable:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: stable-release
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Verify the release pin (recipe commit, tag, and commit hash agree)
+        run: |
+          set -euo pipefail
+          VER="${{ inputs.version }}"
+          [[ "$VER" =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]+$ ]] || { echo "bad version"; exit 1; }
+          pin_ver=$(sed -n "s/^_stable_ver='\(.*\)'.*/\1/p" packaging/arch/PKGBUILD)
+          pin_commit=$(sed -n "s/^_stable_commit='\(.*\)'.*/\1/p" packaging/arch/PKGBUILD)
+          [ "$pin_ver" = "$VER" ] || { echo "PKGBUILD pins $pin_ver, not $VER"; exit 1; }
+          tag_commit=$(git rev-parse "refs/tags/v$VER^{commit}")
+          [ "$tag_commit" = "$pin_commit" ] || { echo "tag v$VER is $tag_commit but PKGBUILD pins $pin_commit"; exit 1; }
+          git merge-base --is-ancestor "$pin_commit" HEAD || { echo "pinned commit is not an ancestor of this ref"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || { echo "release recipe must be on main"; exit 1; }
+          echo "release pin OK: v$VER = $pin_commit"
+      - name: Build and test the stable packages (fresh Arch container)
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm --privileged -e ELTO_CHANNEL=stable -v "$PWD":/src:ro -v "$RUNNER_TEMP/out":/out archlinux:latest \
+            bash /src/packaging/scripts/ci-container.sh
+      - name: Upload UNSIGNED packages for local signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: elto-stable-unsigned-${{ inputs.version }}
+          path: ${{ runner.temp }}/out
+          retention-days: 14

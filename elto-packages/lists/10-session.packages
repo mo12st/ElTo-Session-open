@@ -28,7 +28,10 @@ breeze-icons      # Default icon theme; /etc/xdg/kdeglobals sets Theme=breeze.
 breeze            # Qt6 widget style so KDE apps are not unthemed. Verified:
                   # no plasma-workspace dependency.
 plasma-integration # Qt platform theme plugin; elto-session exports
-                  # QT_QPA_PLATFORMTHEME=kde. Verified: no plasma-workspace.
+                  # QT_QPA_PLATFORMTHEME=kde. Correction 2026-12-02: pulls
+                  # plasma-workspace via xdg-desktop-portal-kde (metadata audit,
+                  # docs/packaging/DEPENDENCIES.md). Kept until a VM test shows
+                  # the session works without it.
 plasma5support    # KF6 compatibility data engines, part of the VM-proven
                   # spike list. Exact consumer inside ElTo not yet traced;
                   # kept because removing it broke nothing tested but it was
