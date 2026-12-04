@@ -3,7 +3,7 @@
 # artifact) on a clean Arch cloud VM with sddm, log into the ElTo session, screenshot, then
 # pacman -R everything and screenshot the greeter again. No repo installer involved.
 set -x
-RUN_ID=${SET29_RUN_ID:-46944764092}   # pkg-ci run of record for the packages under test (deps1: includes elto-settings)
+RUN_ID=${SET29_RUN_ID:-47156050605}   # pkg-ci run of record for the packages under test (pkg/channels a5d654b)
 cd /tmp
 echo "== download artifact from run $RUN_ID"
 rm -rf /tmp/pkgs && mkdir -p /tmp/pkgs
