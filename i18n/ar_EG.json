@@ -212,6 +212,7 @@
  "store.offline": "متجر KDE مش متاح - بعرض قايمة محفوظة",
  "panel.apps": "التطبيقات",
  "panel.search_apps": "دوّر على تطبيق",
+  "panel.no_apps": "مفيش تطبيق بالاسم ده",
  "panel.drawer_hint": "Enter يفتح · Esc يقفل",
  "panel.quick_settings": "الإعدادات السريعة",
  "panel.notifications": "الإشعارات",

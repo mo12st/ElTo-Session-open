@@ -16,12 +16,13 @@ Item {
             Row {
                 spacing: 16
                 Image {
-                    width: 64; height: 64; fillMode: Image.PreserveAspectFit; asynchronous: true
+                    width: 56; height: 56; fillMode: Image.PreserveAspectFit; asynchronous: true
+                    anchors.verticalCenter: parent.verticalCenter
                     source: "file://" + Quickshell.shellPath("../lock/assets/snail.png")
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter; spacing: 4
-                    Text { text: I18n.t("wcTitle"); color: Theme.text; font.family: Theme.serif; font.pixelSize: 30 }
+                    Text { text: I18n.t("wcTitle"); color: Theme.text; font.family: Theme.sans; font.weight: Font.DemiBold; font.pixelSize: 26 }
                     Text { text: I18n.t("wcTag"); color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 14 }
                 }
             }
@@ -39,10 +40,15 @@ Item {
                 ]
                 Rectangle {
                     required property var modelData
-                    width: col.width; height: 72; radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.divider
-                    LIcon { x: 18; anchors.verticalCenter: parent.verticalCenter; name: modelData.i; size: 22; tint: Theme.accent }
+                    width: col.width; height: 76; radius: Theme.radiusCard; color: Theme.surface; border.width: 1; border.color: Theme.divider
+                    Rectangle {   // icon chip: one flat surface, no shadow, the icon carries the accent
+                        width: 36; height: 36; radius: Theme.qpOn ? 8 : Theme.radiusCard
+                        color: Theme.surfaceAlt
+                        anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                        LIcon { anchors.centerIn: parent; name: modelData.i; size: 20; tint: Theme.accent }
+                    }
                     Column {
-                        x: 58; width: parent.width - 76; anchors.verticalCenter: parent.verticalCenter; spacing: 3
+                        x: 64; width: parent.width - 84; anchors.verticalCenter: parent.verticalCenter; spacing: 3
                         Text { text: modelData.h; color: Theme.text; font.family: Theme.sans; font.pixelSize: 14; font.weight: Font.DemiBold }
                         Text { width: parent.width; text: modelData.b; wrapMode: Text.WordWrap; color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13 }
                     }

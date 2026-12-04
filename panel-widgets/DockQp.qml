@@ -13,9 +13,9 @@ PanelWindow {
     required property var dock
     readonly property alias bar: bar
     readonly property string style: "qp"
-    readonly property int dockHeight: 48
-    readonly property int tileSize: 36
-    readonly property int iconSize: 20          // Lucide / app icon sizes are 16, 20, 24
+    readonly property int dockHeight: 52
+    readonly property int tileSize: 40
+    readonly property int iconSize: 24          // Lucide / app icon sizes are 16, 20, 24
     readonly property int r8: Theme.qpRadii.r8 || 8
     readonly property int r6: Theme.qpRadii.r6 || 6
 
@@ -48,26 +48,32 @@ PanelWindow {
             color: Theme.qpBorder
         }
 
+        // launcher: the ElTo snail on the left edge, tinted with the text token (DockLogo), opens the app drawer.
+        // The app group is centered, so a bar with five apps does not read as a nearly empty strip.
+        Rectangle {
+            id: logoBox
+            width: win.tileSize; height: win.tileSize; radius: win.r6
+            anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+            color: logoPress.pressed ? Theme.qpSurface2
+                 : ((logoHit.hovered || (win.dock.drawer && win.dock.drawer.open)) ? Theme.qpHover : "transparent")
+            border.width: logoArea.activeFocus ? 1 : 0
+            border.color: Theme.qpFocus
+            Behavior on color { ColorAnimation { duration: logoPress.pressed ? Theme.ms(70) : Theme.ms(90) } }
+            DockLogo { dock: win.dock; size: win.iconSize; anchors.centerIn: parent }
+            Rectangle {   // the drawer is open on this tile, same mark a running app gets
+                visible: win.dock.drawer ? win.dock.drawer.open : false
+                width: 16; height: 2; radius: 1; color: Theme.qpAccent
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
+            }
+            HoverHandler { id: logoHit; cursorShape: Qt.PointingHandCursor }
+            TapHandler { id: logoPress; onTapped: if (win.dock.drawer) win.dock.drawer.toggle() }
+            Item { id: logoArea; activeFocusOnTab: true; Keys.onReturnPressed: if (win.dock.drawer) win.dock.drawer.toggle() }
+        }
+
         Row {
             id: contentRow
-            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-            spacing: 4
-
-            // launcher: the ElTo snail, tinted with the text token (DockLogo), opens the app drawer
-            Rectangle {
-                width: win.tileSize; height: win.tileSize; radius: win.r6
-                anchors.verticalCenter: parent.verticalCenter
-                color: logoPress.pressed ? Theme.qpSurface2 : (logoHit.hovered ? Theme.qpHover : "transparent")
-                border.width: logoArea.activeFocus ? 2 : 0
-                border.color: Theme.qpFocus
-                Behavior on color { ColorAnimation { duration: logoPress.pressed ? Theme.ms(70) : Theme.ms(90) } }
-                DockLogo { dock: win.dock; size: win.iconSize; anchors.centerIn: parent }
-                HoverHandler { id: logoHit }
-                TapHandler { id: logoPress; onTapped: if (win.dock.drawer) win.dock.drawer.toggle() }
-                Item { id: logoArea; activeFocusOnTab: true; Keys.onReturnPressed: if (win.dock.drawer) win.dock.drawer.toggle() }
-            }
-
-            Rectangle { width: 1 / Math.max(1, Screen.devicePixelRatio); height: 24; color: Theme.qpBorder; anchors.verticalCenter: parent.verticalCenter }
+            anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter }
+            spacing: 6
 
             Repeater {
                 model: win.dock.pinnedItems
@@ -92,7 +98,7 @@ PanelWindow {
                     Rectangle {   // running mark
                         visible: pin.running
                         width: pin.focused ? 16 : 6; height: 2; radius: 1; color: Theme.qpAccent
-                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
+                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
                     }
                     DockQpTip { target: pin; text: pin.modelData.entry.name || ""; shown: pinHover.hovered }
                     HoverHandler { id: pinHover; cursorShape: Qt.PointingHandCursor }
@@ -125,7 +131,7 @@ PanelWindow {
                     IconImage { anchors.centerIn: parent; implicitSize: win.iconSize; source: task.appIcon }
                     Rectangle {   // open window mark; wider for the active one
                         width: task.isActive ? 16 : 6; height: 2; radius: 1; color: Theme.qpAccent
-                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
+                        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 }
                         Behavior on width { NumberAnimation { duration: Theme.ms(120); easing.type: Easing.OutQuad } }
                     }
                     DockQpTip { target: task; text: task.title; shown: taskHover.hovered }

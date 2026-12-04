@@ -50,6 +50,15 @@ PanelWindow {
         }
     }
 
+    // flat scrim instead of a shadow: the sheet reads as a layer over the desktop (Quiet Precision has no shadows)
+    Rectangle {
+        anchors.fill: parent
+        color: "#000000"
+        opacity: (win.qp && win.open) ? 0.16 : 0
+        visible: opacity > 0.001
+        Behavior on opacity { NumberAnimation { duration: Theme.ms(140); easing.type: Easing.OutCubic } }
+    }
+
     // click outside the sheet closes it
     MouseArea { anchors.fill: parent; enabled: win.open; onClicked: win.open = false }
 
@@ -61,7 +70,7 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: win.qp ? Theme.motionMs(win.open ? "launcherOpen" : "launcherClose") : Theme.ms(win.dr.openMs); easing.type: win.open ? Easing.OutCubic : Easing.InCubic } }
         Behavior on scale { NumberAnimation { duration: Theme.ms(win.dr.openMs); easing.type: Easing.OutCubic } }
         onOpacityChanged: if (win.open && opacity >= 0.999 && !win.perfLogged) { win.perfLogged = true; console.log("ELTOPERF launcher open-to-full-opacity ms=" + (Date.now() - win.t0)) }
-        width: win.qp ? 560 : win.dr.width; height: win.qp ? 440 : win.dr.height
+        width: win.qp ? 600 : win.dr.width; height: win.qp ? 470 : win.dr.height
         x: (win.width - width) / 2
         y: (win.height - height) / 2 - 20
 
@@ -98,16 +107,23 @@ PanelWindow {
             MouseArea { anchors.fill: parent }   // clicks on the sheet do not reach the close area
 
             Text {
-                x: win.dr.pad; y: win.qp ? 16 : 12; text: Lang.t("panel.apps", "Apps")
-                color: Theme.text; font.family: win.qp ? Theme.sans : Theme.serif; font.weight: win.qp ? Font.DemiBold : Font.Normal; font.pixelSize: win.qp ? 17 : 28; renderType: Text.NativeRendering
+                id: headerText
+                x: win.dr.pad; y: win.qp ? 18 : 12; text: Lang.t("panel.apps", "Apps")
+                color: Theme.text; font.family: win.qp ? Theme.sans : Theme.serif; font.weight: win.qp ? Font.DemiBold : Font.Normal; font.pixelSize: win.qp ? 19 : 28; renderType: Text.NativeRendering
             }
-            Rectangle { x: win.dr.pad; y: win.qp ? 48 : 52; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
+            Text {   // how many apps the search left; a bare number needs no translation
+                visible: win.qp
+                anchors { right: parent.right; rightMargin: win.dr.pad; verticalCenter: headerText.verticalCenter }
+                text: filtered.values.length
+                color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 12
+            }
+            Rectangle { x: win.dr.pad; y: win.qp ? 52 : 52; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
 
             Rectangle {
                 id: box
-                x: win.dr.pad; y: 60; width: parent.width - win.dr.pad * 2; height: 36; radius: win.qp ? Theme.qpRadii.r8 : 16
+                x: win.dr.pad; y: win.qp ? 66 : 60; width: parent.width - win.dr.pad * 2; height: win.qp ? 38 : 36; radius: win.qp ? Theme.qpRadii.r8 : 16
                 color: Theme.surfaceAlt
-                border.width: win.qp ? (search.activeFocus ? 2 : 1) : 0; border.color: search.activeFocus ? Theme.qpFocus : Theme.qpBorder
+                border.width: win.qp ? 1 : 0; border.color: search.activeFocus ? Theme.qpFocus : Theme.qpBorder
                 LIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: "search"; size: 16; tint: Theme.textMuted }
                 TextInput {
                     id: search
@@ -128,9 +144,9 @@ PanelWindow {
 
             GridView {
                 id: grid
-                x: win.dr.pad; y: 108; width: parent.width - win.dr.pad * 2; height: parent.height - 108 - 36
+                x: win.dr.pad; y: win.qp ? 120 : 108; width: parent.width - win.dr.pad * 2; height: parent.height - (win.qp ? 120 : 108) - 36
                 clip: true; model: filtered; currentIndex: 0
-                cellWidth: width / (win.qp ? 5 : win.dr.cols); cellHeight: win.qp ? 92 : win.dr.cell
+                cellWidth: width / (win.qp ? 5 : win.dr.cols); cellHeight: win.qp ? 98 : win.dr.cell
                 highlightMoveDuration: Theme.ms(120)
                 delegate: Item {
                     id: cell
@@ -140,24 +156,24 @@ PanelWindow {
                     readonly property bool cur: GridView.isCurrentItem
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 3; radius: win.qp ? Theme.qpRadii.r8 : Theme.radiusCard
-                        color: cell.cur || ma.containsMouse ? Theme.selection : "transparent"
-                        border.width: win.qp && cell.cur ? 2 : 0; border.color: Theme.qpFocus
+                        color: cell.cur ? (win.qp ? Theme.qpSurface2 : Theme.selection) : (ma.containsMouse ? Theme.selection : "transparent")
+                        border.width: win.qp && cell.cur ? 1 : 0; border.color: Theme.qpFocus
                         Behavior on color { ColorAnimation { duration: Theme.ms(win.qp ? 90 : 120) } }
                     }
                     Rectangle {
                         id: tile
-                        width: win.dr.tile; height: width; radius: win.qp ? Theme.qpRadii.r8 : Theme.radiusCard
-                        anchors.horizontalCenter: parent.horizontalCenter; y: 6
+                        width: win.qp ? 48 : win.dr.tile; height: width; radius: win.qp ? Theme.qpRadii.r8 : Theme.radiusCard
+                        anchors.horizontalCenter: parent.horizontalCenter; y: win.qp ? 8 : 6
                         color: Theme.surface; border.width: 1; border.color: Theme.divider
                         IconImage {
-                            anchors.centerIn: parent; implicitSize: win.dr.icon
+                            anchors.centerIn: parent; implicitSize: win.qp ? 26 : win.dr.icon
                             source: cell.modelData.icon !== "" && Quickshell.iconPath(cell.modelData.icon, true) !== ""
                                     ? Quickshell.iconPath(cell.modelData.icon, true)
                                     : Quickshell.iconPath("application-x-executable")
                         }
                     }
                     Text {
-                        anchors.horizontalCenter: parent.horizontalCenter; y: 6 + win.dr.tile + 4
+                        anchors.horizontalCenter: parent.horizontalCenter; y: (win.qp ? 8 : 6) + (win.qp ? 48 : win.dr.tile) + 6
                         width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                         text: cell.modelData.name; color: Theme.text; font.family: Theme.sans; font.pixelSize: 12
                     }
@@ -167,6 +183,13 @@ PanelWindow {
                         onClicked: win.launch(cell.modelData)
                     }
                 }
+            }
+            Text {   // an empty result used to leave a blank sheet with no explanation
+                visible: win.qp && filtered.values.length === 0
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: grid.y + 56
+                text: Lang.t("panel.no_apps", "No apps found")
+                color: Theme.textMuted; font.family: Theme.sans; font.pixelSize: 13
             }
             Rectangle { x: win.dr.pad; y: parent.height - 32; width: parent.width - win.dr.pad * 2; height: 1; color: Theme.divider }
             Text { anchors.horizontalCenter: parent.horizontalCenter; y: parent.height - 24; text: Lang.t("panel.drawer_hint", "Enter to open  \u00b7  Esc to close")
